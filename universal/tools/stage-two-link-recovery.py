@@ -2,6 +2,7 @@
 """Relink Stage 2 from two exact public artifacts, without recompiling crates."""
 import hashlib
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -80,7 +81,7 @@ for s in sys.argv[1:]:
   exit 1
 fi
 '''
-RESTORE = 'python3 "$tool" restore "$stage2" "$transport/$incoming.zip" "$incoming" "$PRECEDING_DIGEST" "$' + '{prior_files[@]}"'
+RESTORE = 'python3 "$tool" restore "$stage2" "$transport/$incoming.zip" "$incoming" "$PRECEDING_DIGEST" "${prior_files[@]}"'
 # Only the transport receipt uses the exact old identity. Compiler/source
 # checkout checks and every later command run with the current identity.
 def derive(original):
@@ -89,62 +90,82 @@ def derive(original):
     return original.replace(OLD, NEW).replace(
         target, f'env GITHUB_RUN_ID={PRODUCER_RUN} GITHUB_SHA={PRODUCER_COMMIT} ' + target)
 
-def execute():
-    trusted_source()
-    temp = Path(os.environ["RUNNER_TEMP"])
-    stage1 = temp / "verified-stage1.outer.zip"
-    slice4 = temp / "verified-slice4.outer.zip"
-    check_outer(stage1, STAGE1_ZIP)
-    check_outer(slice4, SLICE4_ZIP)
+def load_transport():
     spec = importlib.util.spec_from_file_location("checked_transport", TOOLS / "stage-two-checkpoint.py")
+    require(spec and spec.loader, "cannot load the pinned transport validator")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.unpack_previous(stage1, Path("rattle/build"))
-    transport = temp / "stage2-transfer"
-    transport.mkdir(exist_ok=True)
-    inner = transport / "slice-4.zip"
-    unpack_slice(slice4, inner)
-    child = derive((TOOLS / "stage-two-checkpoint.sh").read_text())
-    subprocess.run(["bash", "-n"], input=child, text=True, check=True)
-    script = temp / "stage-two-link-verified.sh"
-    with script.open("x") as out:
-        out.write(child)
-    print("Relinking only with exact Stage 1 and 629 dependency products, no compiler crates rerun.", flush=True)
-    os.execve("/bin/bash", ["bash", str(script), "link"], dict(os.environ, PRECEDING_DIGEST=sha(inner)))
+    return module
 
-if __name__ == "__main__":
-    execute()
- + '{prior_files[@]}"'
-# Only the transport receipt uses the exact old identity. Compiler/source
-# checkout checks and every later command run with the current identity.
-def derive(original):
-    target = RESTORE.replace("\\{", "{")
-    require(original.count(OLD) == 1 and original.count(target) == 1, "pinned linker seams changed")
-    return original.replace(OLD, NEW).replace(
-        target, f'env GITHUB_RUN_ID={PRODUCER_RUN} GITHUB_SHA={PRODUCER_COMMIT} ' + target)
+def validate_members(inner, module):
+    # The outer digest pins these bytes to the successful earlier build.
+    original = {k: os.environ[k] for k in ("GITHUB_RUN_ID", "GITHUB_SHA")}
+    os.environ.update(GITHUB_RUN_ID=PRODUCER_RUN, GITHUB_SHA=PRODUCER_COMMIT)
+    try:
+        with zipfile.ZipFile(inner) as z:
+            paths = [name for name in z.namelist() if name != "manifest.json"]
+            require(len(paths) == 629, "unexpected dependency product count")
+            files = module.check(z, "slice-4", paths)
+            for name, expected in files.items():
+                with z.open(name) as f:
+                    actual = hashlib.file_digest(f, "sha256").hexdigest()
+                require(actual == expected, f"changed sealed dependency product: {name}")
+    finally:
+        os.environ.update(original)
+    print("Validated all 629 saved dependency products against the successful sealed producer.")
 
-def execute():
+def inputs(temp):
+    return (temp / "verified-stage1.outer.zip", temp / "verified-slice4.outer.zip",
+            temp / "stage2-transfer" / "slice-4.zip", temp / "stage-two-link-verified.sh",
+            temp / "stage2-link-inputs.json")
+
+def receipt(inner, script):
+    return {"run": os.environ["GITHUB_RUN_ID"], "commit": os.environ["GITHUB_SHA"],
+            "inner_sha": sha(inner), "script_sha": sha(script)}
+
+def validate_only():
     trusted_source()
-    temp = Path(os.environ["RUNNER_TEMP"])
-    stage1 = temp / "verified-stage1.outer.zip"
-    slice4 = temp / "verified-slice4.outer.zip"
+    stage1, slice4, inner, script, stamp = inputs(Path(os.environ["RUNNER_TEMP"]))
     check_outer(stage1, STAGE1_ZIP)
     check_outer(slice4, SLICE4_ZIP)
-    spec = importlib.util.spec_from_file_location("checked_transport", TOOLS / "stage-two-checkpoint.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_transport()
     module.unpack_previous(stage1, Path("rattle/build"))
-    transport = temp / "stage2-transfer"
-    transport.mkdir(exist_ok=True)
-    inner = transport / "slice-4.zip"
+    inner.parent.mkdir(exist_ok=True)
     unpack_slice(slice4, inner)
+    validate_members(inner, module)
     child = derive((TOOLS / "stage-two-checkpoint.sh").read_text())
     subprocess.run(["bash", "-n"], input=child, text=True, check=True)
-    script = temp / "stage-two-link-verified.sh"
-    with script.open("x") as out:
+    with script.open("x", encoding="utf-8", newline="\n") as out:
         out.write(child)
-    print("Relinking only with exact Stage 1 and 629 dependency products, no compiler crates rerun.", flush=True)
-    os.execve("/bin/bash", ["bash", str(script), "link"], dict(os.environ, PRECEDING_DIGEST=sha(inner)))
+    with stamp.open("x", encoding="utf-8") as out:
+        json.dump(receipt(inner, script), out, sort_keys=True)
+    print("Validation-only passed on the real sealed inputs and complete linker driver; no link launched.")
+
+def execute_verified():
+    trusted_source()
+    _, _, inner, script, stamp = inputs(Path(os.environ["RUNNER_TEMP"]))
+    verified = json.loads(stamp.read_text(encoding="utf-8"))
+    require(verified == receipt(inner, script), "real-input validation receipt missing or changed")
+    require(script.read_text(encoding="utf-8") == derive((TOOLS / "stage-two-checkpoint.sh").read_text()),
+            "derived linker script changed since validation")
+    print("Relinking only with exact Stage 1 and 629 dependency products; no compiler crates rerun.", flush=True)
+    os.execve("/bin/bash", ["bash", str(script), "link"], dict(os.environ, PRECEDING_DIGEST=verified["inner_sha"]))
+
+def check_source(path):
+    original = Path(path).read_text(encoding="utf-8")
+    full = derive(original)
+    subprocess.run(["bash", "-n"], input=full, text=True, check=True)
+    require(full.count("Stage 2 CLI smoke:") == 1, "incorrect smoke condition")
+    script = "set -Eeuo pipefail\ntrap 'exit 73' ERR\nif (exit 1); then rc=0; else rc=$?; fi\ntest \"$rc\" = 1\n"
+    subprocess.run(["bash", "-c", script], check=True)
+    print("Exact pinned Bash derivation and expected exit-one regression passed.")
 
 if __name__ == "__main__":
-    execute()
+    if sys.argv[1:] == ["--validate-only"]:
+        validate_only()
+    elif sys.argv[1:] == ["--execute-validated"]:
+        execute_verified()
+    elif len(sys.argv) == 3 and sys.argv[1] == "--check-source":
+        check_source(sys.argv[2])
+    else:
+        raise SystemExit("expected --validate-only, --execute-validated, or --check-source FILE")
