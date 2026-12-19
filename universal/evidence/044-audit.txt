@@ -1,0 +1,231 @@
+Selected output from https://github.com/SmitVadodariya/rattle/actions/runs/50476448770
+Source commit ca2e33a1a96d60f70b1882e751373e83a7a9155d
+Job 155748871677
+evidence/043/rust.stdout: OK
+External output matched
+044 verified 65585 rows, exact weighted sum 4612318480436922393 and rejected equal-sum mutation
+Rejected member member digest or inventory
+Rejected zip research-evidence-11-1.zip
+Rejected identity manifest identity
+Rejected outer archive digest
+research-evidence-50458085283-1 members 4 inner False recovered 0 sources 0 07c929003828cf92725d6a1ea848bcd2c5dd7cbc881c9d0823393ea7589b2789
+research-evidence-50458085283-1 success
+research-evidence-50458096676-1 members 4 inner False recovered 0 sources 0 351241b4c6a3c2b127fdbe4986ea07fb68a86b736728a6be7e82f8e20533db0e
+research-evidence-50458096676-1 success
+research-evidence-50458269106-1 members 4 inner False recovered 0 sources 0 9c842e04ea0d357d4e5152c6bf80d71d0aaef4604411632db17de32f3d57e81a
+research-evidence-50458269106-1 success
+research-evidence-50459451176-1 members 4 inner False recovered 0 sources 0 a32a0210441b1f21ae3c89cf8730de92bddf15aa3b0e27eb31bad457557bb910
+research-evidence-50459451176-1 success
+research-evidence-50459836835-1 members 4 inner False recovered 0 sources 0 86142a353bdf14fd6e1a2dda15815d4859148b99f2beb4f8eeeeb4705b202664
+research-evidence-50459836835-1 success
+research-evidence-50459885545-1 members 6 inner False recovered 0 sources 0 cf429f412cecba120c04f2c4698c6bf612bc4ae1dbd454e7f23934b4109bca8a
+research-evidence-50459885545-1 success
+research-evidence-50459969493-1 members 6 inner True recovered 0 sources 0 eafc168032160642d0b8d3311a6f692e4258b35ff65e14b8ab5d7b37b5e12e4c
+research-evidence-50459969493-1 success
+research-evidence-50459996851-1 members 54 inner True recovered 0 sources 0 ea8ca5777123d54bc3a44f522563a812d3190a71a21e2eb3c21291dc8acc23c7
+research-evidence-50459996851-1 success
+research-evidence-50459999612-1 members 64 inner True recovered 0 sources 0 a13fddd00d4ab45de3ee191c296268af7194c132c8b1b0a9d7136d9eb5ea5497
+research-evidence-50459999612-1 success
+research-evidence-50460197527-1 members 64 inner True recovered 0 sources 0 766bb165cfc9e0ad88335cb6f884d952a13c64003bbdf68b07b3b0a5d160388d
+research-evidence-50460197527-1 success
+research-evidence-50460309453-1 members 67 inner True recovered 3 sources 0 e4ee9aac0a86373cd769a294ae26fc7f4b421fee81b8769ea892c436f7a18850
+research-evidence-50460309453-1 success
+research-evidence-50460962795-1 members 77 inner True recovered 0 sources 0 2c1926e780e93fe4516dbd9d6b218dac40fd2c8158d18707db8e2dcd25cc4d82
+research-evidence-50460962795-1 success
+research-evidence-50461265318-1 members 102 inner True recovered 0 sources 0 ee1e87b72b147e46460ef958fd24e0fee22dc39c027f47dc49836e2a1a5b1116
+research-evidence-50461265318-1 success
+research-evidence-50461740653-1 members 114 inner True recovered 0 sources 0 a41e9f29512bfba16404b75840a0be52bc9b3e1c3aa23d7a066dfb5c76d6ecbb
+research-evidence-50461740653-1 success
+research-evidence-50462035627-1 members 128 inner True recovered 0 sources 0 7c4f057dfc2a9f9d65ca6308b93cf3fe1429a8644b8f9abd68488988aaa7cfe8
+research-evidence-50462035627-1 success
+research-evidence-50462323954-1 members 138 inner True recovered 0 sources 0 374ec566bde1bfa23391f29a9534815fc61930d31863532b97b1c677f47c27a9
+research-evidence-50462323954-1 success
+research-evidence-50462984091-1 members 138 inner True recovered 0 sources 0 b4c9768038541edff181045e0ee69d8a89b8840136ddd2eb9d4e8862823ef8e6
+research-evidence-50462984091-1 success
+research-evidence-50463110872-1 members 138 inner True recovered 0 sources 0 c84722411381a21181c813408741335a80f5c6c046a3fb6c2d2097ad8157251b
+research-evidence-50463110872-1 success
+research-evidence-50463409424-1 members 138 inner True recovered 0 sources 0 28870e358b42b2912f210d3792636ba3090ee6725ba6497a300cbcd223ceef14
+research-evidence-50463409424-1 success
+research-evidence-50468731614-1 members 138 inner True recovered 0 sources 0 e86547711ac9ff749df411352f3c573939e2f20b41e586b2e6bb8ea15ffdf1f3
+research-evidence-50468731614-1 success
+research-evidence-50475599195-1 QUARANTINED
+research-evidence-50475848697-1 members 145 inner True recovered 0 sources 46 d87d61562ccdf90f8dfaf6b22624095647ecb1d6eb1dd0283d071b159d3c48da
+research-evidence-50475848697-1 success
+research-evidence-50476016133-1 members 65 inner True recovered 0 sources 46 c9656892bcebf542069cefb2162945e25031ab4ec03667373e4fc6de8d4a25e3
+research-evidence-50476016133-1 failure
+research-evidence-50476127590-1 members 144 inner True recovered 0 sources 46 8a9dd4dc75267eaaa70c83e2b1f8f53e0ba3e8aac395fea5de1fd19c2a0180d0
+research-evidence-50476127590-1 success
+research-evidence-50476230652-1 members 145 inner True recovered 0 sources 46 67f5c4d8c007d294df3578f3f08ca7a6d83e79cdf9a65f6f88a8b38528353911
+research-evidence-50476230652-1 success
+Job 155749147626
+Model name:                              Neoverse-V3
+W0R0 27779 0 0 103293
+W0R1 131072 0 0 0
+W1R0 131072 0 0 0
+W1R1 131072 0 0 0
+W0R0 0 0 0 131072
+W0R1 131072 0 0 0
+W1R0 131072 0 0 0
+W1R1 124928 0 0 6144
+W0R0 0 0 0 131072
+W0R1 131072 0 0 0
+W1R0 131072 0 0 0
+W1R1 53326 0 0 77746
+W0R0 0 0 0 131072
+W0R1 131072 0 0 0
+W1R0 131053 5 2 12
+W1R1 131072 0 0 0
+W0R0 0 0 0 131072
+W0R1 131072 0 0 0
+W1R0 131069 3 0 0
+W1R1 131072 0 0 0
+Job 155749201609
+commit=ca2e33a1a96d60f70b1882e751373e83a7a9155d
+evidence.tar.gz: OK
+./019-aarch64-0/actual.bin: OK
+./019-aarch64-0/expected.bin: OK
+./019-aarch64-0/fixture.elf: OK
+./019-aarch64-0/fixture.s: OK
+./019-aarch64-1/actual.bin: OK
+./019-aarch64-1/expected.bin: OK
+./019-aarch64-1/fixture.elf: OK
+./019-aarch64-1/fixture.s: OK
+./019-aarch64-2/actual.bin: OK
+./019-aarch64-2/expected.bin: OK
+./019-aarch64-2/fixture.elf: OK
+./019-aarch64-2/fixture.s: OK
+./019-aarch64-31/actual.bin: OK
+./019-aarch64-31/expected.bin: OK
+./019-aarch64-31/fixture.elf: OK
+./019-aarch64-31/fixture.s: OK
+./019-aarch64-64/actual.bin: OK
+./019-aarch64-64/expected.bin: OK
+./019-aarch64-64/fixture.elf: OK
+./019-aarch64-64/fixture.s: OK
+./019-aarch64-7/actual.bin: OK
+./019-aarch64-7/expected.bin: OK
+./019-aarch64-7/fixture.elf: OK
+./019-aarch64-7/fixture.s: OK
+./019-riscv64-0/actual.bin: OK
+./019-riscv64-0/expected.bin: OK
+./019-riscv64-0/fixture.elf: OK
+./019-riscv64-0/fixture.s: OK
+./019-riscv64-1/actual.bin: OK
+./019-riscv64-1/expected.bin: OK
+./019-riscv64-1/fixture.elf: OK
+./019-riscv64-1/fixture.s: OK
+./019-riscv64-2/actual.bin: OK
+./019-riscv64-2/expected.bin: OK
+./019-riscv64-2/fixture.elf: OK
+./019-riscv64-2/fixture.s: OK
+./019-riscv64-31/actual.bin: OK
+./019-riscv64-31/expected.bin: OK
+./019-riscv64-31/fixture.elf: OK
+./019-riscv64-31/fixture.s: OK
+./019-riscv64-64/actual.bin: OK
+./019-riscv64-64/expected.bin: OK
+./019-riscv64-64/fixture.elf: OK
+./019-riscv64-64/fixture.s: OK
+./019-riscv64-7/actual.bin: OK
+./019-riscv64-7/expected.bin: OK
+./019-riscv64-7/fixture.elf: OK
+./019-riscv64-7/fixture.s: OK
+./024-aarch64/actual.bin: OK
+./024-aarch64/data.bin: OK
+./024-aarch64/expected.bin: OK
+./024-aarch64/fixture.elf: OK
+./024-aarch64/fixture.s: OK
+./024-riscv64/actual.bin: OK
+./024-riscv64/data.bin: OK
+./024-riscv64/expected.bin: OK
+./024-riscv64/fixture.elf: OK
+./024-riscv64/fixture.s: OK
+./031-results.json: OK
+./031.wasm: OK
+./033/aarch64.bin: OK
+./033/aarch64.elf: OK
+./033/aarch64.s: OK
+./033/expected.bin: OK
+./033/input.bin: OK
+./033/module.wasm: OK
+./033/riscv64.bin: OK
+./033/riscv64.elf: OK
+./033/riscv64.s: OK
+./033/wasm.bin: OK
+./033/x86_64.bin: OK
+./033/x86_64.elf: OK
+./033/x86_64.s: OK
+./034/aarch64-00.o: OK
+./034/aarch64-00.s: OK
+./034/aarch64-00.txt: OK
+./034/aarch64-01.o: OK
+./034/aarch64-01.s: OK
+./034/aarch64-01.txt: OK
+./034/aarch64-10.o: OK
+./034/aarch64-10.s: OK
+./034/aarch64-10.txt: OK
+./034/aarch64-11.o: OK
+./034/aarch64-11.s: OK
+./034/aarch64-11.txt: OK
+./034/orders.json: OK
+./034/riscv64-00.o: OK
+./034/riscv64-00.s: OK
+./034/riscv64-00.txt: OK
+./034/riscv64-01.o: OK
+./034/riscv64-01.s: OK
+./034/riscv64-01.txt: OK
+./034/riscv64-10.o: OK
+./034/riscv64-10.s: OK
+./034/riscv64-10.txt: OK
+./034/riscv64-11.o: OK
+./034/riscv64-11.s: OK
+./034/riscv64-11.txt: OK
+./035/aarch64.asm: OK
+./035/aarch64.elf: OK
+./035/aarch64.txt: OK
+./035/aarch64.version: OK
+./035/riscv64.asm: OK
+./035/riscv64.elf: OK
+./035/riscv64.txt: OK
+./035/riscv64.version: OK
+./035/x86_64.asm: OK
+./035/x86_64.elf: OK
+./035/x86_64.txt: OK
+./035/x86_64.version: OK
+./036/aarch64-128.bin: OK
+./036/aarch64.elf: OK
+./036/aarch64.o: OK
+./036/aarch64.s: OK
+./036/expected.bin: OK
+./036/input.bin: OK
+./036/riscv64-128.bin: OK
+./036/riscv64-256.bin: OK
+./036/riscv64-512.bin: OK
+./036/riscv64.elf: OK
+./036/riscv64.o: OK
+./036/riscv64.s: OK
+./036/simd.wasm: OK
+./036/wasm.bin: OK
+./043/check-044.txt: OK
+./043/rust-scalar: OK
+./043/rust.stdout: OK
+./043/rustc.txt: OK
+./043/rvv.json: OK
+./043/scalar.rs: OK
+./history.json: OK
+./manifest.txt: OK
+./node.log: OK
+./python.log: OK
+./source-sha256.txt: OK
+./sources.tar.gz: OK
+native-status.txt: OK
+037/033.bin: OK
+037/035-1.txt: OK
+037/035-2.txt: OK
+037/035-3.txt: OK
+037/035-4.txt: OK
+037/035-5.txt: OK
+037/036.bin: OK
+037/cpu.txt: OK
+037/input-checks.txt: OK
+commit=ca2e33a1a96d60f70b1882e751373e83a7a9155d
