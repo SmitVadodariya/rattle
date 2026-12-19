@@ -1,0 +1,45 @@
+name: Verify pinned public research archives
+on:
+  push:
+    branches: [universal/engineering-archive]
+    paths:
+      - 'universal/ARCHIVE-INDEX.json'
+      - 'universal/tools/verify-research-evidence.py'
+      - '.github/workflows/universal-audit-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  independent-readback:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal
+          persist-credentials: false
+      - name: Download the pinned releases and check Git and byte provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --bare --no-tags --single-branch --branch universal/independent-research https://github.com/SmitVadodariya/rattle.git "$RUNNER_TEMP/research.git"
+          root="$RUNNER_TEMP/downloaded"
+          mkdir -p "$root"
+          python3 -c 'import json,re; d=json.load(open("universal/ARCHIVE-INDEX.json")); tags=[r["tag"] for r in d["releases"]]; assert tags and len(set(tags))==len(tags) and all(re.fullmatch(r"research-evidence-\d+-\d+",t) for t in tags); print("\n".join(tags))' > "$RUNNER_TEMP/tags"
+          while IFS= read -r tag; do
+            mkdir -p "$root/$tag"
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern 'evidence.tar.gz*' --dir "$root/$tag"
+          done < "$RUNNER_TEMP/tags"
+          python3 universal/tools/verify-research-evidence.py universal/ARCHIVE-INDEX.json "$root" "$RUNNER_TEMP/research.git"
+      - name: Check that a changed downloaded asset is rejected
+        run: |
+          set -euo pipefail
+          IFS= read -r tag < "$RUNNER_TEMP/tags"
+          asset="$RUNNER_TEMP/downloaded/$tag/evidence.tar.gz"
+          python3 -c 'from pathlib import Path; import sys; p=Path(sys.argv[1]); b=p.read_bytes(); p.write_bytes(bytes([b[0]^1])+b[1:])' "$asset"
+          if python3 universal/tools/verify-research-evidence.py universal/ARCHIVE-INDEX.json "$RUNNER_TEMP/downloaded" "$RUNNER_TEMP/research.git" "$tag" > "$RUNNER_TEMP/negative" 2>&1; then
+            echo 'changed release asset escaped verification' >&2
+            exit 1
+          fi
+          grep -F 'asset digest mismatch' "$RUNNER_TEMP/negative"
