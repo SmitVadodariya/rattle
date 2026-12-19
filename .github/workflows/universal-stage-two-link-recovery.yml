@@ -1,0 +1,64 @@
+name: Rattle Stage 2 - gated link-only recovery
+on:
+  push:
+    branches: [universal/stage-two]
+    paths:
+      - '.github/workflows/universal-stage-two-link-recovery.yml'
+      - 'universal/tools/stage-two-link-recovery.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rattle-universal-stage-two-checkpoint
+  cancel-in-progress: false
+jobs:
+  link:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Verify saved inputs, relink Stage 2 and validate its CLI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - name: Download only the two immutable known producer artifacts
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get_artifact() {
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get_artifact 17331508346 verified-stage1.outer.zip
+          get_artifact 17333158143 verified-slice4.outer.zip
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Relink with the accepted compiler and run the exact isolated CLI gates
+        run: timeout --kill-after=30s 65m python3 universal/tools/stage-two-link-recovery.py
+      - name: Retain validated Stage 2 compiler and runtime image
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-link-validated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage2-transfer/rattle-stage2
+            ${{ runner.temp }}/stage2-transfer/antt-musl-image
+            ${{ runner.temp }}/stage2-transfer/stage2-sha256.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve a linked candidate after a failed gate, never for Stage 3
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-link-UNVALIDATED-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-link-candidate
+          if-no-files-found: ignore
+          retention-days: 7
