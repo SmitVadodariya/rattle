@@ -47,6 +47,9 @@ jobs:
         if: always() && !cancelled()
         working-directory: snapshot/antt
         run: cargo test --locked -p antt-judge --lib raw::tests -- --test-threads=1
+      - name: Run complete values and judge library suites
+        working-directory: snapshot/antt
+        run: cargo test --locked -p antt-values -p antt-judge --lib -- --test-threads=1
       - name: Compile AnTT refiner on Windows
         if: always() && !cancelled()
         working-directory: snapshot/antt
@@ -64,3 +67,4 @@ jobs:
           cargo test --locked -p antt-values --lib raw::tests
           cargo test --locked -p antt-judge --lib raw::tests
           cargo check --locked -p antt-refiner
+          cargo test --locked -p antt-values -p antt-judge --lib -- --test-threads=1
