@@ -1,0 +1,43 @@
+name: RV64 original binary replay
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-rv64.yml'
+      - 'universal/rv64/**'
+permissions:
+  contents: read
+jobs:
+  emulate:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: universal/rv64
+      - name: Recover original RV64 binaries from the combined archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download research-evidence-50477820745-1 --repo "$GITHUB_REPOSITORY" --pattern evidence.tar.gz
+          echo '210742b249114425d7d49092cb850b1ac9a89dce71aaea7811d114aa8f0cb05d  evidence.tar.gz' | sha256sum -c -
+          tar -xzOf evidence.tar.gz ./research-evidence-50477306319-1.zip > abi.zip
+          python3 universal/rv64/replay.py abi.zip
+      - name: Run using explicit emulation
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-user
+          python3 universal/rv64/replay.py abi.zip --mode qemu
+          git rev-parse HEAD > rv-results/revision.txt
+          cp universal/rv64/replay.py rv-results/
+          (cd rv-results && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rv64-emulated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: rv-results/
+          retention-days: 90
