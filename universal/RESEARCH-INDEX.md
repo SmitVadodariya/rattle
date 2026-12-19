@@ -2,6 +2,20 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 073 · 19 December 2026
+
+**Input coverage gap found and supplemented.** With an odd multiplier and odd increment the generator flips parity on every step. Taking successive values in pairs repeatedly selected just one parity combination. This affected the generated samples. Fixed edge tables contributed other pairs. The original corpora and receipts are unchanged.
+
+| Suite | Previous generated inputs | New independent check |
+| --- | --- | --- |
+| 056 scalar and 036 SIMD | 65,536 even/odd scalar pairs, 1,711 odd/even vector lanes | Both executed every low-byte pair once with new upper bits. All 65,536 results per module matched `a*b + b*b` modulo 2³². |
+| 033 atomics | Two of 16 combinations of old parity, compare success, desired parity and delta parity | All 16 combinations ran 128 times each. Failed comparisons covered every single-bit difference. All 2,048 records including guards matched. |
+| 059 division and remainder | 65,536 even/odd generated pairs across 32 flag groups | Each group ran every pair of low five bits twice plus 100 boundaries. Narrow cases include nonzero upper words. All 68,736 rows matched Python identities, the pinned Wasm and a fresh x86-64 GCC build with undefined-behavior checks. Three malformed C streams were rejected. |
+
+[Reproduction and checks](standalone/check_coverage.py) · [Wasm runner](standalone/coverage.cjs) · [Two archived modules](evidence/073-images.json) · [Commands and digests](evidence/073-coverage.txt)
+
+Run `python3 -B universal/standalone/check_coverage.py`. Add `--gcc` on a little-endian host with GCC and UBSan. Add `--archives ARCHIVES` to compare the two newly recorded Wasm modules with all 18 ABI ZIPs. Both options passed here. These are fresh arithmetic and single-thread atomic checks. They do not measure target throughput, memory ordering or compiler output.
+
 ## Independent status through 072 · 19 December 2026
 
 **Cross-target evidence reviewed.** The [offline checker](standalone/check_targets.py) verified all 18 ABI ZIPs paired with native runs in [066](evidence/066-abi.json). [Recorded output](evidence/072-targets.txt) includes both the full pass and the single-archive recovery test.

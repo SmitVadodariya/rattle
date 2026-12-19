@@ -1,0 +1,17 @@
+Python 3.12.16
+v24.24.0
+gcc (Debian 14.2.0-19) 14.2.0
+python3 -B universal/standalone/check_coverage.py --archives ARCHIVES --gcc
+033 and 036 modules identical across all 18 archived ABI runs
+056 generated pair parity {(0, 1): 65536}
+059 generated pair parity {(0, 1): 65536}
+036 generated pair parity {(1, 0): 1711}
+033 generated (old parity, success, desired parity, delta parity) {(0, 0, 1, 0): 96, (1, 1, 0, 1): 96}
+056 and 036 all 65536 low byte pairs exactly once each
+scalar.wasm 262144 bytes OK, sha256 input 3f71d86dd7bb43e2dc13fc6c71eb46bf397c649d0828dfd6592e65f6747320a1 output d18dbf472f528135ca9d94c51e960d8918c19ec65311569e729516ed247843b6
+036/simd.wasm 262144 bytes OK, sha256 input 3f71d86dd7bb43e2dc13fc6c71eb46bf397c649d0828dfd6592e65f6747320a1 output d18dbf472f528135ca9d94c51e960d8918c19ec65311569e729516ed247843b6
+033 all 16 combinations x 128, failed comparisons differ in each of 32 positions
+033/module.wasm 65536 bytes OK, sha256 input 3bade25b38e86d5c817312b238bd4e11f5d553e7d62dda657b6a4d69fdf49799 output 5321d42e2ac873028e4e70be6bdc21a653fa52c1b847187cb9efc743e47c55f1
+059 32 flags x (100 boundaries + 1024 low 5-bit pairs twice), 68736 rows
+division.wasm 1099776 bytes OK, sha256 input d17699ad2f19de83196acd462bade79b772873778e567d35e9caf9749c809d89 output ed32fbbbf4da7c8f2041ca0095ecc1e3a5f76a88f2dfea8e78817d217eb18788
+division.c GCC -O2 UBSan matched, invalid flag and two truncations rejected

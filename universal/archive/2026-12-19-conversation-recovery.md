@@ -128,3 +128,7 @@ Fixed acceptance of malformed RV64 inputs, a missing layout-source check and inc
 ## Checkpoint after 072 · 19 December 2026
 
 Checked [18 archived runs](../evidence/072-targets.txt) for 019, 024, 031–036 and available 043 Rust output. All reconstructed results matched, with 11 corruptions rejected on the recovered sample. The [checker](../standalone/check_targets.py) reads the ZIPs as data. No CI or target execution was requested.
+
+## Checkpoint after 073 · 19 December 2026
+
+The [073 supplement](../evidence/073-coverage.txt) demonstrates parity bias in four original generators and tests the archived Wasm modules on balanced inputs. Scalar, SIMD, atomic and division comparisons passed. A fresh GCC build also matched all 68,736 division results with UBSan enabled. Historical records remain unchanged.

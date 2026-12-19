@@ -1,0 +1,16 @@
+{
+  "033/module.wasm": {
+    "artifact": 17305826776,
+    "sha256": "b870f737a72afa6dbc0846eee12c596073351759d49d19feadc6a7a6cbc6639e",
+    "parts": [
+      "AGFzbQEAAAABDgJgA39/fwF/YAJ/fwF/AwMCAAEFBAEDAQEHEwMDY2FzAAADYWRkAAEDbWVtAgAKGQIMACAAIAEgAv5IAgALCgAgACAB/h4CAAs="
+    ]
+  },
+  "036/simd.wasm": {
+    "artifact": 17305826776,
+    "sha256": "10492ce462a078b35998f2795794a5d6f2623819fdb4a8c71cfbb41c85cbd942",
+    "parts": [
+      "AGFzbQEAAAABBAFgAAADAgEABQMBAAEHCQIBZgAAAW0CAAoiASAAQSBBAP0AAABBEP0AAAD9rgFBEP0AAAD9tQH9CwAACw=="
+    ]
+  }
+}
