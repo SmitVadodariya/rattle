@@ -1,0 +1,101 @@
+Source: https://github.com/SmitVadodariya/rattle/actions/runs/50456067459/job/155684790540
+Test-output excerpt; setup and cleanup omitted. ANSI colors removed. Tested commit d77e3f146df81c59e4b34608253df1e054b01140.
+
+2026-12-19T06:46:04.1042283Z universal/research/003-wasm-smoke.cjs
+2026-12-19T06:46:05.2405126Z { count: 196971, mut: 65280 }
+2026-12-19T06:46:05.2961509Z universal/research/004-wasm.cjs
+2026-12-19T06:46:05.3320378Z div_s 70225 269
+2026-12-19T06:46:05.3447390Z div_u 70225 265
+2026-12-19T06:46:05.3583688Z rem_s 70225 265
+2026-12-19T06:46:05.3716564Z rem_u 70225 265
+2026-12-19T06:46:05.3849228Z shl 70225 0
+2026-12-19T06:46:05.3928756Z shr_s 70225 0
+2026-12-19T06:46:05.4053598Z shr_u 70225 0
+2026-12-19T06:46:05.4054106Z { total: 491575, traps: 1064 }
+2026-12-19T06:46:05.4127836Z universal/research/005-wasm-memory.cjs
+2026-12-19T06:46:05.4456355Z { passed: 65533, traps: 8, total: 65541, allocationPolicyCases: 5 }
+2026-12-19T06:46:05.4478649Z universal/research/006-wasm-store.cjs
+2026-12-19T06:46:05.5100855Z { stores: 131070, traps: 11, growth: 3, total: 131084 }
+2026-12-19T06:46:05.5122961Z universal/research/007-wasm-control.cjs
+2026-12-19T06:46:05.5886716Z {
+2026-12-19T06:46:05.5887003Z   comparisons: 702250,
+2026-12-19T06:46:05.5887425Z   conversions: 798,
+2026-12-19T06:46:05.5887679Z   branches: 70225,
+2026-12-19T06:46:05.5888078Z   loops: 1025,
+2026-12-19T06:46:05.5888409Z   calls: 265,
+2026-12-19T06:46:05.5888608Z   total: 774563
+2026-12-19T06:46:05.5888843Z }
+2026-12-19T06:46:05.5910572Z universal/research/008-wasm-i64.cjs
+2026-12-19T06:46:05.6186509Z add 69169 0
+2026-12-19T06:46:05.6258575Z sub 69169 0
+2026-12-19T06:46:05.6325530Z mul 69169 0
+2026-12-19T06:46:05.6436814Z div_s 69169 267
+2026-12-19T06:46:05.6520354Z div_u 69169 263
+2026-12-19T06:46:05.6614518Z rem_s 69169 263
+2026-12-19T06:46:05.6695625Z rem_u 69169 263
+2026-12-19T06:46:05.6729637Z and 69169 0
+2026-12-19T06:46:05.6764115Z or 69169 0
+2026-12-19T06:46:05.6798641Z xor 69169 0
+2026-12-19T06:46:05.6844337Z shl 69169 0
+2026-12-19T06:46:05.6897561Z shr_s 69169 0
+2026-12-19T06:46:05.6946473Z shr_u 69169 0
+2026-12-19T06:46:05.6946844Z { total: 899197, traps: 1056 }
+2026-12-19T06:46:05.6968541Z universal/research/009-wasm-differential.cjs
+2026-12-19T06:46:05.9540386Z {"tests":64000,"programs":1000,"mutants":1000,"detected":657,"invalidRejected":4}
+2026-12-19T06:46:05.9638193Z universal/research/010-wasm-mutation.cjs
+2026-12-19T06:46:09.5563077Z {
+2026-12-19T06:46:09.5563631Z   tests: 64000,
+2026-12-19T06:46:09.5564343Z   extra: 392000,
+2026-12-19T06:46:09.5564621Z   randomDetected: 657,
+2026-12-19T06:46:09.5564941Z   boundaryDetected: 658,
+2026-12-19T06:46:09.5565283Z   prefixDetected: 948
+2026-12-19T06:46:09.5565529Z }
+2026-12-19T06:46:09.5715848Z universal/research/011-wasm-survivors.cjs
+2026-12-19T06:46:10.2528040Z {
+2026-12-19T06:46:10.2528417Z   randomDetected: 657,
+2026-12-19T06:46:10.2528705Z   boundaryDetected: 658,
+2026-12-19T06:46:10.2528966Z   prefixDetected: 948,
+2026-12-19T06:46:10.2529207Z   equivalentProgramIds: [
+2026-12-19T06:46:10.2529491Z      10,  34,  62,  67,  71,  85, 102, 134, 154,
+2026-12-19T06:46:10.2529792Z     217, 219, 286, 288, 305, 315, 338, 376, 401,
+2026-12-19T06:46:10.2530051Z     409, 442, 543, 561, 576, 591, 600, 603, 604,
+2026-12-19T06:46:10.2530321Z     642, 658, 674, 695, 700, 704, 707, 748, 767,
+2026-12-19T06:46:10.2530576Z     771, 773, 774, 788, 791, 796, 818, 835, 839,
+2026-12-19T06:46:10.2530811Z     872, 887, 898, 949, 957, 966, 984
+2026-12-19T06:46:10.2531114Z   ]
+2026-12-19T06:46:10.2531295Z }
+2026-12-19T06:46:10.2659710Z universal/research/012-wasm-calls.cjs
+2026-12-19T06:46:10.3131163Z { values: 257, traps: 1028, decoderRejections: 2 }
+2026-12-19T06:46:10.3153595Z universal/research/013-rv64m-wasm.cjs
+2026-12-19T06:46:10.4125971Z { ordinary: 17724, zero: 224, overflow: 4 }
+2026-12-19T06:46:10.4145380Z universal/research/014-rv64i.cjs
+2026-12-19T06:46:10.4679969Z { checks: 2304, accesses: 132, bounds: 11, programs: 257 }
+2026-12-19T06:46:10.4702944Z universal/research/015-arm64-cross.cjs
+2026-12-19T06:46:10.5612524Z { alu: 6408, chains: 4096, ordinary: 6132, zero: 272, overflow: 4 }
+2026-12-19T06:46:10.5639901Z universal/research/016-arm64-loop.cjs
+2026-12-19T06:46:10.6083345Z { cases: 1028, negative: 2 }
+2026-12-19T06:46:10.6105182Z universal/research/017-cross-loop.cjs
+2026-12-19T06:46:11.1521199Z { cases: 1028, architectureRuns: 3084 }
+2026-12-19T06:46:11.1549635Z universal/research/018-abi.cjs
+2026-12-19T06:46:11.2297270Z { cases: 260, runs: 780, negative: 12 }
+2026-12-19T06:46:11.2320047Z universal/research/020-extrema.cjs
+2026-12-19T06:46:11.2503562Z { bits: 32, max: false, zeros: 1, nans: 20, checked: 121 }
+2026-12-19T06:46:11.2507341Z { bits: 32, max: true, zeros: 1, nans: 20, checked: 121 }
+2026-12-19T06:46:11.2509848Z { bits: 64, max: false, zeros: 1, nans: 20, checked: 121 }
+2026-12-19T06:46:11.2511402Z { bits: 64, max: true, zeros: 1, nans: 20, checked: 121 }
+2026-12-19T06:46:11.2529742Z universal/research/021-provenance.cjs
+2026-12-19T06:46:11.2784328Z { cases: 2840, policy: 13 }
+2026-12-19T06:46:11.2803850Z universal/research/022-simd.cjs
+2026-12-19T06:46:11.4400133Z { byteMasks: 65536, wrappingVectors: 1024, partialMask: 1 }
+2026-12-19T06:46:11.4458346Z ##[group]Run python3 universal/research/019-emulate.py
+2026-12-19T06:46:11.4458737Z python3 universal/research/019-emulate.py
+2026-12-19T06:46:11.4459071Z python3 universal/research/024-loop.py
+2026-12-19T06:46:11.4459367Z python3 universal/research/025-rounding.py
+2026-12-19T06:46:11.4486518Z shell: /usr/bin/bash -e {0}
+2026-12-19T06:46:11.4486782Z ##[endgroup]
+2026-12-19T06:46:11.5543362Z aarch64 6 recursive ABI checks passed
+2026-12-19T06:46:11.5543703Z riscv64 6 recursive ABI checks passed
+2026-12-19T06:46:11.6361987Z aarch64 1028 sums matched, including all 544832 bytes
+2026-12-19T06:46:11.6362510Z riscv64 1028 sums matched, including all 544832 bytes
+2026-12-19T06:46:11.9724560Z 32 10896 rounding checks passed
+2026-12-19T06:46:11.9724924Z 64 10896 rounding checks passed
