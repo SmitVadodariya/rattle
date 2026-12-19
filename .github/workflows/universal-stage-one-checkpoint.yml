@@ -1,0 +1,78 @@
+name: Rattle Universal - checkpointed Stage 1
+on:
+  push:
+    branches: [universal/stage-one-trial]
+    paths:
+      - '.github/workflows/universal-stage-one-checkpoint.yml'
+      - 'universal/tools/stage-one-checkpoint.py'
+      - 'universal/tools/stage-one-checkpoint.sh'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-one-trial
+  cancel-in-progress: false
+jobs:
+  frontend:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Build and seal the Stage 1 frontend checkpoint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.frontend.outputs.digest }}
+      origin: ${{ steps.frontend.outputs.origin }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - id: frontend
+        name: Run unchanged pinned frontend with two workers, then seal completed MIR
+        run: bash universal/tools/stage-one-checkpoint.sh frontend
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage-one-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage-one-checkpoint.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+  backend:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    needs: frontend
+    name: Resume the original Stage 1 backend and smoke-test the compiler
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - name: Require exact same-run artifact identity
+        env:
+          CHECKPOINT_ARTIFACT: ${{ needs.frontend.outputs.artifact-id }}
+          CHECKPOINT_DIGEST: ${{ needs.frontend.outputs.digest }}
+          CHECKPOINT_ORIGIN: ${{ needs.frontend.outputs.origin }}
+        run: |
+          set -euo pipefail
+          [[ $CHECKPOINT_ARTIFACT =~ ^[0-9]+$ ]]
+          [[ $CHECKPOINT_DIGEST =~ ^[0-9a-f]{64}$ ]]
+          [[ $CHECKPOINT_ORIGIN =~ ^[0-9]+$ ]]
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.frontend.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}
+      - name: Set up and verify the isolated CLI smoke-test environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          timeout 15s sudo -n bwrap --unshare-all --unshare-user --uid 65534 --gid 65534 --cap-drop ALL \
+            --die-with-parent --clearenv --ro-bind /usr/bin /usr/bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 \
+            --chdir / /usr/bin/true
+      - name: Verify checkpoint and run unchanged assembly and final checks
+        env:
+          CHECKPOINT_DIGEST: ${{ needs.frontend.outputs.digest }}
+          CHECKPOINT_ORIGIN: ${{ needs.frontend.outputs.origin }}
+        run: bash universal/tools/stage-one-checkpoint.sh backend
