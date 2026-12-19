@@ -8,6 +8,10 @@ This workflow tries the pinned upstream AnTT reference driver on a **core-only**
 
 The upstream's [reference instructions](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/reference/stage0/README.md) require main to return u8 or ExitCode and report 17 GB just to resolve standard-library names. Our free GitHub runner previously reported about 15 GiB total, so its core-only probe avoids that gate without changing any upstream source or interfering with the active Stage 1 job. The upstream repo exposes no official published binary in Releases or Actions.
 
+## Executed preparation
+
+The [pinned preparation run](https://github.com/SmitVadodariya/rattle/actions/runs/50469088225/job/155725776666) verified exact source and comparator blobs, independently wrote 65,585 decimal rows and passed those bytes through the real 040 comparator. Python produced expected stdout SHA-256 `9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da` and corpus fingerprints `140587308286030` and `4612318480436922393`. No Rattle binary was run there. That runner correctly refused to bind a public canary from its private home directory; [the active retry](https://github.com/SmitVadodariya/rattle/actions/runs/50469172106/job/155726032141) stages only reviewed executables in a throwaway directory while retaining the sandbox.
+
 ## Exact compiler-side acceptance gate
 
 The preparer writes an exact byte copy of the original source and a wrapper Bazel package with checkout-local labels, plus independent expected stdout and hashes. Test **the original source** with the full compiler, not the reduced probe, in an isolated scratch checkout without secrets. On a host that has completed `universal/run-baseline.sh` and meets the build budgets:
