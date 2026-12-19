@@ -29,19 +29,19 @@ jobs:
           cd "$RUNNER_TEMP"
           python3 - <<'PY'
           from pathlib import Path
-          body = """pub from probe.Origin use select
+          body = """from probe.Origin use hidden
+          pub from probe.Origin use select
           pub mod Quotient where
             pub from probe.Origin use reflect
-          from probe.Origin use hidden
           """
           origin = """pub data Bit : Type 0 where
             lo : Bit
             hi : Bit
 
-          pub select : Bit
+          abbrev pub select : Bit
           select = lo
 
-          pub reflect : Bit
+          abbrev pub reflect : Bit
           reflect = hi
 
           pub hidden : Bit
