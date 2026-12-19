@@ -58,7 +58,7 @@ This matrix distinguishes fresh execution, independent oracles, documentary chec
 | 037 | Native ARM CI milestone | Fresh native Neoverse-N2 rebuilt 033 and 036 from source, matched archived bytes, and checked 2,621,440 new threaded observations | Historical witness showed three relaxed-only stale observations; none appeared in this fresh run. Neither result estimates a probability. |
 | 038 | Vector-tail coverage model | Rerun + independently computed case/negative counts: 65,600 configurations and 60,707 rejected full-tail plans | Finite coverage arithmetic, no complete ISA memory-bound guarantee. |
 | 039 | Scalar wrapping oracle | Rerun + independent Python expansion: 65,585 rows, and 65,571 differed under the omitted-term variant | No compiler-generated scalar output used. |
-| 040 | Scalar comparator and candidate Rattle fixture | Original self-test reran; actual comparator ingested 65,585 independent Python rows and rejected one changed row | The .rt/Bazel fixture, actual Rattle executable, MIR and proof are BLOCKED, not passed. |
+| 040 | Scalar comparator and candidate Rattle fixture | Comparator accepted 65,585 independent Python rows and rejected a changed row. A later [core-only x86-64 reference executable](SCALAR-COMPILER-VALIDATION.md#executed-reference-path-result) ran all 65,585 cases successfully inside its cage. | Original 040 stdout, self-hosted compiler, corresponding MIR and proof remain unverified. |
 
 ## Preserve and follow up
 

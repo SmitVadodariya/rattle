@@ -12,6 +12,18 @@ The upstream's [reference instructions](https://github.com/anthropics/rattle/blo
 
 The [pinned preparation run](https://github.com/SmitVadodariya/rattle/actions/runs/50469088225/job/155725776666) verified exact source and comparator blobs, independently wrote 65,585 decimal rows and passed those bytes through the real 040 comparator. Python produced expected stdout SHA-256 `9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da` and corpus fingerprints `140587308286030` and `4612318480436922393`. No Rattle binary was run there. That runner correctly refused to bind a public canary from its private home directory; [the active retry](https://github.com/SmitVadodariya/rattle/actions/runs/50469172106/job/155726032141) stages only reviewed executables in a throwaway directory while retaining the sandbox.
 
+## Executed reference-path result
+
+[Run 50469172106, job 155726032141](https://github.com/SmitVadodariya/rattle/actions/runs/50469172106/job/155726032141) finished at 09:48:55 UTC on 19 December 2026. The pinned AnTT release build took 13m 06s. The upstream reference driver compiled the reduced source with 61 syntax batches and 543 MIR batches in 24m 30.11s, with GNU time reporting peak RSS of 3,849,096 KiB. Compile status was 0. The resulting static x86-64 ELF ran in the tested UID-65534/no-network/no-checkout cage and exited 0 after the **65,585-case core-only witness**. The ELF bytes presented to the cage had the same SHA-256 as the build output:
+
+```text
+88073c1edc7524ea9e696f8af3cbfa0d40e0e7d4f8468e20013263236b9f6c0a
+```
+
+The original scalar body was copied verbatim; the main program and output channel are different. The witness tests each value against a widened expression and checks two independently generated corpus fingerprints. It did **not** emit or compare the original 040 program's stdout. The reference driver was run with `--unproved`; AnTT reported native extensions and cached imports within that job. This is functional evidence on a reference-generated program, not a self-hosted compiler outcome, cache-free or dual-kernel result, or proof of the program. The evidence is the build and execution receipt, not a downloadable prebuilt binary.
+
+The separate [long Stage 1 run](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) had completed Stage 0 and was still inside Stage 1 when this receipt was recorded. It was not restarted or altered.
+
 ## Exact compiler-side acceptance gate
 
 The preparer writes an exact byte copy of the original source and a wrapper Bazel package with checkout-local labels, plus independent expected stdout and hashes. Test **the original source** with the full compiler, not the reduced probe, in an isolated scratch checkout without secrets. On a host that has completed `universal/run-baseline.sh` and meets the build budgets:
