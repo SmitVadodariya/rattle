@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict');
+const ops={div_s:0x6d,div_u:0x6e,rem_s:0x6f,rem_u:0x70,shl:0x74,shr_s:0x75,shr_u:0x76};
+const U=x=>BigInt.asUintN(32,x), S=x=>BigInt.asIntN(32,x);
+function ref(n,a,b){let x=S(a),y=S(b),k=U(b)%32n;switch(n){case 'div_s':return y===0n||(x===-2147483648n&&y===-1n)?null:U(x/y);case 'div_u':return U(b)===0n?null:U(a)/U(b);case 'rem_s':return y===0n?null:U(x%y);case 'rem_u':return U(b)===0n?null:U(a)%U(b);case 'shl':return U(a<<k);case 'shr_s':return U(x>>k);case 'shr_u':return U(a)>>k;}}
+const vals=[...Array.from({length:256},(_,i)=>BigInt(i)), -1n,-2n,-2147483648n,2147483647n,2147483648n,4294967295n,4294967294n,256n,65536n];
+let total=0,traps=0;for(const [n,op] of Object.entries(ops)){const bytes=Uint8Array.from([0,97,115,109,1,0,0,0,1,7,1,96,2,127,127,1,127,3,2,1,0,7,5,1,1,102,0,0,10,9,1,7,0,32,0,32,1,op,11]);const f=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.f;let t=0;for(const a of vals)for(const b of vals){const e=ref(n,a,b);if(e===null){assert.throws(()=>f(Number(a),Number(b)),WebAssembly.RuntimeError);t++;}else assert.equal(BigInt(f(Number(a),Number(b))>>>0),e);total++;}traps+=t;console.log(n,vals.length**2,t);}console.log({total,traps});
