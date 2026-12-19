@@ -53,3 +53,6 @@ Append dated project-only conversation records with exact wording when available
 User: "Continue" (after milestone 038).
 038 bounded tail coverage: 65,600 configurations, 60,707 unsafe full-tail variants; CI passed https://github.com/SmitVadodariya/rattle/actions/runs/50462984091.
 039 scalar modular oracle: 65,585 cases, 65,571 distinguish omitted b*b; independently executed equivalent JS checks. Source commit fdef19996c4884c60a077352b7b2c5900ddff9d4. CI not yet confirmed. No Rattle compiler output tested. Stage 0 passed and stage 1 still running in extended trial 50461026539 at check time. Next: obtain actual Rattle source fixture and compile/recheck when bootstrap permits. This entry is a reconstructed engineering record, not a full transcript.
+
+## Continuation 040
+User: "Continue". 039 CI passed (50463110872). Read upstream rattle/README.md and docs/GUIDE.md. Added candidate Rust-dialect Rattle fixture under universal/fixtures/scalar and Bazel rule; must copy into Rattle Bazel workspace before build. 040 comparator independently generates 65,585 expected decimal rows and rejects changed, missing or extra rows. Run node universal/research/040-compare-scalar.cjs OUTPUT after actual execution. Candidate source and comparator not yet validated by Rattle; no proof or MIR claim. No changes to Thor branches. Raw transcript remains unavailable.
