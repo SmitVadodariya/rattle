@@ -56,3 +56,6 @@ User: "Continue" (after milestone 038).
 
 ## Continuation 040
 User: "Continue". 039 CI passed (50463110872). Read upstream rattle/README.md and docs/GUIDE.md. Added candidate Rust-dialect Rattle fixture under universal/fixtures/scalar and Bazel rule; must copy into Rattle Bazel workspace before build. 040 comparator independently generates 65,585 expected decimal rows and rejects changed, missing or extra rows. Run node universal/research/040-compare-scalar.cjs OUTPUT after actual execution. Candidate source and comparator not yet validated by Rattle; no proof or MIR claim. No changes to Thor branches. Raw transcript remains unavailable.
+
+## Continuation 041
+User: "Continue further". 040 CI passed (50463409424); extended stage-one trial still running. Added scalar CONTRACT.md with modular congruence argument, candidate total function, explicit no-new-axioms gate and separate IO harness. No compiler or AnTT execution claimed. Next verify library contracts and run actual fixture when toolchain available.
