@@ -21,6 +21,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            .github/workflows
             universal/research
             universal/fixtures
             universal/tools
