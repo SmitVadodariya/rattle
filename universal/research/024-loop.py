@@ -37,6 +37,16 @@ def build(arch):
     asm.extend(['.data','.balign 16','data:', '.incbin "data.bin"',''])
     return '\n'.join(asm),data,expected
 
+def archive(stem, files):
+    import os
+    from pathlib import Path
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        folder = Path('evidence') / stem
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, data in files.items():
+            (folder / name).write_bytes(data)
+
+
 if __name__=='__main__':
     for arch in ('aarch64','riscv64'):
         asm,data,expected=build(arch)
@@ -45,9 +55,14 @@ if __name__=='__main__':
             prefix=arch+'-linux-gnu-'
             sp.run([prefix+'as','-o','loop.o','-'],input=asm.encode(),cwd=tmp,check=True)
             sp.run([prefix+'ld','-static','-o','loop','loop.o'],cwd=tmp,check=True)
+            stem = f'024-{arch}'
+            archive(stem, {'fixture.s': asm.encode(), 'data.bin': data,
+                           'fixture.elf': Path(tmp,'loop').read_bytes(),
+                           'expected.bin': expected})
             with Path(tmp,'out.bin').open('wb') as output:
                 sp.run(['qemu-'+arch,'./loop'],cwd=tmp,timeout=15,stdout=output,check=True)
             out=Path(tmp,'out.bin').read_bytes()
+            archive(stem, {'actual.bin': out})
             if out!=expected:
                 pos=next((i for i,(x,y) in enumerate(zip(out,expected)) if x!=y),min(len(out),len(expected)))
                 raise ValueError((arch,'first differing byte',pos,len(out)))
