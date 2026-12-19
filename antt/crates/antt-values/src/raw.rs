@@ -5,7 +5,9 @@
 //! borrow that is lent to it for a call.
 
 use crate::globals::Globals;
-use crate::limit::{Limit, limit, stack_address};
+use crate::limit::{Limit, limit};
+#[cfg(not(windows))]
+use crate::limit::stack_address;
 use crate::machine::{Machine, Memory};
 use std::cell::Cell;
 use std::ops::Range;
@@ -14,7 +16,106 @@ use std::sync::atomic::Ordering::{Relaxed, Release};
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize};
 use std::sync::{Arc, Mutex};
 
+#[cfg(windows)]
+mod windows {
+    use std::ffi::c_void;
+    use std::ptr::null_mut;
+
+    const RESERVE: u32 = 0x2000;
+    const COMMIT: u32 = 0x1000;
+    const RELEASE: u32 = 0x8000;
+    const READ_WRITE: u32 = 4;
+
+    #[repr(C)]
+    struct Status {
+        length: u32,
+        load: u32,
+        physical: u64,
+        available: u64,
+        page_file: u64,
+        page_available: u64,
+        virtual_bytes: u64,
+        virtual_available: u64,
+        extended: u64,
+    }
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn VirtualAlloc(base: *mut c_void, bytes: usize, flags: u32, protection: u32) -> *mut c_void;
+        fn VirtualFree(base: *mut c_void, bytes: usize, flags: u32) -> i32;
+        fn GlobalMemoryStatusEx(status: *mut Status) -> i32;
+    }
+
+    pub fn address_space() -> usize {
+        // SAFETY: integer fields admit zero and the structure has the Windows ABI layout.
+        let mut status: Status = unsafe { std::mem::zeroed() };
+        status.length = size_of::<Status>() as u32;
+        // SAFETY: status names a writable buffer of the advertised length.
+        if unsafe { GlobalMemoryStatusEx(&mut status) } == 0 {
+            return 0;
+        }
+        usize::try_from(status.virtual_bytes).unwrap_or(usize::MAX)
+    }
+
+    pub(super) fn allocate(initial: usize, capacity: usize) -> Option<*mut u8> {
+        if initial == 0 || initial > capacity || capacity > isize::MAX as usize {
+            return None;
+        }
+        // SAFETY: the OS chooses a fresh range. Only the committed prefix is exposed.
+        let base = unsafe { VirtualAlloc(null_mut(), capacity, RESERVE, READ_WRITE) };
+        if base.is_null() {
+            return None;
+        }
+        // SAFETY: this range belongs to the reservation just obtained.
+        if unsafe { VirtualAlloc(base, initial, COMMIT, READ_WRITE) }.is_null() {
+            // SAFETY: no pointer has escaped.
+            unsafe { free(base) };
+            return None;
+        }
+        Some(base.cast())
+    }
+
+    // The caller owns this suffix and has checked the reservation bound.
+    pub(super) unsafe fn grow(at: usize, bytes: usize) -> bool {
+        let ptr = std::ptr::without_provenance_mut(at);
+        // SAFETY: committing an already committed partial page preserves its contents.
+        !unsafe { VirtualAlloc(ptr, bytes, COMMIT, READ_WRITE) }.is_null()
+    }
+
+    pub(super) unsafe fn free(base: *mut c_void) {
+        // SAFETY: the caller supplies the original base after all borrows have ended.
+        let ok = unsafe { VirtualFree(base, 0, RELEASE) };
+        debug_assert_ne!(ok, 0);
+    }
+}
+
+#[cfg(windows)]
+pub use windows::address_space;
+
+#[cfg(windows)]
+fn map(at: usize, bytes: usize) -> Option<*mut u8> {
+    if at == 0 {
+        return windows::allocate(bytes, bytes);
+    }
+    // Only Words::reach and Cells::wider extend existing mappings. Both check
+    // the capacity and serialize changes before publishing the new length.
+    // SAFETY: at is the first byte beyond the existing prefix.
+    unsafe { windows::grow(at, bytes) }.then_some(std::ptr::without_provenance_mut(at))
+}
+
+#[cfg(windows)]
+pub fn commit(_: &[Cell<u64>]) {}
+
+#[cfg(windows)]
+pub fn release(words: &[Cell<u64>]) {
+    // A borrowed slice must remain accessible. Keep pages committed until drop.
+    for word in words {
+        word.set(0);
+    }
+}
+
 /// The bytes that the process may map: of address space, or of data if that is less.
+#[cfg(not(windows))]
 pub fn address_space() -> usize {
     let most = [libc::RLIMIT_AS, libc::RLIMIT_DATA].map(|of| {
         let mut limit = libc::rlimit {
@@ -29,11 +130,13 @@ pub fn address_space() -> usize {
 }
 
 /// Whether the process may map less than 64 TiB.
+#[cfg(not(windows))]
 fn is_short() -> bool {
     (address_space() as u64) < 1 << 46
 }
 
 /// One of 2,048 addresses that lie 32 GiB apart. None at 32 bits.
+#[cfg(not(windows))]
 fn roomy(k: usize) -> Option<usize> {
     usize::try_from((1u64 << 45) + ((k as u64 % 2048) << 35)).ok()
 }
@@ -47,6 +150,7 @@ mod os {
     pub const AHEAD: Option<i32> = Some(libc::MADV_POPULATE_WRITE);
 }
 
+#[cfg(not(windows))]
 #[cfg(not(all(target_os = "linux", not(antt_any_unix))))]
 mod os {
     pub const THERE: i32 = 0;
@@ -60,6 +164,7 @@ fn reserve<T>(len: usize) -> Option<*mut T> {
 }
 
 /// The same in bytes, at the address `at` and nowhere else, unless that is 0.
+#[cfg(not(windows))]
 fn map(at: usize, bytes: usize) -> Option<*mut u8> {
     let there = if at == 0 { 0 } else { os::THERE };
     let flags = libc::MAP_PRIVATE | libc::MAP_ANON | libc::MAP_NORESERVE | there;
@@ -148,13 +253,24 @@ impl Words {
     /// At most `most` words, a power of two. Unless address space is free, they begin as a few, at an address with
     /// much room behind it, and more are mapped there on need.
     pub fn new(most: usize) -> Words {
+        #[cfg(not(windows))]
         let fits = |k: u32| Some((most >> k, most >> k, map(0, mapped(most >> k))?));
+        #[cfg(not(windows))]
         let short = is_short() && most > FEW;
+        #[cfg(not(windows))]
         let (len, most, base) = (short
             .then(|| Some((FEW, most, map_few(mapped(FEW))?)))
             .flatten())
         .or_else(|| (2 * u32::from(short)..=(most / FEW.min(most)).ilog2()).find_map(fits))
         .unwrap_or_else(|| limit(Limit::Memory));
+        #[cfg(windows)]
+        let (len, most, base) = (0..=(most / FEW.min(most)).ilog2())
+            .find_map(|shift| {
+                let cap = most >> shift;
+                let initial = FEW.min(cap);
+                Some((initial, cap, windows::allocate(mapped(initial), mapped(cap))?))
+            })
+            .unwrap_or_else(|| limit(Limit::Memory));
         let low = (len / 4).min(1 << 26);
         Words {
             base: base.cast(),
@@ -206,7 +322,9 @@ impl Words {
     /// All that was written into the chunk is taken back, and the pages past so many words are given back.
     pub fn take_back(&self, chunk: &mut Chunk, kept: usize) {
         assert!(chunk.end <= self.mask() + 1);
+        #[cfg(not(windows))]
         let at = |place: usize| self.base.addr() + 4 * place;
+        #[cfg(not(windows))]
         if chunk.next > chunk.first + kept {
             give_back(self.base, pages(at(chunk.first + kept), at(chunk.next)));
         }
@@ -279,11 +397,16 @@ impl Words {
 impl Drop for Words {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
+        #[cfg(not(windows))]
         unsafe { libc::munmap(self.base.cast(), mapped(self.mask() + 1)) };
+        #[cfg(windows)]
+        // SAFETY: this is the original reservation and its last owner.
+        unsafe { windows::free(self.base.cast()) };
     }
 }
 
 /// An address with much room behind it, at which so many bytes are mapped, if address space is not free.
+#[cfg(not(windows))]
 fn map_few(bytes: usize) -> Option<*mut u8> {
     let first = (stack_address() >> 20) * 61;
     let few = |k: usize| map(roomy(first + k)?, bytes);
@@ -304,7 +427,11 @@ impl Cells {
     /// All at once where address space is free; else a few, and more on need.
     pub fn new(few: usize, most: usize) -> Option<Cells> {
         assert!(few.is_power_of_two() && most.is_power_of_two() && most as u64 <= 1 << 32);
+        #[cfg(not(windows))]
         let some = map_few(8 * few).map(|base| Cells(base.cast(), few.into(), most));
+        #[cfg(windows)]
+        let some = windows::allocate(few.checked_mul(8)?, most.checked_mul(8)?)
+            .map(|base| Cells(base.cast(), few.into(), most));
         let all = |len| reserve(len).map(|base| Cells(base, len.into(), len));
         some.or_else(|| all(most)).or_else(|| all(few))
     }
@@ -339,6 +466,7 @@ impl<'h> Room<'h> {
 }
 
 /// The whole pages between two addresses.
+#[cfg(not(windows))]
 fn pages(from: usize, to: usize) -> Range<usize> {
     // SAFETY: it reads a number.
     let page = unsafe { libc::sysconf(libc::_SC_PAGESIZE) } as usize;
@@ -347,6 +475,7 @@ fn pages(from: usize, to: usize) -> Range<usize> {
 
 /// Whether these pages of the memory to which `among` points were given back. On Linux they then read as zero; elsewhere only if they
 /// were zero before.
+#[cfg(not(windows))]
 fn give_back<T>(among: *const T, pages: Range<usize>) -> bool {
     let (from, how) = (
         among.with_addr(pages.start).cast_mut().cast(),
@@ -357,6 +486,7 @@ fn give_back<T>(among: *const T, pages: Range<usize>) -> bool {
 }
 
 /// Asks for the pages at once, which are about to be written. (An older system refuses, and nothing is lost.)
+#[cfg(not(windows))]
 pub fn commit(words: &[Cell<u64>]) {
     let all = words.as_ptr_range();
     let whole = pages(all.start.addr(), all.end.addr());
@@ -368,6 +498,7 @@ pub fn commit(words: &[Cell<u64>]) {
 }
 
 /// Sets the words to zero, and gives their whole pages back.
+#[cfg(not(windows))]
 pub fn release(words: &[Cell<u64>]) {
     if words.is_empty() {
         return;
@@ -392,7 +523,11 @@ pub fn release(words: &[Cell<u64>]) {
 impl Drop for Cells {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
+        #[cfg(not(windows))]
         unsafe { libc::munmap(self.0.cast(), self.1.get() * 8) };
+        #[cfg(windows)]
+        // SAFETY: this is the original reservation and its last owner.
+        unsafe { windows::free(self.0.cast()) };
     }
 }
 
@@ -426,7 +561,11 @@ impl<T: Atomic> std::ops::Deref for Table<T> {
 impl<T> Drop for Table<T> {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
+        #[cfg(not(windows))]
         unsafe { libc::munmap(self.0.cast(), self.1 * size_of::<T>()) };
+        #[cfg(windows)]
+        // SAFETY: this is the original reservation and its last owner.
+        unsafe { windows::free(self.0.cast()) };
     }
 }
 
@@ -524,6 +663,51 @@ impl Lent {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn stable_growth_and_bounds() {
+        assert!(windows::allocate(0, 64).is_none());
+        assert!(windows::allocate(65, 64).is_none());
+        assert!(windows::allocate(1, usize::MAX).is_none());
+        for _ in 0..32 {
+            let cells = Cells::new(8, 32768).unwrap();
+            let original = cells.room().at(0);
+            original.set(99);
+            for shift in 4..=15 {
+                let n = 1 << shift;
+                let room = cells.wider(n).unwrap();
+                assert!(std::ptr::eq(original, room.at(0)));
+                assert_eq!(room.at(0).get(), 99);
+                assert_eq!(room.at(n - 1).get(), 0);
+                room.at(n - 1).set(7);
+            }
+            assert!(cells.wider(32769).is_none());
+            assert_eq!(original.get(), 99);
+        }
+        let table = zeroed::<AtomicU64>(1024).unwrap();
+        assert!(table.iter().all(|slot| slot.load(Relaxed) == 0));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn parallel_chunks_are_disjoint_across_growth() {
+        let words = Words::new(1 << 21);
+        let mut ranges = std::thread::scope(|scope| {
+            let workers: Vec<_> = (0..12).map(|_| scope.spawn(|| {
+                let mut c = words.chunk(false, CHUNK).unwrap();
+                let range = c.places();
+                let pos = words.take(&mut c, [47], 0);
+                assert_eq!(words.word(pos as usize), 47);
+                range
+            })).collect();
+            workers.into_iter().map(|w| w.join().unwrap()).collect::<Vec<_>>()
+        });
+        ranges.sort_by_key(|r| r.start);
+        assert!(ranges.windows(2).all(|pair| pair[0].end <= pair[1].start));
+        assert!(ranges.last().unwrap().end > FEW);
+    }
+
     use std::panic::{AssertUnwindSafe, catch_unwind};
 
     #[test]
