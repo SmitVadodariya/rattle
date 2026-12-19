@@ -1,0 +1,33 @@
+name: Rattle Universal - Windows checkout reproduction
+on:
+  push:
+    branches: [universal/baseline]
+    paths: ['.github/workflows/universal-windows-checkout.yml']
+permissions: {}
+jobs:
+  reproduce:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Observe Win32 path handling at the immutable upstream revision
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $rev = '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          git --version
+          git init -q probe
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          Set-Location probe
+          git fetch -q --depth=1 https://github.com/SmitVadodariya/rattle.git $rev
+          if ($LASTEXITCODE -ne 0) { throw 'fetch failed: no checkout finding' }
+          $actual = git rev-parse FETCH_HEAD
+          if ($actual -ne $rev) { throw 'unexpected tree' }
+          $message = git checkout --detach $rev 2>&1
+          $code = $LASTEXITCODE
+          $message | ForEach-Object { Write-Output "$_" }
+          if ($code -eq 0) { throw 'Checkout succeeded: revise the static inventory before making claims' }
+          if (($message -join "`n") -notmatch '(?im)invalid path.*(con\.rs|Con\.antt|pushout_iso\*)') { throw "unexpected checkout failure: $code" }
+          Write-Output 'Expected invalid-path checkout failure reproduced. Windows host support is NOT passing.'
+          exit 0
