@@ -37,6 +37,17 @@ Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. In
 - [030-wasm-atomics.cjs](research/030-wasm-atomics.cjs)
 - [031-wasm-contention.cjs](research/031-wasm-contention.cjs)
 - [032-replay.py](research/032-replay.py)
+- [033-cross-atomics.cjs](research/033-cross-atomics.cjs)
+
+## Cross-target atomic checks
+
+[Run 50460962795](https://github.com/SmitVadodariya/rattle/actions/runs/50460962795) compares 256 identical rows per target with an unsigned BigInt reference. Each row has eight little-endian 32-bit fields. The input fields are old value, comparison operand, replacement and increment. The remaining fields start as 0xa5 bytes. On output the first word holds the final value and the last four words hold the CAS return, fetch-add return, value immediately after CAS and unchanged guard. For example, starting at 0 with expected 0, replacement 0xffffffff and increment 1 should return 0 then 0xffffffff and finish at 0. Checking only the final value could miss an incorrect return.
+
+The suite uses WASM i32 atomics, native Linux x86-64 locked operations, emulated ARM64 LSE and emulated RV64 LR/SC with AMOADD. RV64 uses a retry sequence for CAS. There are 128 matches and 128 mismatches, including boundary values and seeded inputs. This is single-threaded functional evidence. It cannot validate ordering under contention, prove progress, or establish Rattle compiler correctness.
+
+Run `node universal/research/033-cross-atomics.cjs` on Linux x86-64 with the cross-tools below. Check for four pass lines. Local runs may skip absent assemblers. CI requires all targets. [Release evidence](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50460962795-1) under 033 includes input, expected bytes, assembly, executable modules and output buffers.
+
+Local negative controls each produced a mismatch. To reproduce, separately replace the x86 CAS result register with %edx at offset 16, replace xaddl with addl, redirect the store at offset 20 to 28, or load the comparison from offset 0 instead of 4.
 
 ## Reproduction
 Run from repository root with Node and Python 3. On Linux install qemu-user and binutils-aarch64-linux-gnu and binutils-riscv64-linux-gnu. See the independent-abi workflow for exact commands. Generated ELF/WASM fixtures are reconstructed by scripts; historical binary bytes are not all archived.
