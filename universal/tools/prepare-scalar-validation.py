@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 SOURCE_BLOB="7f19baf6d8986971c676b373fc33724af2e08752"
-COMPARATOR_BLOB="32986b1c9b1f566380367b883fe328e4fe17a7a3"
+COMPARATOR_BLOB="3968277ae53488871cc48d642071019df7316abe"
 MASK=2**32-1
 
 def blob(data):
@@ -32,7 +32,8 @@ def prepare(snapshot, out):
     src=snapshot/"universal/fixtures/scalar/src/main.rt"
     cmp=snapshot/"universal/research/040-compare-scalar.cjs"
     original, comparator=src.read_bytes(),cmp.read_bytes()
-    require(blob(original)==SOURCE_BLOB and blob(comparator)==COMPARATOR_BLOB,"wrong research snapshot")
+    require(blob(original)==SOURCE_BLOB, "wrong 040 source blob: "+blob(original))
+    require(blob(comparator)==COMPARATOR_BLOB, "wrong 040 comparator blob: "+blob(comparator))
     main=original.decode("utf-8")
     match=re.search(r"(?m)^fn scalar\(a: u32, b: u32\) -> u32 \{\n[^\n]+\n\}",main)
     require(match is not None,"pinned scalar location changed")
