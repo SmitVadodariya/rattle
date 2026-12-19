@@ -10,6 +10,8 @@ This is a **public** source and evidence archive. It does not include a complete
 | Short-lived CI outputs | [Actions](https://github.com/SmitVadodariya/rattle/actions) | The independent workflow's artifacts are configured for 90 days and do not replace the release. |
 | Conversation and private artifacts | Owner’s ChatGPT/Library or a separate owner-private archive | Neither the transcript nor the complete set of historical private attachments is in the public fork. |
 
+The [per-output functional validation matrix](FUNCTIONAL-VALIDATION.md) separates reproduced tests, independently rechecked values and compiler/proof work that remains blocked.
+
 ## Read-only archive verifier
 
 The verifier downloads only the two already public assets for each pinned release; it does not republish them or execute archived code. It checks API-recorded sizes and digests, outer archive checksum, source revision, run and attempt, and research source hashes against Git's pinned commit. Thirteen releases also carry full member checksum inventories. Six older releases were created before that inventory existed; they are explicitly classified as legacy with outer and source checks only. It reads archive members without unpacking them. A matching digest is integrity evidence, not a proof the archived executable implements any target semantics.
