@@ -59,3 +59,6 @@ User: "Continue". 039 CI passed (50463110872). Read upstream rattle/README.md an
 
 ## Continuation 041
 User: "Continue further". 040 CI passed (50463409424); extended stage-one trial still running. Added scalar CONTRACT.md with modular congruence argument, candidate total function, explicit no-new-axioms gate and separate IO harness. No compiler or AnTT execution claimed. Next verify library contracts and run actual fixture when toolchain available.
+
+## Continuation 042
+User: "Continue". Reviewed core README and proving statements README; integer arithmetic exact contracts documented, exact wrapping_mul implementation not located (candidate num/mod.rt path returned 404). Extended stage-one trial still running. Exhaustive reduced-width modular checks widths 1–8: 87380 cases, 81530 omitted-term negative cases. Equivalent checks executed locally; new fixture CI pending. Not a machine-checked theorem. Next locate actual arithmetic source and execute compiler fixture.
