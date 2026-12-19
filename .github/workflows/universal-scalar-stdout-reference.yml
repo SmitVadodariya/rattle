@@ -1,0 +1,134 @@
+name: Rattle 040 output comparison and exact-target preflight
+on:
+  push:
+    branches: [universal/scalar-stdout-reference]
+    paths:
+      - '.github/workflows/universal-scalar-stdout-reference.yml'
+      - 'universal/tools/prepare-scalar-stdout.py'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-scalar-stdout-reference
+  cancel-in-progress: false
+jobs:
+  stdout-reference:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 140
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          path: upstream
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '07bbbade47e6eb8d4cb93ab6f7f0884894d52ccc'
+          path: research
+          sparse-checkout: universal
+          persist-credentials: false
+      - name: Prepare pinned 040 and verify the no-network executable cage
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream rev-parse HEAD)" = '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          test "$(git -C research rev-parse HEAD)" = '07bbbade47e6eb8d4cb93ab6f7f0884894d52ccc'
+          python3 universal/tools/prepare-scalar-validation.py research "$RUNNER_TEMP/040"
+          python3 universal/tools/prepare-scalar-stdout.py "$RUNNER_TEMP/040"
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          cage=$(mktemp -d /tmp/rattle-040-stdout.XXXXXXXX)
+          chmod 0755 "$cage"
+          printf 'RATTLE_CAGE=%s\n' "$cage" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/check.c" <<'C'
+          #include <unistd.h>
+          int main(void) { return getuid() == 65534 && getgid() == 65534 && access("/etc/passwd", F_OK) != 0 ? 0 : 97; }
+          C
+          cc -static -o "$cage/check" "$RUNNER_TEMP/check.c"
+          chmod 0555 "$cage/check"
+          timeout 15s sudo -n bwrap --unshare-all --unshare-user --uid 65534 --gid 65534 --cap-drop ALL \
+            --die-with-parent --clearenv --ro-bind "$cage/check" /exec --chdir / /exec
+      - name: Build pinned AnTT and compile the reduced Rattle stdout witness
+        working-directory: upstream/rattle
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -qw avx2 /proc/cpuinfo
+          free -h
+          (cd ../antt && rustup target add x86_64-unknown-linux-musl && rustc -vV)
+          source bootstrap/steps.sh
+          build_antt
+          ANTT_CACHE_DIR="$RUNNER_TEMP/private-stage-zero" generate_sources
+          w="$RUNNER_TEMP/040"
+          export ANTT_CACHE_DIR="$RUNNER_TEMP/stdout-reference-cache"
+          printf 'core %s\napp %s\n' "$PWD/library/core/src/lib.rt" "$w/stdout/src/main.rt" > "$w/crates"
+          sha256sum build/cargo/release/antt "$w/stdout/src/main.rt"
+          set +e
+          /usr/bin/time -v timeout --kill-after=30s 100m env JOBS=1 JOB_MEMORY=4 WORK="$w/work" \
+            bash reference/stage0/stage0.sh --unproved "$w/crates" "$w/scalar"
+          rc=$?
+          set -e
+          printf 'Reference compile exit: %s\n' "$rc"
+          if (( rc != 0 )); then
+            [[ ! -f "$w/work/proof.log" ]] || tail -n 25 "$w/work/proof.log"
+            exit "$rc"
+          fi
+          test -f "$w/scalar" && test ! -L "$w/scalar"
+          install -m 0555 "$w/scalar" "$RATTLE_CAGE/scalar"
+          readelf -h "$RATTLE_CAGE/scalar"
+          sha256sum "$RATTLE_CAGE/scalar"
+      - name: Compare real stdout byte for byte with the independent 040 oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          w="$RUNNER_TEMP/040"
+          bin="$RATTLE_CAGE/scalar"
+          ! readelf -l "$bin" | grep -F 'INTERP'
+          (ulimit -f 2048; timeout 60s sudo -n bwrap --unshare-all --unshare-user --uid 65534 --gid 65534 --cap-drop ALL \
+            --die-with-parent --clearenv --ro-bind "$bin" /exec --chdir / /exec) < /dev/null > "$w/observed.txt" 2> "$w/stderr.txt"
+          test ! -s "$w/stderr.txt"
+          test "$(wc -l < "$w/observed.txt")" = 65585
+          cmp "$w/expected.txt" "$w/observed.txt"
+          node research/universal/research/040-compare-scalar.cjs "$w/observed.txt"
+          sha256sum "$w/expected.txt" "$w/observed.txt"
+          echo 'Rattle reference ELF stdout matched 040 byte for byte, using a reduced driver. The original std-linked program and self-hosted compiler were not executed.'
+  exact-target-preflight:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          path: upstream
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '07bbbade47e6eb8d4cb93ab6f7f0884894d52ccc'
+          path: research
+          sparse-checkout: universal
+          persist-credentials: false
+      - name: Load the exact original 040 package into the pinned Bazel build graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 universal/tools/prepare-scalar-validation.py research "$RUNNER_TEMP/exact-040"
+          w="$RUNNER_TEMP/exact-040/exact"
+          cmp research/universal/fixtures/scalar/src/main.rt "$w/src/main.rt"
+          test ! -e upstream/rattle/tests/universal_scalar
+          mkdir upstream/rattle/tests/universal_scalar
+          cp -a "$w/." upstream/rattle/tests/universal_scalar/
+          command -v bazelisk
+          cd upstream/rattle
+          bazelisk version
+          timeout 8m bazelisk query --output=label '//tests/universal_scalar:scalar' | tee "$RUNNER_TEMP/040-target"
+          grep -Fx '//tests/universal_scalar:scalar' "$RUNNER_TEMP/040-target"
+          echo 'Exact source and Bazel target loaded. Query did not compile, run or prove this program.'
