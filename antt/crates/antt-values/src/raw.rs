@@ -324,6 +324,8 @@ impl Words {
         assert!(chunk.end <= self.mask() + 1);
         #[cfg(not(windows))]
         let at = |place: usize| self.base.addr() + 4 * place;
+        #[cfg(windows)]
+        let _ = kept; // The reservation stays committed until its owner drops.
         #[cfg(not(windows))]
         if chunk.next > chunk.first + kept {
             give_back(self.base, pages(at(chunk.first + kept), at(chunk.next)));
@@ -443,7 +445,7 @@ impl Cells {
 
     /// Room for so many, if it is to be had.
     pub fn wider(&self, need: usize) -> Option<Room<'_>> {
-        let (len, wider) = (self.1.get(), need.next_power_of_two());
+        let (len, wider) = (self.1.get(), need.checked_next_power_of_two()?);
         if len < wider {
             (wider <= self.2).then(|| map(self.0.addr() + 8 * len, 8 * (wider - len)))??;
             self.1.set(wider);
@@ -662,6 +664,17 @@ impl Lent {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn unrepresentable_growth_preserves_the_room() {
+        let owner = super::Cells::new(16, 32).unwrap();
+        let old = owner.room().all();
+        old[0].set(42);
+        assert!(owner.wider(usize::MAX).is_none());
+        assert_eq!(owner.room().all().as_ptr(), old.as_ptr());
+        assert_eq!(owner.room().all().len(), old.len());
+        assert_eq!(old[0].get(), 42);
+    }
+
     use super::*;
 
     #[cfg(windows)]
@@ -748,4 +761,22 @@ mod tests {
         let zero = |k: usize| room.at(k).get() == 0;
         assert!((0..1 << 14).all(|k| zero(k) == (3..5000).contains(&k)));
     }
+}
+
+#[cfg(all(windows, test, target_pointer_width = "64"))]
+#[path = "../../../windows_pressure.rs"]
+mod tests_pressure;
+
+#[cfg(all(windows, test, target_pointer_width = "64"))]
+fn pressure_cells(n: usize) -> Cells {
+    let owner = Cells::new(4096, n).unwrap();
+    let head = owner.room().all();
+    let base = head.as_ptr().addr();
+    assert_eq!(head.len(), 4096);
+    assert_eq!(tests_pressure::state(base + (n - 1) * 8), 0x2000);
+    head[0].set(42);
+    assert!(owner.wider(n + 1).is_none());
+    assert_eq!(owner.wider(n).unwrap().all().as_ptr().addr(), base);
+    assert_eq!(head[0].replace(0), 42);
+    owner
 }

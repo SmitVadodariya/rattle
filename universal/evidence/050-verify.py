@@ -1,6 +1,7 @@
 """Offline consistency check for selected CI output. Run from the repository root."""
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 data = json.loads(Path(__file__).with_name('050-results.json').read_text())
@@ -19,7 +20,13 @@ def verify(record):
                  for s in (cc+' -O'+opt, 'rounds=100000 stale=0')], host+' rounds')
     require(set(record['sources']) == set(["antt/kernels/judge/src/raw.rs","antt/crates/antt-values/src/raw.rs","antt/kernels/judge/src/raw/tests.rs",".github/workflows/independent-windows.yml",".github/workflows/independent-relay.yml"]), 'source list')
     for name, digest in record['sources'].items():
-        require(hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, name)
+        source = Path(name).read_bytes()
+        if hashlib.sha256(source).hexdigest() != digest:
+            # Replay the historical inputs after the allocator evolved. Use a full clone.
+            revision = '0384175b4c29d616b4750a74c511900eb65ecc39'
+            require(record['allocator_commit'] == revision, 'allocator revision')
+            source = subprocess.check_output(['git', 'show', revision+':'+name])
+        require(hashlib.sha256(source).hexdigest() == digest, name)
     for os in ['linux','windows']:
         lines = record[os]
         require(not any(s.startswith('error') for s in lines), os+' error')

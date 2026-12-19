@@ -10,6 +10,7 @@ use crate::limit::stack_address;
 use crate::machine::{Machine, Memory};
 use std::cell::Cell;
 use std::marker::PhantomData;
+#[cfg(not(windows))]
 use std::ops::Range;
 use std::sync::atomic::Ordering::{Relaxed, Release};
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize};
@@ -794,4 +795,13 @@ impl Drop for Tied {
     fn drop(&mut self) {
         self.2.rooms.fetch_sub(self.3, Relaxed);
     }
+}
+
+#[cfg(all(windows, test, target_pointer_width = "64"))]
+#[path = "../../../windows_pressure.rs"]
+mod tests_pressure;
+
+#[cfg(all(windows, test, target_pointer_width = "64"))]
+fn pressure_cells(n: usize) -> Cells {
+    Cells::new(n).unwrap()
 }

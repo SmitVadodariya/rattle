@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/independent-windows.yml'
       - 'universal/windows/**'
+      - 'antt/windows_pressure.rs'
       - 'antt/crates/antt-values/src/raw.rs'
       - 'antt/kernels/judge/src/raw.rs'
 permissions:
@@ -41,11 +42,11 @@ jobs:
         run: python universal/windows/export.py verify source.zip
       - name: Exercise native memory and parallel growth
         working-directory: snapshot/antt
-        run: cargo test --locked -p antt-values --lib raw::tests
+        run: cargo test --locked -p antt-values --lib raw::tests -- --test-threads=1
       - name: Check judge memory on Windows
         if: always() && !cancelled()
         working-directory: snapshot/antt
-        run: cargo test --locked -p antt-judge --lib raw::tests
+        run: cargo test --locked -p antt-judge --lib raw::tests -- --test-threads=1
       - name: Compile AnTT refiner on Windows
         if: always() && !cancelled()
         working-directory: snapshot/antt
