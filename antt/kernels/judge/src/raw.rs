@@ -4,7 +4,9 @@
 //! The file with the `unsafe` code, four calls of which term.rs answers for: memory that is reserved whole and committed as it is touched.
 
 use crate::globals::Globals;
-use crate::limit::{Limit, Meter, limit, stack_address};
+use crate::limit::{Limit, Meter, limit};
+#[cfg(not(windows))]
+use crate::limit::stack_address;
 use crate::machine::{Machine, Memory};
 use std::cell::Cell;
 use std::marker::PhantomData;
@@ -43,7 +45,136 @@ mod libc {
     }
 }
 
+#[cfg(windows)]
+mod windows {
+    use std::ffi::c_void;
+    use std::ptr::null_mut;
+
+    const RESERVE: u32 = 0x2000;
+    const COMMIT: u32 = 0x1000;
+    const RELEASE: u32 = 0x8000;
+    const READ_WRITE: u32 = 4;
+
+    #[repr(C)]
+    struct Status {
+        length: u32,
+        load: u32,
+        physical: u64,
+        available: u64,
+        page_file: u64,
+        page_available: u64,
+        virtual_bytes: u64,
+        virtual_available: u64,
+        extended: u64,
+    }
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn VirtualAlloc(base: *mut c_void, bytes: usize, flags: u32, protection: u32) -> *mut c_void;
+        fn VirtualFree(base: *mut c_void, bytes: usize, flags: u32) -> i32;
+        #[cfg(test)]
+        fn GetSystemInfo(info: *mut SystemInfo);
+        fn GlobalMemoryStatusEx(status: *mut Status) -> i32;
+    }
+
+    #[cfg(test)]
+    #[repr(C)]
+    struct SystemInfo {
+        architecture: u32,
+        page_size: u32,
+        minimum: *mut c_void,
+        maximum: *mut c_void,
+        mask: usize,
+        count: u32,
+        cpu: u32,
+        granularity: u32,
+        level: u16,
+        revision: u16,
+    }
+
+    #[cfg(test)]
+    pub(super) fn page() -> usize {
+        let mut info = std::mem::MaybeUninit::<SystemInfo>::uninit();
+        // SAFETY: GetSystemInfo fills the whole SYSTEM_INFO structure.
+        unsafe {
+            GetSystemInfo(info.as_mut_ptr());
+            info.assume_init().page_size as usize
+        }
+    }
+
+    pub fn address_space() -> usize {
+        // SAFETY: integer fields admit zero and the structure has the Windows ABI layout.
+        let mut status: Status = unsafe { std::mem::zeroed() };
+        status.length = size_of::<Status>() as u32;
+        // SAFETY: status names a writable buffer of the advertised length.
+        if unsafe { GlobalMemoryStatusEx(&mut status) } == 0 {
+            return 0;
+        }
+        usize::try_from(status.virtual_bytes).unwrap_or(usize::MAX)
+    }
+
+    pub(super) fn allocate(initial: usize, capacity: usize) -> Option<*mut u8> {
+        if initial == 0 || initial > capacity || capacity > isize::MAX as usize {
+            return None;
+        }
+        // SAFETY: the OS chooses a fresh range. Only the committed prefix is exposed.
+        let base = unsafe { VirtualAlloc(null_mut(), capacity, RESERVE, READ_WRITE) };
+        if base.is_null() {
+            return None;
+        }
+        // SAFETY: this range belongs to the reservation just obtained.
+        if unsafe { VirtualAlloc(base, initial, COMMIT, READ_WRITE) }.is_null() {
+            // SAFETY: no pointer has escaped.
+            unsafe { free(base) };
+            return None;
+        }
+        Some(base.cast())
+    }
+
+    // The caller owns this suffix and has checked the reservation bound.
+    pub(super) unsafe fn grow(at: usize, bytes: usize) -> bool {
+        let ptr = std::ptr::without_provenance_mut(at);
+        // SAFETY: committing an already committed partial page preserves its contents.
+        !unsafe { VirtualAlloc(ptr, bytes, COMMIT, READ_WRITE) }.is_null()
+    }
+
+    pub(super) unsafe fn free(base: *mut c_void) {
+        // SAFETY: the caller supplies the original base after all borrows have ended.
+        let ok = unsafe { VirtualFree(base, 0, RELEASE) };
+        debug_assert_ne!(ok, 0);
+    }
+}
+
+#[cfg(windows)]
+pub use windows::address_space;
+
+#[cfg(windows)]
+fn map(at: usize, bytes: usize) -> Option<*mut u8> {
+    if at == 0 {
+        return windows::allocate(bytes, bytes);
+    }
+    // Only Words::reach extends existing mappings. It checks
+    // the capacity and serializes changes before publishing the new length.
+    // SAFETY: at is the first byte beyond the existing prefix.
+    unsafe { windows::grow(at, bytes) }.then_some(std::ptr::without_provenance_mut(at))
+}
+
+#[cfg(windows)]
+pub fn commit(_: &[Cell<u64>]) {}
+
+#[cfg(windows)]
+pub fn release(words: &[Cell<u64>]) {
+    // A borrowed slice must remain accessible. Keep pages committed until drop.
+    for word in words {
+        word.set(0);
+    }
+}
+
+#[cfg(all(windows, test))]
+use windows::page;
+
 /// The bytes that the process may map, or those that it may write if they are fewer.
+#[cfg(not(windows))]
 pub fn address_space() -> usize {
     let [all, written] = [libc::RLIMIT_AS, libc::RLIMIT_DATA].map(|resource| {
         let mut limit = libc::rlimit {
@@ -63,6 +194,7 @@ pub fn is_short() -> bool {
 }
 
 /// One of 2,048 addresses that lie 32 GiB apart. None at 32 bits.
+#[cfg(not(windows))]
 fn roomy(k: usize) -> Option<usize> {
     usize::try_from((1u64 << 45) + ((k as u64 % 2048) << 35)).ok()
 }
@@ -76,6 +208,7 @@ mod os {
     pub const AHEAD: Option<i32> = Some(libc::MADV_POPULATE_WRITE);
 }
 
+#[cfg(not(windows))]
 #[cfg(not(all(target_os = "linux", not(antt_any_unix))))]
 mod os {
     pub const THERE: i32 = 0;
@@ -89,6 +222,7 @@ fn reserve<T>(len: usize) -> Option<*mut T> {
 }
 
 /// The same in bytes, at the address `at` and nowhere else, unless that is 0.
+#[cfg(not(windows))]
 fn map(at: usize, bytes: usize) -> Option<*mut u8> {
     let there = if at == 0 { 0 } else { os::THERE };
     let flags = libc::MAP_PRIVATE | libc::MAP_ANON | libc::MAP_NORESERVE | there;
@@ -112,6 +246,7 @@ fn map(at: usize, bytes: usize) -> Option<*mut u8> {
     (p != libc::MAP_FAILED).then_some(p.cast())
 }
 
+#[cfg(not(windows))]
 fn page() -> usize {
     // SAFETY: it reads a number.
     unsafe { libc::sysconf(libc::_SC_PAGESIZE) as usize }
@@ -213,11 +348,23 @@ impl Words {
     }
 
     fn begin(most: usize, short: bool) -> Words {
+        #[cfg(not(windows))]
         let first = (stack_address() >> 20) * 61;
+        #[cfg(not(windows))]
         let few = |k: usize| Some((FEW, most, map(roomy(first + k)?, mapped(FEW))?));
+        #[cfg(not(windows))]
         let fits = |k: u32| Some((most >> k, most >> k, map(0, mapped(most >> k))?));
+        #[cfg(not(windows))]
         let (len, most, base) = (short.then(|| (0..2048).find_map(few)).flatten())
             .or_else(|| (2 * u32::from(short)..most.ilog2()).find_map(fits))
+            .unwrap_or_else(|| limit(Limit::Memory));
+        #[cfg(windows)]
+        let (len, most, base) = (0..=(most / FEW.min(most)).ilog2())
+            .find_map(|shift| {
+                let cap = most >> shift;
+                let initial = if short { FEW.min(cap) } else { cap.min(FEW * 2) };
+                Some((initial, cap, windows::allocate(mapped(initial), mapped(cap))?))
+            })
             .unwrap_or_else(|| limit(Limit::Memory));
         let low = (len / 4).min(1 << 23);
         Words {
@@ -287,7 +434,11 @@ impl Words {
     /// # Safety
     /// No one reads that part, or holds a borrow of it.
     pub unsafe fn recycle(&self, chunk: &mut Chunk) {
+        #[cfg(windows)]
+        let _ = chunk;
+        #[cfg(not(windows))]
         let at = |place: usize| self.base.addr() + 4 * place;
+        #[cfg(not(windows))]
         give_back(self.base, pages(at(chunk.next), at(chunk.end)));
     }
 
@@ -379,7 +530,11 @@ impl Words {
 impl Drop for Words {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
+        #[cfg(not(windows))]
         unsafe { libc::munmap(self.base.cast(), mapped(self.mask() + 1)) };
+        #[cfg(windows)]
+        // SAFETY: this is the original reservation and its last owner.
+        unsafe { windows::free(self.base.cast()) };
     }
 }
 
@@ -450,6 +605,7 @@ impl<'h> Room<'h> {
 }
 
 /// The whole pages between two addresses.
+#[cfg(not(windows))]
 fn pages(from: usize, to: usize) -> Range<usize> {
     let page = page();
     from.next_multiple_of(page).min(to)..(to / page * page).max(from.next_multiple_of(page).min(to))
@@ -457,6 +613,7 @@ fn pages(from: usize, to: usize) -> Range<usize> {
 
 /// Whether they were given back, of the memory to which `among` points. On Linux they then read as zero; elsewhere
 /// only if they were zero before.
+#[cfg(not(windows))]
 fn give_back<T>(among: *const T, pages: Range<usize>) -> bool {
     let (from, how) = (
         among.with_addr(pages.start).cast_mut().cast(),
@@ -467,6 +624,7 @@ fn give_back<T>(among: *const T, pages: Range<usize>) -> bool {
 }
 
 /// Asks for the pages at once, which are about to be written. (An older system refuses, and nothing is lost.)
+#[cfg(not(windows))]
 pub fn commit(words: &[Cell<u64>]) {
     let all = words.as_ptr_range();
     let whole = pages(all.start.addr(), all.end.addr());
@@ -478,6 +636,7 @@ pub fn commit(words: &[Cell<u64>]) {
 }
 
 /// Sets the words to zero, and gives their whole pages back.
+#[cfg(not(windows))]
 pub fn release(words: &[Cell<u64>]) {
     let all = words.as_ptr_range();
     let whole = pages(all.start.addr(), all.end.addr());
@@ -499,7 +658,11 @@ pub fn release(words: &[Cell<u64>]) {
 impl Drop for Cells {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
+        #[cfg(not(windows))]
         unsafe { libc::munmap(self.0.cast(), self.1 * 8 + size_of::<Window>()) };
+        #[cfg(windows)]
+        // SAFETY: this is the original reservation and its last owner.
+        unsafe { windows::free(self.0.cast()) };
     }
 }
 
@@ -533,7 +696,11 @@ impl<T: Atomic> std::ops::Deref for Table<T> {
 impl<T> Drop for Table<T> {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
+        #[cfg(not(windows))]
         unsafe { libc::munmap(self.0.cast(), self.1 * size_of::<T>()) };
+        #[cfg(windows)]
+        // SAFETY: this is the original reservation and its last owner.
+        unsafe { windows::free(self.0.cast()) };
     }
 }
 
