@@ -1,0 +1,16 @@
+[
+  {
+    "file": "scalar-proof-50476846668-1.zip",
+    "sha256": "fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518",
+    "run": 50476846668,
+    "artifact": 17305098582,
+    "source": "6809619c9927a433d93cc445848c53afc8340d82"
+  },
+  {
+    "file": "memory-models-50477072557-1.zip",
+    "sha256": "0a4051330d3e0c843e3a734503148115aeef240f5961a59ad48da3b3c44aefbf",
+    "run": 50477072557,
+    "artifact": 17305098500,
+    "source": "5e1c6d754d3a39f8189ba5ce7e2dd80f7c4ad42d"
+  }
+]
