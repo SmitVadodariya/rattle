@@ -1,0 +1,555 @@
+{
+  "source": "a49143fd8d97bafd84364fd7ad3bc407c101c916",
+  "universalTree": "b45a3b464f5a18c5aa261332c72a8d4ae878264c",
+  "host": "Linux x86_64",
+  "node": "24.24.0",
+  "python": "3.12.16",
+  "samples": 1,
+  "results": [
+    {
+      "command": [
+        "node",
+        "universal/research/003-wasm-smoke.cjs"
+      ],
+      "seconds": 0.129,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ count: 196971, mut: 65280 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/004-wasm.cjs"
+      ],
+      "seconds": 0.173,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "div_s 70225 269\ndiv_u 70225 265\nrem_s 70225 265\nrem_u 70225 265\nshl 70225 0\nshr_s 70225 0\nshr_u 70225 0\n{ total: 491575, traps: 1064 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/005-wasm-memory.cjs"
+      ],
+      "seconds": 0.091,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ passed: 65533, traps: 8, total: 65541, allocationPolicyCases: 5 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/006-wasm-store.cjs"
+      ],
+      "seconds": 0.165,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ stores: 131070, traps: 11, growth: 3, total: 131084 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/007-wasm-control.cjs"
+      ],
+      "seconds": 0.129,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\n  comparisons: 702250,\n  conversions: 798,\n  branches: 70225,\n  loops: 1025,\n  calls: 265,\n  total: 774563\n}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/008-wasm-i64.cjs"
+      ],
+      "seconds": 0.141,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "add 69169 0\nsub 69169 0\nmul 69169 0\ndiv_s 69169 267\ndiv_u 69169 263\nrem_s 69169 263\nrem_u 69169 263\nand 69169 0\nor 69169 0\nxor 69169 0\nshl 69169 0\nshr_s 69169 0\nshr_u 69169 0\n{ total: 899197, traps: 1056 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/009-wasm-differential.cjs"
+      ],
+      "seconds": 0.401,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\"tests\":64000,\"programs\":1000,\"mutants\":1000,\"detected\":657,\"invalidRejected\":4}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/010-wasm-mutation.cjs"
+      ],
+      "seconds": 3.503,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\n  tests: 64000,\n  extra: 392000,\n  randomDetected: 657,\n  boundaryDetected: 658,\n  prefixDetected: 948\n}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/011-wasm-survivors.cjs"
+      ],
+      "seconds": 0.718,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\n  randomDetected: 657,\n  boundaryDetected: 658,\n  prefixDetected: 948,\n  equivalentProgramIds: [\n     10,  34,  62,  67,  71,  85, 102, 134, 154,\n    217, 219, 286, 288, 305, 315, 338, 376, 401,\n    409, 442, 543, 561, 576, 591, 600, 603, 604,\n    642, 658, 674, 695, 700, 704, 707, 748, 767,\n    771, 773, 774, 788, 791, 796, 818, 835, 839,\n    872, 887, 898, 949, 957, 966, 984\n  ]\n}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/012-wasm-calls.cjs"
+      ],
+      "seconds": 0.092,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ values: 257, traps: 1028, decoderRejections: 2 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/013-rv64m-wasm.cjs"
+      ],
+      "seconds": 0.139,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ ordinary: 17724, zero: 224, overflow: 4 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/014-rv64i.cjs"
+      ],
+      "seconds": 0.089,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ checks: 2304, accesses: 132, bounds: 11, programs: 257 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/015-arm64-cross.cjs"
+      ],
+      "seconds": 0.127,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ alu: 6408, chains: 4096, ordinary: 6132, zero: 272, overflow: 4 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/016-arm64-loop.cjs"
+      ],
+      "seconds": 0.071,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ cases: 1028, negative: 2 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/017-cross-loop.cjs"
+      ],
+      "seconds": 0.426,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ cases: 1028, architectureRuns: 3084 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/018-abi.cjs"
+      ],
+      "seconds": 0.11,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ cases: 260, runs: 780, negative: 12 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/020-extrema.cjs"
+      ],
+      "seconds": 0.074,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ bits: 32, max: false, zeros: 1, nans: 20, checked: 121 }\n{ bits: 32, max: true, zeros: 1, nans: 20, checked: 121 }\n{ bits: 64, max: false, zeros: 1, nans: 20, checked: 121 }\n{ bits: 64, max: true, zeros: 1, nans: 20, checked: 121 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/021-provenance.cjs"
+      ],
+      "seconds": 0.054,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ cases: 2840, policy: 13 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/022-simd.cjs"
+      ],
+      "seconds": 0.338,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ byteMasks: 65536, wrappingVectors: 1024, partialMask: 1 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/027-sc-litmus.cjs"
+      ],
+      "seconds": 0.047,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\n  schedules: 6,\n  outcomes: { '0,1': 1, '1,1': 4, '1,0': 1 },\n  scope: 'sequential consistency only'\n}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/028-tso-litmus.cjs"
+      ],
+      "seconds": 0.047,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\n  unfenced: [ '0,0', '0,1', '1,0', '1,1' ],\n  fenced: [ '0,1', '1,0', '1,1' ]\n}\n{\n  visibility: [ [ 2, 7, 0, 0 ], [ 2, 7, 1, 0 ], [ 2, 7, 1, 7 ], [ 2, 7, 2, 7 ] ]\n}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/029-atomic-cas.cjs"
+      ],
+      "seconds": 0.042,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\n  atomic: { schedules: 6, bothReadZero: 4, doubleWins: 0 },\n  split: { schedules: 6, bothReadZero: 4, doubleWins: 4 }\n}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/030-wasm-atomics.cjs"
+      ],
+      "seconds": 0.06,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\n  checks: 252,\n  traps: 8,\n  scope: 'single-agent atomic instruction semantics'\n}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/031-wasm-contention.cjs"
+      ],
+      "seconds": 0.198,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\n  workers: 4,\n  races: 1024,\n  uniqueTickets: 65536,\n  scope: 'WASM worker stress'\n}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/033-cross-atomics.cjs"
+      ],
+      "seconds": 0.074,
+      "exit": 0,
+      "skipped": 2,
+      "stdout": "wasm 256 atomic pairs passed\nx86_64 256 atomic pairs passed\nSKIP aarch64\nSKIP riscv64"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/034-message-passing.cjs"
+      ],
+      "seconds": 0.054,
+      "exit": 0,
+      "skipped": 8,
+      "stdout": "W0R0 stale witnesses [ 'FfdD', 'FdDf', 'FdfD', 'dDFf', 'dFDf', 'dFfD' ]\nSKIP assembly aarch64-00\nSKIP assembly riscv64-00\nW0R1 stale witnesses [ 'FfdD' ]\nSKIP assembly aarch64-01\nSKIP assembly riscv64-01\nW1R0 stale witnesses [ 'dDFf' ]\nSKIP assembly aarch64-10\nSKIP assembly riscv64-10\nW1R1 stale witnesses []\nSKIP assembly aarch64-11\nSKIP assembly riscv64-11"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/036-vector.cjs"
+      ],
+      "seconds": 0.056,
+      "exit": 0,
+      "skipped": 2,
+      "stdout": "wasm 66 lengths, 2145 lanes, all guards matched\nSKIP aarch64\nSKIP riscv64"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/038-tail-coverage.cjs"
+      ],
+      "seconds": 0.267,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{ cases: 65600, negative: 60707 }"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/039-scalar-oracle.cjs"
+      ],
+      "seconds": 0.069,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\"count\":65585,\"mutants\":65571,\"scope\":\"scalar modular arithmetic oracle\"}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/040-compare-scalar.cjs"
+      ],
+      "seconds": 0.092,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "Comparator self-test only; no Rattle execution"
+    },
+    {
+      "command": [
+        "node",
+        "universal/research/042-reduced-width.cjs"
+      ],
+      "seconds": 0.049,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\"cases\":87380,\"negative\":81530}"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/research/025-rounding.py"
+      ],
+      "seconds": 0.382,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "32 10896 rounding checks passed\n64 10896 rounding checks passed"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/research/048-export-test.py"
+      ],
+      "seconds": 0.057,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "directory alias alias regular\ndirectory alias other antt/crates/antt-refiner/src\ntracked 8 aliases 2 exported 9\nverified 9 files from <temporary Git commit>\nrejected missing\nrejected tamper\nrejected extra"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/research/049-layout.py"
+      ],
+      "seconds": 0.693,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "4 bits: layouts 256 pads 21 extensions 441 repetitions 336\n6 bits: layouts 4096 pads 135 extensions 18225 repetitions 8640\n8 bits: layouts 65536 pads 777 extensions 603729 repetitions 198912\n32 bits: layouts 20276 pads 9296 extensions 51225 repetitions 50140\n64 bits: layouts 20532 pads 9854 extensions 54489 repetitions 50268"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/memory/051-relay-model.py"
+      ],
+      "seconds": 0.009,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "0 0 0 [0, 1]\n0 0 1 [0, 1]\n0 1 0 [0, 1]\n0 1 1 [0, 1]\n1 0 0 [0, 1]\n1 0 1 [0, 1]\n1 1 0 [0, 1]\n1 1 1 [1]"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/tools/043-rvv.py"
+      ],
+      "seconds": 0.075,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "[{\"capacity\": 4, \"paths\": 1535, \"unsafe_transitions\": 2}, {\"capacity\": 8, \"paths\": 2549, \"unsafe_transitions\": 12}, {\"capacity\": 16, \"paths\": 4553, \"unsafe_transitions\": 56}]"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/evidence/verified-models/verify.py"
+      ],
+      "seconds": 0.029,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "scalar-proof-50476846668-1.zip 4 declarations, 1 displayed statements\nmemory-models-50477072557-1.zip 44 member checks, 8 state sets\nscalar-proof-50477345094-1.zip 13 declarations, 13 displayed statements"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/evidence/verified-models/test_verify.py"
+      ],
+      "seconds": 0.041,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "Rejected kernels\nRejected assumptions\nRejected verdict\nRejected admission\nRejected negative control\nRejected member list\nRejected riscv64-11 verdict\nRejected kernels\nRejected assumptions\nRejected verdict\nRejected admission\nRejected negative control\nRejected digest"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/evidence/050-verify.py"
+      ],
+      "seconds": 0.043,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "Matched two native test reports, eight relay runs and five negative controls"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/evidence/relay/verify.py"
+      ],
+      "seconds": 0.051,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "Verified 48 initial and 72 follow-up reports, all shared states consistent, 3 corruptions rejected"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/evidence/053-verify.py"
+      ],
+      "seconds": 0.02,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "windows 36 library tests\nlinux 33 library tests\nSix missing-evidence controls rejected"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/evidence/054-055-verify.py"
+      ],
+      "seconds": 0.04,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "50504804742 13 statements checked by both kernels with no reported axioms\n50505308429 21 statements checked by both kernels with no reported axioms\n50505860767 21 statements checked by both kernels with no reported axioms\nRV64 emulation confirmed for atomic fixture, five trials and four vector lengths"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/evidence/057-contract.py"
+      ],
+      "seconds": 0.025,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "Pinned u32 scalar and lane formulas agree with scalar32. Six source mutations rejected."
+    },
+    {
+      "command": [
+        "python3",
+        "universal/standalone/platform.py"
+      ],
+      "seconds": 0.021,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "kind sessions private_MiB working_MiB post_drop_private_MiB\njudge 1 21.36 6.01 1.52\njudge 2 41.84 6.93 1.92\njudge 4 82.82 8.76 1.36\njudge 8 164.81 12.42 1.88\njudge 4 83.24 8.95 1.53\njudge 2 43.9 7.29 1.71\njudge 1 23.64 6.5 1.69\nvalues 1 16.24 6.44 1.45\nvalues 2 30.43 7.29 1.71\nvalues 4 59.15 8.94 2.05\nvalues 2 31.28 7.32 2.17\nvalues 1 16.16 6.59 1.67\n12 cycles verified and 5 missing-evidence controls rejected"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/standalone/controls.py"
+      ],
+      "seconds": 1.273,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "rejected if(mem[capacity+i]!==id)id=0;\nrejected initialized?number:null\nrejected view.getBigUint64(0,le)\nrejected [0,capacity,2*capacity]\nrejected keys.indexOf(JSON.stringify(b.tag))\nrejected src+n>capacity || dst+n>capacity\nbaseline and all six mutation controls passed"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/standalone/check_scalar.py"
+      ],
+      "seconds": 0.137,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "aarch64.elf 0x400110 0x4902a0 ab + bb, stride 8/4, 65585 rows, {'ARM address': 1, 'ARM setup': 2, 'stored polynomial': 2, 'register or opcode': 1, 'ARM store +4 or counter': 2, 'ARM loop edge': 1}\nriscv64.elf 0x10160 0x912f0 ab + bb, stride 8/4, 65585 rows, {'RV address': 1, 'RV setup': 2, 'stored polynomial': 3, 'RV store or stride': 2, 'RV loop edge': 1}\nWASM output 262340 bytes 24326edb896a4efc5ebd1223c3411b7d2e9ceeb36f5f471d8657398d370a8673\nscalar.wasm ab + bb, 4 controls rejected"
+    },
+    {
+      "command": [
+        "node",
+        "universal/standalone/check_traps.cjs"
+      ],
+      "seconds": 0.191,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\"rows\":68736,\"defined\":51308,\"zeroTraps\":320,\"overflowTraps\":8,\"rawMismatches\":17104,\"controls\":8,\"guardedStream\":\"720ce8e48c757104a3eb112606b92b4a3a006a6aebb7d23207c1e5a2085fd785\",\"moduleSequence\":\"0e94417ae9d6aabf86596e6265d2f39e25b05ad85836885ff2dfda10c78230af\"}"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/standalone/check_archive.py"
+      ],
+      "seconds": 0.089,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "46 ABI runs, 30 earlier pins, {'success': 32, 'QUARANTINED': 2, 'failure': 1}\n18 ARM jobs, 90 trials, stale {'W0R0': 4, 'W0R1': 12, 'W1R0': 5, 'W1R1': 0} 6 controls rejected"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/standalone/check_receipts.py"
+      ],
+      "seconds": 0.024,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "9 wire pairs, overflow refusal and repeat markers, 22 controls rejected\n75 selected lines indexed for four jobs"
+    },
+    {
+      "command": [
+        "node",
+        "universal/standalone/check_memory.cjs"
+      ],
+      "seconds": 0.316,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "{\"copies\":46337,\"traps\":192,\"trace\":\"7d194672eb7be51ff42af09b7ecbc18501322168c05c1a977476a424a8c25cae\",\"controls\":5,\"module\":\"3f8c89b02c52e52682b1e00d288377bc10c49ba671395e3c0c91d512ae13d12e\"}"
+    },
+    {
+      "command": [
+        "node",
+        "universal/evidence/check-scalar-stdout.cjs",
+        "--self-test"
+      ],
+      "seconds": 0.095,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "Self-test only: canonical bytes accepted and 15 mutations rejected"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/tools/verify-recovered-046.py",
+        "ARCHIVES/17305826776.zip",
+        "universal/evidence/native-arm-50477306319-1.zip"
+      ],
+      "seconds": 0.078,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "046 verified 137 ABI members, Rust output, two ARM binaries and five ARM trials"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/tools/verify-expression.py",
+        "ARCHIVES/17317350031.zip"
+      ],
+      "seconds": 0.28,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "056 verified 65,585 rows on all targets and rejected 5 mutations"
+    },
+    {
+      "command": [
+        "python3",
+        "universal/standalone/verify.py",
+        "ARCHIVES/17317997442.zip"
+      ],
+      "seconds": 1.222,
+      "exit": 0,
+      "skipped": 0,
+      "stdout": "059 ZIP verified by identities, 5 streams, 32 flag groups, 32 mutations rejected"
+    }
+  ]
+}

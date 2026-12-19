@@ -112,3 +112,7 @@ Owner instruction excerpt
 Corrected 017, checked the 056 loop instructions, exercised guarded division and memory copies inside Wasm, and matched the historical ARM, Windows and kernel evidence. Both replay modes passed. The archived failure and quarantines remain visible. All work stayed on the independent research branch. The Stage 1 build and workflows were left alone.
 
 Resume after 068. Native RV64, large Windows workloads, the full compiler path and broader refinement remain separate. No new compiler, native run or kernel proof is claimed.
+
+## Checkpoint after 069 · 19 December 2026
+
+The owner requested an independent review of prior results, missed errors, performance and useful follow-up research, with intermediate status saved in GitHub. [Checkpoint 069](../evidence/069-baseline.json) records the unchanged 068 baseline. All 54 commands exited 0 with the 12 target skips reported in the [index](../RESEARCH-INDEX.md). Resume with mutation coverage, measured performance and evidence integrity. No active job was changed.

@@ -2,6 +2,14 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 069 · 19 December 2026
+
+**First audit checkpoint.** All 118 files in the [068 research tree](https://github.com/SmitVadodariya/rattle/tree/a49143fd8d97bafd84364fd7ad3bc407c101c916/universal) matched Git. The [baseline log](evidence/069-baseline.json) records 54 local commands, including all 31 numbered Node fixtures. Every command exited 0. Three fixtures printed 12 skips across the AArch64 and RV64 paths in 033, 034 and 036. The local host lacks cross-binutils and QEMU. Test and proof receipts remain historical evidence.
+
+Replay each command array at the recorded revision from the repository root, with ARCHIVES pointing to the original ZIPs by artifact ID. The 046 ABI ZIP is inside the [combined recovery release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50477820745-1). The [standalone guide](standalone/README.md) lists the other two. Only temporary directory and synthetic Git commit names were normalized. These are one-pass timings including startup, with no comparison to a production compiler.
+
+**Next investigations.** 010 took 3.503 s versus 0.718 s for 011. The first uses dynamic evaluation. Their totals count 658 full-output detections and 948 when prefix observations are included. Check the detection boundary and measure the effect of removing duplicate work. Review the missing-source path in 049 and the replay checks for hidden evidence gaps. Stage 1 remains separate.
+
 ## Independent status through 068 · 19 December 2026
 
 **063–068 passed locally.** [Replay and limits](standalone/README.md) · [Tested source](https://github.com/SmitVadodariya/rattle/commit/038ba25c10c4895a07d70b8429b13f5dd4c83472) · [Commands and output](evidence/063-068.txt) · [Current checksums](standalone/checkpoint.sha256)
