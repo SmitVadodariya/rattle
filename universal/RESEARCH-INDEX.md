@@ -2,6 +2,64 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## 044 Exact receipt and row checks
+
+[Run 50476448770](https://github.com/SmitVadodariya/rattle/actions/runs/50476448770) · [Release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50476448770-1) · [Test](evidence/044-check.cjs) · [Recovered core-only source](evidence/043-reference-main.rt)
+
+The regenerated probe matches the SHA-256 in the original reference log. The first JSON receipt passed the weighted sum through a JavaScript Number and serialized 4612318480436922000. The raw log and a fresh integer calculation both give **4612318480436922393**. The corrected receipt stores this u64 as a decimal string. Read it with BigInt. The original compiler input already used the exact value.
+
+Two sums alone cannot validate the output stream. For rows 2 through 4, changing (1,4,1) to (2,2,2) leaves the sum at 6 and the weighted sum at 18. The deltas are (1,−2,1), whose sum and weighted sum vanish at any three consecutive positions. Test 044 verifies this on the complete stream. Both the digest and the row comparator reject the altered stream. The core-only probe additionally compares each result with a widened expression. This example tests an aggregate-only validation strategy.
+
+After unpacking the source bundle, run `node universal/evidence/044-check.cjs /path/to/043/rust.stdout` from its root. The archived stdout uses rustc with the dialect line removed. A full Rattle stdout comparison still needs a suitable compiler build.
+
+[Selected job output](evidence/044-audit.txt) records 25 prior tags. Of these, 23 recorded successful runs, one captured an audit failure and one is quarantined. The current release passed download verification with 146 member checks and one archive check. On Neoverse-V3 the fourth ARM64 trial recorded W1R0 counts 131053, 5, 2, 12. Paired W1R1 recorded no stale values across five trials. Schedules were skewed and the counts cannot establish a frequency or a proof.
+
+## Milestones 038–043
+
+| Work | Evidence | Scope |
+|---|---|---|
+| [038](research/038-tail-coverage.cjs) | [CI](https://github.com/SmitVadodariya/rattle/actions/runs/50462984091) | 65,600 fixed-width choices and 60,707 unsafe full-tail variants |
+| [039](research/039-scalar-oracle.cjs) | [CI](https://github.com/SmitVadodariya/rattle/actions/runs/50463110872) | 65,585 scalar pairs, 65,571 distinguish the omitted term |
+| [040](research/040-compare-scalar.cjs) | [Candidate crate](fixtures/scalar) and [CI](https://github.com/SmitVadodariya/rattle/actions/runs/50463409424) | Comparator accepts trailing whitespace. Require the exact digest for byte fidelity. |
+| [041](fixtures/scalar/CONTRACT.md) | [Contract reference](../rattle/compiler/proving/statements/README.md) | Proposed total scalar function |
+| [042](research/042-reduced-width.cjs) | [CI](https://github.com/SmitVadodariya/rattle/actions/runs/50468731614) | 87,380 small-width pairs and 81,530 differences |
+| [043](tools/043-rvv.py) | [CI](https://github.com/SmitVadodariya/rattle/actions/runs/50476230652) | Variable vector lengths and scalar output audit |
+
+### Arithmetic source audit
+
+[Unsigned dispatch](../rattle/library/core/src/num/unsigned.rt) selects At32 for u32. [At32](../rattle/library/core/specs/Numbers/Int.antt) applies its predicate to 32 independently of usize_bits. The value clauses of [wrapping_add and wrapping_mul](../rattle/library/core/src/num/unsigned/arithmetic.rt) reduce the sum and product modulo 2^32, then delegate execution to [intrinsics](../rattle/library/core/src/intrinsics.rt). Composing the clauses gives (((a+b) % M) * b) % M. The remaining equality follows from subtracting a multiple of M before multiplication. [Auto](../rattle/library/core/specs/Lemmas/Auto.antt) includes integer rules and with_powers adds power bounds. Whether either solves the generated obligation remains open.
+
+The [stage-zero run](https://github.com/SmitVadodariya/rattle/actions/runs/50469172106/job/155726032141) succeeded with a core-only probe. [Receipt](evidence/043-reference-receipt.json) preserves the reported executable hash and expected output metadata. The driver requires --unproved. The probe checks a widened expression and two sums via exit status. The full stdout fixture, MIR and dual-kernel verdict still require a suitable build environment.
+
+### ARM64 observation
+
+In [042 trial one](https://github.com/SmitVadodariya/rattle/actions/runs/50468731614/job/155724824818), W1R0 recorded 85314, 0, 1, 45757 in column order 00, 01, 10, 11. A release writer alone permitted one stale observation. W1R1 had zero across five trials. These C11 results inform backend design. The [language guide](../rattle/docs/GUIDE.md#threads) gives Rattle relaxed accesses stronger semantics, so direct translation to C relaxed accesses needs special scrutiny.
+
+### Vector length selection
+
+[RVV specification](https://docs.riscv.org/reference/isa/unpriv/v-st-ext) permits a balanced choice when the remaining length lies strictly between one and two capacities. With five elements and capacity four, a device may select three. Advancing by four then skips element three (zero based). The 036 loop advances by the returned length. For capacities 4, 8 and 16, enumeration and a recurrence agree on 1,535, 2,549 and 4,553 paths respectively over lengths 0–1024. A fixed-stride variant has 70 distinct unsafe transitions in those bounds.
+
+
+For a capacity C, every ambiguous remainder is C+r with 1 ≤ r < C. The smallest permitted length is ceil((C+r)/2). The number of choices strictly below capacity is therefore floor((C−r)/2). Summing over r gives floor((C−1)²/4) unsafe transitions for a loop that advances by C. After one ambiguous choice, the remaining elements fit in one vector. This gives one path for lengths ≤ C or divisible by C and 1 + floor((C−(length mod C))/2) otherwise. The following independent check reproduced all three totals and tested the transition formula for capacities 1 through 256.
+
+```python
+for c in range(1, 257):
+    count = sum(1 for n in range(c+1, 2*c) for v in range(1, c) if v*2 >= n)
+    assert count == (c-1)**2 // 4
+for c in [4, 8, 16]:
+    print(c, sum(1 if n <= c or n % c == 0 else 1 + (c-n%c)//2 for n in range(1025)))
+```
+
+## Release audit and recovery
+
+[043 run](https://github.com/SmitVadodariya/rattle/actions/runs/50476230652) · [Evidence](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50476230652-1) · [Audit code](tools/audit-releases.py) · [Recovery log](archive/2026-12-19-conversation-recovery.md)
+
+The archive for **50475599195** is incomplete even though its outer checksum passes. Use [50475848697](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50475848697-1) instead. Its source checkout includes the workflow. The archive for **50476016133** preserves the failed audit that found the defect. Its manifest records failure. Neither counts as a successful test run.
+
+The workflow now checks the source copy before publishing and again after downloading. Each new bundle contains sources.tar.gz, source-sha256.txt, native-status.txt and evidence from the executed steps. Extract sources.tar.gz into an empty directory for offline replay. The embedded source tree covers the research scripts, tools, fixtures and workflow. Use Git for the full source tree, index, receipts and project notes.
+
+Add `[audit-history]` to a workflow-triggering commit to download prior research releases and record history.json. The audit compares 21 previous digests against Git records, checks manifest identity, verifies member inventories where present, tests embedded ZIP integrity and checks source hashes where bundled. Release checksums alone cannot establish independent provenance. The oldest six bundles have outer hashes only. Four synthetic negative controls cover an extra member, a mislabeled recovered ZIP, incorrect run identity and a bad outer digest.
+
 ## Committed inventory
 - [.github/workflows/independent-abi.yml](../.github/workflows/independent-abi.yml)
 - [universal/evidence/ci-50456067459.txt](../universal/evidence/ci-50456067459.txt)
@@ -143,4 +201,5 @@ python3 universal/research/032-replay.py replay/031-results.json
 The new archive covers the 031 WASM module and observations, 019 and 024 assembly and ELF files, 024 input data, and both emulator suites' expected and actual bytes on successful execution. Checksums detect changes relative to the recorded digests. The replay checks trace consistency and does not independently establish which binary ran.
 
 ## Outstanding
-Historical logs and transient binaries not comprehensively recovered; full bootstrap, dual-kernel recheck, weak-memory validation on physical hardware, vector extensions and machine-checked backend refinement remain open. No claim of full archive completeness.
+
+[Extended stage-one trial](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) was running at this review. Retain the compiler executable, MIR and exact full fixture output on a suitable host. Check the scalar contract with AnTT and independently recheck eligible claims with both kernels. Native RV64, architecture-specific memory model checks and machine-checked backend refinement remain open. Historical transient binaries, complete assistant turns and some early logs remain unavailable. See the project recovery record for scope.
