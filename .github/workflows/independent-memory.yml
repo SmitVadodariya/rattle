@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/independent-memory.yml'
       - 'universal/memory/check-herd.py'
+      - 'universal/memory/check-relay.py'
+      - 'universal/memory/051-relay-model.py'
       - 'universal/research/034-message-passing.cjs'
 permissions:
   contents: read
@@ -45,8 +47,14 @@ jobs:
           node universal/research/034-message-passing.cjs
           dir="$RUNNER_TEMP/herdtools7-7.58"
           python3 universal/memory/check-herd.py "$dir/_build/default/herd/herd.exe" "$dir/herd/libdir"
+      - name: Check release sequences and broken relays on three models
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/herdtools7-7.58"
+          python3 universal/memory/051-relay-model.py
+          python3 universal/memory/check-relay.py "$dir/_build/default/herd/herd.exe" "$dir/herd/libdir"
           cd evidence
-          find 034 mp-herd -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          find 034 mp-herd relay -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         if: always()
