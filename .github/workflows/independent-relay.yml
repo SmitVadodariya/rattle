@@ -1,0 +1,37 @@
+name: Native atomic relay
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-relay.yml'
+      - 'universal/memory/relay.c'
+permissions:
+  contents: read
+jobs:
+  relay:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: universal/memory
+      - name: Check both compilers and optimized builds
+        run: |
+          set -euo pipefail
+          uname -m
+          sha256sum universal/memory/relay.c
+          for cc in gcc clang; do
+            "$cc" --version
+            for opt in 0 3; do
+              "$cc" -O"$opt" -std=c11 -pthread -Wall -Wextra -Werror universal/memory/relay.c -o relay
+              echo "$cc -O$opt"
+              timeout 60 ./relay | tee result
+              grep -Fxq 'rounds=100000 stale=0' result
+            done
+          done
