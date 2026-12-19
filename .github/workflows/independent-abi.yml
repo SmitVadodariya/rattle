@@ -9,6 +9,11 @@ on:
       - 'universal/research/*.c'
       - 'universal/fixtures/**'
       - 'universal/tools/**'
+      - 'universal/standalone/provenance.cjs'
+      - 'universal/standalone/verify.py'
+      - 'rattle/logic/semantics/language/src/Bytes.antt'
+      - 'rattle/logic/semantics/language/src/Types.antt'
+      - 'rattle/logic/semantics/language/src/Value.antt'
       - 'universal/evidence/043-*'
       - 'universal/evidence/044-check.cjs'
       - 'universal/evidence/check-scalar-stdout.cjs'
@@ -26,6 +31,8 @@ jobs:
           sparse-checkout: |
             .github/workflows
             universal/research
+            universal/standalone
+            rattle/logic/semantics/language/src
             universal/fixtures
             universal/tools
             universal/evidence
@@ -39,6 +46,7 @@ jobs:
           mkdir -p evidence
           exec > >(tee evidence/node.log) 2>&1
           node --version
+          node universal/standalone/provenance.cjs | tee evidence/provenance.json
           for file in universal/research/[0-9][0-9][0-9]-*.cjs; do
             echo "$file"
             timeout 60s node "$file"
@@ -125,8 +133,8 @@ jobs:
           printf '%s\n' "commit=$GITHUB_SHA" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "status=${{ job.status }}" > evidence/manifest.txt
           { node --version; python3 --version; qemu-aarch64 --version; qemu-riscv64 --version; } >> evidence/manifest.txt 2>&1 || true
           { aarch64-linux-gnu-as --version; riscv64-linux-gnu-as --version; } >> evidence/manifest.txt 2>&1 || true
-          tar -czf evidence/sources.tar.gz universal/research universal/fixtures universal/tools universal/evidence/043-reference-main.rt universal/evidence/043-reference-receipt.json universal/evidence/044-check.cjs universal/evidence/check-scalar-stdout.cjs .github/workflows/independent-abi.yml
-          find universal/research universal/fixtures universal/tools universal/evidence/043-reference-main.rt universal/evidence/043-reference-receipt.json universal/evidence/044-check.cjs universal/evidence/check-scalar-stdout.cjs .github/workflows/independent-abi.yml -type f -print0 | sort -z | xargs -0 sha256sum > evidence/source-sha256.txt
+          tar -czf evidence/sources.tar.gz universal/research universal/fixtures universal/tools universal/standalone rattle/logic/semantics/language/src/{Operators,Value,Types,Bytes}.antt universal/evidence/043-reference-main.rt universal/evidence/043-reference-receipt.json universal/evidence/044-check.cjs universal/evidence/check-scalar-stdout.cjs .github/workflows/independent-abi.yml
+          find universal/research universal/fixtures universal/tools universal/standalone rattle/logic/semantics/language/src/{Operators,Value,Types,Bytes}.antt universal/evidence/043-reference-main.rt universal/evidence/043-reference-receipt.json universal/evidence/044-check.cjs universal/evidence/check-scalar-stdout.cjs .github/workflows/independent-abi.yml -type f -print0 | sort -z | xargs -0 sha256sum > evidence/source-sha256.txt
           (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: always()
@@ -228,6 +236,9 @@ jobs:
             if [[ "$name" = expression-outputs && "$id" = 17317350031 ]]; then
               test "$digest" = 835643f9ca716539e98a0ec7dd8104c7efd4dcbb976b44d62833296ae0f31222
               name=expression-outputs-50505715449-1
+            elif [[ "$name" = division && "$id" = 17317997442 ]]; then
+              test "$digest" = 7f5534b14c7ea3e7de84bd486f489ca3e58cd98d83b8edb10f614dc492122245
+              name=division-50508228622-1
             else
               [[ "$name" =~ ^(research-evidence|native-arm|scalar-proof)-[0-9]+-[0-9]+$ ]] || exit 1
             fi

@@ -54,6 +54,7 @@ ABI = "research-evidence-50477306319-1.zip"
 ARM = "native-arm-50477306319-1.zip"
 PROOF = "scalar-proof-50476846668-1.zip"
 RECOVERED = {
+    "division-50508228622-1.zip": "7f5534b14c7ea3e7de84bd486f489ca3e58cd98d83b8edb10f614dc492122245",
     "research-evidence-50459948888-1.zip": "2ac824425d7dd1c0bf0293ae84e5da4a7f53c5e058574eaf8ff8395d954fb579",
     "research-evidence-50460134768-1.zip": "dd629a819533955cf1ac0c27a15092594faf5f70196e068ebc8cda56f0820ea4",
     "research-evidence-50460171583-1.zip": "78b768d9331786e2090a24af56f462f8b9123a1e7d2b849a7d276fc9e7e8970b",
@@ -63,6 +64,7 @@ RECOVERED = {
     PROOF: "fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518",
 }
 REQUIRED = {
+    "research-evidence-50506004414-1": {"expression-outputs-50505715449-1.zip"},
     "research-evidence-50460309453-1": {"research-evidence-50459948888-1.zip", "research-evidence-50460134768-1.zip", "research-evidence-50460171583-1.zip"},
     "research-evidence-50477628245-1": {ABI},
     "research-evidence-50477820745-1": {ABI, ARM, PROOF},
