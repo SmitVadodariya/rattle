@@ -12,12 +12,41 @@ import tarfile
 import tempfile
 
 
+# Retain previously observed hashes even if both release assets change.
+PINNED = {
+    "research-evidence-50458085283-1": "07c929003828cf92725d6a1ea848bcd2c5dd7cbc881c9d0823393ea7589b2789",
+    "research-evidence-50458096676-1": "351241b4c6a3c2b127fdbe4986ea07fb68a86b736728a6be7e82f8e20533db0e",
+    "research-evidence-50458269106-1": "9c842e04ea0d357d4e5152c6bf80d71d0aaef4604411632db17de32f3d57e81a",
+    "research-evidence-50459451176-1": "a32a0210441b1f21ae3c89cf8730de92bddf15aa3b0e27eb31bad457557bb910",
+    "research-evidence-50459836835-1": "86142a353bdf14fd6e1a2dda15815d4859148b99f2beb4f8eeeeb4705b202664",
+    "research-evidence-50459885545-1": "cf429f412cecba120c04f2c4698c6bf612bc4ae1dbd454e7f23934b4109bca8a",
+    "research-evidence-50459969493-1": "eafc168032160642d0b8d3311a6f692e4258b35ff65e14b8ab5d7b37b5e12e4c",
+    "research-evidence-50459996851-1": "ea8ca5777123d54bc3a44f522563a812d3190a71a21e2eb3c21291dc8acc23c7",
+    "research-evidence-50459999612-1": "a13fddd00d4ab45de3ee191c296268af7194c132c8b1b0a9d7136d9eb5ea5497",
+    "research-evidence-50460197527-1": "766bb165cfc9e0ad88335cb6f884d952a13c64003bbdf68b07b3b0a5d160388d",
+    "research-evidence-50460309453-1": "e4ee9aac0a86373cd769a294ae26fc7f4b421fee81b8769ea892c436f7a18850",
+    "research-evidence-50460962795-1": "2c1926e780e93fe4516dbd9d6b218dac40fd2c8158d18707db8e2dcd25cc4d82",
+    "research-evidence-50461265318-1": "ee1e87b72b147e46460ef958fd24e0fee22dc39c027f47dc49836e2a1a5b1116",
+    "research-evidence-50461740653-1": "a41e9f29512bfba16404b75840a0be52bc9b3e1c3aa23d7a066dfb5c76d6ecbb",
+    "research-evidence-50462035627-1": "7c4f057dfc2a9f9d65ca6308b93cf3fe1429a8644b8f9abd68488988aaa7cfe8",
+    "research-evidence-50462323954-1": "374ec566bde1bfa23391f29a9534815fc61930d31863532b97b1c677f47c27a9",
+    "research-evidence-50462984091-1": "b4c9768038541edff181045e0ee69d8a89b8840136ddd2eb9d4e8862823ef8e6",
+    "research-evidence-50463110872-1": "c84722411381a21181c813408741335a80f5c6c046a3fb6c2d2097ad8157251b",
+    "research-evidence-50463409424-1": "28870e358b42b2912f210d3792636ba3090ee6725ba6497a300cbcd223ceef14",
+    "research-evidence-50468731614-1": "e86547711ac9ff749df411352f3c573939e2f20b41e586b2e6bb8ea15ffdf1f3",
+    "research-evidence-50475848697-1": "d87d61562ccdf90f8dfaf6b22624095647ecb1d6eb1dd0283d071b159d3c48da"
+}
+QUARANTINE = "research-evidence-50475599195-1"
+
+
 def inspect(tag, folder):
     subprocess.run(['gh','release','download',tag,'--repo',os.environ['GITHUB_REPOSITORY'],
                     '--pattern','evidence.tar.gz*','--dir',folder],check=True,timeout=60)
     digest = hashlib.sha256((folder/'evidence.tar.gz').read_bytes()).hexdigest()
     if (folder/'evidence.tar.gz.sha256').read_text().split() != [digest,'evidence.tar.gz']:
         raise ValueError('archive digest')
+    if digest != PINNED.get(tag, digest):
+        raise ValueError("previously observed digest changed")
     files = {}
     with tarfile.open(folder/'evidence.tar.gz','r:gz') as archive:
         for entry in archive:
@@ -31,11 +60,32 @@ def inspect(tag, folder):
     if tag != f"research-evidence-{manifest['run']}-{manifest['attempt']}":
         raise ValueError('manifest identity')
     inner = 'SHA256SUMS' in files
+    if not inner and tag not in PINNED:
+        raise ValueError('missing member checksums')
     if inner:
         sums = files.pop('SHA256SUMS').decode().splitlines()
         actual = {hashlib.sha256(data).hexdigest()+'  '+key for key,data in files.items()}
-        if {line.replace('  ./','  ',1) for line in sums} != actual:
+        if len(sums) != len(actual) or {line.replace('  ./','  ',1) for line in sums} != actual:
+            if (tag == QUARANTINE and manifest['commit'] == 'de978e03525ae162bda7e1047a0698aa2050b25f'
+                    and 'source-sha256.txt' not in files and len(sums) == 1
+                    and sums[0].endswith('  native-status.txt') and sums[0] in actual):
+                return dict(tag=tag, sha256=digest, status='QUARANTINED', inner_checks=False,
+                            reason='incomplete source archive and member manifest',
+                            replacement='research-evidence-50475848697-1')
             raise ValueError('member digest or inventory')
+    sources = {}
+    if 'sources.tar.gz' in files:
+        with tarfile.open(fileobj=io.BytesIO(files['sources.tar.gz']), mode='r:gz') as nested:
+            for entry in nested:
+                if entry.isdir():
+                    continue
+                if not entry.isfile() or entry.name in sources:
+                    raise ValueError(entry.name)
+                sources[entry.name] = hashlib.sha256(nested.extractfile(entry).read()).hexdigest()
+        expected = files['source-sha256.txt'].decode().splitlines()
+        if ('.github/workflows/independent-abi.yml' not in sources or
+                sorted(expected) != sorted(v+'  '+k for k,v in sources.items())):
+            raise ValueError('source inventory')
     recovered = []
     for name, data in files.items():
         if re.fullmatch(r"research-evidence-\d+-\d+\.zip",name):
@@ -47,8 +97,8 @@ def inspect(tag, folder):
                     raise ValueError(name)
                 recovered.append(meta)
     if tag != "research-evidence-10-1":
-        print(tag, "members",len(files),"inner",inner,"recovered",len(recovered),digest)
-    return dict(recovered=recovered, tag=tag, sha256=digest, files=len(files), inner_checks=inner, **manifest)
+        print(tag, "members",len(files),"inner",inner,"recovered",len(recovered),"sources",len(sources),digest)
+    return dict(sources=len(sources), recovered=recovered, tag=tag, sha256=digest, files=len(files), inner_checks=inner, **manifest)
 
 
 def check_verifier(kind):
@@ -84,10 +134,7 @@ if __name__ == '__main__':
         check_verifier(kind)
     output = Path('evidence/history.json')
     records = []
-    expected = {f"research-evidence-{run}-1" for run in (50459451176,50459836835,50459885545,50459969493,50459996851,
-                50459999612,50460197527,50460309453,50460962795,50461265318,
-                50461740653,50462035627,50462323954,50462984091,50463110872,
-                50463409424,50468731614,50475848697)}
+    expected = set(PINNED) | {QUARANTINE, 'research-evidence-50476016133-1', 'research-evidence-50476127590-1'}
     lines = subprocess.check_output([
         'gh','api','--paginate',f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100",
         '--jq','.[] | select(.draft == false) | .tag_name'
