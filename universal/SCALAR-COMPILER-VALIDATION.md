@@ -24,6 +24,14 @@ The original scalar body was copied verbatim; the main program and output channe
 
 The separate [long Stage 1 run](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) had completed Stage 0 and was still inside Stage 1 when this receipt was recorded. It was not restarted or altered.
 
+## Parallel continuation
+
+- [Exact 040 package load](https://github.com/SmitVadodariya/rattle/actions/runs/50477989674/job/155753607489), 15 minutes total. It checks that the original 040 source is unchanged and asks pinned Bazel to load the target. A green query is not compilation, execution or proof.
+- [Reference-generated decimal stdout witness](https://github.com/SmitVadodariya/rattle/actions/runs/50477989674/job/155753607675), 140 minutes overall with 100 minutes for the reference driver. It uses the previously tested scalar and input loop, plus a bounded decimal emitter using the pinned reference's supported stdout syscall. The generated static ELF must exit 0 inside the same isolated runtime and match all 65,585 rows byte for byte. This does not compile or execute the original std-linked source or its println! path.
+- [Pinpoint bootstrap backend theorem recheck](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876/job/155753221380), 150 minutes overall, with an 11-GiB process cap for each checker run. It builds both AnTT programs from source, elaborates the unchanged upstream theorem in an empty job-local cache and asks both kernels to recheck `pieces_are_compiled` and `pieces_meet_claim`. Native extensions are explicitly enabled; the known library axioms are allowlisted, but success requires the named statements to report no axioms. This is not a recheck tied to 040, the full compiler, or its emitted MIR.
+
+These are separate free standard public-fork runners, not Stage 1 restarts. The exact standard-library compile and the full 41-GB compiler/MIR recheck remain blocked on an appropriately sized x86-64 host. No longer timeout makes those memory requirements disappear.
+
 ## Exact compiler-side acceptance gate
 
 The preparer writes an exact byte copy of the original source and a wrapper Bazel package with checkout-local labels, plus independent expected stdout and hashes. Test **the original source** with the full compiler, not the reduced probe, in an isolated scratch checkout without secrets. On a host that has completed `universal/run-baseline.sh` and meets the build budgets:
