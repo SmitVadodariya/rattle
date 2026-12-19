@@ -42,6 +42,18 @@ Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. In
 
 - [035-concurrent.c](research/035-concurrent.c)
 
+- [036-vector.cjs](research/036-vector.cjs)
+
+## Vector arithmetic with partial groups
+
+Run `node universal/research/036-vector.cjs` with Node, both cross-binutils packages and qemu-user. Local runs can skip missing assemblers. CI requires all five configurations. [Run](https://github.com/SmitVadodariya/rattle/actions/runs/50462035627) and [release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50462035627-1) include inputs, expected and observed bytes, WASM module, assembly, objects and ELF programs under 036.
+
+Each lane computes (A + B) × B modulo 2^32. A BigInt reference computes the exact expression before truncation. One row per length from 0 through 65 holds A, B and output in three 288-byte regions. Full-buffer comparison checks 57,024 bytes including padding and inputs. Small rows use boundary values and longer rows add seeded inputs.
+
+For a length of five, NEON processes four lanes and finishes with one scalar operation. WASM uses a padded scratch vector and JavaScript copies only active output lanes. RVV advances by the actual lane count returned by vsetvli. CI requests 128, 256 and 512-bit VLEN. These are different ways to handle the same tail. Guards detect changed bytes, not all out-of-range reads.
+
+Local WASM negative controls replaced multiply with add, forced a full final copy and displaced output by one lane. They failed at byte offsets 1440, 1444 and 1440 respectively. This compares standalone kernels under Node and QEMU. It does not test compiler-generated Rattle code, performance or native vector hardware.
+
 ## Concurrent execution
 
 [Run 50461740653](https://github.com/SmitVadodariya/rattle/actions/runs/50461740653) uses C11 atomics with a producer and consumer. Every batch starts after a reset barrier and ends before the next reset. Neither thread synchronizes between the two operations on an individual slot. The reader alternates its traversal direction across batches. Each mode covers 128 batches of 1,024 slots. Slots in one batch share a schedule and are not independent statistical trials.
