@@ -12,7 +12,7 @@ jobs:
   stage-one-trial:
     if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 85
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -60,8 +60,38 @@ jobs:
           # The full baseline requires a stronger host. Use one worker and
           # bound the experimental phase; do not change the theorem, source,
           # upstream compiler fuel, or interpreted program.
+          work=build/stage1/bootstrap.work
+          report_memory() {
+            printf '[%s] stage 1 progress\n' "$(date -u +%FT%TZ)"
+            awk '/^MemAvailable:|^SwapFree:/ {print}' /proc/meminfo
+            if test -r /sys/fs/cgroup/memory.events; then
+              awk '/^oom |^oom_kill / {print "cgroup", $0}' /sys/fs/cgroup/memory.events
+            fi
+            if test -d "$work/src"; then
+              printf 'Named crates so far: '
+              find "$work/src" -maxdepth 1 -type f -name 'Crate_*.antt' -printf . | wc -c
+              printf 'MIR modules written so far: '
+              find "$work/src" -maxdepth 1 -type f -name 'Mir*.antt' -printf . | wc -c
+            fi
+            df -Pk .
+          }
+          watch_progress() {
+            local pause=
+            trap 'if [[ -n "$pause" ]]; then kill "$pause" 2>/dev/null || true; fi; exit 0' TERM
+            while true; do
+              report_memory || true
+              sleep 180 & pause=$!
+              wait "$pause" || break
+            done
+          }
+          watch_progress & monitor=$!
+          stop_monitor() {
+            kill "$monitor" 2>/dev/null || true
+            wait "$monitor" 2>/dev/null || true
+          }
+          trap stop_monitor EXIT
           set +e
-          timeout --kill-after=30s 60m env JOBS=1 bash -euo pipefail -c '
+          /usr/bin/time -v timeout --kill-after=30s 330m env JOBS=1 bash -euo pipefail -c '
             source bootstrap/steps.sh
             mkdir -p build/stage1
             export ANTT_CACHE_DIR="$PWD/build/stage1/antt-cache"
@@ -71,6 +101,9 @@ jobs:
           '
           rc=$?
           set -e
+          stop_monitor
+          trap - EXIT
+          report_memory
           printf 'Stage 1 experimental exit: %s\n' "$rc"
           if test -e build/stage1/bootstrap.work/proof.log; then
             tail -n 20 build/stage1/bootstrap.work/proof.log
