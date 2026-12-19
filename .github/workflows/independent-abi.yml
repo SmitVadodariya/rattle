@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/independent-abi.yml'
       - 'universal/research/*.cjs'
-      - 'universal/research/019-emulate.py'
+      - 'universal/research/*.py'
 permissions:
   contents: read
 jobs:
@@ -33,3 +33,4 @@ jobs:
       - name: Run ARM64 and RV64 ELF programs
         run: |
           python3 universal/research/019-emulate.py
+          python3 universal/research/024-loop.py
