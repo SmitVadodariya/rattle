@@ -14,7 +14,8 @@
           "bytes": 82,
           "sha256": "9820ad6805ad4056145823d5841b5be60679390749079ee800d20ce21b779517"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50463110872-1",
@@ -28,7 +29,8 @@
           "bytes": 82,
           "sha256": "e5274c7ff655f914857b5bd7b00e1ca9924a4053c2a72fad57380c58d3851375"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50462984091-1",
@@ -42,7 +44,8 @@
           "bytes": 82,
           "sha256": "4bed9038638057e8bd352340f3500bbe79fc083377bd4b7e4e3e4be806e544f6"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50462323954-1",
@@ -56,7 +59,8 @@
           "bytes": 82,
           "sha256": "b2f60c09243236ed9606452fcdadf7eac191578c979dfd99a9b7eb38dd347ebe"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50462035627-1",
@@ -70,7 +74,8 @@
           "bytes": 82,
           "sha256": "6a4f26ee743cdb438d4561d5cc2923637e42b7027e3a4a39d9fe09b2560dc838"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50461740653-1",
@@ -84,7 +89,8 @@
           "bytes": 82,
           "sha256": "682a787dc0ee947419b2f236cc4fa51a95a458fa38a4c2432d3136216996da87"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50461265318-1",
@@ -98,7 +104,8 @@
           "bytes": 82,
           "sha256": "fa9f46731a88fd6fac04c31ed92b8e76e9a2eaf0d46f032d7e1c627c0692ebcd"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50460962795-1",
@@ -112,7 +119,8 @@
           "bytes": 82,
           "sha256": "885788501e20e01780c95e63661f3f1a9a29fecebed2c9bb6430e9b6f8143c94"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50460309453-1",
@@ -126,7 +134,8 @@
           "bytes": 82,
           "sha256": "f012fd9946af81bf85f639b68173f47fab302f0df1edb87523b9b09530760a30"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50460197527-1",
@@ -140,7 +149,8 @@
           "bytes": 82,
           "sha256": "839bcb95bc09b877614a9afcd759418419e0868373df52b2d707baa523e6e7d0"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50459999612-1",
@@ -154,7 +164,8 @@
           "bytes": 82,
           "sha256": "021a87c8eb53ccbfeb38c8999ca133bb6e906ce9134eceec79b7e7baaef6964b"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50459996851-1",
@@ -168,7 +179,8 @@
           "bytes": 82,
           "sha256": "eb54a71f44d66b3628e0701fd298a0a40d72284d584175cceb0a57682ba8b3df"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50459969493-1",
@@ -182,7 +194,8 @@
           "bytes": 82,
           "sha256": "4b5c42609408c8e6480c621062ea4ffe9099674eb162d15d3e34f5595345bef6"
         }
-      }
+      },
+      "archive_format": "member-checksums"
     },
     {
       "tag": "research-evidence-50459885545-1",
@@ -196,7 +209,8 @@
           "bytes": 82,
           "sha256": "630929326ff6bd0cef4cc5a4b8a2df1281e2ee26f2efeac4a81bbfc5bebcf873"
         }
-      }
+      },
+      "archive_format": "legacy-outer-and-source"
     },
     {
       "tag": "research-evidence-50459836835-1",
@@ -210,7 +224,8 @@
           "bytes": 82,
           "sha256": "3a331225f546272dd2c8c58e18c4332a8f4efebebe8e12c7485753f237bb2bfc"
         }
-      }
+      },
+      "archive_format": "legacy-outer-and-source"
     },
     {
       "tag": "research-evidence-50459451176-1",
@@ -224,7 +239,8 @@
           "bytes": 82,
           "sha256": "a1e14f5828667e3af1ab23332ba6d6222dc6e7c6d41379c552dcbb79a2e2c544"
         }
-      }
+      },
+      "archive_format": "legacy-outer-and-source"
     },
     {
       "tag": "research-evidence-50458269106-1",
@@ -238,7 +254,8 @@
           "bytes": 82,
           "sha256": "54ca6f59c107a436763bb72b2494802b4924c5aa2a884c5b2d354a6b9ed05eec"
         }
-      }
+      },
+      "archive_format": "legacy-outer-and-source"
     },
     {
       "tag": "research-evidence-50458096676-1",
@@ -252,7 +269,8 @@
           "bytes": 82,
           "sha256": "cb5d32aa05aa4c867a1b68e0408912c90dee2fca8cb8ce2e38a1a31f25a54c64"
         }
-      }
+      },
+      "archive_format": "legacy-outer-and-source"
     },
     {
       "tag": "research-evidence-50458085283-1",
@@ -266,7 +284,8 @@
           "bytes": 82,
           "sha256": "2d2e3b1c16c66ec548e2aa7632107e4a811064e0f88564b84afe475cefe6a57a"
         }
-      }
+      },
+      "archive_format": "legacy-outer-and-source"
     }
   ]
 }

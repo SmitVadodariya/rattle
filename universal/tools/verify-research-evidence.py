@@ -90,7 +90,14 @@ def check_archive(record, base, git, source_cache):
                 metadata[name] = data
             if name != "SHA256SUMS":
                 files[name] = digest(data)
-    require(checksum_rows(metadata["SHA256SUMS"]) == files, f"{tag}: checksum coverage or digest mismatch")
+    archive_format = record["archive_format"]
+    if archive_format == "member-checksums":
+        require("SHA256SUMS" in metadata, f"{tag}: missing member checksum list")
+        require(checksum_rows(metadata["SHA256SUMS"]) == files, f"{tag}: checksum coverage or digest mismatch")
+    elif archive_format == "legacy-outer-and-source":
+        require("SHA256SUMS" not in metadata, f"{tag}: legacy classification does not match its contents")
+    else:
+        raise ValueError(f"{tag}: unknown archive format: {archive_format}")
     manifest = metadata["manifest.txt"].decode("utf-8").splitlines()
     for key, value in (("commit", commit), ("run", run), ("attempt", attempt)):
         require([x for x in manifest if x.startswith(key + "=")] == [f"{key}={value}"], f"{tag}: incorrect manifest {key}")
@@ -105,7 +112,7 @@ def check_archive(record, base, git, source_cache):
             source_cache[key] = digest(source)
         require(source_cache[key] == expected, f"{tag}: source digest differs: {path}")
     native = metadata.get("native-status.txt", b"native=unrecorded").decode("utf-8").strip()
-    print(f"{tag}: {len(files)} files, {len(sources)} sources, {statuses[0]}, {native}", flush=True)
+    print(f"{tag}: {len(files)} files, {len(sources)} sources, {statuses[0]}, {native}, format={archive_format}", flush=True)
 
 
 def main():
