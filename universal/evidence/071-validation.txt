@@ -1,0 +1,36 @@
+071 | Linux x86_64 | 2026-12-19 UTC
+v24.24.0
+Python 3.12.16
+node universal/research/014-rv64i.cjs
+{
+  checks: 2304,
+  accesses: 132,
+  bounds: 11,
+  programs: 257,
+  invalidInputs: 13
+}
+node universal/research/015-arm64-cross.cjs
+{ alu: 6408, chains: 4096, ordinary: 6132, zero: 272, overflow: 4 }
+node universal/research/017-cross-loop.cjs
+{ cases: 1028, architectureRuns: 3084 }
+python3 universal/standalone/check_layout.py
+1167184 layout comparisons from an unrelated cwd, missing and changed sources rejected
+python3 universal/standalone/platform.py
+kind sessions private_MiB working_MiB post_drop_private_MiB
+judge 1 21.36 6.01 1.52
+judge 2 41.84 6.93 1.92
+judge 4 82.82 8.76 1.36
+judge 8 164.81 12.42 1.88
+judge 4 83.24 8.95 1.53
+judge 2 43.9 7.29 1.71
+judge 1 23.64 6.5 1.69
+values 1 16.24 6.44 1.45
+values 2 30.43 7.29 1.71
+values 4 59.15 8.94 2.05
+values 2 31.28 7.32 2.17
+values 1 16.16 6.59 1.67
+12 cycles verified and 12 evidence controls rejected
+python3 universal/standalone/check_receipts.py LOGS
+9 wire pairs, overflow refusal and repeat markers, 22 controls rejected
+75 selected lines matched four job logs
+Exit 0 for all commands

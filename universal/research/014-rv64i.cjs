@@ -5,6 +5,9 @@ const assert = require('node:assert/strict');
 const u = v => BigInt.asUintN(64,v), s = v => BigInt.asIntN(64,v);
 const sx = (v,n) => (v << (32-n)) >> (32-n);
 function step(word, r, ram, pc=0) {
+  // JS bitwise operators silently coerce fractions and values outside u32.
+  if (!Number.isInteger(word) || word < 0 || word > 0xffffffff) throw Error('bad word');
+  if (!Number.isSafeInteger(pc) || pc < 0 || pc % 4) throw Error('invalid PC');
   const op=word&127, d=word>>>7&31, f=word>>>12&7, high=word>>>25;
   const read=i=>i ? u(r[i]) : 0n;
   const a=read(word>>>15&31), b=read(word>>>20&31);
@@ -47,6 +50,7 @@ function step(word, r, ram, pc=0) {
   return next;
 }
 function run(code,r,ram,fuel) {
+  if (!Number.isSafeInteger(fuel) || fuel < 0) throw Error('invalid step budget');
   let pc=0;
   while(pc!==code.length*4) {
     if(pc<0 || pc>code.length*4 || pc%4) throw Error('invalid PC');
@@ -121,6 +125,16 @@ if(require.main===module) {
   assert.throws(()=>step(loads[3],r,mem),/data alignment/);
   assert.throws(()=>step(0,r,mem),/unsupported/);
   assert.throws(()=>run([0x63],r,mem,3),/step limit/);
+  // Each of the first three invalid encodings used to execute ADDI x1,x0,1.
+  const addi = 0x100093, state = r.slice(), before = Buffer.from(mem);
+  for (const word of [addi + 2**32, addi - 2**32, addi + 0.5, String(addi), NaN])
+    assert.throws(() => step(word,r,mem), /bad word/);
+  for (const pc of [2, -4, NaN])
+    assert.throws(() => step(addi,r,mem,pc), /invalid PC/);
+  for (const fuel of [undefined, NaN, Infinity, -1, 0.5])
+    assert.throws(() => run([addi],r,mem,fuel), /invalid step budget/);
+  assert.deepEqual(r,state);
+  assert.deepEqual(mem,before);
   assert.equal(checks,2304); assert.equal(accesses,132);
-  console.log({checks,accesses,bounds:11,programs:257});
+  console.log({checks,accesses,bounds:11,programs:257,invalidInputs:13});
 }

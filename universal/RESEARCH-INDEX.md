@@ -2,6 +2,18 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 071 · 19 December 2026
+
+**Three verification problems reproduced and fixed.** [Tested commands, versions and output](evidence/071-validation.txt) · [Comparison with 070](https://github.com/SmitVadodariya/rattle/commit/d781207f21c662678a4f57adc69de64f36555894)
+
+| Check | Previously accepted | New result |
+| --- | --- | --- |
+| [014 RV64I model](research/014-rv64i.cjs) | 1048723.5, 4296016019 and −4293918573 all executed as ADDI x1,x0,1 after JavaScript coercion. An invalid step budget could disable the loop bound. | Rejects invalid words, PCs and budgets before mutation. 13 new cases and the 015 and 017 integrations passed. |
+| [049 layout model](research/049-layout.py) | A missing source or a run outside the checkout could bypass the source pin. The earlier CI job separately required the source. | Resolves the source relative to the script. The [regression](standalone/check_layout.py) confirmed 1,167,184 comparisons and rejected missing and changed inputs even with a correct file in the working directory. |
+| [058 platform receipts](standalone/platform.py) | Removing the Windows export line, changing a full suite to a filtered run, inserting an extra failed verdict or giving impossible process peaks could still pass the earlier validator. | Validates the run, job IDs, snapshot revision, suite names, counts, filters, verdicts, initial counters and peak order. All 12 controls failed as expected. The saved 12 allocation cycles and 75 selected log lines still passed. |
+
+These fixes affect the research checks. The original results remain valid under the stronger checks. The next review covers the archived cross-target outputs and division coverage. No running work was changed.
+
 ## Independent status through 070 · 19 December 2026
 
 **Mutation replay and coverage.** [010](research/010-wasm-mutation.cjs) now imports the [009](research/009-wasm-differential.cjs) generator and interpreter directly. The former implementation extracted JavaScript by splitting a source file on the spelling of a loop and evaluating the result. Removing that step and reusing the compiled prefix inputs kept all 64,000 random and 392,000 extra checks. The original and revised ordered program, mutant and random-input transcripts matched SHA-256 ff6b1eb12899e151cfe0eb7749e2da98682b53e19f8ce36b7cfe38ae76e998c9. The independent [011 replay](research/011-wasm-survivors.cjs) remains unchanged.

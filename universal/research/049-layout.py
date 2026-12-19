@@ -2,8 +2,10 @@
 import hashlib
 from pathlib import Path
 
-source = Path("rattle/library/core/src/alloc/layout.rt")
-if source.exists() and hashlib.sha256(source.read_bytes()).hexdigest() != "18d9d3b84b2badf9ba7cde77ceabb8d19d31a6d4b214e9c89f722c52bda5d1e8":
+source = Path(__file__).resolve().parents[2] / "rattle/library/core/src/alloc/layout.rt"
+if not source.is_file():
+    raise FileNotFoundError("Missing Rattle layout source: " + str(source))
+if hashlib.sha256(source.read_bytes()).hexdigest() != "18d9d3b84b2badf9ba7cde77ceabb8d19d31a6d4b214e9c89f722c52bda5d1e8":
     raise ValueError("Review changed Rattle layout source before using this model")
 
 import random

@@ -120,3 +120,7 @@ The owner requested an independent review of prior results, missed errors, perfo
 ## Checkpoint after 070 · 19 December 2026
 
 [070 results](../evidence/070-mutations.json) correct the 010–011 summary. The earlier 948 includes intermediate observations. An expanded search confirmed 694 final-output differences, with 52 equivalent prefixes and 254 still unresolved. The [performance samples](../evidence/070-timing.json) isolate test runtime. No compiler or workflow changes. Continue with the input and evidence checks in the [index](../RESEARCH-INDEX.md).
+
+## Checkpoint after 071 · 19 December 2026
+
+Fixed acceptance of malformed RV64 inputs, a missing layout-source check and incomplete platform evidence. [071 local replay](../evidence/071-validation.txt) passed, including the saved job log comparison. Original snapshots remain intact. Continue with cross-target output replay and operand coverage.
