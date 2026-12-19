@@ -1,0 +1,28 @@
+name: Independent path and layout tests
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-layout.yml'
+      - 'universal/windows/*.py'
+      - 'universal/research/048-export-test.py'
+      - 'universal/research/049-layout.py'
+      - 'rattle/library/core/src/alloc/layout.rt'
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check aliases, manifest rejection and layout arithmetic
+        run: |
+          set -eo pipefail
+          test -s rattle/library/core/src/alloc/layout.rt
+          sha256sum rattle/library/core/src/alloc/layout.rt
+          python3 universal/research/048-export-test.py
+          python3 universal/research/049-layout.py
