@@ -1,0 +1,15 @@
+# 050 · Windows allocator and atomic relay
+
+Windows passed 5 values and 10 judge tests. Linux passed 3 values and 11 judge tests. The two extra Windows cases cover cell growth, invalid requests and twelve threads taking disjoint chunks. One judge test for Linux fixed-address mappings is Linux-only. Both refiner checks passed. The Windows build reported two unused items, the Range import and kept parameter.
+
+The [platform run](https://github.com/SmitVadodariya/rattle/actions/runs/50483089524) exercises the AnTT values and judge crates with Cargo. Windows uses a source snapshot with path aliases. Linux uses a regular checkout. The Windows [values implementation](../../antt/crates/antt-values/src/raw.rs) reserves a contiguous region and commits a growing prefix before publishing the new capacity. The [judge allocator](../../antt/kernels/judge/src/raw.rs) uses the same Windows API but includes extra room for its window and word layout. Cell release clears the requested slice. Committed memory stays charged until the mapping is dropped. Tables request their full commit up front. Peak commit pressure under production workloads still needs measurement.
+
+The [relay run](https://github.com/SmitVadodariya/rattle/actions/runs/50482924167) tested [a C11 fixture](../memory/relay.c). The writer stores the round number and publishes flag 1 with release ordering. A second thread advances it to 2 with a relaxed atomic fetch-add. The reader acquires flag 2 and checks the payload. Barriers separate rounds. The eight builds observed zero stale values over 800,000 rounds. The result is bounded by the schedules exercised and the host compilers. Rattle-generated code and general compiler correctness remain outside this check.
+
+Run `python3 universal/evidence/050-verify.py` from the repository root. [Selected CI output](050-results.json) includes the original source revisions and job IDs. The verifier tests internal consistency and the relay source hash. Consult the linked jobs for provenance. The original Windows snapshot is a seven-day CI artifact. To rebuild it use the allocator revision and [workflow](../../.github/workflows/independent-windows.yml).
+
+## Scope and reproducibility
+
+The [first attempt](https://github.com/SmitVadodariya/rattle/actions/runs/50482815214) exposed a second set of 21 Unix-only references in the judge dependency. The second run includes that port. Both runs are separate from Stage 1 and earlier kernel verification. The memory tests do not certify proof checking under the modified code. They filter Cargo tests to raw::tests. The refiner check uses cargo check, without running a compiler bootstrap.
+
+The Windows reservation and release calls follow the [VirtualAlloc](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc) and [VirtualFree](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree) interfaces. Windows does not use the Unix page reclamation hints. Tests cover normal growth and invalid allocation bounds. They do not force the operating system to exhaust memory. Linux retains its existing mapping path.
