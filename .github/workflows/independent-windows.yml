@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/independent-windows.yml'
       - 'universal/windows/**'
+      - 'antt/crates/antt-values/src/raw.rs'
 permissions:
   contents: read
 jobs:
@@ -37,6 +38,21 @@ jobs:
           name: windows-source
       - name: Verify extracted files on Windows
         run: python universal/windows/export.py verify source.zip
+      - name: Exercise native memory and parallel growth
+        working-directory: snapshot/antt
+        run: cargo test --locked -p antt-values --lib raw::tests -- --nocapture
       - name: Compile AnTT refiner on Windows
         working-directory: snapshot/antt
         run: cargo check --locked -p antt-refiner
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - working-directory: antt
+        run: |
+          cargo test --locked -p antt-values --lib raw::tests
+          cargo check --locked -p antt-refiner
