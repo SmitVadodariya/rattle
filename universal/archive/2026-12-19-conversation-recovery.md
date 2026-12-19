@@ -116,3 +116,7 @@ Resume after 068. Native RV64, large Windows workloads, the full compiler path a
 ## Checkpoint after 069 · 19 December 2026
 
 The owner requested an independent review of prior results, missed errors, performance and useful follow-up research, with intermediate status saved in GitHub. [Checkpoint 069](../evidence/069-baseline.json) records the unchanged 068 baseline. All 54 commands exited 0 with the 12 target skips reported in the [index](../RESEARCH-INDEX.md). Resume with mutation coverage, measured performance and evidence integrity. No active job was changed.
+
+## Checkpoint after 070 · 19 December 2026
+
+[070 results](../evidence/070-mutations.json) correct the 010–011 summary. The earlier 948 includes intermediate observations. An expanded search confirmed 694 final-output differences, with 52 equivalent prefixes and 254 still unresolved. The [performance samples](../evidence/070-timing.json) isolate test runtime. No compiler or workflow changes. Continue with the input and evidence checks in the [index](../RESEARCH-INDEX.md).

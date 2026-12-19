@@ -1,0 +1,20 @@
+{
+  "inputs": "ff6b1eb12899e151cfe0eb7749e2da98682b53e19f8ce36b7cfe38ae76e998c9",
+  "groups": {
+    "random": 657,
+    "gridOnly": 1,
+    "prefixOnly": 290,
+    "equivalent": 52
+  },
+  "extraPerProgram": 7680,
+  "additional": 36,
+  "unresolved": 254,
+  "witnesses": "2d87bb6a3d9e1fe1cab2da0d7693a036f105e65495775163bb1ec801caffac8f",
+  "example": {
+    "id": 4,
+    "a": 1298072198,
+    "b": 217912353,
+    "original": 1678781374,
+    "changed": 3757059006
+  }
+}

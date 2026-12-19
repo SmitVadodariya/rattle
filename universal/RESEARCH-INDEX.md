@@ -2,6 +2,33 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 070 · 19 December 2026
+
+**Mutation replay and coverage.** [010](research/010-wasm-mutation.cjs) now imports the [009](research/009-wasm-differential.cjs) generator and interpreter directly. The former implementation extracted JavaScript by splitting a source file on the spelling of a loop and evaluating the result. Removing that step and reusing the compiled prefix inputs kept all 64,000 random and 392,000 extra checks. The original and revised ordered program, mutant and random-input transcripts matched SHA-256 ff6b1eb12899e151cfe0eb7749e2da98682b53e19f8ce36b7cfe38ae76e998c9. The independent [011 replay](research/011-wasm-survivors.cjs) remains unchanged.
+
+| Test | Original median | Revised median |
+| --- | ---: | ---: |
+| 009 | 351 ms | 316 ms |
+| 010 | 3,999 ms | 781 ms |
+
+[Six alternating pairs](evidence/070-timing.json), separate Node 24.24.0 processes on Linux x86-64. The 5.12× ratio for 010 describes the fixture on this host. No compiler timing inference follows.
+
+**Correction to the earlier 948 figure.** Of 1,000 mutations, 657 changed final output on the seeded inputs and one more did so on boundary inputs. Another 290 changed the intermediate prefix only on that corpus. The remaining 52 replace x AND x with x OR x. Both operations give x. [Additional probes](standalone/check_mutations.cjs) tried up to 7,680 extra pairs per prefix-only program. They found [36 new full-output witnesses](evidence/070-mutations.json), taking the total to **694**. Program 4 on (1298072198, 217912353) changed from 1678781374 to 3757059006. The 254 without a final-output witness remain unresolved.
+
+Run these from the repository root. The benchmark reads the two original scripts from a temporary directory. It executes those reviewed scripts and the current versions.
+
+~~~sh
+node universal/standalone/check_mutations.cjs
+old=$(mktemp -d)
+for f in 009-wasm-differential.cjs 010-wasm-mutation.cjs
+do
+  git show a49143fd8d97bafd84364fd7ad3bc407c101c916:universal/research/$f > "$old/$f"
+done
+python3 universal/standalone/bench_mutations.py "$old"
+~~~
+
+All checks exited 0. The next fixes concern invalid RV64 model inputs, missing layout source and incomplete platform evidence.
+
 ## Independent status through 069 · 19 December 2026
 
 **First audit checkpoint.** All 118 files in the [068 research tree](https://github.com/SmitVadodariya/rattle/tree/a49143fd8d97bafd84364fd7ad3bc407c101c916/universal) matched Git. The [baseline log](evidence/069-baseline.json) records 54 local commands, including all 31 numbered Node fixtures. Every command exited 0. Three fixtures printed 12 skips across the AArch64 and RV64 paths in 033, 034 and 036. The local host lacks cross-binutils and QEMU. Test and proof receipts remain historical evidence.
