@@ -1,0 +1,70 @@
+name: Scalar AnTT proof
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-scalar-proof.yml'
+      - 'universal/proofs/scalar/**'
+      - 'antt/**'
+permissions:
+  contents: read
+jobs:
+  scalar:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Identify sources and build both checkers
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          {
+            git rev-parse HEAD HEAD:antt
+            sha256sum universal/proofs/scalar/{antt-project.json,src/Lib.antt} antt/Cargo.lock
+            rustc -vV
+          } | tee evidence/input.txt
+          cd antt
+          CARGO_PROFILE_DEV_OVERFLOW_CHECKS=true cargo build --locked -p antt -p antt-core
+          sha256sum target/debug/{antt,antt-core} | tee ../evidence/checkers.txt
+      - name: Check the full source tree from an empty cache
+        working-directory: universal/proofs/scalar
+        run: |
+          set -euo pipefail
+          export ANTT_CACHE_DIR="$RUNNER_TEMP/scalar-cache"
+          mkdir "$ANTT_CACHE_DIR"
+          "$GITHUB_WORKSPACE/antt/target/debug/antt" check src 2>&1 | tee "$GITHUB_WORKSPACE/evidence/check.txt"
+      - name: Recheck all modules and display the exact theorem
+        run: |
+          set -euo pipefail
+          antt/target/debug/antt-core --kernel both --allow-native-ext nat --show scalarproof.scalar32 "$RUNNER_TEMP/scalar-cache" > evidence/core.txt 2>&1 || { tail -60 evidence/core.txt; exit 1; }
+          grep -E '^kernel:|scalarproof\.|^passed$' evidence/core.txt | tail -32
+          tail -1 evidence/core.txt | grep -Fx passed
+          sha256sum evidence/core.txt
+      - name: Reject omission of the squared term at a concrete witness
+        working-directory: universal/proofs/scalar
+        run: |
+          set -euo pipefail
+          mkdir -p ../negative/src
+          cp antt-project.json ../negative/
+          cd ../negative
+          cat >src/Lib.antt <<'ANTT'
+          from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌
+          from std.Path use refl, ◌≡◌
+          omitted : ((0 + 1) * 1) % 4294967296 ≡ (0 * 1) % 4294967296
+          omitted = refl
+          ANTT
+          log="$GITHUB_WORKSPACE/evidence/negative.txt"
+          status=0
+          "$GITHUB_WORKSPACE/antt/target/debug/antt" check --no-cache src > "$log" 2>&1 || status=$?
+          cat "$log"
+          test "$status" = 1
+          grep -Ei 'TypeMismatch|type mismatch|not equal|does not match' "$log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scalar-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90

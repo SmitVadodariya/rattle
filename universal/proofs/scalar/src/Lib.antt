@@ -1,0 +1,20 @@
+-- Scalar value model, separate from the compiler and the IO harness.
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌<◌
+from native.Nat use add-mul, mod-lt, mod-mul-mod, zero-lt-suc
+from std.Path use ap, ◌∙◌, ◌≡◌
+
+-- The reduction after addition can be removed under a final reduction.
+pub collapse : (a b m : ℕ) → (((a + b) % m) * b) % m ≡ ((a + b) * b) % m
+collapse a b m = mod-mul-mod (a + b) b m
+
+-- Match the direct widened formula, and also the expanded oracle.
+pub scalar32 : (a b : ℕ) →
+    (((a + b) % 4294967296) * b) % 4294967296 ≡ ((a + b) * b) % 4294967296
+scalar32 a b = collapse a b 4294967296
+
+pub expanded32 : (a b : ℕ) →
+    (((a + b) % 4294967296) * b) % 4294967296 ≡ (a * b + b * b) % 4294967296
+expanded32 a b = scalar32 a b ∙ ap (λ x. x % 4294967296) (add-mul a b b)
+
+pub bounded32 : (a b : ℕ) → (((a + b) % 4294967296) * b) % 4294967296 < 4294967296
+bounded32 a b = mod-lt (((a + b) % 4294967296) * b) (zero-lt-suc 4294967295)
