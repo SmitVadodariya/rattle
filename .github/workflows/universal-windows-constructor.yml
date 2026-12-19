@@ -55,3 +55,4 @@ jobs:
           $bad = @($msg | ForEach-Object { if ("$_" -match "invalid path '([^']+)'") { $Matches[1] } })
           if ($bad.Count -ne $remaining.Count -or @(Compare-Object -CaseSensitive $remaining $bad).Count -ne 0) { throw 'unexpected path set' }
           Write-Output 'Rust filename fixed; three unrelated invalid paths still block full checkout.'
+          exit 0
