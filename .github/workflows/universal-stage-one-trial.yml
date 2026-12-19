@@ -1,0 +1,80 @@
+name: Rattle Universal experiment - bounded stage 1
+on:
+  push:
+    branches: [universal/stage-one-trial]
+    paths: ['.github/workflows/universal-stage-one-trial.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-one-trial
+  cancel-in-progress: false
+jobs:
+  stage-one-trial:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Record source, runner, and pinned toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          uname -sm
+          lscpu | grep -E 'Architecture:|CPU\(s\):|Model name:' | head -6
+          grep -qw avx2 /proc/cpuinfo
+          free -h
+          df -h .
+          gcc --version
+          cd antt
+          rustup target add x86_64-unknown-linux-musl
+          rustc -vV
+          cargo --version
+      - name: Run upstream stage 0 in a fresh workspace
+        shell: bash
+        working-directory: rattle
+        run: |
+          set -euo pipefail
+          source bootstrap/steps.sh
+          # No cross-run cache or bootstrap binary. Use the same upstream
+          # allocator, flags, target and source generation as bootstrap.sh.
+          export ANTT_CACHE_DIR="$RUNNER_TEMP/private-antt-baseline-cache"
+          build_antt
+          generate_sources
+          bootstrap/mounts/generate.sh
+          test -s build/compiler/backend/abi/tables/listings/src/lib.rt
+          test -s build/compiler/proving/logic-hashes/src/lib.rt
+          test -s build/compiler/cli/source-hash/src/lib.rt
+          sha256sum build/cargo/release/antt \
+            build/compiler/backend/abi/tables/listings/src/lib.rt \
+            build/compiler/proving/logic-hashes/src/lib.rt \
+            build/compiler/cli/source-hash/src/lib.rt
+          printf '%s\n' 'Stage 0 completed. Not a Rattle compiler build, fixed point, or proof recheck.'
+      - name: Try the unchanged upstream stage 1 with one worker
+        shell: bash
+        working-directory: rattle
+        run: |
+          set -euo pipefail
+          # The full baseline requires a stronger host. Use one worker and
+          # bound the experimental phase; do not change the theorem, source,
+          # upstream compiler fuel, or interpreted program.
+          set +e
+          timeout --kill-after=30s 60m env JOBS=1 bash -euo pipefail -c '
+            source bootstrap/steps.sh
+            mkdir -p build/stage1
+            export ANTT_CACHE_DIR="$PWD/build/stage1/antt-cache"
+            compile_with_antt build/stage1/bootstrap
+            test -x build/stage1/bootstrap
+            sha256sum build/stage1/bootstrap
+          '
+          rc=$?
+          set -e
+          printf 'Stage 1 experimental exit: %s\n' "$rc"
+          if test -e build/stage1/bootstrap.work/proof.log; then
+            tail -n 20 build/stage1/bootstrap.work/proof.log
+          fi
+          du -sh build || true
+          df -h .
+          exit "$rc"
