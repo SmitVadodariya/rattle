@@ -1,0 +1,53 @@
+name: Direct two-kernel wire checks
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-kernel.yml'
+      - 'universal/standalone/kernel.rs'
+permissions:
+  contents: read
+jobs:
+  wire:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            universal/standalone
+      - name: Build from an empty target and check fresh sessions
+        working-directory: antt
+        run: |
+          set -euo pipefail
+          mkdir ../reports
+          git rev-parse HEAD HEAD:antt | tee ../reports/revision
+          rustc -Vv | tee ../reports/rustc
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/verified-wire"
+          test ! -e "$CARGO_TARGET_DIR"
+          build_pair() {
+            local mode="$1"
+            CARGO_PROFILE_DEV_OVERFLOW_CHECKS=true cargo build --locked -p antt-judge -p antt-proved \
+              --config "profile.dev.package.antt-proved.overflow-checks=$mode" -vv \
+              > "../reports/build-$mode.log" 2>&1 || { tail -30 "../reports/build-$mode.log"; exit 1; }
+            local d="$CARGO_TARGET_DIR/debug"
+            rustc --edition=2024 -C overflow-checks=yes ../universal/standalone/kernel.rs \
+              -L "dependency=$d/deps" --extern "antt_judge=$d/libantt_judge.rlib" \
+              --extern "antt_proved=$d/libantt_proved.rlib" -o "$RUNNER_TEMP/wire-$mode"
+            sha256sum "$d"/libantt_{judge,proved}.rlib "$RUNNER_TEMP/wire-$mode" | tee "../reports/input-$mode"
+          }
+          build_pair true
+          "$RUNNER_TEMP/wire-true" | tee ../reports/positive
+          grep -Fx 'Three fresh kernel pairs agreed' ../reports/positive
+          build_pair false
+          rc=0
+          "$RUNNER_TEMP/wire-false" guard > ../reports/negative 2>&1 || rc=$?
+          cat ../reports/negative
+          test "$rc" -eq 101
+          grep -F 'the antt-proved crates were built without overflow checks' ../reports/negative
+          "$RUNNER_TEMP/wire-true" > ../reports/repeated
+          cmp ../reports/positive ../reports/repeated
+          echo 'Checked build repeated exactly after isolated refusal test'
