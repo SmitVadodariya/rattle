@@ -16,19 +16,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Inspect tracked paths and links
+      - name: Resolve modules and link targets
         run: |
+          git grep -nE '(mod con;|Names[./]Con\b|con\.rs\b)' -- '*.rs' '*.antt' | cut -c1-160 | head -35 || true
           python3 - <<'PY'
-          import subprocess, ntpath
-          seen={}
-          for row in subprocess.check_output(['git','ls-files','-s','-z']).decode().split('\0')[:-1]:
-              mode,p=row.split('\t',1)
-              if mode.startswith('120000'):
-                  import os
-                  print('LINK',p,os.readlink(p))
-              if any(__import__('pathlib').PureWindowsPath(c).is_reserved() or c.endswith((' ','.')) for c in p.split('/')): print('RESERVED',p)
-              key=p.casefold()
-              if key in seen: print('COLLISION',seen[key],p)
-              seen[key]=p
-          print('TRACKED',len(seen))
+          import os, subprocess, collections
+          links=[p for p in subprocess.check_output(['git','ls-files','-z']).decode().split('\0')[:-1] if os.path.islink(p)]
+          print('links',len(links),'broken',sum(not os.path.exists(p) for p in links),'dirs',sum(os.path.isdir(p) for p in links))
+          print(collections.Counter(p.split('/')[0] for p in links))
           PY
+          python3 universal/windows/check.py
