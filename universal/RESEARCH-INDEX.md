@@ -2,7 +2,19 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
-## Current status through 057 · 19 December 2026
+## Independent work after 057 · 19 December 2026
+
+[Results, replay commands and limits](standalone/README.md) · [Permanent 059–061 evidence](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50508657209-1)
+
+| Milestone | Verified outcome |
+| --- | --- |
+| 058 | 55 Windows and 56 Linux integration tests, plus 12 measured Windows allocation cycles |
+| 059 | 68,736 division and remainder records per target across x86-64, WebAssembly, AArch64 and RV64 |
+| 060 | Byte provenance, initialization, overlap and bounds checks with six deliberately broken implementations |
+| 061 | Independent arithmetic replay, restored source file and audit of 34 prior releases |
+| 062 | Three fresh kernel pairs agreed on all nine comparisons. The overflow guard refused the deliberately misconfigured build. |
+
+## Results through 057 · 19 December 2026
 
 See [051–057 results, limitations and replay commands](evidence/051-057.md). Earlier status entries below are historical.
 
@@ -38,7 +50,7 @@ python3 universal/evidence/verified-models/test_verify.py
 
 1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) was still building the frontend at last inspection. Verify its checkpoint, source revision, MIR inventory, backend log and executable before advancing.
 2. Run stages 2–5, compare fixed points, run regression suites and check the original standard-library-linked fixture and generated contract obligations. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
-3. Independently of bootstrap, native RV64 hardware validation and Windows production commit-pressure measurement remain open. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
+3. Native RV64 execution still requires a suitable Linux host with atomic and vector support. Windows commit pressure has been measured for retained sessions. Large-project compiler workloads and prolonged growth still need separate measurement. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
 4. Retain the failed runs and quarantine. Missing original chat turns, transient logs and the initial reference executable cannot be recovered from hashes alone.
 
 ## 044 Exact receipt and row checks

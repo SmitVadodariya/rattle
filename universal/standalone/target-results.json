@@ -1,0 +1,70 @@
+{
+  "run": 50508228622,
+  "revision": "94f7b797a8084ec3981fefcf7e24529551107c85",
+  "compare": [
+    "68736 cases 51308 defined, 13 corruptions rejected",
+    "host.bin matched 720ce8e48c757104a3eb112606b92b4a3a006a6aebb7d23207c1e5a2085fd785",
+    "wasm.bin matched 720ce8e48c757104a3eb112606b92b4a3a006a6aebb7d23207c1e5a2085fd785",
+    "aarch64.bin matched 720ce8e48c757104a3eb112606b92b4a3a006a6aebb7d23207c1e5a2085fd785",
+    "riscv64.bin matched 720ce8e48c757104a3eb112606b92b4a3a006a6aebb7d23207c1e5a2085fd785",
+    "68736 cases 51308 defined, 13 corruptions rejected",
+    "SHA256 digest of uploaded artifact zip is 7f5534b14c7ea3e7de84bd486f489ca3e58cd98d83b8edb10f614dc492122245",
+    "Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/50508228622/artifacts/17317997442"
+  ],
+  "arm": [
+    "SHA256 digest of downloaded artifact is 7f5534b14c7ea3e7de84bd486f489ca3e58cd98d83b8edb10f614dc492122245",
+    "720ed90e3b4f852ca5d540096485904fb25a01cb10154e82df941c218a720ac8  aarch64.elf",
+    "720ce8e48c757104a3eb112606b92b4a3a006a6aebb7d23207c1e5a2085fd785  native.bin"
+  ],
+  "archive": 50508657209,
+  "history": [
+    "research-evidence-50458085283-1 success",
+    "research-evidence-50458096676-1 success",
+    "research-evidence-50458269106-1 success",
+    "research-evidence-50459451176-1 success",
+    "research-evidence-50459836835-1 success",
+    "research-evidence-50459885545-1 success",
+    "research-evidence-50459969493-1 success",
+    "research-evidence-50459996851-1 success",
+    "research-evidence-50459999612-1 success",
+    "research-evidence-50460197527-1 success",
+    "research-evidence-50460309453-1 success",
+    "research-evidence-50460962795-1 success",
+    "research-evidence-50461265318-1 success",
+    "research-evidence-50461740653-1 success",
+    "research-evidence-50462035627-1 success",
+    "research-evidence-50462323954-1 success",
+    "research-evidence-50462984091-1 success",
+    "research-evidence-50463110872-1 success",
+    "research-evidence-50463409424-1 success",
+    "research-evidence-50468731614-1 success",
+    "research-evidence-50475599195-1 QUARANTINED",
+    "research-evidence-50475848697-1 success",
+    "research-evidence-50476016133-1 failure",
+    "research-evidence-50476127590-1 success",
+    "research-evidence-50476230652-1 success",
+    "research-evidence-50476448770-1 success",
+    "research-evidence-50477628245-1 success",
+    "research-evidence-50477820745-1 success",
+    "research-evidence-50482432921-1 success",
+    "research-evidence-50482435485-1 success",
+    "research-evidence-50505050454-1 success",
+    "research-evidence-50506004414-1 success",
+    "research-evidence-50506559081-1 success",
+    "research-evidence-50508504789-1 QUARANTINED"
+  ],
+  "provenance": {
+    "mixes": 122400,
+    "invalid": 8100,
+    "overlaps": 340,
+    "lost": 102968,
+    "bounds": 8,
+    "trace": "b7c5d1ebaeb936acb0f8b865f50dfce3418fa60c595271ccc51094a3a80339a1"
+  },
+  "publication": [
+    "https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50508657209-1",
+    "evidence.tar.gz: OK",
+    "./provenance.json: OK",
+    "division-50508228622-1.zip: OK"
+  ]
+}

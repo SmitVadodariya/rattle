@@ -1,0 +1,27 @@
+{
+  "run": 50509077581,
+  "job": 155849093830,
+  "revision": "8d9c857a19454d05d61bdb27347c0177f36988ba",
+  "status": "success",
+  "selected": [
+    "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+    "antt_judge true a25d27f8bc30e321f7d7a38f0d71618958dc43d146dc729ed7ac9ee31a13cd88",
+    "antt_proved true 5b04079128103438fdc4376f1c04f6789fbcb953a19288f42ad10d59a7ab73d9",
+    "wire-probe true c3a930fd410781abbaaa43f816a0842648c601563e7f4ea25a57de3228a8faa1",
+    "WIRE 0 empty-type (Some(0), Some(0))",
+    "WIRE 0 wrong-body (Some(2), Some(2))",
+    "WIRE 0 truncated (None, None)",
+    "WIRE 1 empty-type (Some(0), Some(0))",
+    "WIRE 1 wrong-body (Some(2), Some(2))",
+    "WIRE 1 truncated (None, None)",
+    "WIRE 2 empty-type (Some(0), Some(0))",
+    "WIRE 2 wrong-body (Some(2), Some(2))",
+    "WIRE 2 truncated (None, None)",
+    "Three fresh kernel pairs agreed",
+    "antt_judge false a25d27f8bc30e321f7d7a38f0d71618958dc43d146dc729ed7ac9ee31a13cd88",
+    "antt_proved false d44ced63563b8792c720652b8cab8cf81f5d57db5c0211ac4bfedd149e996284",
+    "wire-probe false 674b44048e1da71d4b76392bbd3e2195b6af55a6a29e768d36cd08274ed34c32",
+    "the antt-proved crates were built without overflow checks, which their proof needs. Set overflow-checks = true in the profile of the root workspace",
+    "Checked build repeated exactly after isolated refusal test"
+  ]
+}

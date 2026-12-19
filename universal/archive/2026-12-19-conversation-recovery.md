@@ -94,3 +94,7 @@ User requested continued research and closure of pending milestones. Scalar AnTT
 > As far as I know another chat in this project has made progress till 51 check and proceed further, do improve if necessary. Or else proceed with further tasks. Complete all pending ones.
 
 Project engineering summary. The supplied handoff ended after 050 tests and a proposed 051 Python model. Verified the original outputs, executed the model, retained the discrepancy from 50504555901 and tested split flags in 50504877020. Extended archive validation in 50505050454 and 50506004414. Windows pressure tests passed in 50504804662. The first full suite in 50505364167 exposed a 64 GiB allocation request. Test-only sparse backing let the original offset check pass in 50505860815. The 21-statement AnTT runs 50505308429 and 50505860767 passed. RV64 emulation 50505524701, three-target scalar run 50505715449 and the pinned source contract check are recorded in the [results](../evidence/051-057.md). The separate checkpoint build remained active. This summary excludes private share links and unrelated conversations.
+
+## Checkpoint after 062
+
+Standalone work through 062 is saved on universal/independent-research. See the [replay guide](../standalone/README.md) and [file checksums](../standalone/checkpoint.sha256). Platform run 50508606314, arithmetic run 50508228622, archive replacement 50508657209 and kernel run 50509077581 passed. Preserve the earlier failed attempts as history. Resume after 062. Leave the separate Stage 1 build untouched.
