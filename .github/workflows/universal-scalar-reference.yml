@@ -50,9 +50,13 @@ jobs:
           #include <unistd.h>
           int main(void) { return getuid() == 65534 && getgid() == 65534 && access("/etc/passwd", F_OK) != 0 ? 0 : 97; }
           C
-          cc -static -o "$RUNNER_TEMP/cage-check" "$RUNNER_TEMP/check.c"
+          cage=$(mktemp -d /tmp/rattle-040-cage.XXXXXXXX)
+          chmod 0755 "$cage"
+          printf 'RATTLE_CAGE=%s\n' "$cage" >> "$GITHUB_ENV"
+          cc -static -o "$cage/check" "$RUNNER_TEMP/check.c"
+          chmod 0555 "$cage/check"
           timeout 15s sudo -n bwrap --unshare-all --unshare-user --uid 65534 --gid 65534 --cap-drop ALL \
-            --die-with-parent --clearenv --ro-bind "$RUNNER_TEMP/cage-check" /exec --chdir / /exec
+            --die-with-parent --clearenv --ro-bind "$cage/check" /exec --chdir / /exec
           echo 'Runtime cage passed: no working checkout or host filesystem mounted, no network, no inherited environment.'
       - name: Build upstream Stage 0 AnTT from pinned source
         shell: bash
@@ -93,7 +97,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bin="$RUNNER_TEMP/040/scalar"
+          install -m 0555 "$RUNNER_TEMP/040/scalar" "$RATTLE_CAGE/scalar"
+          bin="$RATTLE_CAGE/scalar"
+          sha256sum "$bin"
           if readelf -l "$bin" | grep -F 'INTERP'; then echo 'Unexpected dynamic interpreter' >&2; exit 1; fi
           timeout 20s sudo -n bwrap --unshare-all --unshare-user --uid 65534 --gid 65534 --cap-drop ALL \
             --die-with-parent --clearenv --ro-bind "$bin" /exec --chdir / /exec
