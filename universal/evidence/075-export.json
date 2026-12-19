@@ -1,0 +1,41 @@
+{
+  "original": "aad8f7d2811cc7c840ebdab45689b2a8aa23c006",
+  "python": "3.12.16",
+  "platform": "linux",
+  "metric": "wall milliseconds for build including Git and ZIP, excluding post-build checks",
+  "tracked": 3205,
+  "aliases": 128,
+  "exported": 4101,
+  "identicalManifests": 12,
+  "untrackedTarget": {
+    "old": "silently omitted",
+    "new": "rejected"
+  },
+  "sha256": {
+    "old": "85d2595660acf551bcfc17cdcc84f3459f0469368915986cf52dc89d9ecbd6d2",
+    "new": "0c9552e891027f51c97cc07d486ac11e209552b0a8706451935bc8aa7aceb60a"
+  },
+  "samples": {
+    "old": [
+      330.68,
+      316.959,
+      331.896,
+      304.341,
+      310.519,
+      383.054
+    ],
+    "new": [
+      273.371,
+      269.954,
+      254.963,
+      256.653,
+      251.109,
+      246.969
+    ]
+  },
+  "medians": {
+    "old": 323.82,
+    "new": 255.808
+  },
+  "ratio": 1.27
+}

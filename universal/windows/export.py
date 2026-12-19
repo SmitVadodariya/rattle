@@ -1,4 +1,5 @@
 """Export a clean Linux checkout as a Windows snapshot. Run from repo root."""
+from bisect import bisect_left
 from pathlib import Path
 import hashlib, json, subprocess, sys, zipfile
 from check import inspect, tests
@@ -19,7 +20,8 @@ def build(out):
     if git('status','--porcelain','--untracked-files=no'):
         raise ValueError('Use a clean checkout')
     paths = set(git('ls-files','-z').split('\0')[:-1])
-    issues = inspect(sorted(paths))
+    ordered = sorted(paths)
+    issues = inspect(ordered)
     if issues != sorted(('invalid', path) for path in rename):
         raise ValueError(issues)
     links, files, mappings = {}, {}, {}
@@ -32,9 +34,17 @@ def build(out):
             links[path] = actual
         if (root/actual).is_dir():
             print('directory alias', path, actual, flush=True)
-            for child in sorted(paths):
-                if child.startswith(actual+'/'):
-                    add(child, name+'/'+child[len(actual)+1:], ancestors | {actual})
+            # A directory's tracked descendants form one contiguous sorted range.
+            prefix = actual + '/'
+            start = bisect_left(ordered, prefix)
+            if start == len(ordered) or not ordered[start].startswith(prefix):
+                raise ValueError('directory alias without tracked members: '+path)
+            parents = ancestors | {actual}
+            for i in range(start, len(ordered)):
+                child = ordered[i]
+                if not child.startswith(prefix):
+                    break
+                add(child, name+'/'+child[len(prefix):], parents)
             return
         if path in rename:
             name = name.rsplit("/", 1)[0] + "/" + rename[path].rsplit("/", 1)[1]
@@ -43,7 +53,7 @@ def build(out):
             raise ValueError(path)
         files[name] = actual
 
-    for path in sorted(paths):
+    for path in ordered:
         add(path, rename.get(path,path), set())
     issues = inspect(files)
     if issues:

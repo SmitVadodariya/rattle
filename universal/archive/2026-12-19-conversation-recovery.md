@@ -136,3 +136,7 @@ The [073 supplement](../evidence/073-coverage.txt) demonstrates parity bias in f
 ## Checkpoint after 074 · 19 December 2026
 
 Benchmarked the [059 archive verifier](../standalone/verify.py) on the same evidence before and after eliminating redundant prefix checks. [Six pairs](../evidence/074-verify.json) showed a 3.76× median ratio. Every saved record, the 32 affected cases and five extra controls were checked. This is verifier timing only.
+
+## Checkpoint after 075 · 19 December 2026
+
+The [048 regression](../research/048-export-test.py) now rejects empty or untracked-only targets that could disappear from snapshots. The sorted path lookup reduced median synthetic Linux build time from 324 to 256 ms. [Recorded results](../evidence/075-export.json) include full member checks. A fresh Windows workload remains open.

@@ -2,6 +2,21 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 075 · 19 December 2026
+
+**Windows snapshot preparation.** On Linux a tracked directory link to a directory with only local files silently disappeared from the ZIP. The [exporter](windows/export.py) now stops if a directory link has no tracked descendants. This is a reproduced fixture bug. There is no evidence of a missing file in the archived Windows runs.
+
+The exporter sorts tracked paths once and uses binary search to locate each directory prefix. The [048 regression](research/048-export-test.py) covers nested links, neighboring prefixes, renamed files and rejection of empty or untracked-only targets, alongside the original manifest checks.
+
+[Six alternating pairs of Linux builds](evidence/075-export.json) measured 324 ms before and 256 ms after, a median ratio of 1.27×. The synthetic repository contained 3,205 tracked paths and 128 directory links. Each of the 12 builds produced the same manifest and all 4,101 member hashes matched. The timing includes Git and ZIP creation. A full repository export and a Windows workload remain unmeasured in this review.
+
+~~~sh
+python3 -B universal/research/048-export-test.py
+old=$(mktemp)
+git show aad8f7d2811cc7c840ebdab45689b2a8aa23c006:universal/windows/export.py > "$old"
+python3 -B universal/standalone/bench_export.py "$old"
+~~~
+
 ## Independent status through 074 · 19 December 2026
 
 **Division verification took 337 ms at the median, down from 1,269 ms.** Six pairs of separate Python 3.12.16 processes ran in alternating order on Linux x86-64, including startup and ZIP checks. The [measured 3.76× ratio](evidence/074-verify.json) applies to this offline evidence verifier.
