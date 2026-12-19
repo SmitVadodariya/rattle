@@ -9,6 +9,8 @@ on:
       - 'universal/research/*.c'
       - 'universal/fixtures/**'
       - 'universal/tools/**'
+      - 'universal/evidence/043-*'
+      - 'universal/evidence/044-check.cjs'
 permissions:
   contents: read
 jobs:
@@ -25,6 +27,7 @@ jobs:
             universal/research
             universal/fixtures
             universal/tools
+            universal/evidence
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-user binutils-aarch64-linux-gnu binutils-riscv64-linux-gnu gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu libc6-dev-arm64-cross libc6-dev-riscv64-cross
@@ -53,6 +56,7 @@ jobs:
           timeout 15s evidence/043/rust-scalar > evidence/043/rust.stdout
           echo '9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da  evidence/043/rust.stdout' | sha256sum -c -
           node universal/research/040-compare-scalar.cjs evidence/043/rust.stdout
+          node universal/evidence/044-check.cjs evidence/043/rust.stdout | tee evidence/043/check-044.txt
       - name: Audit previous releases on request
         if: contains(github.event.head_commit.message, '[audit-history]')
         env:
@@ -118,8 +122,8 @@ jobs:
           printf '%s\n' "commit=$GITHUB_SHA" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "status=${{ job.status }}" > evidence/manifest.txt
           { node --version; python3 --version; qemu-aarch64 --version; qemu-riscv64 --version; } >> evidence/manifest.txt 2>&1 || true
           { aarch64-linux-gnu-as --version; riscv64-linux-gnu-as --version; } >> evidence/manifest.txt 2>&1 || true
-          tar -czf evidence/sources.tar.gz universal/research universal/fixtures universal/tools .github/workflows/independent-abi.yml
-          find universal/research universal/fixtures universal/tools .github/workflows/independent-abi.yml -type f -print0 | sort -z | xargs -0 sha256sum > evidence/source-sha256.txt
+          tar -czf evidence/sources.tar.gz universal/research universal/fixtures universal/tools universal/evidence/043-reference-main.rt universal/evidence/043-reference-receipt.json universal/evidence/044-check.cjs .github/workflows/independent-abi.yml
+          find universal/research universal/fixtures universal/tools universal/evidence/043-reference-main.rt universal/evidence/043-reference-receipt.json universal/evidence/044-check.cjs .github/workflows/independent-abi.yml -type f -print0 | sort -z | xargs -0 sha256sum > evidence/source-sha256.txt
           (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: always()
