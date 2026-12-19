@@ -1,0 +1,72 @@
+name: Scalar expression on three targets
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-scalar-targets.yml'
+      - 'universal/scalar-targets/**'
+      - 'universal/fixtures/scalar/src/main.rt'
+      - 'universal/evidence/043-reference-receipt.json'
+permissions:
+  contents: read
+jobs:
+  translate:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/fixtures
+            universal/scalar-targets
+            universal/evidence
+      - name: Translate scalar and check the WebAssembly output
+        run: |
+          set -euo pipefail
+          node universal/scalar-targets/scalar.cjs
+          node universal/evidence/check-scalar-stdout.cjs scalar-out/wasm.stdout
+          git rev-parse HEAD > scalar-out/revision.txt
+          cp universal/scalar-targets/scalar.cjs universal/fixtures/scalar/src/main.rt scalar-out/
+      - name: Assemble and execute two ELF files
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-user binutils-aarch64-linux-gnu binutils-riscv64-linux-gnu
+          cd scalar-out
+          node -v > versions.txt
+          for target in aarch64 riscv64; do
+            "$target-linux-gnu-as" --version >> versions.txt
+            "qemu-$target" --version >> versions.txt
+            "$target-linux-gnu-as" "$target.s" -o "$target.o"
+            "$target-linux-gnu-ld" -static "$target.o" -o "$target.elf"
+            timeout 20s "qemu-$target" "$target.elf" > "$target.bin"
+            cmp expected.bin "$target.bin"
+          done
+          sha256sum * > SHA256SUMS
+          cd ..
+          node universal/scalar-targets/scalar.cjs scalar-out/riscv64.bin scalar-out/aarch64.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expression-outputs
+          path: scalar-out/
+          retention-days: 90
+  native-arm:
+    needs: translate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: expression-outputs
+      - name: Recheck the identical AArch64 ELF on ARM Linux
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          sha256sum -c SHA256SUMS
+          chmod +x aarch64.elf
+          timeout 20s ./aarch64.elf > native.bin
+          cmp expected.bin native.bin
+          cmp aarch64.bin native.bin
+          sha256sum aarch64.elf native.bin
