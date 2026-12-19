@@ -62,3 +62,26 @@ User: "Continue further". 040 CI passed (50463409424); extended stage-one trial 
 
 ## Continuation 042
 User: "Continue". Reviewed core README and proving statements README; integer arithmetic exact contracts documented, exact wrapping_mul implementation not located (candidate num/mod.rt path returned 404). Extended stage-one trial still running. Exhaustive reduced-width modular checks widths 1–8: 87380 cases, 81530 omitted-term negative cases. Equivalent checks executed locally; new fixture CI pending. Not a machine-checked theorem. Next locate actual arithmetic source and execute compiler fixture.
+
+## Continuation 043
+
+User request verbatim
+
+> Continue with the pending tasks. Also see archival is proper or not. Complete all tasks at once. Don't wait for me to say continue and do a longer session to validate all that's pending. And newq research for what's needed.
+
+Located the exact arithmetic contracts in rattle/library/core/src/num/unsigned/arithmetic.rt and the width definition in core/specs/Numbers/Int.antt. Recorded the stage-zero core-only probe in [the receipt](../evidence/043-reference-receipt.json). Verified all 65,585 lines separately using a Rust compatibility build. Covered all legal RVV vector length choices in the bounded 043 model. See [research index](../RESEARCH-INDEX.md) for the evidence and limits.
+
+Archive incident timeline
+
+- 50475599195 omitted the workflow from sparse checkout. The public partial release has an incomplete checksum list and must be excluded.
+- 50475848697 restored the workflow to the source tarball and passed the download replay, including the native ARM64 evidence.
+- 50476016133 discovered the partial release. The audit failed as intended and its failure report was archived. Later ABI steps and native replay were skipped for this run.
+- 50476127590 added a pre-publication check. The subsequent audit pins 21 previously observed digests and recognizes the defective tag only under its recorded failure conditions.
+
+The extended stage-one build is tracked separately in [Thor's run](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539). Compiler proof and native RV64 gates remain open. This engineering record preserves the visible request and a summary of the work. Missing historical chat turns have not been reconstructed as quotes.
+
+## Continuation 044
+
+> Continue with further work  and clear all what's pending
+
+The wider scan in 50476230652 found 24 earlier tags. Twenty-two recorded successful runs, one recorded the audit failure and one was quarantined. The GitHub download check passed on the new archive. Recovered the stage-zero source byte for byte from its generator and checked its SHA-256 against the original job log. The original executable was not retained. Corrected the rounded weighted sum in the JSON receipt by storing the exact u64 as text. Local controls rejected both a numeric encoding and the rounded string. Added a full-stream mutation that preserves both sums and verified that row comparison rejects it. See [044](../evidence/044-check.cjs) and [CI](https://github.com/SmitVadodariya/rattle/actions/runs/50476448770).
