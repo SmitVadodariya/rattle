@@ -16,13 +16,27 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Resolve modules and link targets
-        run: |
-          git grep -nE '(mod con;|Names[./]Con\b|con\.rs\b)' -- '*.rs' '*.antt' | cut -c1-160 | head -35 || true
-          python3 - <<'PY'
-          import os, subprocess, collections
-          links=[p for p in subprocess.check_output(['git','ls-files','-z']).decode().split('\0')[:-1] if os.path.islink(p)]
-          print('links',len(links),'broken',sum(not os.path.exists(p) for p in links),'dirs',sum(os.path.isdir(p) for p in links))
-          print(collections.Counter(p.split('/')[0] for p in links))
-          PY
-          python3 universal/windows/check.py
+      - name: Build portable snapshot
+        run: python3 universal/windows/export.py build source.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-source
+          retention-days: 7
+          compression-level: 0
+          path: |
+            source.zip
+            source.zip.json
+            universal/windows/*.py
+  native:
+    needs: inventory
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-source
+      - name: Verify extracted files on Windows
+        run: python universal/windows/export.py verify source.zip
+      - name: Compile AnTT refiner on Windows
+        working-directory: snapshot/antt
+        run: cargo check --locked -p antt-refiner
