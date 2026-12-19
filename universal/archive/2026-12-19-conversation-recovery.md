@@ -124,3 +124,7 @@ The owner requested an independent review of prior results, missed errors, perfo
 ## Checkpoint after 071 · 19 December 2026
 
 Fixed acceptance of malformed RV64 inputs, a missing layout-source check and incomplete platform evidence. [071 local replay](../evidence/071-validation.txt) passed, including the saved job log comparison. Original snapshots remain intact. Continue with cross-target output replay and operand coverage.
+
+## Checkpoint after 072 · 19 December 2026
+
+Checked [18 archived runs](../evidence/072-targets.txt) for 019, 024, 031–036 and available 043 Rust output. All reconstructed results matched, with 11 corruptions rejected on the recovered sample. The [checker](../standalone/check_targets.py) reads the ZIPs as data. No CI or target execution was requested.

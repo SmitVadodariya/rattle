@@ -2,6 +2,16 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 072 · 19 December 2026
+
+**Cross-target evidence reviewed.** The [offline checker](standalone/check_targets.py) verified all 18 ABI ZIPs paired with native runs in [066](evidence/066-abi.json). [Recorded output](evidence/072-targets.txt) includes both the full pass and the single-archive recovery test.
+
+- Rebuilt 019 and 024 sums, 033 atomic results and 036 vector rows. All 774 binary members matched, including inputs, reference results, returned words, padding and untouched tails. These are 43 comparisons per saved run with repeated inputs.
+- Replayed 18 worker traces with 032, reconstructed 034 ordering witnesses and checked instruction words and offsets in 144 disassembly listings. Checked 54 archived 035 counter reports. Each had the expected totals and zero stale release/acquire observations. These counters are separate from the native ARM trials in 066.
+- All 13 available 043 Rust output streams matched the expanded scalar expression byte for byte. Eight altered members and three damaged traces were rejected in memory after ZIP verification.
+
+Run `python3 -B universal/standalone/check_targets.py ARCHIVES` with the 18 ABI ZIPs named by artifact ID. For a durable sample extract `research-evidence-50477306319-1.zip` from the [combined release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50477820745-1), save it as `ARCHIVES/17305826776.zip` and add `--single`. This checks archived results for the cross tools skipped by 069. Fresh QEMU and hardware runs remain separate.
+
 ## Independent status through 071 · 19 December 2026
 
 **Three verification problems reproduced and fixed.** [Tested commands, versions and output](evidence/071-validation.txt) · [Comparison with 070](https://github.com/SmitVadodariya/rattle/commit/d781207f21c662678a4f57adc69de64f36555894)
