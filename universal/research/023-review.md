@@ -4,6 +4,10 @@ Baseline inspected at [689620e](https://github.com/SmitVadodariya/rattle/tree/68
 
 ## Evidence and limits
 
+**Follow-up on 19 December 2026.** The baseline observations below describe the earlier revisions. The [checkpointed Stage 1 run](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) later completed its frontend with 76 crates and 2,679 MIR files. The [snapshot](../evidence/078-stage-one.md) records the backend status separately. [Windows export and layout](../evidence/048-049-windows-layout.md) and [allocator and relay](../evidence/050-windows-relay.md) results now cover more than the original namespace test.
+
+For 009–011, the 948 detections include intermediate changes. Of 1,000 substitutions, [694 have different final outputs](../evidence/077-witnesses.json), 52 use the same local for AND and OR, and 254 lose every differing bit in the common suffix under the [077 analysis](../standalone/README.md#077--which-mutations-change-final-output). Sharing the generator and interpreter removed dynamic evaluation in 010. Its [median runtime](../evidence/070-timing.json) fell from 3,999 to 781 ms on the review host.
+
 - [Stage zero](https://github.com/SmitVadodariya/rattle/actions/runs/50448296786) succeeded. Its workflow builds AnTT, generates sources and checks selected outputs. It does not check a compiler fixed point.
 - [Windows namespace test](https://github.com/SmitVadodariya/rattle/actions/runs/50453664574) passed for a synthetic client. Native Windows support still needs the real source tree, links and allocator.
 - [Stage one trial](https://github.com/SmitVadodariya/rattle/actions/runs/50453114171) at c749221c929a12b55211f1097dd771d2f1cf91c4 uses a single worker with a 60-minute bound. Require an executable and its digest before crediting this stage. Stages 2–5 and KERNEL=both require separate evidence.

@@ -2,6 +2,14 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 078 · 19 December 2026
+
+**Original reports reconciled.** The [Stage 1 snapshot](evidence/078-stage-one.md) records a successful frontend, the saved 2,679 MIR files and the backend handoff. The combined backend step remained in progress at 22:51 IST. The trial belongs to the bootstrap branch.
+
+The original [RV64 loop](research/017-cross-loop.md), [independent review](research/023-review.md), [array sums](research/026-evidence.md), [export and layout](evidence/048-049-windows-layout.md), [relay](evidence/050-windows-relay.md), [scalar comparison](evidence/051-057.md) and [058, 059 and 061 sections](standalone/README.md) now link the later corrections to their historical evidence. The original vector, atomic, concurrency and mutation sections in this index also carry the review findings. The raw receipts remain unchanged.
+
+[Latest expanded audit](evidence/077-audit.txt) · [Reproduction instructions](standalone/README.md) · [Remaining dependencies](#remaining-work-in-dependency-order)
+
 ## Independent status through 077 · 19 December 2026
 
 **All 1,000 mutation cases classified for the 009 program generator.** The [checker](standalone/check_equivalence.cjs) reproduced the original corpus digest. [Method and example](standalone/README.md#077--which-mutations-change-final-output) · [All IDs, inputs and outputs](evidence/077-witnesses.json) · [Audit output and versions](evidence/077-audit.txt)
@@ -192,7 +200,7 @@ python3 universal/evidence/verified-models/test_verify.py
 
 ### Remaining work in dependency order
 
-1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) was still building the frontend at last inspection. Verify its checkpoint, source revision, MIR inventory, backend log and executable before advancing.
+1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) completed the frontend with 76 crates and 2,679 MIR files. The [078 status record](evidence/078-stage-one.md) confirms the upload metadata and backend handoff. Backend completion, executable digest and isolated CLI test remain unconfirmed at that snapshot.
 2. Run stages 2–5, compare fixed points, run regression suites and check the original standard-library-linked fixture and generated contract obligations. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
 3. Native RV64 execution still requires a suitable Linux host with atomic and vector support. Windows commit pressure has been measured for retained sessions. Large-project compiler workloads and prolonged growth still need separate measurement. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
 4. Retain the failed runs and quarantine. Missing original chat turns, transient logs and the initial reference executable cannot be recovered from hashes alone.
@@ -256,6 +264,9 @@ The workflow now checks the source copy before publishing and again after downlo
 Add `[audit-history]` to a workflow-triggering commit to download prior research releases and record history.json. The audit compares 21 previous digests against Git records, checks manifest identity, verifies member inventories where present, tests embedded ZIP integrity and checks source hashes where bundled. Release checksums alone cannot establish independent provenance. The oldest six bundles have outer hashes only. Four synthetic negative controls cover an extra member, a mislabeled recovered ZIP, incorrect run identity and a bad outer digest.
 
 ## Committed inventory
+
+**009–011 correction.** Of 948 changes observable at either checkpoint, 694 change final output and 254 disappear in the suffix. Another 52 have the same first result. See the [classification](standalone/README.md#077--which-mutations-change-final-output) and [010 timings](evidence/070-timing.json).
+
 - [.github/workflows/independent-abi.yml](../.github/workflows/independent-abi.yml)
 - [universal/evidence/ci-50456067459.txt](../universal/evidence/ci-50456067459.txt)
 - [universal/research/002-assurance.md](../universal/research/002-assurance.md)
@@ -299,6 +310,8 @@ Add `[audit-history]` to a workflow-triggering commit to download prior research
 
 ## Vector arithmetic with partial groups
 
+**073 review.** All 1,711 generated lanes used odd/even operands. The [supplement](evidence/073-coverage.txt) tested every low-byte pair in Wasm. The [archive check](evidence/072-targets.txt) compared the original rows and inactive bytes across 18 runs.
+
 Run `node universal/research/036-vector.cjs` with Node, both cross-binutils packages and qemu-user. Local runs can skip missing assemblers. CI requires all five configurations. [Run](https://github.com/SmitVadodariya/rattle/actions/runs/50462035627) and [release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50462035627-1) include inputs, expected and observed bytes, WASM module, assembly, objects and ELF programs under 036.
 
 Each lane computes (A + B) × B modulo 2^32. A BigInt reference computes the exact expression before truncation. One row per length from 0 through 65 holds A, B and output in three 288-byte regions. Full-buffer comparison checks 57,024 bytes including padding and inputs. Small rows use boundary values and longer rows add seeded inputs.
@@ -320,6 +333,8 @@ The [project overview](../README.md) describes the verified x86 Linux lowering f
 Start integration with a pure scalar Rattle function for the 036 expression, specifying wrapping arithmetic explicitly. Compare the bit patterns of its MIR output and x86 execution with the recorded BigInt results before attempting vector lowering. Keep a record of source revision, exact MIR, executable digest and backend verdict. Independently recheck eligible claims in a clean checkout with KERNEL=both and record each result. The guide notes a sealing limitation in the proved kernel. Separate target semantics and preservation arguments remain necessary for ARM64 and RV64.
 
 ## Concurrent execution
+
+**077 review.** All [eight fresh x86-64 rows](evidence/077-audit.txt) had the required totals and zero stale release/acquire observations. The [archived counters](evidence/072-targets.txt) remain separate.
 
 [Run 50461740653](https://github.com/SmitVadodariya/rattle/actions/runs/50461740653) uses C11 atomics with a producer and consumer. Every batch starts after a reset barrier and ends before the next reset. Neither thread synchronizes between the two operations on an individual slot. The reader alternates its traversal direction across batches. Each mode covers 128 batches of 1,024 slots. Slots in one batch share a schedule and are not independent statistical trials.
 
@@ -351,6 +366,8 @@ Run `node universal/research/034-message-passing.cjs` with both GNU cross-binuti
 References include the [Arm litmus primer](https://learn.arm.com/learning-paths/servers-and-cloud-computing/memory_consistency/litmus_syntax/) and [RVWMO specification](https://docs.riscv.org/reference/isa/v20240411/unpriv/rvwmo.html).
 
 ## Cross-target atomic checks
+
+**073 review.** Generated rows selected two combinations of old parity, comparison success, desired parity and delta parity. The [supplement](evidence/073-coverage.txt) exercised all 16 combinations 128 times each on the saved Wasm module.
 
 [Run 50460962795](https://github.com/SmitVadodariya/rattle/actions/runs/50460962795) compares 256 identical rows per target with an unsigned BigInt reference. Each row has eight little-endian 32-bit fields. The input fields are old value, comparison operand, replacement and increment. The remaining fields start as 0xa5 bytes. On output the first word holds the final value and the last four words hold the CAS return, fetch-add return, value immediately after CAS and unchanged guard. For example, starting at 0 with expected 0, replacement 0xffffffff and increment 1 should return 0 then 0xffffffff and finish at 0. Checking only the final value could miss an incorrect return.
 

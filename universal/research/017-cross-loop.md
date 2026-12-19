@@ -1,5 +1,7 @@
 # Report 017 · Cross-architecture array sum
 
+**19 December 2026 review.** The [014 interpreter](014-rv64i.cjs) now rejects fractional and out-of-range instruction words, invalid program counters and invalid step limits before changing state. Earlier JavaScript coercion let three malformed words execute as a valid ADDI. The [071 regression record](../evidence/071-validation.txt) includes 13 new controls and successful 015 and 017 integrations.
+
 Run `node universal/research/017-cross-loop.cjs` from the repository root. For every length from 0 through 256 the harness generates four signed 32-bit patterns. These are a multiplicative sequence, INT32_MIN, INT32_MAX and alternating +1 and −1. An initial four-byte pad for odd lengths aligns the final eight-byte store.
 
 | Target | What runs |

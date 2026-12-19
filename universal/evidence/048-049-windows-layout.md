@@ -2,6 +2,8 @@
 
 ## 048 Windows
 
+**075 follow-up, 19 December 2026.** A directory link with no tracked descendants could disappear from the ZIP. The [exporter](../windows/export.py) now rejects it and uses a single sorted list with binary search. The [regression](../research/048-export-test.py) also exercises nested aliases, neighboring prefixes and renames. In [12 synthetic Linux builds](075-export.json), all 4,101 exported member hashes matched in each build. Median preparation time fell from 324 to 256 ms. The earlier Windows measurements below are unchanged.
+
 [Windows run](https://github.com/SmitVadodariya/rattle/actions/runs/50482332750) at 2b2e432aff9b7ac3481bb067e857164c0b2c67e8 passed export and Windows file verification. Cargo stopped in antt-values before checking the refiner. All 21 errors refer to the Unix implementation in [raw.rs](../../antt/crates/antt-values/src/raw.rs). A Windows allocator must preserve zero initialization, growth at a stable address, release and reuse, alignment, failure handling and concurrent access. Test these independently before relying on a Windows build.
 
 The Linux inventory found four incompatible tracked names (con.rs, Con.antt and two paths ending in pushout_iso*.antt). Directory aliases exposed two further instances. [Export code](../windows/export.py) maps the names, adds a Rust path attribute and copies linked contents. The Windows job checked 71,338 files against the exporter manifest from 59,222 tracked paths including 1,281 links. The manifest checks transfer integrity. This does not verify AnTT import resolution after renaming, preserve live symlink behavior or repair a direct Windows Git checkout.
@@ -58,6 +60,8 @@ error: could not compile `antt-values` (lib) due to 21 previous errors
 ```
 
 ## 049 Layout arithmetic
+
+**071 follow-up, 19 December 2026.** The [layout checker](../research/049-layout.py) now resolves its input from the checkout and stops when the source is absent or changed. The [regression](../standalone/check_layout.py) exercised both failures and [1,167,184 successful comparisons](071-validation.txt) from a different working directory.
 
 [Regression run](https://github.com/SmitVadodariya/rattle/actions/runs/50482494625) at ab85e4f09e32a66043e1a2403ce9a361f62ade13. Run `python3 universal/research/048-export-test.py` and `python3 universal/research/049-layout.py` on Linux from the repository root. The second script transcribes [layout.rt](../../rattle/library/core/src/alloc/layout.rt) and compares masked rounding and saturating arithmetic against exact integer division and unbounded products. For a power-of-two alignment dividing the half-range limit, the last permitted rounded size is the limit minus the alignment. Exhaustive 4, 6 and 8 bit cases and seeded 32 and 64 bit samples gave 1,167,184 matching comparisons. These cover construction, padding, extension and repetition. They provide no runtime heap, compiler or general memory safety guarantee.
 

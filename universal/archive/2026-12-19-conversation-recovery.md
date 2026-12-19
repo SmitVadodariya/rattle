@@ -148,3 +148,7 @@ The [combined audit](../standalone/README.md) passed in local-only and expanded 
 ## Checkpoint after 077 · 19 December 2026
 
 The [077 analysis](../standalone/README.md) closes the 254 unresolved cases from 070. All 694 changes in complete outputs have [concrete examples](../evidence/077-witnesses.json), 52 have identical first results and 254 lose every possible differing bit in the common suffix. Both forms of the [updated audit](../evidence/077-audit.txt) passed with the previously recorded target omissions. These classifications are limited to the pinned 009 corpus.
+
+## Checkpoint after 078 · 19 December 2026
+
+Added corrections at the original report locations and linked each to the preserved review evidence. Checked the [Stage 1 handoff](../evidence/078-stage-one.md) using job times, frontend progress samples and artifact metadata. The bootstrap owner retains the backend run. The original scalar fixture still needs a verified compiler. Fresh cross-emulation, native RV64 and sustained Windows measurements remain dependent on their respective environments.
