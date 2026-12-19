@@ -28,16 +28,26 @@ jobs:
           rustc -Vv | tee ../reports/rustc
           export CARGO_TARGET_DIR="$RUNNER_TEMP/verified-wire"
           test ! -e "$CARGO_TARGET_DIR"
+          # Use Cargo's own dependency paths and the existing locked pair.
+          cp ../universal/standalone/kernel.rs crates/antt-core/probe.rs
+          printf '\n[[bin]]\nname = "wire-probe"\npath = "probe.rs"\n' >> crates/antt-core/Cargo.toml
           build_pair() {
             local mode="$1"
-            CARGO_PROFILE_DEV_OVERFLOW_CHECKS=true cargo build --locked -p antt-judge -p antt-proved \
-              --config "profile.dev.package.antt-proved.overflow-checks=$mode" -vv \
-              > "../reports/build-$mode.log" 2>&1 || { tail -30 "../reports/build-$mode.log"; exit 1; }
-            local d="$CARGO_TARGET_DIR/debug"
-            rustc --edition=2024 -C overflow-checks=yes ../universal/standalone/kernel.rs \
-              -L "dependency=$d/deps" --extern "antt_judge=$d/libantt_judge.rlib" \
-              --extern "antt_proved=$d/libantt_proved.rlib" -o "$RUNNER_TEMP/wire-$mode"
-            sha256sum "$d"/libantt_{judge,proved}.rlib "$RUNNER_TEMP/wire-$mode" | tee "../reports/input-$mode"
+            CARGO_PROFILE_DEV_OVERFLOW_CHECKS=true cargo build --locked -p antt-core --bin wire-probe \
+              --config "profile.dev.package.antt-proved.overflow-checks=$mode" \
+              --message-format=json-render-diagnostics > "../reports/build-$mode.jsonl"
+            python3 - "$mode" <<'PYTHON'
+          import hashlib, json, sys, shutil, os
+          mode=sys.argv[1]
+          events=[json.loads(line) for line in open("../reports/build-"+mode+".jsonl")]
+          by_name={e["target"]["name"]:e for e in events if e["reason"]=="compiler-artifact"}
+          for name in ["antt_judge","antt_proved","wire-probe"]:
+              item=by_name[name]
+              for path in item["filenames"]:
+                  if not path.endswith(".rmeta"):
+                      print(name, mode, hashlib.sha256(open(path,"rb").read()).hexdigest())
+          shutil.copy2(by_name["wire-probe"]["executable"],os.environ["RUNNER_TEMP"]+"/wire-"+mode)
+          PYTHON
           }
           build_pair true
           "$RUNNER_TEMP/wire-true" | tee ../reports/positive
