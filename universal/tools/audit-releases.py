@@ -64,6 +64,7 @@ RECOVERED = {
     PROOF: "fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518",
 }
 REQUIRED = {
+    "research-evidence-50508504789-1": {"division-50508228622-1.zip"},
     "research-evidence-50506004414-1": {"expression-outputs-50505715449-1.zip"},
     "research-evidence-50460309453-1": {"research-evidence-50459948888-1.zip", "research-evidence-50460134768-1.zip", "research-evidence-50460171583-1.zip"},
     "research-evidence-50477628245-1": {ABI},
@@ -133,6 +134,18 @@ def inspect(tag, folder):
                             reason='incomplete source archive and member manifest',
                             replacement='research-evidence-50475848697-1')
             raise ValueError('member digest or inventory')
+    if tag == "research-evidence-50508504789-1":
+        # Never follow or extract the dangling link in this failed source snapshot.
+        if (manifest.get("status") != "failure" or
+                manifest.get("commit") != "fb4c660ef73c600eea2104f72677b23816464153" or
+                hashlib.sha256(files["sources.tar.gz"]).hexdigest() !=
+                "4a9f709e93ff372a525d95ba046f6c74ddb9e2be09e4944ad5a71642f025d7b0" or
+                hashlib.sha256(files["source-sha256.txt"]).hexdigest() !=
+                "866f8fd730cf5b6192265a1916f87ee4bab0874d4a988b263a945410fc86f1f9"):
+            raise ValueError("unexpected failed snapshot")
+        return dict(tag=tag,sha256=digest,status="QUARANTINED",inner_checks=True,
+                    original_status="failure",recovered=recovered_zips(tag,files),
+                    reason="Bytes.antt was a dangling link in sparse checkout")
     sources = {}
     if 'sources.tar.gz' in files:
         with tarfile.open(fileobj=io.BytesIO(files['sources.tar.gz']), mode='r:gz') as nested:

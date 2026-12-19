@@ -33,6 +33,7 @@ jobs:
             universal/research
             universal/standalone
             rattle/logic/semantics/language/src
+            rattle/third_party/minirust/logic/semantics/language/src
             universal/fixtures
             universal/tools
             universal/evidence
@@ -133,6 +134,14 @@ jobs:
           printf '%s\n' "commit=$GITHUB_SHA" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "status=${{ job.status }}" > evidence/manifest.txt
           { node --version; python3 --version; qemu-aarch64 --version; qemu-riscv64 --version; } >> evidence/manifest.txt 2>&1 || true
           { aarch64-linux-gnu-as --version; riscv64-linux-gnu-as --version; } >> evidence/manifest.txt 2>&1 || true
+          set -euo pipefail
+          # Require the canonical file and store the logical path as regular bytes.
+          src=rattle/logic/semantics/language/src/Bytes.antt
+          target=rattle/third_party/minirust/logic/semantics/language/src/Bytes.antt
+          test "$(realpath "$src")" = "$PWD/$target"
+          echo "3e3e5ddf33f4cbb372418d627a952cb63cec1127f5c934cd1c967f4036439e5d  $target" | sha256sum -c -
+          cp --remove-destination "$target" "$src.materialized"
+          mv -T "$src.materialized" "$src"
           tar -czf evidence/sources.tar.gz universal/research universal/fixtures universal/tools universal/standalone rattle/logic/semantics/language/src/{Operators,Value,Types,Bytes}.antt universal/evidence/043-reference-main.rt universal/evidence/043-reference-receipt.json universal/evidence/044-check.cjs universal/evidence/check-scalar-stdout.cjs .github/workflows/independent-abi.yml
           find universal/research universal/fixtures universal/tools universal/standalone rattle/logic/semantics/language/src/{Operators,Value,Types,Bytes}.antt universal/evidence/043-reference-main.rt universal/evidence/043-reference-receipt.json universal/evidence/044-check.cjs universal/evidence/check-scalar-stdout.cjs .github/workflows/independent-abi.yml -type f -print0 | sort -z | xargs -0 sha256sum > evidence/source-sha256.txt
           (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
@@ -256,6 +265,10 @@ jobs:
           # Refuse incomplete bundles before creating a public tag.
           (cd evidence && test -s source-sha256.txt && test -s sources.tar.gz &&
             sha256sum --quiet -c SHA256SUMS && grep -Fx "commit=$GITHUB_SHA" manifest.txt)
+          if tar -tvzf evidence/sources.tar.gz | grep -E '^[^d-]'; then
+            echo 'Non-regular source in bundle' >&2
+            exit 1
+          fi
           mkdir preflight
           tar -xzf evidence/sources.tar.gz -C preflight
           (cd preflight && sha256sum --quiet -c ../evidence/source-sha256.txt)
