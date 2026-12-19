@@ -1,0 +1,54 @@
+name: Rattle Universal baseline - bootstrap stage 0
+on:
+  push:
+    branches: [universal/baseline]
+    paths: ['.github/workflows/universal-stage-zero.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-zero
+  cancel-in-progress: false
+jobs:
+  stage-zero:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Record source, runner, and pinned toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          uname -sm
+          lscpu | grep -E 'Architecture:|CPU\(s\):|Model name:' | head -6
+          grep -qw avx2 /proc/cpuinfo
+          free -h
+          df -h .
+          gcc --version
+          cd antt
+          rustup target add x86_64-unknown-linux-musl
+          rustc -vV
+          cargo --version
+      - name: Run upstream stage 0 in a fresh workspace
+        shell: bash
+        working-directory: rattle
+        run: |
+          set -euo pipefail
+          source bootstrap/steps.sh
+          # No cross-run cache or bootstrap binary. Use the same upstream
+          # allocator, flags, target and source generation as bootstrap.sh.
+          export ANTT_CACHE_DIR="$RUNNER_TEMP/private-antt-baseline-cache"
+          build_antt
+          generate_sources
+          bootstrap/mounts/generate.sh
+          test -s build/compiler/backend/abi/tables/listings/src/lib.rt
+          test -s build/compiler/proving/logic-hashes/src/lib.rt
+          test -s build/compiler/cli/source-hash/src/lib.rt
+          sha256sum build/cargo/release/antt \
+            build/compiler/backend/abi/tables/listings/src/lib.rt \
+            build/compiler/proving/logic-hashes/src/lib.rt \
+            build/compiler/cli/source-hash/src/lib.rt
+          printf '%s\n' 'Stage 0 completed. Not a Rattle compiler build, fixed point, or proof recheck.'
