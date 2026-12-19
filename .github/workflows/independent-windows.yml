@@ -51,6 +51,21 @@ jobs:
       - name: Run complete values and judge library suites
         working-directory: snapshot/antt
         run: cargo test --locked -p antt-values -p antt-judge --lib -- --test-threads=1
+      - name: Session commit and working set with ordinary library builds
+        working-directory: snapshot/antt
+        run: |
+          Copy-Item ../universal/windows/session_probe.rs crates/antt-values/tests/session_probe.rs
+          Add-Content crates/antt-values/Cargo.toml @'
+
+          [[test]]
+          name = "session_probe"
+          path = "tests/session_probe.rs"
+          '@
+          cargo test --locked -p antt-values --test session_probe -- --test-threads=1 --nocapture
+      - name: Check machine and judge interfaces
+        if: always() && !cancelled()
+        working-directory: snapshot/antt
+        run: cargo test --locked -p antt-values -p antt-judge --test antt_values_machine --test antt_judge_door --test antt_judge_sessions -- --test-threads=1
       - name: Compile AnTT refiner on Windows
         if: always() && !cancelled()
         working-directory: snapshot/antt
@@ -69,3 +84,4 @@ jobs:
           cargo test --locked -p antt-judge --lib raw::tests
           cargo check --locked -p antt-refiner
           cargo test --locked -p antt-values -p antt-judge --lib -- --test-threads=1
+          cargo test --locked -p antt-values -p antt-judge --test antt_values_machine --test antt_judge_door --test antt_judge_sessions -- --test-threads=1
