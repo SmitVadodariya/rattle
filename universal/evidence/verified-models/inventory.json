@@ -12,5 +12,12 @@
     "run": 50477072557,
     "artifact": 17305098500,
     "source": "5e1c6d754d3a39f8189ba5ce7e2dd80f7c4ad42d"
+  },
+  {
+    "file": "scalar-proof-50477345094-1.zip",
+    "sha256": "a7e4c47a406965d32ef2e1ae47fb15a31bbc2f6e92b49e3d59263aeffc304c88",
+    "run": 50477345094,
+    "artifact": 17305912315,
+    "source": "9e2eb638abd580bdbf457282661bbc7f0472e359"
   }
 ]

@@ -2,6 +2,31 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent verification update, 19 December 2026
+
+The [verification records](evidence/verified-models/README.md) include the three original ZIPs from the two dual-kernel runs and the memory-model run. They are stored directly in Git. GitHub readback matched the original artifact digests. The pinned ZIPs are sufficient for checking the reports offline. Rebuilding the proofs and models uses the source commits in their [inventory](evidence/verified-models/inventory.json).
+
+- [Extended AnTT run](https://github.com/SmitVadodariya/rattle/actions/runs/50477345094) admitted 13 declarations, zero holes and zero rejections. Both kernels checked each [displayed statement](proofs/scalar/src/Lib.antt) with no axioms reported and the native nat extension enabled. The arithmetic result includes the wrapping 64-bit intermediate used by the reference probe. The seven vector lemmas cover progress, count conservation, byte stride, active-lane bounds, termination at the endpoint, the balanced suffix and the gap created by an incorrect fixed stride. They are local facts over naturals subject to explicit premises.
+- [Memory-model check](https://github.com/SmitVadodariya/rattle/actions/runs/50477072557) closed the four-event question from 034. On both AArch64 and RISC-V the reader can observe a published flag with stale data if either ordering edge is omitted. All eight sets of final states matched. This is a result for the two model files from herdtools7 7.58. General concurrent histories and a proof of Rattle's ordering semantics remain open.
+- [046](https://github.com/SmitVadodariya/rattle/actions/runs/50477306319) passed ABI and native ARM64. Publication returned HTTP 403. The original logs and ZIPs distinguish the publication failure from the successful tests. Verified 137 member digests, 50 source files, the full 704,099-byte Rust output, both deterministic ARM64 outputs and all five ARM64 trials. The strict comparator rejected all 15 mutations.
+- The [native ARM ZIP](evidence/native-arm-50477306319-1.zip) came from artifact 17305945718. The original ABI ZIP came from artifact 17305826776. [Recovery run](https://github.com/SmitVadodariya/rattle/actions/runs/50477628245) checked the ABI ZIP against its recorded digest, published the [replacement release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50477628245-1) and verified it again after download. The [combined release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50477820745-1) also includes the native ARM and first proof ZIPs. Extract research-evidence-50477306319-1.zip from evidence.tar.gz.
+
+To check the recovered pair from the repository root, use:
+
+```sh
+python3 universal/tools/verify-recovered-046.py /path/to/research-evidence-50477306319-1.zip universal/evidence/native-arm-50477306319-1.zip
+python3 universal/evidence/verified-models/verify.py
+python3 universal/evidence/verified-models/test_verify.py
+```
+
+### Remaining work in dependency order
+
+1. Follow the [ongoing Stage 1 trial](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) and record its exit, resource evidence and executable hash if produced. The trial does not retain its build directory. A reproducible compiler handoff still needs a build that retains the executable, source revision, MIR and diagnostics.
+2. Complete stages 2–5, compare fixed points and run the regression suites. Compile the pinned full scalar fixture and capture stdout separately. Run the exact comparator and check the actual generated contract obligations with both kernels where eligible.
+3. Validate the lowering against the source semantics, including lane widths, memory bounds, aliasing, traps and ordering. Native RV64 execution and end-to-end proofs of the WASM, ARM64 and RISC-V backends remain outstanding.
+4. Resolve the three remaining Windows filename conflicts, test link handling and the allocator, and check native builds. A synthetic module import test alone cannot settle that.
+5. Retain failed runs and the incomplete tag's quarantine. Missing original chat turns, older transient logs and the initial reference binary cannot be inferred from their digests.
+
 ## 044 Exact receipt and row checks
 
 [Run 50476448770](https://github.com/SmitVadodariya/rattle/actions/runs/50476448770) · [Release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50476448770-1) · [Test](evidence/044-check.cjs) · [Recovered core-only source](evidence/043-reference-main.rt)
@@ -200,13 +225,13 @@ python3 universal/research/032-replay.py replay/031-results.json
 
 The new archive covers the 031 WASM module and observations, 019 and 024 assembly and ELF files, 024 input data, and both emulator suites' expected and actual bytes on successful execution. Checksums detect changes relative to the recorded digests. The replay checks trace consistency and does not independently establish which binary ran.
 
-## Outstanding
+## Earlier outstanding items at 044
 
 [Extended stage-one trial](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) was running at this review. Retain the compiler executable, MIR and exact full fixture output on a suitable host. Check the scalar contract with AnTT and independently recheck eligible claims with both kernels. Native RV64, architecture-specific memory model checks and machine-checked backend refinement remain open. Historical transient binaries, complete assistant turns and some early logs remain unavailable. See the project recovery record for scope.
 
 
 ## 045–046: scalar proof and exact stdout gate
 
-045: [successful dual-kernel run](https://github.com/SmitVadodariya/rattle/actions/runs/50476846668), source commit `6809619c9927a433d93cc445848c53afc8340d82`. Logs explicitly report `kernel: new`, `kernel: proved`, the scalar32 theorem and `passed`. The omitted-square negative control failed with TypeMismatch as required. Native nat extension enabled; this is a value-model theorem, not compiler refinement. Artifact ID 17305098582, ZIP SHA256 `fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518`; 90-day retention, permanent release recovery still pending.
+045: [successful dual-kernel run](https://github.com/SmitVadodariya/rattle/actions/runs/50476846668), source commit `6809619c9927a433d93cc445848c53afc8340d82`. Logs explicitly report `kernel: new`, `kernel: proved`, the scalar32 theorem and `passed`. The omitted-square negative control failed with TypeMismatch as required. Native nat extension enabled; this is a value-model theorem, not compiler refinement. Artifact ID 17305098582, ZIP SHA256 `fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518`; the original ZIP is now preserved in Git in the verified-models folder.
 
-046: strict byte comparator integrated in ABI workflow commit `56d39361c5204911c5c7674d3be4952b581d2550`. Runs 15 negative controls and checks 65,585 rows against pinned receipt; archives source and both outputs. [CI run](https://github.com/SmitVadodariya/rattle/actions/runs/50477306319) was in progress at recording. Rust compatibility output is not Rattle output. Stage 1 extended trial remains in progress; stages 2–5 and compiler refinement remain open.
+046: strict byte comparator integrated in ABI workflow commit `56d39361c5204911c5c7674d3be4952b581d2550`. Runs 15 negative controls and checks 65,585 rows against pinned receipt; archives source and both outputs. [CI run](https://github.com/SmitVadodariya/rattle/actions/runs/50477306319) passed the tests and failed to publish. See recovery above. Rust compatibility output is not Rattle output. Stage 1 extended trial remains in progress; stages 2–5 and compiler refinement remain open.
