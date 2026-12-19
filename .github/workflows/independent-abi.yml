@@ -63,11 +63,32 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: research-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence
+      - name: Recover selected research artifacts by ID and SHA-256
+        if: contains(github.event.head_commit.message, 'Recover-evidence:')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r line; do
+            [[ "$line" == Recover-evidence:* ]] || continue
+            [[ "$line" =~ ^Recover-evidence:[[:space:]]([0-9]+)[[:space:]]([a-f0-9]{64})$ ]] || exit 1
+            id=${BASH_REMATCH[1]}
+            digest=${BASH_REMATCH[2]}
+            api="repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            name=$(gh api "$api" --jq 'select(.workflow_run.head_branch == "universal/independent-research") | .name')
+            [[ "$name" =~ ^research-evidence-[0-9]+-[0-9]+$ ]] || exit 1
+            gh api "$api/zip" > recovered.zip
+            echo "$digest  recovered.zip" | sha256sum -c -
+            mv recovered.zip "evidence/$name.zip"
+            (cd evidence && sha256sum "$name.zip" >> SHA256SUMS)
+          done <<< "$MESSAGE"
       - name: Publish permanent evidence release
         env:
           GH_TOKEN: ${{ github.token }}
