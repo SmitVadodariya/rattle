@@ -48,3 +48,8 @@ Full bootstrap and dual-kernel recheck; stage-one first attempt timed out after 
 
 ## Archival policy
 Append dated project-only conversation records with exact wording when available, otherwise label reconstruction. Link original code and evidence via ../RESEARCH-INDEX.md. Keep raw transcript separate from public engineering records; owner must provide export and confirm appropriate destination. No automatic access to future chat messages from GitHub Actions. Never claim full historical coverage until reconciled against an original export.
+
+## Continuation: 038–039
+User: "Continue" (after milestone 038).
+038 bounded tail coverage: 65,600 configurations, 60,707 unsafe full-tail variants; CI passed https://github.com/SmitVadodariya/rattle/actions/runs/50462984091.
+039 scalar modular oracle: 65,585 cases, 65,571 distinguish omitted b*b; independently executed equivalent JS checks. Source commit fdef19996c4884c60a077352b7b2c5900ddff9d4. CI not yet confirmed. No Rattle compiler output tested. Stage 0 passed and stage 1 still running in extended trial 50461026539 at check time. Next: obtain actual Rattle source fixture and compile/recheck when bootstrap permits. This entry is a reconstructed engineering record, not a full transcript.
