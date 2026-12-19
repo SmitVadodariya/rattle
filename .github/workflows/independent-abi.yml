@@ -101,8 +101,59 @@ jobs:
           name: research-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence/
           retention-days: 90
-  publish:
+  native:
     needs: abi
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: research-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+      - name: Replay the exact ARM64 binaries without QEMU
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir native
+          cd evidence
+          sha256sum -c SHA256SUMS > ../native/input-checks.txt
+          grep -Fx "commit=$GITHUB_SHA" manifest.txt
+          test "$(uname -m)" = aarch64
+          { uname -m; grep -E '^(Model name|Architecture|Flags):' < <(LC_ALL=C lscpu); } | tee ../native/cpu.txt
+          for id in 033 036; do
+            chmod +x "$id/aarch64.elf"
+            timeout 15s "$id/aarch64.elf" > "../native/$id.bin"
+            cmp "$id/expected.bin" "../native/$id.bin"
+            echo "$id matched oracle"
+          done
+          cmp 033/aarch64.bin ../native/033.bin
+          cmp 036/aarch64-128.bin ../native/036.bin
+          chmod +x 035/aarch64.elf
+          for trial in 1 2 3 4 5; do
+            timeout 30s 035/aarch64.elf | tee "../native/035-$trial.txt"
+          done
+          python3 - <<'PY'
+          import json, pathlib
+          model = json.loads(pathlib.Path('034/orders.json').read_text())
+          for trial in range(1,6):
+              rows = pathlib.Path(f'../native/035-{trial}.txt').read_text().splitlines()
+              assert len(rows)==4
+              for key,row in zip(('W0R0','W0R1','W1R0','W1R1'),rows):
+                  mode,*fields=row.split()
+                  counts=list(map(int,fields))
+                  assert key==mode and len(counts)==4 and min(counts)>=0 and sum(counts)==131072
+                  assert all(not n or f'{i//2},{i%2}' in model[key] for i,n in enumerate(counts))
+          print('Five native trials matched model 034')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-arm-${{ github.run_id }}-${{ github.run_attempt }}
+          path: native/
+  publish:
+    needs: [abi, native]
     if: always() && github.repository == 'SmitVadodariya/rattle' && github.ref == 'refs/heads/universal/independent-research'
     runs-on: ubuntu-24.04
     permissions:
@@ -113,6 +164,19 @@ jobs:
         with:
           name: research-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence
+      - uses: actions/download-artifact@v4
+        if: needs.native.result == 'success'
+        with:
+          name: native-arm-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/037
+      - name: Record native status and checksums
+        run: |
+          cd evidence
+          echo "native=${{ needs.native.result }}" > native-status.txt
+          sha256sum native-status.txt >> SHA256SUMS
+          if test -d 037; then
+            find 037 -type f -print0 | sort -z | xargs -0 sha256sum >> SHA256SUMS
+          fi
       - name: Recover selected research artifacts by ID and SHA-256
         if: contains(github.event.head_commit.message, 'Recover-evidence:')
         env:
