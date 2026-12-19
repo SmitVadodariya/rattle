@@ -19,6 +19,12 @@ use std::sync::{Arc, Mutex};
 #[cfg(test)]
 mod tests;
 
+#[cfg(all(windows, test, target_pointer_width = "64"))]
+mod sparse_test;
+
+#[cfg(all(windows, test, target_pointer_width = "64"))]
+const SPARSE_TEST_CELLS: usize = 1 << 26;
+
 /// Miri has not these three: what the system may do is done here.
 #[cfg(miri)]
 mod libc {
@@ -561,6 +567,15 @@ impl Cells {
     /// None: the address space is not to be had.
     pub fn new(len: usize) -> Option<Cells> {
         assert!(len.is_power_of_two());
+        #[cfg(all(windows, test, target_pointer_width = "64"))]
+        if len >= SPARSE_TEST_CELLS {
+            let bytes = len.checked_mul(8)?.checked_add(size_of::<Window>())?;
+            if bytes > isize::MAX as usize {
+                return None;
+            }
+            let base = sparse_test::map(bytes).expect("sparse test mapping");
+            return Some(Cells(base.cast(), len));
+        }
         reserve(len + size_of::<Window>() / 8).map(|base| Cells(base, len))
     }
 
@@ -658,6 +673,13 @@ pub fn release(words: &[Cell<u64>]) {
 
 impl Drop for Cells {
     fn drop(&mut self) {
+        #[cfg(all(windows, test, target_pointer_width = "64"))]
+        if self.1 >= SPARSE_TEST_CELLS {
+            // SAFETY: Cells::new uses only the sparse view above this threshold
+            // in 64-bit Windows tests. The length never changes in this crate.
+            unsafe { sparse_test::unmap(self.0.cast()) };
+            return;
+        }
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
         #[cfg(not(windows))]
         unsafe { libc::munmap(self.0.cast(), self.1 * 8 + size_of::<Window>()) };

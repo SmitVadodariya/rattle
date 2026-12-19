@@ -8,6 +8,7 @@ on:
       - 'antt/windows_pressure.rs'
       - 'antt/crates/antt-values/src/raw.rs'
       - 'antt/kernels/judge/src/raw.rs'
+      - 'antt/kernels/judge/src/raw/sparse_test.rs'
 permissions:
   contents: read
 jobs:
