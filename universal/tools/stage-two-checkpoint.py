@@ -31,13 +31,24 @@ def scope(kind):
 def names_ok(paths):
     return 0 < len(paths) < 1000 and len(set(paths)) == len(paths) and all(NAME.fullmatch(p) for p in paths)
 
-def unpack_old(outer, dest):
+STAGE_ONE_PATHS = {
+    "stage1/bootstrap",
+    "compiler/backend/abi/tables/listings/src/lib.rt",
+    "compiler/proving/logic-hashes/src/lib.rt",
+    "compiler/cli/source-hash/src/lib.rt",
+}
+
+def unpack_previous(outer, build):
+    require(outer.is_file() and not outer.is_symlink() and 0 < outer.stat().st_size <= 64 * 1024**2, "invalid prior artifact")
     with zipfile.ZipFile(outer) as z:
-        require(z.namelist() == ["stage-one-checkpoint.zip"], "unexpected prior artifact layout")
-        entry = z.infolist()[0]
-        require(0 < entry.file_size <= ARCHIVE_LIMIT, "unexpected prior artifact size")
-        with z.open(entry) as stream, dest.open("xb") as output:
-            shutil.copyfileobj(stream, output, 1024 * 1024)
+        items = z.infolist()
+        require(len(items) == 4 and set(z.namelist()) == STAGE_ONE_PATHS, "unexpected previous artifact layout")
+        for entry in items:
+            require(0 < entry.file_size <= FILE_LIMIT, "unexpected previous artifact member size")
+            dest = build / entry.filename
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(entry) as stream, dest.open("xb") as output:
+                shutil.copyfileobj(stream, output, 1024 * 1024)
 
 def pack(root, target, kind, paths):
     require(names_ok(paths), "unapproved build output names")
@@ -113,8 +124,8 @@ def selftest():
 
 if __name__ == "__main__":
     command, *args = sys.argv[1:]
-    if command == "unpack-old":
-        unpack_old(*map(Path, args))
+    if command == "unpack-previous":
+        unpack_previous(*map(Path, args))
     elif command == "pack":
         pack(Path(args[0]), Path(args[1]), args[2], args[3:])
     elif command == "restore":

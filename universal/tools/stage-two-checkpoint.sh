@@ -1,26 +1,33 @@
 #!/usr/bin/env bash
-# Scheduling and verification wrapper around the pinned upstream Stage 2 steps.
+# Stage only the pinned public source tree under /tmp for the compiler.
 set -euo pipefail
 phase=$1
 salvage=
 if [[ $phase == salvage ]]; then salvage=1; phase=$2; fi
+case "$phase" in preflight|part-one|part-two|link) ;; *) exit 2 ;; esac
 cd rattle
+project=$PWD
 upstream=3237c1496bb7566637d2bacf51c67d8c984d4e56
-producer=ca9897e41fdbb441f3f96b2045efa68bfe270852
-tool=../universal/tools/stage-two-checkpoint.py
+tool=$project/../universal/tools/stage-two-checkpoint.py
 stage1=build/stage1/bootstrap
 stage2=build/stage2
 transport=$RUNNER_TEMP/stage2-transfer
+saved_path=$RUNNER_TEMP/stage2-public-tree
 unset SOURCE_BYTES BATCH BATCH_BYTES
-source bootstrap/steps.sh
 test "$(git -C .. rev-parse HEAD)" = "$GITHUB_SHA"
 git -C .. diff --no-ext-diff --exit-code "$upstream" -- antt rattle x86-model
 grep -qw avx2 /proc/cpuinfo
 free -h
 df -h .
-mkdir -p "$transport" build/stage1
+mkdir -p "$transport"
 python3 "$tool" selftest
 
+paths=(
+  build/stage1/bootstrap
+  build/compiler/backend/abi/tables/listings/src/lib.rt
+  build/compiler/proving/logic-hashes/src/lib.rt
+  build/compiler/cli/source-hash/src/lib.rt
+)
 verify_stage1() {
   test ! -L "$stage1"
   sha256sum --check <<'HASHES'
@@ -29,64 +36,77 @@ afa2ab2610a69e38f57c0628b600283de3cd6e138a14242dfe8e93715982b764  build/stage1/b
 180242328fc02ecc609820d0ad91d9f233a0bc90dbd76f1bfc8dd5a33c72cf61  build/compiler/proving/logic-hashes/src/lib.rt
 0e92310cc98ea6b5630f5d78793fa0ecbf5cb9357672d3daf4491f361fc95bf2  build/compiler/cli/source-hash/src/lib.rt
 HASHES
-  chmod 0555 "$stage1"
 }
 
-if [[ $phase == recover ]]; then
-  outer=$RUNNER_TEMP/stage1-github-artifact.zip
-  printf '%s  %s\n' ae85961d566d64e484c86746311f68e20da5236dcf1a79e1870556db05b9d207 "$outer" | sha256sum --check
-  inner=$RUNNER_TEMP/stage-one-checkpoint.zip
-  python3 "$tool" unpack-old "$outer" "$inner"
-  export ANTT_CACHE_DIR=$RUNNER_TEMP/private-stage-two-stage-one-rebuild
-  export RATTLE_PHASE=backend JOBS=2 JOB_MEMORY=4
-  helper=../universal/tools/stage-one-checkpoint.py
-  python3 "$helper" generate
-  (cd ../antt && rustup target add x86_64-unknown-linux-musl)
-  build_antt
-  generate_sources
-  bootstrap/mounts/generate.sh
-  identity=$RUNNER_TEMP/stage-one-build-identity
-  {
-    printf 'Upstream: %s\n' "$upstream"
-    (cd ../antt && rustc -vV)
-    sha256sum build/cargo/release/antt \
-      build/compiler/backend/abi/tables/listings/src/lib.rt \
-      build/compiler/proving/logic-hashes/src/lib.rt \
-      build/compiler/cli/source-hash/src/lib.rt \
-      bootstrap/checkpoint-generated.sh reference/stage0/checkpoint-generated.sh
-  } > "$identity"
-  # The outer archive has the immutable platform digest above. Inside, retain
-  # the original Stage 1 provenance guard for exactly this known producer.
-  env GITHUB_RUN_ID=50493443067 GITHUB_RUN_ATTEMPT=1 GITHUB_SHA="$producer" \
-    python3 "$helper" restore "$stage1.work" "$inner" "$identity" 1 "$(sha256sum "$inner" | cut -d ' ' -f 1)"
-  (source bootstrap/checkpoint-generated.sh; compile_with_antt "$stage1")
-  verify_stage1
-  echo 'Stage 1 binary exactly matches the successful earlier build; original frontend was not repeated.'
-  exit 0
+if [[ $phase == preflight ]]; then
+  archive=$RUNNER_TEMP/stage1-identical.zip
+  printf '2d515b1738efc3382630777b9a469f7919689a78aced655612e4864dd3bc5413  %s\n' "$archive" | sha256sum --check
+  python3 "$tool" unpack-previous "$archive" build
 fi
 
+if [[ $salvage ]]; then
+  test -s "$saved_path" || exit 0
+  IFS= read -r staged < "$saved_path"
+else
+  verify_stage1
+  staged=$(mktemp -d /tmp/rattle-public-stage2.XXXXXXXX)
+  chmod 0755 "$staged"
+  printf '%s\n' "$staged" > "$saved_path"
+  git -C .. archive --format=tar "$upstream" rattle | tar -x --no-same-owner -C "$staged"
+  test ! -e "$staged/.git"
+  test ! -e "$staged/rattle/.git"
+  for p in "${paths[@]}"; do
+    install -D -m 0644 "$p" "$staged/rattle/$p"
+  done
+  chmod 0555 "$staged/rattle/$stage1"
+fi
+
+[[ $staged =~ ^/tmp/rattle-public-stage2\.[A-Za-z0-9]{8}$ && -d $staged && ! -L $staged && -O $staged ]]
+cd "$staged/rattle"
+source bootstrap/steps.sh
 verify_stage1
 install -d -m 0777 "$stage2"
+
 if [[ ! $salvage ]]; then
-# Prove not just that bwrap starts, but that the real checkout is read-only
-# and the intended output mount is writeable at the selected UID.
-export RUN_UNDER='bash ../universal/tools/stage-two-cage.sh'
-cat > "$RUNNER_TEMP/checkout-canary.c" <<'C'
+  # Shell keeps repository credentials, runner paths, tools and caches out
+  # of the compiler mount. Test the actual tree, UID and network namespace.
+  export RUN_UNDER="bash $project/../universal/tools/stage-two-cage.sh"
+  cat > "$RUNNER_TEMP/checkout-canary.c" <<'C'
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <sys/socket.h>
+#include <sys/ioctl.h>
+#include <net/if.h>
 #include <unistd.h>
 int main(void) {
     if (getuid()!=65534 || getgid()!=65534 || access("/src/rattle/bootstrap.sh",R_OK) ||
-        !access("/src/rattle/bootstrap.sh",W_OK) || !access("/src/.git/config",F_OK)) return 97;
-    FILE *out = fopen("/src/rattle/build/stage2/cage.ok","wx");
-    if (!out) return 98;
+        !access("/src/rattle/bootstrap.sh",W_OK) || !access("/src/.git",F_OK) ||
+        !access("/home/runner",F_OK) || getenv("GH_ARTIFACT_TOKEN") || getenv("GITHUB_TOKEN")) return 97;
+    int fd=socket(AF_INET,SOCK_DGRAM,0);
+    struct ifreq items[16];
+    struct ifconf info={.ifc_len=sizeof(items),.ifc_req=items};
+    if (fd<0 || ioctl(fd,SIOCGIFCONF,&info)) return 98;
+    close(fd);
+    for (int i=0;i<info.ifc_len/(int)sizeof(items[0]);i++)
+        if (strcmp("lo",items[i].ifr_name)!=0) return 99;
+    FILE *out=fopen("/src/rattle/build/stage2/cage.ok","wx");
+    if (!out) return 100;
     return fclose(out);
 }
 C
-cc -static -o build/stage1/cage-canary "$RUNNER_TEMP/checkout-canary.c"
-chmod 0555 build/stage1/cage-canary
-$RUN_UNDER build/stage1/cage-canary
-test -f "$stage2/cage.ok"
-rm "$stage2/cage.ok"
+  cc -Werror -Wall -static -o build/stage1/cage-canary "$RUNNER_TEMP/checkout-canary.c"
+  chmod 0555 build/stage1/cage-canary
+  $RUN_UNDER build/stage1/cage-canary
+  test -f "$stage2/cage.ok"
+  rm "$stage2/cage.ok"
+  echo 'Verified actual compiler cage: unprivileged, no non-loopback network, public source read-only, output writeable, no checkout metadata or runner home.'
+fi
+
+if [[ $phase == preflight ]]; then
+  test -x "$stage1"
+  echo 'Exact previous Stage 1 compiler and generated sources verified; no rebuild.'
+  exit 0
 fi
 
 crate_list=$(crates compiler/cli/rattle)
@@ -169,8 +189,17 @@ case "$phase" in
     ;;
   link)
     python3 "$tool" restore "$stage2" "$transport/part-two.zip" part-two "$PRECEDING_DIGEST" "${full_files[@]}"
-    (cd ../antt && rustup target add x86_64-unknown-linux-musl && cargo fetch --locked --target x86_64-unknown-linux-musl)
-    build_image
+    # Rust/AnTT is built in the original pinned checkout, outside the
+    # compiler cage. Only the locally built pinned image is staged into it.
+    (
+      cd "$project"
+      source bootstrap/steps.sh
+      install -D -m 0644 "$staged/rattle/build/stage2/antt.shims" build/stage2/antt.shims
+      install -D -m 0644 "$staged/rattle/build/stage2/rattle.imports" build/stage2/rattle.imports
+      (cd ../antt && rustup target add x86_64-unknown-linux-musl && cargo fetch --locked --target x86_64-unknown-linux-musl)
+      build_image
+      install -D -m 0444 "$image" "$staged/rattle/$image"
+    )
     # Only expose a copy of the pinned locally built Rust/AnTT image to the
     # linker. The previous compiler still writes only its Stage 2 directory.
     link "$stage1" "$stage2" rattle --image "$image"

@@ -3,10 +3,11 @@
 set -euo pipefail
 top=$(realpath ..)
 dir=$(realpath build/stage2)
+[[ $top =~ ^/tmp/rattle-public-stage2\.[A-Za-z0-9]{8}$ && ! -e $top/.git ]]
 [[ $dir == "$top/rattle/build/stage2" && -d $dir && ! -L build/stage2 ]]
 sudo -n bwrap --unshare-all --unshare-user --uid 65534 --gid 65534 --cap-drop ALL \
   --die-with-parent --clearenv --setenv LC_ALL C --setenv HOME /tmp \
-  --ro-bind "$top" /src --tmpfs /src/.git --bind "$dir" /src/rattle/build/stage2 \
+  --ro-bind "$top" /src --bind "$dir" /src/rattle/build/stage2 \
   --tmpfs /tmp --dev /dev --chdir /src/rattle "$@" </dev/null
 
 # UID 65534 can differ from the runner's file owner. Host-side steps only

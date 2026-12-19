@@ -12,11 +12,11 @@ concurrency:
   group: rattle-universal-stage-two-checkpoint
   cancel-in-progress: false
 jobs:
-  recover:
+  gate:
     if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
-    name: Reconstruct exact Stage 1 from its completed MIR checkpoint
+    name: Verify existing Stage 1 and test the real public-source boundary
     runs-on: ubuntu-24.04
-    timeout-minutes: 190
+    timeout-minutes: 35
     permissions:
       contents: read
       actions: read
@@ -27,7 +27,7 @@ jobs:
         with:
           fetch-depth: 20
           persist-credentials: false
-      - name: Fetch only the previously verified Stage 1 artifact
+      - name: Fetch the exact already-rebuilt Stage 1 compiler artifact
         env:
           GH_ARTIFACT_TOKEN: ${{ github.token }}
         run: |
@@ -36,14 +36,19 @@ jobs:
             --proto '=https' --proto-redir '=https' \
             --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
             --header 'Accept: application/vnd.github+json' \
-            --output "$RUNNER_TEMP/stage1-github-artifact.zip" \
-            'https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17318199044/zip'
-      - name: Restore the sealed MIR and require an identical Stage 1 compiler
-        run: timeout --kill-after=30s 165m bash universal/tools/stage-two-checkpoint.sh recover
+            --output "$RUNNER_TEMP/stage1-identical.zip" \
+            'https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17327662049/zip'
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Verify prior binary and run the least-privilege canary on actual staged sources
+        run: timeout --kill-after=30s 12m bash universal/tools/stage-two-checkpoint.sh preflight
       - id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: stage2-rebuilt-stage1-${{ github.run_id }}-${{ github.run_attempt }}
+          name: stage2-verified-stage1-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             rattle/build/stage1/bootstrap
             rattle/build/compiler/backend/abi/tables/listings/src/lib.rt
@@ -53,7 +58,7 @@ jobs:
           retention-days: 7
   first:
     name: Compile and seal the first dependency-ordered crate slice
-    needs: [recover]
+    needs: [gate]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     outputs:
@@ -66,7 +71,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          artifact-ids: ${{ needs.recover.outputs.artifact-id }}
+          artifact-ids: ${{ needs.gate.outputs.artifact-id }}
           merge-multiple: true
           path: rattle/build
       - name: Install the isolated compiler runner
@@ -97,7 +102,7 @@ jobs:
           retention-days: 7
   second:
     name: Resume crate compilation, produce shims and imports, and seal outputs
-    needs: [recover, first]
+    needs: [gate, first]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     outputs:
@@ -110,7 +115,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          artifact-ids: ${{ needs.recover.outputs.artifact-id }}
+          artifact-ids: ${{ needs.gate.outputs.artifact-id }}
           merge-multiple: true
           path: rattle/build
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
@@ -148,7 +153,7 @@ jobs:
           retention-days: 7
   link:
     name: Build the pinned runtime image, link Stage 2 and smoke-test it
-    needs: [recover, second]
+    needs: [gate, second]
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -158,7 +163,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          artifact-ids: ${{ needs.recover.outputs.artifact-id }}
+          artifact-ids: ${{ needs.gate.outputs.artifact-id }}
           merge-multiple: true
           path: rattle/build
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
