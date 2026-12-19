@@ -39,6 +39,46 @@ PINNED = {
 QUARANTINE = "research-evidence-50475599195-1"
 
 
+ABI = "research-evidence-50477306319-1.zip"
+ARM = "native-arm-50477306319-1.zip"
+PROOF = "scalar-proof-50476846668-1.zip"
+RECOVERED = {
+    ABI: "30f7037d1b22d2025fb6bbee3e0220be044d41e2ea217ebfcbbcc4ade3419e8e",
+    ARM: "fc90b8bf4c4d607c16d7fee593de3a5852843c2b692e947e724992f1e59013ab",
+    PROOF: "fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518",
+}
+REQUIRED = {
+    "research-evidence-50477628245-1": {ABI},
+    "research-evidence-50477820745-1": {ABI, ARM, PROOF},
+}
+
+
+def recovered_zips(tag, files):
+    names = {name for name in files if name.lower().endswith(".zip")}
+    if tag in REQUIRED and names != REQUIRED[tag]:
+        raise ValueError("recovery inventory")
+    records = []
+    for name in sorted(names):
+        if name not in RECOVERED and not re.fullmatch(r"research-evidence-\d+-\d+\.zip", name):
+            raise ValueError("unrecognized ZIP "+name)
+        data = files[name]
+        digest = hashlib.sha256(data).hexdigest()
+        if name in RECOVERED and digest != RECOVERED[name]:
+            raise ValueError("recovery digest "+name)
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            members = z.namelist()
+            if len(members) != len(set(members)) or z.testzip() is not None:
+                raise ValueError("duplicate or damaged ZIP member")
+            record = dict(name=name, sha256=digest, members=len(members), pinned=name in RECOVERED)
+            if name.startswith("research-evidence-"):
+                meta = dict(line.split("=",1) for line in z.read("manifest.txt").decode().splitlines()[:4])
+                if name != f"research-evidence-{meta['run']}-{meta['attempt']}.zip":
+                    raise ValueError("ZIP identity")
+                record.update({k:meta[k] for k in ("run","attempt","commit","status")})
+            records.append(record)
+    return records
+
+
 def inspect(tag, folder):
     subprocess.run(['gh','release','download',tag,'--repo',os.environ['GITHUB_REPOSITORY'],
                     '--pattern','evidence.tar.gz*','--dir',folder],check=True,timeout=60)
@@ -60,6 +100,8 @@ def inspect(tag, folder):
     if tag != f"research-evidence-{manifest['run']}-{manifest['attempt']}":
         raise ValueError('manifest identity')
     inner = 'SHA256SUMS' in files
+    if tag in REQUIRED and "sources.tar.gz" not in files:
+        raise ValueError("missing source bundle")
     if not inner and tag not in PINNED:
         raise ValueError('missing member checksums')
     if inner:
@@ -86,16 +128,7 @@ def inspect(tag, folder):
         if ('.github/workflows/independent-abi.yml' not in sources or
                 sorted(expected) != sorted(v+'  '+k for k,v in sources.items())):
             raise ValueError('source inventory')
-    recovered = []
-    for name, data in files.items():
-        if re.fullmatch(r"research-evidence-\d+-\d+\.zip",name):
-            with zipfile.ZipFile(io.BytesIO(data)) as z:
-                if z.testzip() is not None:
-                    raise ValueError(name)
-                meta = dict(line.split("=",1) for line in z.read("manifest.txt").decode().splitlines()[:4])
-                if name != f"research-evidence-{meta['run']}-{meta['attempt']}.zip":
-                    raise ValueError(name)
-                recovered.append(meta)
+    recovered = recovered_zips(tag, files)
     if tag != "research-evidence-10-1":
         print(tag, "members",len(files),"inner",inner,"recovered",len(recovered),"sources",len(sources),digest)
     return dict(sources=len(sources), recovered=recovered, tag=tag, sha256=digest, files=len(files), inner_checks=inner, **manifest)
@@ -110,6 +143,20 @@ def check_verifier(kind):
         with zipfile.ZipFile(zio,'w') as z:
             z.writestr('manifest.txt',meta.replace(b'10',b'11' if kind!='zip' else b'12'))
         data={'manifest.txt':meta, 'research-evidence-11-1.zip':zio.getvalue()}
+        if kind in ("absent", "substitute", "unexpected", "duplicate"):
+            name = "research-evidence-11-1.zip"
+            if kind == "absent":
+                data.pop(name)
+            elif kind == "substitute":
+                data[ARM] = data.pop(name)
+            elif kind == "unexpected":
+                data["unexpected.zip"] = data.pop(name)
+            else:
+                import warnings
+                with warnings.catch_warnings(), zipfile.ZipFile(zio, "a") as z:
+                    warnings.simplefilter("ignore", UserWarning)
+                    z.writestr("manifest.txt",meta)
+                data[name] = zio.getvalue()
         data['SHA256SUMS']=''.join(hashlib.sha256(b).hexdigest()+'  '+k+'\n' for k,b in data.items()).encode()
         if kind=='member': data['extra']=b'unlisted'
         with tarfile.open(arc,'w:gz') as t:
@@ -119,7 +166,10 @@ def check_verifier(kind):
                 t.addfile(f,io.BytesIO(b))
         (folder/'evidence.tar.gz.sha256').write_text(('bad' if kind=='outer' else hashlib.sha256(arc.read_bytes()).hexdigest())+'  evidence.tar.gz\n')
         try:
-            inspect('research-evidence-10-1' if kind!='identity' else 'research-evidence-12-1',folder)
+            if kind == "absent":
+                recovered_zips("research-evidence-50477820745-1", data)
+            else:
+                inspect('research-evidence-10-1' if kind!='identity' else 'research-evidence-12-1',folder)
         except ValueError as e:
             if not kind:
                 raise
@@ -130,11 +180,11 @@ def check_verifier(kind):
 
 
 if __name__ == '__main__':
-    for kind in ('','member','zip','identity','outer'):
+    for kind in ('','member','zip','identity','outer','absent','substitute','unexpected','duplicate'):
         check_verifier(kind)
     output = Path('evidence/history.json')
     records = []
-    expected = set(PINNED) | {QUARANTINE, 'research-evidence-50476016133-1', 'research-evidence-50476127590-1'}
+    expected = set(PINNED) | set(REQUIRED) | {QUARANTINE, 'research-evidence-50476016133-1', 'research-evidence-50476127590-1'}
     lines = subprocess.check_output([
         'gh','api','--paginate',f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100",
         '--jq','.[] | select(.draft == false) | .tag_name'
