@@ -203,3 +203,10 @@ The new archive covers the 031 WASM module and observations, 019 and 024 assembl
 ## Outstanding
 
 [Extended stage-one trial](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) was running at this review. Retain the compiler executable, MIR and exact full fixture output on a suitable host. Check the scalar contract with AnTT and independently recheck eligible claims with both kernels. Native RV64, architecture-specific memory model checks and machine-checked backend refinement remain open. Historical transient binaries, complete assistant turns and some early logs remain unavailable. See the project recovery record for scope.
+
+
+## 045–046: scalar proof and exact stdout gate
+
+045: [successful dual-kernel run](https://github.com/SmitVadodariya/rattle/actions/runs/50476846668), source commit `6809619c9927a433d93cc445848c53afc8340d82`. Logs explicitly report `kernel: new`, `kernel: proved`, the scalar32 theorem and `passed`. The omitted-square negative control failed with TypeMismatch as required. Native nat extension enabled; this is a value-model theorem, not compiler refinement. Artifact ID 17305098582, ZIP SHA256 `fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518`; 90-day retention, permanent release recovery still pending.
+
+046: strict byte comparator integrated in ABI workflow commit `56d39361c5204911c5c7674d3be4952b581d2550`. Runs 15 negative controls and checks 65,585 rows against pinned receipt; archives source and both outputs. [CI run](https://github.com/SmitVadodariya/rattle/actions/runs/50477306319) was in progress at recording. Rust compatibility output is not Rattle output. Stage 1 extended trial remains in progress; stages 2–5 and compiler refinement remain open.
