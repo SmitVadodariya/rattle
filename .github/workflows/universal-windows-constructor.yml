@@ -1,0 +1,57 @@
+name: Rattle Universal - isolate the Windows Rust filename fix
+on:
+  push:
+    branches: [universal/windows-rust-filename]
+    paths:
+      - '.github/workflows/universal-windows-constructor.yml'
+      - 'antt/crates/antt-refiner/src/**'
+permissions:
+  contents: read
+jobs:
+  linux-refiner:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the original source bytes and internal module name are preserved
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:antt/crates/antt-refiner/src/constructors.rs)" = de87c8a48c23427d0e2503b9ea732e3d4a33e146
+          test ! -e antt/crates/antt-refiner/src/con.rs
+          grep -A1 -Fx '#[path = "constructors.rs"]' antt/crates/antt-refiner/src/lib.rs | grep -Fx 'mod con;'
+      - name: Test the refiner on pinned Rust
+        working-directory: antt
+        run: cargo test --locked -p antt-refiner
+  windows-checkout:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Check that Windows rejects exactly the three still-unfixed paths
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $rev = $env:GITHUB_SHA
+          git --version
+          git init -q probe
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          Set-Location probe
+          git fetch -q --depth=1 https://github.com/SmitVadodariya/rattle.git $rev
+          if ($LASTEXITCODE -ne 0) { throw 'fetch failed: no checkout finding' }
+          if ((git rev-parse FETCH_HEAD) -ne $rev) { throw 'unexpected tree' }
+          $msg = git checkout --detach $rev 2>&1
+          $code = $LASTEXITCODE
+          $msg | ForEach-Object { Write-Output "$_" }
+          if ($code -eq 0) { throw 'full checkout succeeded unexpectedly; reassess the remaining blockers' }
+          $remaining = @(
+            'antt/mathlib/third_party/mathlib/src/Names/Con.antt',
+            'antt/port/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt',
+            'antt/third_party/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt'
+          )
+          $bad = @($msg | ForEach-Object { if ("$_" -match "invalid path '([^']+)'") { $Matches[1] } })
+          if ($bad.Count -ne $remaining.Count -or @(Compare-Object -CaseSensitive $remaining $bad).Count -ne 0) { throw 'unexpected path set' }
+          Write-Output 'Rust filename fixed; three unrelated invalid paths still block full checkout.'
