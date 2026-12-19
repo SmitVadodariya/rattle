@@ -225,7 +225,7 @@ jobs:
             digest=${BASH_REMATCH[2]}
             api="repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
             name=$(gh api "$api" --jq 'select(.workflow_run.head_branch == "universal/independent-research") | .name')
-            [[ "$name" =~ ^research-evidence-[0-9]+-[0-9]+$ ]] || exit 1
+            [[ "$name" =~ ^(research-evidence|native-arm|scalar-proof)-[0-9]+-[0-9]+$ ]] || exit 1
             gh api "$api/zip" > recovered.zip
             echo "$digest  recovered.zip" | sha256sum -c -
             mv recovered.zip "evidence/$name.zip"
