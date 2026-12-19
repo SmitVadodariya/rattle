@@ -72,6 +72,16 @@ exit: li a7,93
 def source(key,n):
     return '.text\n.global _start\n_start:\n'+callers[key][1].format(n=n)+'fixture:\n'+''.join(
         f' .word 0x{word:08x}\n' for word in words[key])
+def archive(stem, files):
+    import os
+    from pathlib import Path
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        folder = Path('evidence') / stem
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, data in files.items():
+            (folder / name).write_bytes(data)
+
+
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp:
         for key,(arch,_) in callers.items():
@@ -81,6 +91,12 @@ if __name__=='__main__':
             for n in (0,1,2,7,31,64):
                 subprocess.run([prefix+'as','-o','test.o','-'],input=source(key,n).encode(),cwd=tmp,check=True)
                 subprocess.run([prefix+'ld','-static','-o','test','test.o'],cwd=tmp,check=True)
+                stem = f'019-{arch}-{n}'
+                expected = (44+n*(n+1)//2).to_bytes(8,'little')
+                archive(stem, {'fixture.s': source(key,n).encode(),
+                               'fixture.elf': pathlib.Path(tmp,'test').read_bytes(),
+                               'expected.bin': expected})
                 out=subprocess.check_output(['qemu-'+arch,'./test'],cwd=tmp,timeout=5)
-                if out!=(44+n*(n+1)//2).to_bytes(8,'little'): raise ValueError((arch,n,out))
+                archive(stem, {'actual.bin': out})
+                if out!=expected: raise ValueError((arch,n,out))
             print(arch,'6 recursive ABI checks passed')
