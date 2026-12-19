@@ -34,3 +34,4 @@ jobs:
         run: |
           python3 universal/research/019-emulate.py
           python3 universal/research/024-loop.py
+          python3 universal/research/025-rounding.py
