@@ -1,7 +1,7 @@
 -- Scalar value model, separate from the compiler and the IO harness.
-from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌<◌
-from native.Nat use add-mul, mod-lt, mod-mul-mod, zero-lt-suc
-from std.Path use ap, ◌∙◌, ◌≡◌
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌<◌, ◌-◌, ◌≤◌
+from native.Nat use add-mod, add-mul, dvd_of_mod-eq-zero, mod-mod_of_dvd, mod-lt, mod-mul-mod, zero-lt-suc
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
 
 -- The reduction after addition can be removed under a final reduction.
 pub collapse : (a b m : ℕ) → (((a + b) % m) * b) % m ≡ ((a + b) * b) % m
@@ -18,3 +18,46 @@ expanded32 a b = scalar32 a b ∙ ap (λ x. x % 4294967296) (add-mul a b b)
 
 pub bounded32 : (a b : ℕ) → (((a + b) % 4294967296) * b) % 4294967296 < 4294967296
 bounded32 a b = mod-lt (((a + b) % 4294967296) * b) (zero-lt-suc 4294967295)
+
+-- The stage-zero alternative reduces each product and their sum to u64
+-- before narrowing. Work over naturals, including inputs outside u32.
+pub narrow64 : (x : ℕ) → (x % 18446744073709551616) % 4294967296 ≡ x % 4294967296
+narrow64 x = mod-mod_of_dvd 4294967296 {b = 18446744073709551616} x
+    (dvd_of_mod-eq-zero 4294967296 {n = 18446744073709551616} refl)
+
+pub alternative32 : (a b : ℕ) →
+    (((a * b) % 18446744073709551616 + (b * b) % 18446744073709551616) % 18446744073709551616) % 4294967296
+    ≡ (((a + b) % 4294967296) * b) % 4294967296
+alternative32 a b =
+    ap (λ x. x % 4294967296) (sym (add-mod (a * b) (b * b) 18446744073709551616)) ∙ narrow64 (a * b + b * b) ∙ sym (expanded32 a b)
+
+-- Local induction steps for the 036 RVV strip-mined loop.
+-- Offsets and counts are mathematical naturals. The caller has to establish
+-- that the machine has room for the region and returns a legal active length.
+
+pub progress : (left vl : ℕ) → 0 < vl → vl ≤ left → left - vl < left
+progress left vl pos fit = omega
+
+pub preserve : (done left vl n : ℕ) → done + left ≡ n → vl ≤ left →
+    (done + vl) + (left - vl) ≡ n
+preserve done left vl n inv fit = omega
+
+pub next_byte : (done vl : ℕ) → 4 * done + 4 * vl ≡ 4 * (done + vl)
+next_byte done vl = omega
+
+pub active_lane : (done left vl i n : ℕ) → done + left ≡ n → vl ≤ left → i < vl →
+    4 * (done + i) + 4 ≤ 4 * n
+active_lane done left vl i n inv fit active = omega
+
+pub finish : (done left n : ℕ) → done + left ≡ n → left ≡ 0 → done ≡ n
+finish done left n inv exhausted = omega
+
+-- After an ambiguous selection the suffix fits in a single vector.
+pub suffix : (left vl capacity : ℕ) → left ≤ 2 * vl → vl ≤ capacity →
+    left - vl ≤ capacity
+suffix left vl capacity balanced cap = omega
+
+-- If the hardware returns fewer lanes, a fixed stride breaks the invariant.
+pub gap : (done left vl capacity : ℕ) → vl < capacity → vl ≤ left →
+    done + left < (done + capacity) + (left - vl)
+gap done left vl capacity short fit = omega
