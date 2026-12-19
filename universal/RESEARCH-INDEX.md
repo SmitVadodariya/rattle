@@ -38,6 +38,26 @@ Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. In
 - [031-wasm-contention.cjs](research/031-wasm-contention.cjs)
 - [032-replay.py](research/032-replay.py)
 - [033-cross-atomics.cjs](research/033-cross-atomics.cjs)
+- [034-message-passing.cjs](research/034-message-passing.cjs)
+
+## Message passing and stale data
+
+A producer writes data (D) and publishes a flag (F). A consumer reads the flag (f) and data (d). Both words start at zero. The stores write one. The question is whether the consumer can observe (1,0).
+
+| Required ordering | Candidate orders | Stale orders |
+|---|---:|---:|
+| Neither | 24 | 6 |
+| Producer only | 12 | 1 |
+| Consumer only | 12 | 1 |
+| Both | 6 | 0 |
+
+A stale result requires F before f and d before D. With both ordering constraints, D precedes F, F precedes f, f precedes d and d precedes D. That cycle rules out a total order. The script checks all 16 combinations of constraints and observed values using permutation enumeration and graph closure. Counts describe orders in this four-event abstraction, with no probability interpretation. Local negative controls independently removed each enumeration constraint and reversed each ordering edge in the graph checker. All four edits triggered assertion failures.
+
+The assembly checks cover ARM64 STLR and LDAR and RV64 FENCE RW,W and FENCE R,RW. They inspect presence or absence of the ordering instructions in disassembly. They do not run concurrent threads or validate a complete architecture model. Next compare with architecture-specific herd7 tests and physical execution.
+
+Run `node universal/research/034-message-passing.cjs` with both GNU cross-binutils packages. See [CI](https://github.com/SmitVadodariya/rattle/actions/runs/50461265318) and [evidence](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50461265318-1) for orders.json, assembly, objects and disassembly under 034.
+
+References include the [Arm litmus primer](https://learn.arm.com/learning-paths/servers-and-cloud-computing/memory_consistency/litmus_syntax/) and [RVWMO specification](https://docs.riscv.org/reference/isa/v20240411/unpriv/rvwmo.html).
 
 ## Cross-target atomic checks
 
