@@ -1,0 +1,56 @@
+name: Message passing with herd7
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-memory.yml'
+      - 'universal/memory/check-herd.py'
+      - 'universal/research/034-message-passing.cjs'
+permissions:
+  contents: read
+jobs:
+  models:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research
+            universal/memory
+      - name: Build herd7 from the opam 7.58 source digest
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/mp-herd
+          git rev-parse HEAD > evidence/mp-herd/revision.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ocaml ocaml-findlib ocaml-dune menhir libmenhir-ocaml-dev libzarith-ocaml-dev libgmp-dev binutils-aarch64-linux-gnu binutils-riscv64-linux-gnu
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/herd/herdtools7/archive/refs/tags/7.58.tar.gz -o herd.tar.gz
+          echo 'a8acfafe1b95867f50cfac41ec5f5d46f10a14babe3c6a34fcb412b89cbeb163de539f19a7f35690cf4ba1420480b0aaa17a7f4429f8482a810b1405bc224f94  herd.tar.gz' | sha512sum -c -
+          tar -xzf herd.tar.gz
+          cd herdtools7-7.58
+          make Version.ml
+          dune build -j 3 --profile release herd/herd.exe
+          {
+            ocamlc -version
+            dune --version
+            sha256sum _build/default/herd/herd.exe herd/libdir/*.cat
+          } > "$GITHUB_WORKSPACE/evidence/mp-herd/models.txt"
+      - name: Compare all final states for both architectures
+        run: |
+          set -euo pipefail
+          node universal/research/034-message-passing.cjs
+          dir="$RUNNER_TEMP/herdtools7-7.58"
+          python3 universal/memory/check-herd.py "$dir/_build/default/herd/herd.exe" "$dir/herd/libdir"
+          cd evidence
+          find 034 mp-herd -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: memory-models-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
