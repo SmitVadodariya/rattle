@@ -1,0 +1,96 @@
+name: Rattle Universal - separate vs inline AnTT namespace
+on:
+  push:
+    branches: [universal/windows-antt-namespace]
+    paths: ['.github/workflows/universal-antt-namespace-probe.yml']
+permissions:
+  contents: read
+jobs:
+  checker:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the pinned unmodified AnTT CLI
+        working-directory: antt
+        run: |
+          set -euo pipefail
+          rustc -vV
+          cargo build --locked -p antt --bin antt
+          sha256sum target/debug/antt
+      - name: Read and evaluate the same client against a file module and an inline public block
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANTT="$PWD/antt/target/debug/antt"
+          cd "$RUNNER_TEMP"
+          python3 - <<'PY'
+          from pathlib import Path
+          body = """pub from probe.Origin use select
+          pub mod Quotient where
+            pub from probe.Origin use reflect
+          from probe.Origin use hidden
+          """
+          origin = """pub data Bit : Type 0 where
+            lo : Bit
+            hi : Bit
+
+          pub select : Bit
+          select = lo
+
+          pub reflect : Bit
+          reflect = hi
+
+          pub hidden : Bit
+          hidden = lo
+          """
+          client = """from probe.Origin use Bit
+          from probe.Names.Con use select
+          from probe.Names.Con.Quotient use reflect
+
+          abbrev outer : Bit
+          outer = select
+
+          abbrev nested : Bit
+          nested = reflect
+          """
+          for case in ("external", "inline"):
+              root = Path(case)
+              src = root / "src"
+              src.mkdir(parents=True)
+              (root / "antt-project.json").write_text('{"name": "probe"}\n', encoding="utf-8")
+              (src / "Lib.antt").write_text("pub mod Names\npub mod Origin\nmod Client\nmod Negative\n", encoding="utf-8")
+              (src / "Origin.antt").write_text(origin, encoding="utf-8")
+              (src / "Client.antt").write_text(client, encoding="utf-8")
+              (src / "Negative.antt").write_text("from probe.Names.Con use hidden\n", encoding="utf-8")
+              if case == "external":
+                  (src / "Names.antt").write_text("pub mod Con\n", encoding="utf-8")
+                  (src / "Names").mkdir()
+                  (src / "Names/Con.antt").write_text(body, encoding="utf-8")
+              else:
+                  from textwrap import indent
+                  (src / "Names.antt").write_text("pub mod Con where\n" + indent(body, "  "), encoding="utf-8")
+          PY
+          for variant in external inline; do
+            (
+              cd "$variant"
+              export ANTT_CACHE_DIR="$PWD/cache"
+              "$ANTT" check src/Client.antt
+              "$ANTT" nf --no-cache src/Client.antt outer >outer.txt
+              "$ANTT" nf --no-cache src/Client.antt nested >nested.txt
+              grep -E '(^|[[:space:].])lo($|[[:space:]])' outer.txt
+              grep -E '(^|[[:space:].])hi($|[[:space:]])' nested.txt
+              if "$ANTT" check src/Negative.antt >negative.txt 2>&1; then
+                echo "unexpected visibility of a private import ($variant)" >&2
+                exit 1
+              fi
+              grep -F 'hidden' negative.txt
+            )
+          done
+          cmp external/outer.txt inline/outer.txt
+          cmp external/nested.txt inline/nested.txt
+          echo 'External and inline namespaces checked; both normal forms match exactly and the private import stayed inaccessible.'
+          echo 'This synthetic probe does not modify or certify the vendored mathlib namespace.'
