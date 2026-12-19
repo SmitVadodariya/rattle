@@ -22,7 +22,7 @@ def build(out):
     issues = inspect(sorted(paths))
     if issues != sorted(('invalid', path) for path in rename):
         raise ValueError(issues)
-    links, files = {}, {}
+    links, files, mappings = {}, {}, {}
 
     def add(path, name, ancestors):
         actual = (root/path).resolve(strict=True).relative_to(root).as_posix()
@@ -36,6 +36,9 @@ def build(out):
                 if child.startswith(actual+'/'):
                     add(child, name+'/'+child[len(actual)+1:], ancestors | {actual})
             return
+        if path in rename:
+            name = name.rsplit("/", 1)[0] + "/" + rename[path].rsplit("/", 1)[1]
+            mappings[name] = path
         if actual not in paths or name in files:
             raise ValueError(path)
         files[name] = actual
@@ -56,7 +59,7 @@ def build(out):
             z.writestr(name, data)
             hashes[name] = hashlib.sha256(data).hexdigest()
     info = dict(commit=git('rev-parse','HEAD').strip(), tracked=len(paths),
-                aliases=links, renamed=rename, hashes=hashes)
+                aliases=links, renamed=mappings, hashes=hashes)
     Path(str(out)+'.json').write_text(json.dumps(info, sort_keys=True))
     print('tracked',len(paths),'aliases',len(links),'exported',len(files))
 
