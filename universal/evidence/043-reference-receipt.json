@@ -1,0 +1,18 @@
+{
+  "source": "https://github.com/SmitVadodariya/rattle/actions/runs/50469172106/job/155726032141",
+  "scope": "Reference stage0 --unproved core-only arithmetic execution. Expected stdout belongs to the separate full fixture.",
+  "preparation": {
+    "comparator_blob": "3968277ae53488871cc48d642071019df7316abe",
+    "expected_stdout_sha256": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+    "fixture_blob": "7f19baf6d8986971c676b373fc33724af2e08752",
+    "original_source_sha256": "710dbe4f7b13fa5c00193243ff2118a5b16d933024f6aff2fa1943dd6350006f",
+    "reference_source_sha256": "04c491466f764d966ff07f31cd5f47ccfa0c309fef9d98243945088595d801ae",
+    "rows": 65585,
+    "sum": 140587308286030,
+    "weighted_sum": 4612318480436922000
+  },
+  "compiler_exit": 0,
+  "executable_sha256": "88073c1edc7524ea9e696f8af3cbfa0d40e0e7d4f8468e20013263236b9f6c0a",
+  "verdict": "Reference-path executable passed the core-only 65,585-case exit-code witness.",
+  "artifact_count_at_review": 0
+}
