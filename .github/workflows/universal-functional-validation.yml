@@ -46,36 +46,36 @@ jobs:
           cd "$RUNNER_TEMP"
           mkdir -p evidence/logs evidence/035
           mapfile -t js <<'JS'
-            003-wasm-smoke.cjs
-            004-wasm.cjs
-            005-wasm-memory.cjs
-            006-wasm-store.cjs
-            007-wasm-control.cjs
-            008-wasm-i64.cjs
-            009-wasm-differential.cjs
-            010-wasm-mutation.cjs
-            011-wasm-survivors.cjs
-            012-wasm-calls.cjs
-            013-rv64m-wasm.cjs
-            014-rv64i.cjs
-            015-arm64-cross.cjs
-            016-arm64-loop.cjs
-            017-cross-loop.cjs
-            018-abi.cjs
-            020-extrema.cjs
-            021-provenance.cjs
-            022-simd.cjs
-            027-sc-litmus.cjs
-            028-tso-litmus.cjs
-            029-atomic-cas.cjs
-            030-wasm-atomics.cjs
-            031-wasm-contention.cjs
-            033-cross-atomics.cjs
-            034-message-passing.cjs
-            036-vector.cjs
-            038-tail-coverage.cjs
-            039-scalar-oracle.cjs
-            040-compare-scalar.cjs
+          003-wasm-smoke.cjs
+          004-wasm.cjs
+          005-wasm-memory.cjs
+          006-wasm-store.cjs
+          007-wasm-control.cjs
+          008-wasm-i64.cjs
+          009-wasm-differential.cjs
+          010-wasm-mutation.cjs
+          011-wasm-survivors.cjs
+          012-wasm-calls.cjs
+          013-rv64m-wasm.cjs
+          014-rv64i.cjs
+          015-arm64-cross.cjs
+          016-arm64-loop.cjs
+          017-cross-loop.cjs
+          018-abi.cjs
+          020-extrema.cjs
+          021-provenance.cjs
+          022-simd.cjs
+          027-sc-litmus.cjs
+          028-tso-litmus.cjs
+          029-atomic-cas.cjs
+          030-wasm-atomics.cjs
+          031-wasm-contention.cjs
+          033-cross-atomics.cjs
+          034-message-passing.cjs
+          036-vector.cjs
+          038-tail-coverage.cjs
+          039-scalar-oracle.cjs
+          040-compare-scalar.cjs
           JS
           test "${#js[@]}" -eq 30
           for f in "${js[@]}"; do
