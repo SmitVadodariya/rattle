@@ -46,13 +46,15 @@ fn retained_sessions() {
         let mut pool = vec![];
         for _ in 0..count {
             let kernel = Kernel::open();
-            let mut door = kernel.connect();
-            for _ in 0..64 {
+            // This frame defines local indices. Each replay needs fresh wire state.
+            // Keep the kernel alive to retain the session and reuse its idle hand.
+            for iteration in 0..64 {
+                let mut door = kernel.connect();
                 let mut reply = Vec::new();
-                assert!(door.exchange(&FRAME, 0, &mut reply));
+                assert!(door.exchange(&FRAME, 0, &mut reply), "exchange {iteration}: {reply:?}");
                 assert_eq!(reply.first(), Some(&0));
             }
-            pool.push((kernel,door));
+            pool.push(kernel);
         }
         let live = sample(count, "judge");
         black_box(&pool);
