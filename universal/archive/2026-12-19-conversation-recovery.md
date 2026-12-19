@@ -144,3 +144,7 @@ The [048 regression](../research/048-export-test.py) now rejects empty or untrac
 ## Checkpoint after 076 · 19 December 2026
 
 The [combined audit](../standalone/README.md) passed in local-only and expanded modes. [Output](../evidence/076-audit.txt) preserves 12 target skips, two omitted scripts, the strict-mode rejection and native x86-64 concurrency counters. Full archive and log comparisons succeeded. Stage 1 and workflows remained separate.
+
+## Checkpoint after 077 · 19 December 2026
+
+The [077 analysis](../standalone/README.md) closes the 254 unresolved cases from 070. All 694 changes in complete outputs have [concrete examples](../evidence/077-witnesses.json), 52 have identical first results and 254 lose every possible differing bit in the common suffix. Both forms of the [updated audit](../evidence/077-audit.txt) passed with the previously recorded target omissions. These classifications are limited to the pinned 009 corpus.

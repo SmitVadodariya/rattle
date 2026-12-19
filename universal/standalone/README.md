@@ -1,8 +1,8 @@
-# Independent Rattle experiments 058–076
+# Independent Rattle experiments 058–077
 
-## Audit through 076 · 19 December 2026
+## Audit through 077 · 19 December 2026
 
-[Research index](../RESEARCH-INDEX.md) · [Commands, exit status and host counters](../evidence/076-audit.txt) · [Original 068 baseline run](../evidence/069-baseline.json)
+[Research index](../RESEARCH-INDEX.md) · [Latest audit and host counters](../evidence/077-audit.txt) · [076 strict-mode test](../evidence/076-audit.txt) · [Original 068 baseline run](../evidence/069-baseline.json)
 
 From the repository root on Linux x86-64, use Python 3.12, Node 24, Git and native GNU binutils as tested here. The first command checks the research tree and the listed source and workflow inputs. The [audit](audit.py) runs the numbered Node fixtures, replays a fresh 031 trace with 032, exercises the Python models and saved evidence, calls the 063–068 driver and includes the new mutation, export, layout and arithmetic regressions. It runs locally and creates temporary fixtures.
 
@@ -15,9 +15,30 @@ python3 -B universal/standalone/audit.py --archives ARCHIVES --logs LOGS --gcc
 - The expanded command uses the ZIPs and logs listed under 063–068 below. It also checks the 046 Rust output through three comparators and reconstructs the 18 saved cross-target runs. The archive and log options are independent. The replay executes small pinned Wasm modules from the repository. The archived ELF files remain data.
 - With `--gcc`, GCC builds the 035 and relay programs at both -O0 and -O3 with pthreads and UBSan. It also builds the 073 division comparison at -O2. All C executables are temporary.
 - Without both GNU cross toolchains and qemu-user, 019 and 024 are omitted and individual 033, 034 and 036 paths may print SKIP. Use `--require-targets` to make those omissions fatal. Archived output checking does not replace fresh target runs.
-- The expanded run used 52 top-level script invocations, including three partial scripts. Earlier totals in 069 counted child processes separately. No measured speed ratio applies to the compiler. See the [mutation](../evidence/070-timing.json), [division](../evidence/074-verify.json) and [Linux export](../evidence/075-export.json) measurements and the reproduction commands in the research index.
+- The expanded run used 53 top-level script invocations, including three partial scripts. Earlier totals in 069 counted child processes separately. No measured speed ratio applies to the compiler. See the [mutation](../evidence/070-timing.json), [division](../evidence/074-verify.json) and [Linux export](../evidence/075-export.json) measurements and the reproduction commands in the research index.
 
 The [validation fixes](../evidence/071-validation.txt), [archive replay](../evidence/072-targets.txt) and [balanced test inputs](../evidence/073-coverage.txt) are reproducible separately. A native RV64 machine with the required atomic and vector support, a sustained Windows project workload and work depending on the bootstrap owner remain outside this audit.
+
+## 077 · Which mutations change final output?
+
+Run `node universal/standalone/check_equivalence.cjs` from the repository root. It regenerates the ordered 009 corpus, compares its input digest with 070 and checks the [saved results](../evidence/077-witnesses.json). Use `--emit` to print the same JSON. Each witness gives the program ID, two unsigned inputs and the original and changed unsigned outputs. The checker executes both Wasm functions and independently verifies each recorded example with the BigInt interpreter.
+
+| Classification for these 1,000 first-operation substitutions | Count | Basis |
+| --- | ---: | --- |
+| Different final outputs | 694 | One concrete pair per program |
+| Same first result | 52 | Both operands are the same local. AND and OR are idempotent. |
+| Different first results, identical final outputs under the mask analysis | 254 | Each has a concrete difference in the first operation. Later operations eliminate all possible differing bits. |
+
+The [analysis](check_equivalence.cjs) accepts just the 009 grammar. Both functions read the same two i32 locals, differ only in the first binary opcode and have the same straight-line suffix. Every later operand is one of the two unchanged locals. These conditions matter because the analysis tracks differences in just the accumulator.
+
+1. Partition inputs by the low five bits of each local. All 1,024 classes have fixed shift counts. For each bit position, track four possible combinations of the two local bits. Exclude combinations incompatible with the known low bits. A set bit means the two accumulators could differ there.
+2. AND and OR differ only when operand bits differ. OR and XOR differ only where both are one. Signed and unsigned right shifts can differ only in sign-filled positions. For other first mutations, conservatively allow every bit.
+3. In the common suffix, AND with zero or OR with one removes a possible difference at that bit. XOR preserves it. Shift the masks for shifts, including sign propagation. For addition and subtraction keep every bit from the lowest possible difference upwards. If two values agree modulo 2ᵏ they still agree modulo 2ᵏ after adding or subtracting the same value. Multiplying by a multiple of 2ʳ increases that agreement to at least k+r low bits, capped at 32. A zero low-five-bit multiplier guarantees at least five additional bits. After movement or carry, allow every compatible local-bit combination again.
+4. Compute a second bound with simplified transfers. Inverse adjacent additions and subtractions cancel. Adding a disjoint bit pattern or subtracting a subset acts as XOR. A right shift followed by the matching left shift, or a left shift followed by the matching **unsigned** right shift, can only retain differences in their original positions when intervening operations are bitwise. The second bound may ignore that whole block and discards any assumed local-bit values at its end. Intersect the two conservative bounds. If the union over all input classes is zero, no differing output bit remains.
+
+For example, in program 303 the common suffix includes `| a`, `- a`, `& b`, `& a`. The OR sets every bit in a, so subtracting a clears exactly those bits without borrowing. AND with b cannot restore them. The last AND with a returns zero for both variants.
+
+The checker tests the bound with 64 concrete pairs per input class per program, for 65,536,000 comparisons. It fails if any concrete difference falls outside the bound or if a nonzero bound lacks a witness. This is a scope-limited bit analysis and executable cross-check. It has no independent theorem-prover verdict and says nothing about arbitrary Wasm or a Rattle compiler build.
 
 ## Replay 063–068 · 19 December 2026
 

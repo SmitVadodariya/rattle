@@ -1,0 +1,156 @@
+077 audit on eab92c2a4ac06624411d6ea16f5b7a0be68d01d3 with the updates pinned below
+6ef4760a61d7c9cfef4deea1ba5843b3b2f21740becf5ef4edcbd946f59e795f  universal/standalone/audit.py
+91df884106505f2f56fa30c77c83d4840a14706702cc416edcb347cf85684bc4  universal/standalone/check_equivalence.cjs
+5089dcc32bc57320a1488aee0a937f95a9b11ac784ff87ae590723cfd6b90923  universal/evidence/077-witnesses.json
+git version 2.56.1
+GNU assembler (GNU Binutils for Debian) 2.44
+GNU ld (GNU Binutils for Debian) 2.44
+node universal/standalone/check_equivalence.cjs
+65536000 Wasm comparisons, 694 concrete witnesses, 52 idempotent, 254 masked
+Exit 0
+python3 -B universal/standalone/audit.py
+Host Linux x86_64 Python 3.12.16 Node v24.24.0
+Archives False logs False GCC False
+PASS research/003-wasm-smoke.cjs
+PASS research/004-wasm.cjs
+PASS research/005-wasm-memory.cjs
+PASS research/006-wasm-store.cjs
+PASS research/007-wasm-control.cjs
+PASS research/008-wasm-i64.cjs
+PASS research/009-wasm-differential.cjs
+PASS research/010-wasm-mutation.cjs
+PASS research/011-wasm-survivors.cjs
+PASS research/012-wasm-calls.cjs
+PASS research/013-rv64m-wasm.cjs
+PASS research/014-rv64i.cjs
+PASS research/015-arm64-cross.cjs
+PASS research/016-arm64-loop.cjs
+PASS research/017-cross-loop.cjs
+PASS research/018-abi.cjs
+PASS research/020-extrema.cjs
+PASS research/021-provenance.cjs
+PASS research/022-simd.cjs
+PASS research/027-sc-litmus.cjs
+PASS research/028-tso-litmus.cjs
+PASS research/029-atomic-cas.cjs
+PASS research/030-wasm-atomics.cjs
+PASS research/031-wasm-contention.cjs
+PASS research/032-replay.py
+research/033-cross-atomics.cjs SKIP aarch64
+research/033-cross-atomics.cjs SKIP riscv64
+PARTIAL research/033-cross-atomics.cjs
+research/034-message-passing.cjs SKIP assembly aarch64-00
+research/034-message-passing.cjs SKIP assembly riscv64-00
+research/034-message-passing.cjs SKIP assembly aarch64-01
+research/034-message-passing.cjs SKIP assembly riscv64-01
+research/034-message-passing.cjs SKIP assembly aarch64-10
+research/034-message-passing.cjs SKIP assembly riscv64-10
+research/034-message-passing.cjs SKIP assembly aarch64-11
+research/034-message-passing.cjs SKIP assembly riscv64-11
+PARTIAL research/034-message-passing.cjs
+research/036-vector.cjs SKIP aarch64
+research/036-vector.cjs SKIP riscv64
+PARTIAL research/036-vector.cjs
+PASS research/038-tail-coverage.cjs
+PASS research/039-scalar-oracle.cjs
+PASS research/040-compare-scalar.cjs
+PASS research/042-reduced-width.cjs
+019 and 024 fresh runs omitted, missing aarch64-linux-gnu-as, aarch64-linux-gnu-ld, qemu-aarch64, riscv64-linux-gnu-as, riscv64-linux-gnu-ld, qemu-riscv64
+PASS research/025-rounding.py
+PASS research/048-export-test.py
+PASS standalone/check_layout.py
+PASS memory/051-relay-model.py
+PASS tools/043-rvv.py
+PASS evidence/verified-models/verify.py
+PASS evidence/verified-models/test_verify.py
+PASS evidence/050-verify.py
+PASS evidence/relay/verify.py
+PASS evidence/053-verify.py
+PASS evidence/054-055-verify.py
+PASS standalone/check_mutations.cjs
+PASS standalone/check_equivalence.cjs
+PASS evidence/check-scalar-stdout.cjs
+PASS standalone/replay.py
+PASS standalone/check_coverage.py
+Script invocations 48 including 3 partial scripts, 12 explicit target skips
+Audit finished with target omissions
+Exit 0
+
+python3 -B universal/standalone/audit.py --archives ARCHIVES --logs LOGS --gcc
+Host Linux x86_64 Python 3.12.16 Node v24.24.0
+Archives True logs True GCC True
+PASS research/003-wasm-smoke.cjs
+PASS research/004-wasm.cjs
+PASS research/005-wasm-memory.cjs
+PASS research/006-wasm-store.cjs
+PASS research/007-wasm-control.cjs
+PASS research/008-wasm-i64.cjs
+PASS research/009-wasm-differential.cjs
+PASS research/010-wasm-mutation.cjs
+PASS research/011-wasm-survivors.cjs
+PASS research/012-wasm-calls.cjs
+PASS research/013-rv64m-wasm.cjs
+PASS research/014-rv64i.cjs
+PASS research/015-arm64-cross.cjs
+PASS research/016-arm64-loop.cjs
+PASS research/017-cross-loop.cjs
+PASS research/018-abi.cjs
+PASS research/020-extrema.cjs
+PASS research/021-provenance.cjs
+PASS research/022-simd.cjs
+PASS research/027-sc-litmus.cjs
+PASS research/028-tso-litmus.cjs
+PASS research/029-atomic-cas.cjs
+PASS research/030-wasm-atomics.cjs
+PASS research/031-wasm-contention.cjs
+PASS research/032-replay.py
+research/033-cross-atomics.cjs SKIP aarch64
+research/033-cross-atomics.cjs SKIP riscv64
+PARTIAL research/033-cross-atomics.cjs
+research/034-message-passing.cjs SKIP assembly aarch64-00
+research/034-message-passing.cjs SKIP assembly riscv64-00
+research/034-message-passing.cjs SKIP assembly aarch64-01
+research/034-message-passing.cjs SKIP assembly riscv64-01
+research/034-message-passing.cjs SKIP assembly aarch64-10
+research/034-message-passing.cjs SKIP assembly riscv64-10
+research/034-message-passing.cjs SKIP assembly aarch64-11
+research/034-message-passing.cjs SKIP assembly riscv64-11
+PARTIAL research/034-message-passing.cjs
+research/036-vector.cjs SKIP aarch64
+research/036-vector.cjs SKIP riscv64
+PARTIAL research/036-vector.cjs
+PASS research/038-tail-coverage.cjs
+PASS research/039-scalar-oracle.cjs
+PASS research/040-compare-scalar.cjs
+PASS research/042-reduced-width.cjs
+019 and 024 fresh runs omitted, missing aarch64-linux-gnu-as, aarch64-linux-gnu-ld, qemu-aarch64, riscv64-linux-gnu-as, riscv64-linux-gnu-ld, qemu-riscv64
+PASS research/025-rounding.py
+PASS research/048-export-test.py
+PASS standalone/check_layout.py
+PASS memory/051-relay-model.py
+PASS tools/043-rvv.py
+PASS evidence/verified-models/verify.py
+PASS evidence/verified-models/test_verify.py
+PASS evidence/050-verify.py
+PASS evidence/relay/verify.py
+PASS evidence/053-verify.py
+PASS evidence/054-055-verify.py
+PASS standalone/check_mutations.cjs
+PASS standalone/check_equivalence.cjs
+PASS evidence/check-scalar-stdout.cjs
+PASS research/040-compare-scalar.cjs
+PASS evidence/044-check.cjs
+PASS evidence/check-scalar-stdout.cjs
+PASS tools/verify-recovered-046.py
+PASS standalone/check_targets.py
+PASS standalone/replay.py
+PASS standalone/check_coverage.py
+gcc (Debian 14.2.0-19) 14.2.0
+research/035-concurrent.c -O0 W0R0 7764 2 0 123306 / W0R1 2911 2 0 128159 / W1R0 7307 1 0 123764 / W1R1 1024 0 0 130048
+research/035-concurrent.c -O3 W0R0 0 0 0 131072 / W0R1 69632 0 0 61440 / W1R0 77824 0 0 53248 / W1R1 109568 0 0 21504
+memory/relay.c -O0 rounds=100000 stale=0
+memory/relay.c -O3 rounds=100000 stale=0
+Script invocations 53 including 3 partial scripts, 12 explicit target skips
+Audit finished with target omissions
+Exit 0
+Temporary directory names removed from SKIP messages.

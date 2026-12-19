@@ -1,4 +1,4 @@
-"""076. Local research audit. No network requests, workflow dispatch or compiler build."""
+"""076–077. Local research audit. No network requests, workflow dispatch or compiler build."""
 import argparse
 from collections import Counter
 import json
@@ -27,6 +27,7 @@ research/025-rounding.py research/048-export-test.py standalone/check_layout.py
 memory/051-relay-model.py tools/043-rvv.py evidence/verified-models/verify.py
 evidence/verified-models/test_verify.py evidence/050-verify.py evidence/relay/verify.py
 evidence/053-verify.py evidence/054-055-verify.py standalone/check_mutations.cjs
+standalone/check_equivalence.cjs
 """.split()
 CROSS = [tool for arch in ("aarch64","riscv64") for tool in
          (arch+"-linux-gnu-as",arch+"-linux-gnu-ld","qemu-"+arch)]

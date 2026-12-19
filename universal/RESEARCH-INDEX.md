@@ -2,6 +2,20 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 077 · 19 December 2026
+
+**All 1,000 mutation cases classified for the 009 program generator.** The [checker](standalone/check_equivalence.cjs) reproduced the original corpus digest. [Method and example](standalone/README.md#077--which-mutations-change-final-output) · [All IDs, inputs and outputs](evidence/077-witnesses.json) · [Audit output and versions](evidence/077-audit.txt)
+
+| Final result | Cases | Evidence |
+| --- | ---: | --- |
+| Different | 694 | An input pair distinguishes the complete functions in each case. Wasm execution and the BigInt interpreter agree on both outputs. |
+| Same from the first operation | 52 | The same local is used twice for AND and OR. |
+| Same after later operations | 254 | The first operation has a distinguishing input. A conservative bit analysis eliminates every possible differing output bit in each of 1,024 shift-count classes. These IDs match the unresolved set from 070. |
+
+The earlier 948 figure describes changes observable **at the first operation or at the end**. It includes the 254 cases where the difference disappears. The new analysis checked its bounds against 65,536,000 concrete comparisons with no missed difference. This result applies to the 1,000 specified substitutions in straight-line i32 programs. It is separate from formal kernel checks.
+
+**Replay status.** Both runs exited 0 after adding 077. The expanded audit ran 53 top-level scripts, including 3 partial runs with 12 target skips. Two other emulation scripts still need cross-tools. The [guide](standalone/README.md) covers strict checking, optional archives and GCC tests. Fresh native RV64, sustained Windows measurements and compiler-dependent work remain open. The concurrent Stage 1 trial and workflow definitions were left alone.
+
 ## Independent status through 076 · 19 December 2026
 
 **Combined review of the independent research tree.** [Run the audit](standalone/README.md) · [Recorded results](evidence/076-audit.txt) · [Research source through 075](https://github.com/SmitVadodariya/rattle/commit/c7704e732cd273d89038099adb805491154d08cd)
