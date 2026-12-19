@@ -37,6 +37,7 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           exec > >(tee evidence/python.log) 2>&1
+          python3 universal/research/032-replay.py evidence/031-results.json
           python3 universal/research/019-emulate.py
           python3 universal/research/024-loop.py
           python3 universal/research/025-rounding.py
@@ -47,7 +48,9 @@ jobs:
           mkdir -p evidence
           printf '%s\n' "commit=$GITHUB_SHA" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "status=${{ job.status }}" > evidence/manifest.txt
           { node --version; python3 --version; qemu-aarch64 --version; qemu-riscv64 --version; } >> evidence/manifest.txt 2>&1 || true
+          { aarch64-linux-gnu-as --version; riscv64-linux-gnu-as --version; } >> evidence/manifest.txt 2>&1 || true
           find universal/research -type f -print0 | sort -z | xargs -0 sha256sum > evidence/source-sha256.txt
+          (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -74,3 +77,17 @@ jobs:
           tar -czf evidence.tar.gz -C evidence .
           sha256sum evidence.tar.gz > evidence.tar.gz.sha256
           gh release create "research-evidence-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" evidence.tar.gz evidence.tar.gz.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Research evidence $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Test evidence for $GITHUB_SHA; not a formal proof or compiler release." --prerelease
+      - name: Download published assets and check every archived file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir downloaded
+          gh release download "research-evidence-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --repo "$GITHUB_REPOSITORY" --pattern 'evidence.tar.gz*' --dir downloaded
+          cmp evidence.tar.gz.sha256 downloaded/evidence.tar.gz.sha256
+          cd downloaded
+          sha256sum -c evidence.tar.gz.sha256
+          tar -xzf evidence.tar.gz
+          sha256sum -c SHA256SUMS
+          grep -Fx "commit=$GITHUB_SHA" manifest.txt
