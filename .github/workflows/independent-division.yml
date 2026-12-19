@@ -1,0 +1,68 @@
+name: Guarded quotient and remainder
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-division.yml'
+      - 'universal/standalone/division.*'
+      - 'universal/standalone/wasm.cjs'
+      - 'rattle/logic/semantics/language/src/Operators.antt'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/standalone
+            rattle/logic/semantics/language/src
+      - name: Cross-compile and execute each target
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-user gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu libc6-dev-arm64-cross libc6-dev-riscv64-cross clang-18 lld-18
+          mkdir reports
+          git rev-parse HEAD > reports/revision
+          src=universal/standalone
+          python3 "$src/division.py"
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all "$src/division.c" -o host
+          ./host <pairs.bin > host.bin
+          clang-18 --target=wasm32 -fuse-ld=/usr/bin/wasm-ld-18 -O2 -nostdlib -Wl,--no-entry -Wl,--export=evaluate -Wl,--export=defined_result "$src/division.c" -o division.wasm
+          node "$src/wasm.cjs"
+          for arch in aarch64 riscv64; do
+            "$arch-linux-gnu-gcc" -O2 -static "$src/division.c" -o "$arch.elf"
+            timeout 30s "qemu-$arch" "./$arch.elf" <pairs.bin > "$arch.bin"
+            "$arch-linux-gnu-gcc" --version >> reports/tools
+            "qemu-$arch" --version >> reports/tools
+          done
+          { gcc --version; clang-18 --version; node -v; python3 --version; } >> reports/tools
+          python3 "$src/division.py" host.bin wasm.bin aarch64.bin riscv64.bin | tee reports/results
+          cp *.bin *.elf division.wasm "$src"/division.* "$src/wasm.cjs" reports/
+          (cd reports && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: division
+          path: reports/
+          retention-days: 90
+  arm:
+    needs: compare
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: division
+      - run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          sha256sum -c SHA256SUMS
+          chmod +x aarch64.elf
+          timeout 30s ./aarch64.elf <pairs.bin > native.bin
+          cmp expected.bin native.bin
+          cmp aarch64.bin native.bin
+          sha256sum aarch64.elf native.bin
