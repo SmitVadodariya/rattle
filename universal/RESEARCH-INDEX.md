@@ -54,6 +54,18 @@ For a length of five, NEON processes four lanes and finishes with one scalar ope
 
 Local WASM negative controls replaced multiply with add, forced a full final copy and displaced output by one lane. They failed at byte offsets 1440, 1444 and 1440 respectively. This compares standalone kernels under Node and QEMU. It does not test compiler-generated Rattle code, performance or native vector hardware.
 
+## Native ARM64 replay and compiler readiness
+
+The [workflow](../.github/workflows/independent-abi.yml) downloads the original artifact onto a GitHub-hosted ubuntu-24.04-arm VM, verifies the source commit and checksums, and requires aarch64 from uname. It executes the unchanged 033, 035 and 036 ELF files directly. The deterministic outputs must agree byte for byte with both QEMU and the expected files. For the threaded test the scheduler can differ, so compare each nonempty outcome with model 034 instead of comparing histograms.
+
+[Native run 50462323954](https://github.com/SmitVadodariya/rattle/actions/runs/50462323954/job/155704723556) reported Neoverse-V3. Both deterministic binaries matched. Five trials each sampled 131,072 slots per mode. All three stale observations were in W0R0 in trial 3. The archived row in [release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50462323954-1) file 037/035-3.txt is `W0R0 177 1 3 130891` (00, 01, 10, 11). Each other mode recorded zero stale observations across 655,360 slots. Several batches were strongly skewed. Treat the three observations as a witness, not a frequency estimate. Keep relaxed outcomes diagnostic and fail the paired release/acquire case on any 10.
+
+### Integration review
+
+The [project overview](../README.md) describes the verified x86 Linux lowering from MIR and the trusted source frontend. The [build guide](../rattle/README.md) distinguishes checking compiler proofs from verification of the final compiler executable. The [independent recheck guide](../rattle/bootstrap/recheck/README.md) restricts eligible programs to Claim {0, 0} without async, assembly functions or foreign functions. These assembly and pthread experiments cannot serve as such a proof.
+
+Start integration with a pure scalar Rattle function for the 036 expression, specifying wrapping arithmetic explicitly. Compare the bit patterns of its MIR output and x86 execution with the recorded BigInt results before attempting vector lowering. Keep a record of source revision, exact MIR, executable digest and backend verdict. Independently recheck eligible claims in a clean checkout with KERNEL=both and record each result. The guide notes a sealing limitation in the proved kernel. Separate target semantics and preservation arguments remain necessary for ARM64 and RV64.
+
 ## Concurrent execution
 
 [Run 50461740653](https://github.com/SmitVadodariya/rattle/actions/runs/50461740653) uses C11 atomics with a producer and consumer. Every batch starts after a reset barrier and ends before the next reset. Neither thread synchronizes between the two operations on an individual slot. The reader alternates its traversal direction across batches. Each mode covers 128 batches of 1,024 slots. Slots in one batch share a schedule and are not independent statistical trials.
