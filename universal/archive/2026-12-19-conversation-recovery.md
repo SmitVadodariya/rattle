@@ -98,3 +98,17 @@ Project engineering summary. The supplied handoff ended after 050 tests and a pr
 ## Checkpoint after 062
 
 Standalone work through 062 is saved on universal/independent-research. See the [replay guide](../standalone/README.md) and [file checksums](../standalone/checkpoint.sha256). Platform run 50508606314, arithmetic run 50508228622, archive replacement 50508657209 and kernel run 50509077581 passed. Preserve the earlier failed attempts as history. Resume after 062. Leave the separate Stage 1 build untouched.
+
+## Checkpoint after 068 · 19 December 2026
+
+Project-only continuation from [062](https://github.com/SmitVadodariya/rattle/commit/f48a00808aec4a9943578bb87e74877ac4675a54). The shared conversation did not load. This entry records the engineering results and excludes private links and unrelated material.
+
+Owner instruction excerpt
+
+> Maintain documentation as per requirement at registered location and don't touch any running task or work flow. And post status there for competed works.
+
+[063–068 status](../RESEARCH-INDEX.md) · [Replay guide](../standalone/README.md) · [Recorded output](../evidence/063-068.txt)
+
+Corrected 017, checked the 056 loop instructions, exercised guarded division and memory copies inside Wasm, and matched the historical ARM, Windows and kernel evidence. Both replay modes passed. The archived failure and quarantines remain visible. All work stayed on the independent research branch. The Stage 1 build and workflows were left alone.
+
+Resume after 068. Native RV64, large Windows workloads, the full compiler path and broader refinement remain separate. No new compiler, native run or kernel proof is claimed.

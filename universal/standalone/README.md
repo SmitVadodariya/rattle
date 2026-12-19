@@ -1,4 +1,80 @@
-# Independent Rattle experiments 058–062
+# Independent Rattle experiments 058–068
+
+## Replay 063–068 · 19 December 2026
+
+[Checked source](https://github.com/SmitVadodariya/rattle/commit/038ba25c10c4895a07d70b8429b13f5dd4c83472) · [Test output, versions and digests](../evidence/063-068.txt) · [Research index](../RESEARCH-INDEX.md)
+
+Run these from the repository root. The offline command needs Python 3.12 and Node 24 as tested. It uses no credentials, compiler build, network, workflow or privileged execution. The ELF files are treated as data. The small WebAssembly modules execute inside Node.
+
+~~~sh
+sha256sum -c universal/standalone/checkpoint.sha256
+python3 universal/standalone/replay.py
+~~~
+
+The [driver](replay.py) stops at the first failing check. To repeat the original artifact comparisons, add `--archives DIR` with files named `<artifact-id>.zip`. Supply the 18 pairs in [066-abi.json](../evidence/066-abi.json) and the two ZIPs below. Each pair is recorded in the order artifact ID, byte count and SHA-256. To compare the selected output with the original Actions job logs, add `--logs DIR` with `job-<job-id>.txt` for the four [indexed jobs](../evidence/067-log-lines.json). Both options are independent. The recorded run used both. Original Actions artifacts and job logs may expire.
+
+| Artifact | Durable copy inside evidence.tar.gz |
+| --- | --- |
+| 17317350031 | [50506004414](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50506004414-1) · expression-outputs-50505715449-1.zip |
+| 17317997442 | [50508657209](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50508657209-1) · division-50508228622-1.zip |
+
+## 063
+
+**Corrected the [017 method note](../research/017-cross-loop.md).** The [014](../research/014-rv64i.cjs) RV interpreter, [016](../research/016-arm64-loop.cjs) ARM interpreter and [017](../research/017-cross-loop.cjs) harness passed. The 1,028 cases produced 3,084 runs. The ARM path already consumed fixed instruction words. Only the explanation needed repair. The earlier 20-entry checkpoint matched the [062 revision](https://github.com/SmitVadodariya/rattle/commit/f48a00808aec4a9943578bb87e74877ac4675a54).
+
+## 064
+
+**Checked the 056 scalar expression in the saved instructions.** The [checker](check_scalar.py) rebuilds both ELF images by inserting independently generated input pairs between the archived [prefixes and suffixes](../evidence/064-065-images.json). All three images matched the original ZIP. The [057 source checks](../evidence/057-contract.py) also passed.
+
+The ELF reader checks the little-endian header, machine, mapped input bytes, writable output capacity and alignment. It recognizes the two setup sequences, requires 65,585 iterations and checks the back edges, increments and store widths. Iteration i reads eight bytes at input + 8i and writes four at output + 4i. With i from 0 through 65,584 the last exclusive offsets are 524,680 and 262,340. The mappings are disjoint.
+
+The AArch64 W-register and RV64 word operations and the WebAssembly operand stack all produce the polynomial ab + b² modulo 2³². Sign extension above bit 31 cannot change the stored low word in this loop. The checker uses the actual operand fields. Wrong operands can fail even when the instruction still decodes. It rejected nine mutations for each ELF and four for WebAssembly. The saved WebAssembly code also ran again and matched all 262,340 output bytes.
+
+The decoder covers the two specific loop shapes and the one straight-line module. It does not check the Linux syscall tails, attest hardware, or establish a general source-to-MIR or ISA refinement theorem. The 056 translator emitted the images. [Arm A64 overview](https://developer.arm.com/-/media/Files/pdf/graphics-and-multimedia/ARMv8_InstructionSetOverview.pdf) · [RV64I](https://docs.riscv.org/reference/isa/unpriv/rv64.html) · [RV multiplication](https://docs.riscv.org/reference/isa/unpriv/m-st-ext.html)
+
+## 065
+
+**Checked guards in WebAssembly itself.** [Direct operators and guarded modules](check_traps.cjs) use the 32 flag groups from [059](division.py). All 68,736 guarded results, including the presence bit, agreed with BigInt arithmetic and the saved 059 WebAssembly module. Both original stream hashes matched. There were 51,308 defined cases and 17,428 absent results.
+
+| Input | Direct Wasm | Required handling in the fixture |
+| --- | --- | --- |
+| Divisor zero | 320 traps | Return absent before the operation |
+| Signed MIN divided by −1 | 8 division traps | Strict returns absent, wrapping returns MIN, saturating returns MAX, any_nan returns absent |
+| Signed MIN remainder −1 | Zero | Strict and any_nan return absent. Wrapping and saturating return zero. |
+| Integer any_nan with ordinary inputs | May produce a value | Return absent |
+
+For example, i32.rem_s on −2,147,483,648 and −1 yields zero. [Operators.antt](../../rattle/logic/semantics/language/src/Operators.antt) first requires a valid quotient for strict remainder. Across the corpus 17,104 nontrapping raw operations disagreed with the required presence or value. Eight valid modules with missing checks exposed the differences. Counts include repeated operand pairs across modes. The status bit is the experiment’s encoding of undefined behavior. [WebAssembly core specification](https://www.w3.org/TR/wasm-core-2/)
+
+## 066
+
+**Reconciled 46 completed ABI runs.** The [snapshot](../evidence/066-abi.json) covers runs 1–46 through [50508657209](https://github.com/SmitVadodariya/rattle/actions/runs/50508657209). The [checker](check_archive.py) matched all 30 earlier digest pins and reconstructed the checksum sidecar digest for each of 35 releases from GitHub metadata. There were 32 successful releases, the recorded failure 50476016133 and quarantines 50475599195 and 50508504789. This pass did not download every release tarball. Earlier recoveries of ZIPs from failed publication jobs remain documented in the research index.
+
+All 18 successful native jobs had their paired ABI and ARM ZIPs available. The other three native jobs were skipped after ABI failures. No failed native job was present to recover. The two archives per successful job passed byte count and SHA-256 checks. The replay checked 2,417 member digests against the native input logs and matched the atomic and vector outputs with their expected and emulated bytes. It preserved the [original trial rows](../evidence/066-native.json) and rejected six changes to the records.
+
+| Observed stale reads in 90 trials | Relaxed reader | Acquire reader |
+| --- | ---: | ---: |
+| Relaxed writer | 4 | 12 |
+| Release writer | 5 | 0 |
+
+Each cell covers 11,796,480 observations of [035](../research/035-concurrent.c). Eleven jobs recorded Neoverse-N2 and seven Neoverse-V3. A stale read is flag 1 with data 0. All outcomes were allowed by the archived 034 model. Observations share scheduling conditions, so these counts establish neither rates nor an ordering proof. No native workload was restarted.
+
+## 067
+
+**Reconciled platform and kernel receipts.** The [checker](check_receipts.py) matched 75 selections to the completed job logs, ignoring timestamps and surrounding whitespace. The [line index](../evidence/067-log-lines.json) includes the two missing crate diagnostics and exit 1 from [the first link attempt](https://github.com/SmitVadodariya/rattle/actions/runs/50508911024/job/155848572768). The corrected job recorded nine paired wire responses, the overflow refusal and the successful repeat. Only the proved library and probe hashes changed across the two configurations. All 22 altered transcripts failed. Offline replay checks saved evidence and the 12 earlier Windows allocation cycles. No Rust kernel or Windows workload was rebuilt here.
+
+## 068
+
+**Checked overlapping copies across multiple operations.** The [memory fixture](check_memory.cjs) runs the bounds checks and all three copies in Wasm. It rejects unsigned length above 16 or either address above 16 minus length, before any write. This avoids a wrapping address-plus-length check. The oracle snapshots structured bytes before each update, following [Bytes.antt](../../rattle/logic/semantics/language/src/Bytes.antt).
+
+All 256 four-slot assignments of uninitialized, plain, block 1 and block 2 were tested with 55 legal copy triples each. Every first copy was followed by two further copies. A 4,096-step history mixed writes and copies, one successful growth and one refused growth. Including the empty endpoint copy, 46,337 copies matched. All 192 invalid calls trapped with the entire memory unchanged. Three omitted-plane mutants and two omitted-address-check mutants failed. This bounded test assumes i32 arguments and fixed tag identities. It leaves general allocation lifetimes and arbitrary histories open.
+
+## Resume after 068
+
+The local verification pass ends at 068. Keep Stage 1 and its artifacts with the bootstrap owner. Native Linux RV64 with atomics and vectors, long-running Windows project measurements, the original standard-library fixture, generated obligations and general backend refinement remain open. The standalone checks do not promote a compiler stage.
+
+---
+
+## Prior checkpoint 058–062
 
 These experiments use the public AnTT interfaces, the checked-in language semantics and independent executable models. They run without the self-hosted Stage 1 compiler. Run the commands from the repository root.
 
@@ -48,6 +124,4 @@ python3 universal/standalone/verify.py replay-061/division.zip
 
 [Run 50509077581](https://github.com/SmitVadodariya/rattle/actions/runs/50509077581) passed at 8d9c857a19454d05d61bdb27347c0177f36988ba. The first attempt failed to link manually. The corrected harness uses the existing locked antt-core dependency graph. Three fresh kernel pairs each accepted an empty type, rejected an invalid body and declined a truncated frame. An isolated build with the proved driver’s overflow checks disabled refused to open as required. The original checked binary then repeated its output exactly. See the [selected transcript and binary hashes](kernel-results.json). This covers specific wire examples and one build guard.
 
-## Resume after 062
-
-The standalone pass ends here. From the repository root run sha256sum -c universal/standalone/checkpoint.sha256 to check the 20 tracked inputs, workflows, reports and handoff files. The original division ZIP is in the permanent release linked above. Do not restart Stage 1 as part of this replay. Native RV64 hardware testing, large Windows workloads and general compiler refinement remain separate work. Bootstrap stages 2–5 require a verified Stage 1 executable.
+The original [20-file manifest](https://github.com/SmitVadodariya/rattle/blob/f48a00808aec4a9943578bb87e74877ac4675a54/universal/standalone/checkpoint.sha256) applies to the 062 revision. Use the current manifest above for the extended replay.

@@ -2,6 +2,21 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 068 · 19 December 2026
+
+**063–068 passed locally.** [Replay and limits](standalone/README.md) · [Tested source](https://github.com/SmitVadodariya/rattle/commit/038ba25c10c4895a07d70b8429b13f5dd4c83472) · [Commands and output](evidence/063-068.txt) · [Current checksums](standalone/checkpoint.sha256)
+
+| Milestone | Completed work |
+| --- | --- |
+| [063](standalone/README.md#063) | Corrected the ARM method in the [017 report](research/017-cross-loop.md) and reproduced all 3,084 runs. |
+| [064](standalone/README.md#064) | Checked the scalar loop instructions in both 056 ELFs and the Wasm expression. All 22 mutations failed. Wasm matched 65,585 rows. |
+| [065](standalone/README.md#065) | Guarded Wasm matched 68,736 division and remainder records. Raw operators trapped 328 times. Strict MIN remainder −1 needs a quotient guard. |
+| [066](standalone/README.md#066) | Reconciled 46 ABI runs and 35 release records. Checked 36 original ZIPs and 90 ARM trials. Kept two quarantines and one failure. |
+| [067](standalone/README.md#067) | Matched 75 lines across four original platform and kernel logs. Preserved the first link failure. |
+| [068](standalone/README.md#068) | Verified 46,337 Wasm memory copies, 192 traps without partial writes and five rejected mutants. |
+
+The full local replay and offline replay both exited 0. The checkpoint updates only this research branch. No workflow was edited or dispatched. Thor retains the separate Stage 1 run. The next independent hardware checks require native RV64 and a Windows project workload. The compiler, exact standard-library output and general refinement gates below remain open.
+
 ## Independent work after 057 · 19 December 2026
 
 [Results, replay commands and limits](standalone/README.md) · [Permanent 059–061 evidence](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50508657209-1)

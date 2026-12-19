@@ -1,0 +1,66 @@
+Rattle Universal | 063–068 | 2026-12-19 UTC
+Base f48a00808aec4a9943578bb87e74877ac4675a54
+Tested source 038ba25c10c4895a07d70b8429b13f5dd4c83472
+Host Linux x86_64
+Node v24.24.0
+Python 3.12.16
+Baseline sha256sum -c universal/standalone/checkpoint.sha256 passed, 20/20 at f48a0080
+Full command    python3 universal/standalone/replay.py --archives ../rattle-checks --logs ../rattle-checks
+Full exit       0
+Offline command python3 universal/standalone/replay.py
+Offline exit    0
+Shared output matched between replays. Full stdout follows.
+
+== research/014-rv64i.cjs
+{ checks: 2304, accesses: 132, bounds: 11, programs: 257 }
+== research/016-arm64-loop.cjs
+{ cases: 1028, negative: 2 }
+== research/017-cross-loop.cjs
+{ cases: 1028, architectureRuns: 3084 }
+== evidence/057-contract.py
+Pinned u32 scalar and lane formulas agree with scalar32. Six source mutations rejected.
+== standalone/platform.py
+kind sessions private_MiB working_MiB post_drop_private_MiB
+judge 1 21.36 6.01 1.52
+judge 2 41.84 6.93 1.92
+judge 4 82.82 8.76 1.36
+judge 8 164.81 12.42 1.88
+judge 4 83.24 8.95 1.53
+judge 2 43.9 7.29 1.71
+judge 1 23.64 6.5 1.69
+values 1 16.24 6.44 1.45
+values 2 30.43 7.29 1.71
+values 4 59.15 8.94 2.05
+values 2 31.28 7.32 2.17
+values 1 16.16 6.59 1.67
+12 cycles verified and 5 missing-evidence controls rejected
+== standalone/controls.py
+rejected if(mem[capacity+i]!==id)id=0;
+rejected initialized?number:null
+rejected view.getBigUint64(0,le)
+rejected [0,capacity,2*capacity]
+rejected keys.indexOf(JSON.stringify(b.tag))
+rejected src+n>capacity || dst+n>capacity
+baseline and all six mutation controls passed
+== tools/verify-expression.py
+056 verified 65,585 rows on all targets and rejected 5 mutations
+== standalone/verify.py
+059 ZIP verified by identities, 5 streams, 32 flag groups, 32 mutations rejected
+== standalone/check_scalar.py
+056 ZIP matched all three reconstructed images
+aarch64.elf 0x400110 0x4902a0 ab + bb, stride 8/4, 65585 rows, {'ARM address': 1, 'ARM setup': 2, 'stored polynomial': 2, 'register or opcode': 1, 'ARM store +4 or counter': 2, 'ARM loop edge': 1}
+riscv64.elf 0x10160 0x912f0 ab + bb, stride 8/4, 65585 rows, {'RV address': 1, 'RV setup': 2, 'stored polynomial': 3, 'RV store or stride': 2, 'RV loop edge': 1}
+WASM output 262340 bytes 24326edb896a4efc5ebd1223c3411b7d2e9ceeb36f5f471d8657398d370a8673
+scalar.wasm ab + bb, 4 controls rejected
+== standalone/check_traps.cjs
+{"rows":68736,"defined":51308,"zeroTraps":320,"overflowTraps":8,"rawMismatches":17104,"controls":8,"guardedStream":"720ce8e48c757104a3eb112606b92b4a3a006a6aebb7d23207c1e5a2085fd785","moduleSequence":"0e94417ae9d6aabf86596e6265d2f39e25b05ad85836885ff2dfda10c78230af"}
+== standalone/check_archive.py
+46 ABI runs, 30 earlier pins, {'success': 32, 'QUARANTINED': 2, 'failure': 1}
+18 ARM jobs, 90 trials, stale {'W0R0': 4, 'W0R1': 12, 'W1R0': 5, 'W1R1': 0} 6 controls rejected
+36 original ZIPs verified, 2417 ABI members checked against native input logs
+== standalone/check_receipts.py
+9 wire pairs, overflow refusal and repeat markers, 22 controls rejected
+75 selected lines matched four job logs
+== standalone/check_memory.cjs
+{"copies":46337,"traps":192,"trace":"7d194672eb7be51ff42af09b7ecbc18501322168c05c1a977476a424a8c25cae","controls":5,"module":"3f8c89b02c52e52682b1e00d288377bc10c49ba671395e3c0c91d512ae13d12e"}
+063–068 replay complete

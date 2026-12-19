@@ -1,6 +1,13 @@
-# Report 017: cross-architecture array sum
-Executed locally with Node: 1028 cases, 3084 architecture runs, zero assertion failures.
-Inputs: lengths 0–256, four patterns (mixed signed integers, INT32_MIN, INT32_MAX, alternating signs).
-Oracle: BigInt sum and expected complete memory buffer. WASM executes actual binary loop; RV64 executes a fixed seven-word instruction fixture; ARM64 uses a direct semantic reference loop, not a binary decoder. All three matched. WASM memory beyond fixture also checked unchanged.
-This is not a compiler-generated program, native ARM/RISC-V execution, or machine-checked refinement proof.
-Next: integrate report 016 binary interpreter, generalize instruction decoding, and test ABI calls.
+# Report 017 · Cross-architecture array sum
+
+Run `node universal/research/017-cross-loop.cjs` from the repository root. For every length from 0 through 256 the harness generates four signed 32-bit patterns. These are a multiplicative sequence, INT32_MIN, INT32_MAX and alternating +1 and −1. An initial four-byte pad for odd lengths aligns the final eight-byte store.
+
+| Target | What runs |
+| --- | --- |
+| WebAssembly | A binary loop instantiated by Node. The harness also checks all memory after the fixture for the 0xa5 sentinel. |
+| RV64 | Seven words in [017](017-cross-loop.cjs) interpreted by the [014 RV64I subset](014-rv64i.cjs), with a budget of 5n + 2 steps. |
+| AArch64 | Six fixed words interpreted by [016](016-arm64-loop.cjs), including the zero-length branch and signed post-indexed load. |
+
+All three return the low 64 bits of the BigInt sum and store it after the inputs. The harness checks the return and the entire fixture buffer. The [063 replay](../standalone/README.md#063) confirmed 1,028 inputs and 3,084 target runs. It corrects the earlier description of the ARM loop as a direct semantic reference. The program is unchanged.
+
+[024](024-loop.py) separately embeds the same ARM and RV words in Linux ELF harnesses for QEMU. Neither check establishes hardware execution or correctness of a compiler backend.
