@@ -225,7 +225,12 @@ jobs:
             digest=${BASH_REMATCH[2]}
             api="repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
             name=$(gh api "$api" --jq 'select(.workflow_run.head_branch == "universal/independent-research") | .name')
-            [[ "$name" =~ ^(research-evidence|native-arm|scalar-proof)-[0-9]+-[0-9]+$ ]] || exit 1
+            if [[ "$name" = expression-outputs && "$id" = 17317350031 ]]; then
+              test "$digest" = 835643f9ca716539e98a0ec7dd8104c7efd4dcbb976b44d62833296ae0f31222
+              name=expression-outputs-50505715449-1
+            else
+              [[ "$name" =~ ^(research-evidence|native-arm|scalar-proof)-[0-9]+-[0-9]+$ ]] || exit 1
+            fi
             gh api "$api/zip" > recovered.zip
             echo "$digest  recovered.zip" | sha256sum -c -
             mv recovered.zip "evidence/$name.zip"

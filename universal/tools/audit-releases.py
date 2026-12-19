@@ -39,15 +39,31 @@ PINNED = {
 QUARANTINE = "research-evidence-50475599195-1"
 
 
+ADDITIONAL = {
+    "research-evidence-50475599195-1": "07751e71dc43f157b228c10924011cdf0604ef90e73cb712f64d066aa966a893",
+    "research-evidence-50476016133-1": "c9656892bcebf542069cefb2162945e25031ab4ec03667373e4fc6de8d4a25e3",
+    "research-evidence-50476127590-1": "8a9dd4dc75267eaaa70c83e2b1f8f53e0ba3e8aac395fea5de1fd19c2a0180d0",
+    "research-evidence-50476230652-1": "67f5c4d8c007d294df3578f3f08ca7a6d83e79cdf9a65f6f88a8b38528353911",
+    "research-evidence-50476448770-1": "2b6741f9eb239c91932af869cd98ae4564010894de9bade8561ee27feae09cf3",
+    "research-evidence-50477628245-1": "4f6ef24337f9dc509149f66d59740d51a7e55b29e4aaf5d1c0bbca10cac9fb2d",
+    "research-evidence-50477820745-1": "210742b249114425d7d49092cb850b1ac9a89dce71aaea7811d114aa8f0cb05d",
+    "research-evidence-50482432921-1": "9e2cea380a6b5b72c7fcc0e92898f1b737c603f729e6b8cb0eb9d5d74fc278d9",
+    "research-evidence-50482435485-1": "560288a12231a4f087c3270d0f2289f4a73a2cd8dabbf4850d20af4a1f018199"
+}
 ABI = "research-evidence-50477306319-1.zip"
 ARM = "native-arm-50477306319-1.zip"
 PROOF = "scalar-proof-50476846668-1.zip"
 RECOVERED = {
+    "research-evidence-50459948888-1.zip": "2ac824425d7dd1c0bf0293ae84e5da4a7f53c5e058574eaf8ff8395d954fb579",
+    "research-evidence-50460134768-1.zip": "dd629a819533955cf1ac0c27a15092594faf5f70196e068ebc8cda56f0820ea4",
+    "research-evidence-50460171583-1.zip": "78b768d9331786e2090a24af56f462f8b9123a1e7d2b849a7d276fc9e7e8970b",
+    "expression-outputs-50505715449-1.zip": "835643f9ca716539e98a0ec7dd8104c7efd4dcbb976b44d62833296ae0f31222",
     ABI: "30f7037d1b22d2025fb6bbee3e0220be044d41e2ea217ebfcbbcc4ade3419e8e",
     ARM: "fc90b8bf4c4d607c16d7fee593de3a5852843c2b692e947e724992f1e59013ab",
     PROOF: "fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518",
 }
 REQUIRED = {
+    "research-evidence-50460309453-1": {"research-evidence-50459948888-1.zip", "research-evidence-50460134768-1.zip", "research-evidence-50460171583-1.zip"},
     "research-evidence-50477628245-1": {ABI},
     "research-evidence-50477820745-1": {ABI, ARM, PROOF},
 }
@@ -85,7 +101,7 @@ def inspect(tag, folder):
     digest = hashlib.sha256((folder/'evidence.tar.gz').read_bytes()).hexdigest()
     if (folder/'evidence.tar.gz.sha256').read_text().split() != [digest,'evidence.tar.gz']:
         raise ValueError('archive digest')
-    if digest != PINNED.get(tag, digest):
+    if digest != PINNED.get(tag, ADDITIONAL.get(tag, digest)):
         raise ValueError("previously observed digest changed")
     files = {}
     with tarfile.open(folder/'evidence.tar.gz','r:gz') as archive:
@@ -100,7 +116,7 @@ def inspect(tag, folder):
     if tag != f"research-evidence-{manifest['run']}-{manifest['attempt']}":
         raise ValueError('manifest identity')
     inner = 'SHA256SUMS' in files
-    if tag in REQUIRED and "sources.tar.gz" not in files:
+    if tag in REQUIRED and tag != "research-evidence-50460309453-1" and "sources.tar.gz" not in files:
         raise ValueError("missing source bundle")
     if not inner and tag not in PINNED:
         raise ValueError('missing member checksums')
@@ -184,7 +200,7 @@ if __name__ == '__main__':
         check_verifier(kind)
     output = Path('evidence/history.json')
     records = []
-    expected = set(PINNED) | set(REQUIRED) | {QUARANTINE, 'research-evidence-50476016133-1', 'research-evidence-50476127590-1'}
+    expected = set(PINNED) | set(ADDITIONAL) | set(REQUIRED) | {QUARANTINE, 'research-evidence-50476016133-1', 'research-evidence-50476127590-1'}
     lines = subprocess.check_output([
         'gh','api','--paginate',f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100",
         '--jq','.[] | select(.draft == false) | .tag_name'
