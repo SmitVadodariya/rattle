@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Stage only the pinned public source tree under /tmp for the compiler.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; printf "stage2 failure status=%s line=%s phase=%s command=%q\n" "$rc" "$LINENO" "${phase:-unset}" "$BASH_COMMAND" >&2; exit "$rc"' ERR
 phase=$1
 salvage=
 if [[ $phase == salvage ]]; then salvage=1; phase=$2; fi
-case "$phase" in preflight|part-one|part-two|link) ;; *) exit 2 ;; esac
+case "$phase" in preflight|slice-1|slice-2|slice-3|slice-4|link) ;; *) exit 2 ;; esac
 cd rattle
 project=$PWD
 upstream=3237c1496bb7566637d2bacf51c67d8c984d4e56
@@ -103,20 +104,24 @@ C
   echo 'Verified actual compiler cage: unprivileged, no non-loopback network, public source read-only, output writeable, no checkout metadata or runner home.'
 fi
 
-if [[ $phase == preflight ]]; then
-  test -x "$stage1"
-  echo 'Exact previous Stage 1 compiler and generated sources verified; no rebuild.'
-  exit 0
-fi
 
 crate_list=$(crates compiler/cli/rattle)
 mapfile -t all <<< "$crate_list"
-(( ${#all[@]} >= 60 && ${#all[@]} < 150 ))
-n=$(printf '%s\n' "${all[@]}" | sort -u | wc -l)
-(( n == ${#all[@]} ))
-mid=$(( (${#all[@]}+1)/2 ))
-first=("${all[@]:0:mid}")
-second=("${all[@]:mid}")
+graph_expected=a1f3770a45eff1660c94515c87435c92daf84ee9232dee449a1c11f496b4edcc
+graph_actual=$(printf '%s\n' "${all[@]}" | sha256sum | cut -d ' ' -f 1)
+printf 'Stage 2 dependency plan: %s crates, ordered SHA256 %s; first=%s last=%s\n' \
+  "${#all[@]}" "$graph_actual" "${all[0]}" "${all[-1]}"
+if [[ ${#all[@]} != 209 || $graph_actual != "$graph_expected" ||
+      ${all[0]} != library/core || ${all[208]} != compiler/cli/rattle ]]; then
+  printf 'Unexpected pinned Stage 2 graph; require 209 crates and ordered SHA256 %s\n' "$graph_expected" >&2
+  exit 1
+fi
+n=$(printf '%s\n' "${all[@]##*[/:]}" | sort -u | wc -l)
+if (( n != 209 )); then
+  printf 'Expected 209 distinct output stems, got %s\n' "$n" >&2
+  exit 1
+fi
+
 products() {
   local package base
   for package; do
@@ -124,31 +129,6 @@ products() {
     printf '%s\n' "$base.interface" "$base.codegen-interface" "$base.object"
   done
 }
-mapfile -t early_files < <(products "${first[@]}")
-mapfile -t full_files < <(products "${all[@]}")
-full_files+=(antt.shims rattle.imports)
-ledger=$transport/$phase-completed.txt
-
-if [[ $salvage ]]; then
-  [[ $phase == part-one || $phase == part-two ]]
-  test -s "$ledger" || exit 0
-  mapfile -t finished < "$ledger"
-  if [[ $phase == part-one ]]; then
-    expected=("${first[@]}")
-    prior=()
-  else
-    expected=("${second[@]}")
-    prior=("${early_files[@]}")
-  fi
-  (( ${#finished[@]} <= ${#expected[@]} ))
-  for ((i=0;i<${#finished[@]};i++)); do
-    test "${finished[i]}" = "${expected[i]}"
-  done
-  mapfile -t additional < <(products "${finished[@]}")
-  python3 "$tool" pack "$stage2" "$transport/$phase-partial.zip" "$phase-partial" "${prior[@]}" "${additional[@]}"
-  exit 0
-fi
-
 compile_slice() {
   local package obj
   for package; do
@@ -166,7 +146,6 @@ compile_slice() {
     printf '[%s] finished %s\n' "$(date -u +%FT%TZ)" "$package"
   done
 }
-
 save_outputs() {
   local kind=$1
   shift
@@ -174,52 +153,89 @@ save_outputs() {
   python3 "$tool" pack "$stage2" "$bundle" "$kind" "$@"
   printf 'digest=%s\n' "$(sha256sum "$bundle" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 }
+ledger=$transport/$phase-completed.txt
+if [[ $phase == preflight ]]; then
+  test -x "$stage1"
+  echo 'Exact previous Stage 1 compiler and generated sources verified; no rebuild.'
+  compile_slice "${all[0]}"
+  mapfile -t core_files < <(products "${all[0]}")
+  for p in "${core_files[@]}"; do
+    test -s "$stage2/$p"
+    sha256sum "$stage2/$p"
+  done
+  save_outputs core "${core_files[@]}"
+  echo 'First actual upstream crate passed the interface, codegen-interface and baseline object entry points.'
+  exit 0
+fi
 
+slice=false
 case "$phase" in
-  part-one)
-    compile_slice "${first[@]}"
-    save_outputs part-one "${early_files[@]}"
-    ;;
-  part-two)
-    python3 "$tool" restore "$stage2" "$transport/part-one.zip" part-one "$PRECEDING_DIGEST" "${early_files[@]}"
-    compile_slice "${second[@]}"
+  slice-1) begin=1; end=53; incoming=core; slice=true ;;
+  slice-2) begin=53; end=106; incoming=slice-1; slice=true ;;
+  slice-3) begin=106; end=159; incoming=slice-2; slice=true ;;
+  slice-4) begin=159; end=209; incoming=slice-3; slice=true ;;
+  link) begin=209; end=209; incoming=slice-4 ;;
+esac
+mapfile -t prior_files < <(products "${all[@]:0:begin}")
+if [[ $phase == link ]]; then
+  prior_files+=(antt.shims rattle.imports)
+fi
+if [[ $salvage ]]; then
+  $slice
+  test -s "$ledger" || exit 0
+  mapfile -t finished < "$ledger"
+  (( ${#finished[@]} <= end - begin ))
+  for ((i=0;i<${#finished[@]};i++)); do
+    test "${finished[i]}" = "${all[begin+i]}"
+  done
+  mapfile -t additional < <(products "${finished[@]}")
+  python3 "$tool" pack "$stage2" "$transport/$phase-partial.zip" "$phase-partial" "${prior_files[@]}" "${additional[@]}"
+  exit 0
+fi
+
+python3 "$tool" restore "$stage2" "$transport/$incoming.zip" "$incoming" "$PRECEDING_DIGEST" "${prior_files[@]}"
+if $slice; then
+  printf 'Stage 2 slice %s: pinned crate indexes %s–%s of 209; %s prior build products verified.\n' \
+    "$phase" "$((begin+1))" "$end" "${#prior_files[@]}"
+  compile_slice "${all[@]:begin:end-begin}"
+  mapfile -t finished_files < <(products "${all[@]:0:end}")
+  if [[ $phase == slice-4 ]]; then
     source_step "$stage1" "$stage2" compiler/antt shims
     step "$stage1" "$stage2" rattle imports "$stage2"/*.object
-    save_outputs part-two "${full_files[@]}"
-    ;;
-  link)
-    python3 "$tool" restore "$stage2" "$transport/part-two.zip" part-two "$PRECEDING_DIGEST" "${full_files[@]}"
-    # Rust/AnTT is built in the original pinned checkout, outside the
-    # compiler cage. Only the locally built pinned image is staged into it.
-    (
-      cd "$project"
-      source bootstrap/steps.sh
-      install -D -m 0644 "$staged/rattle/build/stage2/antt.shims" build/stage2/antt.shims
-      install -D -m 0644 "$staged/rattle/build/stage2/rattle.imports" build/stage2/rattle.imports
-      (cd ../antt && rustup target add x86_64-unknown-linux-musl && cargo fetch --locked --target x86_64-unknown-linux-musl)
-      build_image
-      install -D -m 0444 "$image" "$staged/rattle/$image"
-    )
-    # Only expose a copy of the pinned locally built Rust/AnTT image to the
-    # linker. The previous compiler still writes only its Stage 2 directory.
-    link "$stage1" "$stage2" rattle --image "$image"
-    test ! -L "$stage2/rattle"
-    readelf -h "$stage2/rattle" | tee "$RUNNER_TEMP/stage-two-elf-header"
-    grep -E 'Machine: +Advanced Micro Devices X86-64' "$RUNNER_TEMP/stage-two-elf-header"
-    if readelf -l "$stage2/rattle" | grep -F 'INTERP'; then exit 1; fi
-    set +e
-    (ulimit -f 2048; timeout 45s $RUN_UNDER "$stage2/rattle") \
-       > "$RUNNER_TEMP/stage2-cmd.stdout" 2> "$RUNNER_TEMP/stage2-cmd.stderr"
-    rc=$?
-    set -e
-    test "$rc" = 1
-    test ! -s "$RUNNER_TEMP/stage2-cmd.stdout"
-    grep -Fx 'usage: rattle STEP --crate-name NAME --output FILE [OPTION]... INPUT...' "$RUNNER_TEMP/stage2-cmd.stderr"
+    finished_files+=(antt.shims rattle.imports)
+  fi
+  save_outputs "$phase" "${finished_files[@]}"
+  exit 0
+fi
 
-    install -m 0555 "$stage2/rattle" "$transport/rattle-stage2"
-    install -m 0555 "$image" "$transport/antt-musl-image"
-    (cd "$transport" && sha256sum rattle-stage2 antt-musl-image | tee stage2-sha256.txt)
-    echo 'Stage 2 linked and CLI smoke passed. No Stage 3, fixed point or per-program proof claimed.'
-    ;;
-  *) exit 2 ;;
-esac
+# Rust/AnTT is built in the original pinned checkout, outside the
+# compiler cage. Only the locally built pinned image is staged into it.
+(
+  cd "$project"
+  source bootstrap/steps.sh
+  install -D -m 0644 "$staged/rattle/build/stage2/antt.shims" build/stage2/antt.shims
+  install -D -m 0644 "$staged/rattle/build/stage2/rattle.imports" build/stage2/rattle.imports
+  (cd ../antt && rustup target add x86_64-unknown-linux-musl && cargo fetch --locked --target x86_64-unknown-linux-musl)
+  build_image
+  install -D -m 0444 "$image" "$staged/rattle/$image"
+)
+# Only expose a copy of the pinned locally built Rust/AnTT image to the
+# linker. The previous compiler still writes only its Stage 2 directory.
+link "$stage1" "$stage2" rattle --image "$image"
+test ! -L "$stage2/rattle"
+readelf -h "$stage2/rattle" | tee "$RUNNER_TEMP/stage-two-elf-header"
+grep -E 'Machine: +Advanced Micro Devices X86-64' "$RUNNER_TEMP/stage-two-elf-header"
+if readelf -l "$stage2/rattle" | grep -F 'INTERP'; then exit 1; fi
+set +e
+(ulimit -f 2048; timeout 45s $RUN_UNDER "$stage2/rattle") \
+   > "$RUNNER_TEMP/stage2-cmd.stdout" 2> "$RUNNER_TEMP/stage2-cmd.stderr"
+rc=$?
+set -e
+test "$rc" = 1
+test ! -s "$RUNNER_TEMP/stage2-cmd.stdout"
+grep -Fx 'usage: rattle STEP --crate-name NAME --output FILE [OPTION]... INPUT...' "$RUNNER_TEMP/stage2-cmd.stderr"
+
+install -m 0555 "$stage2/rattle" "$transport/rattle-stage2"
+install -m 0555 "$image" "$transport/antt-musl-image"
+(cd "$transport" && sha256sum rattle-stage2 antt-musl-image | tee stage2-sha256.txt)
+echo 'Stage 2 linked and CLI smoke passed. No Stage 3, fixed point or per-program proof claimed.'

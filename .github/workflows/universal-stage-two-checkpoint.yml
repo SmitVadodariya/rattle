@@ -14,14 +14,16 @@ concurrency:
 jobs:
   gate:
     if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
-    name: Verify existing Stage 1 and test the real public-source boundary
+    name: Verify Stage 1 and compile the first real Stage 2 crate
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 150
     permissions:
       contents: read
       actions: read
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      core-id: ${{ steps.core.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -43,8 +45,9 @@ jobs:
           set -euo pipefail
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends bubblewrap
-      - name: Verify prior binary and run the least-privilege canary on actual staged sources
-        run: timeout --kill-after=30s 12m bash universal/tools/stage-two-checkpoint.sh preflight
+      - id: build
+        name: Check the sandbox and compile core with the actual Stage 1 compiler
+        run: timeout --kill-after=30s 125m bash universal/tools/stage-two-checkpoint.sh preflight
       - id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
@@ -56,8 +59,15 @@ jobs:
             rattle/build/compiler/cli/source-hash/src/lib.rt
           if-no-files-found: error
           retention-days: 7
-  first:
-    name: Compile and seal the first dependency-ordered crate slice
+      - id: core
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-core-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/core.zip
+          if-no-files-found: error
+          retention-days: 7
+  slice1:
+    name: Compile and checkpoint Stage 2 slice 1 of 4
     needs: [gate]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
@@ -74,35 +84,42 @@ jobs:
           artifact-ids: ${{ needs.gate.outputs.artifact-id }}
           merge-multiple: true
           path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.gate.outputs.core-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage2-transfer
       - name: Install the isolated compiler runner
         run: |
           set -euo pipefail
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends bubblewrap
       - id: build
-        name: Compile and seal the first dependency-ordered crate slice
-        run: timeout --kill-after=30s 325m bash universal/tools/stage-two-checkpoint.sh part-one
+        name: Compile and checkpoint Stage 2 slice 1 of 4
+        env:
+          PRECEDING_DIGEST: ${{ needs.gate.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-two-checkpoint.sh slice-1
       - id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: stage2-part-one-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/stage2-transfer/part-one.zip
+          name: stage2-slice-1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/slice-1.zip
           if-no-files-found: error
           retention-days: 7
       - name: Seal completed crates after a failed or timed-out command
         if: failure()
-        run: timeout --kill-after=30s 15m bash universal/tools/stage-two-checkpoint.sh salvage part-one
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-two-checkpoint.sh salvage slice-1
       - name: Keep the partial checkpoint without promoting it
         if: failure()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: stage2-part-one-partial-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/stage2-transfer/part-one-partial.zip
+          name: stage2-slice-1-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/slice-1-partial.zip
           if-no-files-found: ignore
           retention-days: 7
-  second:
-    name: Resume crate compilation, produce shims and imports, and seal outputs
-    needs: [gate, first]
+  slice2:
+    name: Compile and checkpoint Stage 2 slice 2 of 4
+    needs: [gate, slice1]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     outputs:
@@ -120,7 +137,7 @@ jobs:
           path: rattle/build
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          artifact-ids: ${{ needs.first.outputs.artifact-id }}
+          artifact-ids: ${{ needs.slice1.outputs.artifact-id }}
           merge-multiple: true
           path: ${{ runner.temp }}/stage2-transfer
       - name: Install the isolated compiler runner
@@ -129,31 +146,133 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends bubblewrap
       - id: build
-        name: Resume crate compilation, produce shims and imports, and seal outputs
+        name: Compile and checkpoint Stage 2 slice 2 of 4
         env:
-          PRECEDING_DIGEST: ${{ needs.first.outputs.digest }}
-        run: timeout --kill-after=30s 325m bash universal/tools/stage-two-checkpoint.sh part-two
+          PRECEDING_DIGEST: ${{ needs.slice1.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-two-checkpoint.sh slice-2
       - id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: stage2-part-two-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/stage2-transfer/part-two.zip
+          name: stage2-slice-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/slice-2.zip
           if-no-files-found: error
           retention-days: 7
       - name: Seal completed crates after a failed or timed-out command
         if: failure()
-        run: timeout --kill-after=30s 15m bash universal/tools/stage-two-checkpoint.sh salvage part-two
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-two-checkpoint.sh salvage slice-2
       - name: Keep the partial checkpoint without promoting it
         if: failure()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: stage2-part-two-partial-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/stage2-transfer/part-two-partial.zip
+          name: stage2-slice-2-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/slice-2-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  slice3:
+    name: Compile and checkpoint Stage 2 slice 3 of 4
+    needs: [gate, slice2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.gate.outputs.artifact-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.slice2.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage2-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Compile and checkpoint Stage 2 slice 3 of 4
+        env:
+          PRECEDING_DIGEST: ${{ needs.slice2.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-two-checkpoint.sh slice-3
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-slice-3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/slice-3.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Seal completed crates after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-two-checkpoint.sh salvage slice-3
+      - name: Keep the partial checkpoint without promoting it
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-slice-3-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/slice-3-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  slice4:
+    name: Compile and checkpoint Stage 2 slice 4 of 4
+    needs: [gate, slice3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.gate.outputs.artifact-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.slice3.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage2-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Compile and checkpoint Stage 2 slice 4 of 4
+        env:
+          PRECEDING_DIGEST: ${{ needs.slice3.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-two-checkpoint.sh slice-4
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-slice-4-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/slice-4.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Seal completed crates after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-two-checkpoint.sh salvage slice-4
+      - name: Keep the partial checkpoint without promoting it
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-slice-4-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/slice-4-partial.zip
           if-no-files-found: ignore
           retention-days: 7
   link:
-    name: Build the pinned runtime image, link Stage 2 and smoke-test it
-    needs: [gate, second]
+    name: Link and smoke-test Stage 2
+    needs: [gate, slice4]
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -168,7 +287,7 @@ jobs:
           path: rattle/build
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          artifact-ids: ${{ needs.second.outputs.artifact-id }}
+          artifact-ids: ${{ needs.slice4.outputs.artifact-id }}
           merge-multiple: true
           path: ${{ runner.temp }}/stage2-transfer
       - name: Install the isolated compiler runner
@@ -177,9 +296,9 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends bubblewrap
       - id: build
-        name: Build the pinned runtime image, link Stage 2 and smoke-test it
+        name: Link and smoke-test Stage 2
         env:
-          PRECEDING_DIGEST: ${{ needs.second.outputs.digest }}
+          PRECEDING_DIGEST: ${{ needs.slice4.outputs.digest }}
         run: timeout --kill-after=30s 145m bash universal/tools/stage-two-checkpoint.sh link
       - id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
