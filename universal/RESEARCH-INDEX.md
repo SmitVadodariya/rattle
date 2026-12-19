@@ -2,6 +2,20 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 074 · 19 December 2026
+
+**Division verification took 337 ms at the median, down from 1,269 ms.** Six pairs of separate Python 3.12.16 processes ran in alternating order on Linux x86-64, including startup and ZIP checks. The [measured 3.76× ratio](evidence/074-verify.json) applies to this offline evidence verifier.
+
+The [verifier](standalone/verify.py) still checks all 343,680 records across the five streams against integer identities. It now pins the input order, decodes signed words without creating a function for each row and tests the same 32 altered records directly. Previously each alteration copied the entire output and rechecked every earlier group. Additional tests rejected a fault in the final group through the full stream path, truncation, a missing record, an invalid flag and an oversized result. The 073 corpus also passed the revised identities.
+
+Reproduce the [benchmark](standalone/bench_verify.py) using the 059 ZIP described in the [replay guide](standalone/README.md).
+
+~~~sh
+old=$(mktemp)
+git show 85a21f538390ba363b9543ee6117fcd4b4038843:universal/standalone/verify.py > "$old"
+python3 -B universal/standalone/bench_verify.py "$old" ARCHIVES/17317997442.zip
+~~~
+
 ## Independent status through 073 · 19 December 2026
 
 **Input coverage gap found and supplemented.** With an odd multiplier and odd increment the generator flips parity on every step. Taking successive values in pairs repeatedly selected just one parity combination. This affected the generated samples. Fixed edge tables contributed other pairs. The original corpora and receipts are unchanged.

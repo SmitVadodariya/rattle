@@ -132,3 +132,7 @@ Checked [18 archived runs](../evidence/072-targets.txt) for 019, 024, 031–036 
 ## Checkpoint after 073 · 19 December 2026
 
 The [073 supplement](../evidence/073-coverage.txt) demonstrates parity bias in four original generators and tests the archived Wasm modules on balanced inputs. Scalar, SIMD, atomic and division comparisons passed. A fresh GCC build also matched all 68,736 division results with UBSan enabled. Historical records remain unchanged.
+
+## Checkpoint after 074 · 19 December 2026
+
+Benchmarked the [059 archive verifier](../standalone/verify.py) on the same evidence before and after eliminating redundant prefix checks. [Six pairs](../evidence/074-verify.json) showed a 3.76× median ratio. Every saved record, the 32 affected cases and five extra controls were checked. This is verifier timing only.
