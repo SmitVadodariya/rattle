@@ -31,12 +31,47 @@ Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. In
 - [universal/research/024-loop.py](../universal/research/024-loop.py)
 - [universal/research/025-rounding.py](../universal/research/025-rounding.py)
 - [universal/research/026-evidence.md](../universal/research/026-evidence.md)
+- [027-sc-litmus.cjs](research/027-sc-litmus.cjs)
+- [028-tso-litmus.cjs](research/028-tso-litmus.cjs)
+- [029-atomic-cas.cjs](research/029-atomic-cas.cjs)
+- [030-wasm-atomics.cjs](research/030-wasm-atomics.cjs)
+- [031-wasm-contention.cjs](research/031-wasm-contention.cjs)
+- [032-replay.py](research/032-replay.py)
 
 ## Reproduction
 Run from repository root with Node and Python 3. On Linux install qemu-user and binutils-aarch64-linux-gnu and binutils-riscv64-linux-gnu. See the independent-abi workflow for exact commands. Generated ELF/WASM fixtures are reconstructed by scripts; historical binary bytes are not all archived.
 
 ## Preservation contract
-For every experiment commit source, deterministic input generator or input files, expected results, actual output, tool versions, tested commit, exit status, limitations, and SHA-256 for retained binaries. Preserve failures and counterexamples. Store small sanitized logs under universal/evidence; use versioned release assets for large binaries with checksums and source commit. Never publish secrets or private data. Keep formal theorem statements, proof source and independent checker verdicts distinct from tests. Do not label a fixture as a compiler proof. Archive CI output before retention expiry; this is a policy, not yet an automated archival service.
+For every experiment commit source, deterministic input generator or input files, expected results, actual output, tool versions, tested commit, exit status, limitations, and SHA-256 for retained binaries. Preserve failures and counterexamples. Store small sanitized logs under universal/evidence; use versioned release assets for large binaries with checksums and source commit. Never publish secrets or private data. Keep formal theorem statements, proof source and independent checker verdicts distinct from tests. Do not label a fixture as a compiler proof. The workflow publishes tagged prereleases for research script and workflow pushes on this branch. Each release contains evidence.tar.gz and its SHA-256. The publishing job downloads both assets, checks the original digest against the downloaded digest, checks the extracted files against SHA256SUMS and confirms the source commit. Inspect the test job and manifest separately. A failed test may also have a successfully archived release.
+
+## Review on 19 December 2026
+
+- [030](https://github.com/SmitVadodariya/rattle/actions/runs/50459451176) exercised one WASM instance with 252 value cases and eight traps. That run did not race workers.
+- 029 previously counted two preliminary reads without testing their values. The revised model checks observations and compares the same six schedules with a split check and store. In four schedules both workers read zero. Only the split version lets both claim success. The CAS always compares against zero.
+- 031 synchronizes four Node workers before every race. Each attempts to claim a fresh word and then requests 16 tickets. Worker scheduling can vary. The test does not require simultaneous execution or a particular winner distribution.
+- 032 independently reconstructs the winner from the zero return. Each round must contain exactly the next 64 tickets because the next barrier cannot open until every worker finishes its batch. A global count alone misses exchanges between rounds. Negative controls cover worker order, a cross-round swap and two winners.
+- 027 and 028 are bounded models. The original 028 test only read the opposite address. Its additional case now buffers x=1, y=7, x=2. The writer immediately sees (2,7) while the peer sees (0,0), (1,0), (1,7), then (2,7) as stores drain. To reproduce three local negative controls in separate copies of read(), replace findLast with find, read memory unconditionally, or always use buffer zero. Each copy should fail an assertion.
+- [Stage-one trial](https://github.com/SmitVadodariya/rattle/actions/runs/50453114171/job/155675560949) passed stage zero. The one-worker trial started at 06:27:22 UTC, logged “MIR: 2679 batches” at 07:09:59 and returned 124 at 07:27:22 under a 60-minute timeout. This does not establish a compiler defect or successful bootstrap. Suggested follow-up for Thor is to keep the same inputs and worker count, log elapsed time and peak memory by phase, and allow a longer run.
+
+## Evidence locations
+
+[Verified release for the full test suite](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50460197527-1) includes 14 ELF programs, a WASM module and its worker trace. [Run log](https://github.com/SmitVadodariya/rattle/actions/runs/50460197527).
+
+[Recovery release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50460309453-1) contains fresh evidence and original Actions ZIPs for 50459948888, 50460134768 and 50460171583. Their test jobs succeeded but their publication jobs returned HTTP 403. Each ZIP has its own manifest. Use the inner manifest for the original commit, not the outer release tag. No claim is made about the cause of those responses.
+
+For future recovery while artifacts are available, use one line per ZIP in the commit message of a workflow-triggering push. Use the format `Recover-evidence: ARTIFACT_ID SHA256` with a numeric ID and 64 lowercase hexadecimal digits from the original upload log. The publisher checks the source branch and artifact name, verifies the raw ZIP before inclusion, and checks the downloaded archive again. Wait for publication before changing the workflow.
+
+## Offline replay
+
+Use the source commit in manifest.txt. From the matching repository root, with the two release assets in an empty directory named replay, run
+
+```sh
+(cd replay && sha256sum -c evidence.tar.gz.sha256 && tar -xzf evidence.tar.gz && sha256sum -c SHA256SUMS)
+sha256sum -c replay/source-sha256.txt
+python3 universal/research/032-replay.py replay/031-results.json
+```
+
+The new archive covers the 031 WASM module and observations, 019 and 024 assembly and ELF files, 024 input data, and both emulator suites' expected and actual bytes on successful execution. Checksums detect changes relative to the recorded digests. The replay checks trace consistency and does not independently establish which binary ran.
 
 ## Outstanding
-Historical logs and transient binaries not comprehensively recovered; full bootstrap, dual-kernel recheck, concurrency, vector extensions and machine-checked backend refinement remain open. No claim of full archive completeness.
+Historical logs and transient binaries not comprehensively recovered; full bootstrap, dual-kernel recheck, weak-memory validation on physical hardware, vector extensions and machine-checked backend refinement remain open. No claim of full archive completeness.
