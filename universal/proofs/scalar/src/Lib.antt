@@ -61,3 +61,37 @@ suffix left vl capacity balanced cap = omega
 pub gap : (done left vl capacity : ℕ) → vl < capacity → vl ≤ left →
     done + left < (done + capacity) + (left - vl)
 gap done left vl capacity short fit = omega
+
+-- 054. Offsets for the actual 036 data layout. Case k has length k.
+-- The three 288-byte rows start at 0, 288 and 576 within an 864-byte case.
+-- A half-open access ending exactly at a boundary is permitted.
+pub row_guard : (k done left vl i : ℕ) → k < 66 → done + left ≡ k →
+    vl ≤ left → i < vl → 4 * (done + i) + 4 + 28 ≤ 288
+row_guard k done left vl i bound inv fit active = omega
+
+pub inputs_apart : (k i j : ℕ) → k < 66 → i < k →
+    864 * k + 4 * i + 4 ≤ 864 * k + 288 + 4 * j
+inputs_apart k i j bound before = omega
+
+pub output_apart : (k i j : ℕ) → k < 66 → i < k →
+    864 * k + 288 + 4 * i + 4 ≤ 864 * k + 576 + 4 * j
+output_apart k i j bound before = omega
+
+pub cases_apart : (k l i : ℕ) → k < l → l < 66 → i < k →
+    864 * k + 576 + 4 * i + 4 ≤ 864 * l
+cases_apart k l i earlier bound before = omega
+
+pub final_guard : (k i : ℕ) → k < 66 → i < k →
+    864 * k + 576 + 4 * i + 4 + 28 ≤ 57024
+final_guard k i bound before = omega
+
+pub word_apart : (done vl i later j : ℕ) → i < vl → done + vl ≤ later →
+    4 * (done + i) + 4 ≤ 4 * (later + j)
+word_apart done vl i later j active subsequent = omega
+
+pub no_wrap : (base k i : ℕ) → base + 57024 ≤ 18446744073709551616 →
+    k < 66 → i < k → base + 864 * k + 576 + 4 * i + 3 < 18446744073709551616
+no_wrap base k i region bound active = omega
+
+pub next_case : (k : ℕ) → k < 66 → 864 * k + 864 ≤ 57024
+next_case k bound = omega

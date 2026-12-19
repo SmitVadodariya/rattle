@@ -43,11 +43,16 @@ jobs:
           grep -E '^kernel:|scalarproof\.|^passed$' evidence/core.txt | tail -32
           tail -1 evidence/core.txt | grep -Fx passed
           sha256sum evidence/core.txt
-          for theorem in collapse expanded32 bounded32 narrow64 alternative32 progress preserve next_byte active_lane finish suffix gap; do
+          for theorem in collapse expanded32 bounded32 narrow64 alternative32 progress preserve next_byte active_lane finish suffix gap row_guard inputs_apart output_apart cases_apart final_guard word_apart no_wrap next_case; do
             out="evidence/$theorem.txt"
             antt/target/debug/antt-core --kernel both --allow-native-ext nat --show "scalarproof.$theorem" "$RUNNER_TEMP/scalar-cache" > "$out" 2>&1 || { tail -60 "$out"; exit 1; }
             grep -F "\"scalarproof.$theorem\" :" "$out"
             tail -1 "$out" | grep -Fx passed
+          done
+          for out in evidence/core.txt $(find evidence -name '*.txt' ! -name core.txt ! -name input.txt ! -name check.txt ! -name checkers.txt); do
+            grep -Fx 'kernel: new' "$out"
+            grep -Fx 'kernel: proved' "$out"
+            grep -E '^-- it rests on .*; axioms: none$' "$out"
           done
       - name: Reject omission of the squared term at a concrete witness
         working-directory: universal/proofs/scalar
