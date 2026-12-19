@@ -7,6 +7,8 @@ on:
       - 'universal/research/*.cjs'
       - 'universal/research/*.py'
       - 'universal/research/*.c'
+      - 'universal/fixtures/**'
+      - 'universal/tools/**'
 permissions:
   contents: read
 jobs:
@@ -18,7 +20,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          sparse-checkout: universal/research
+          sparse-checkout: |
+            universal/research
+            universal/fixtures
+            universal/tools
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-user binutils-aarch64-linux-gnu binutils-riscv64-linux-gnu gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu libc6-dev-arm64-cross libc6-dev-riscv64-cross
@@ -33,6 +38,25 @@ jobs:
             echo "$file"
             timeout 60s node "$file"
           done
+      - name: Check RVV lengths and scalar output using a Rust compatibility build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/043
+          python3 universal/tools/043-rvv.py | tee evidence/043/rvv.json
+          src=universal/fixtures/scalar/src/main.rt
+          head -1 "$src" | grep -Fx '#![dialect(Rust)]'
+          tail -n +2 "$src" > evidence/043/scalar.rs
+          rustc -Vv > evidence/043/rustc.txt
+          rustc --edition 2021 -O -C overflow-checks=yes evidence/043/scalar.rs -o evidence/043/rust-scalar
+          timeout 15s evidence/043/rust-scalar > evidence/043/rust.stdout
+          echo '9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da  evidence/043/rust.stdout' | sha256sum -c -
+          node universal/research/040-compare-scalar.cjs evidence/043/rust.stdout
+      - name: Audit previous releases on request
+        if: contains(github.event.head_commit.message, '[audit-history]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 universal/tools/audit-releases.py
       - name: Run ARM64 and RV64 ELF programs
         run: |
           set -euo pipefail
@@ -93,7 +117,8 @@ jobs:
           printf '%s\n' "commit=$GITHUB_SHA" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "status=${{ job.status }}" > evidence/manifest.txt
           { node --version; python3 --version; qemu-aarch64 --version; qemu-riscv64 --version; } >> evidence/manifest.txt 2>&1 || true
           { aarch64-linux-gnu-as --version; riscv64-linux-gnu-as --version; } >> evidence/manifest.txt 2>&1 || true
-          find universal/research -type f -print0 | sort -z | xargs -0 sha256sum > evidence/source-sha256.txt
+          tar -czf evidence/sources.tar.gz universal/research universal/fixtures universal/tools .github/workflows/independent-abi.yml
+          find universal/research universal/fixtures universal/tools .github/workflows/independent-abi.yml -type f -print0 | sort -z | xargs -0 sha256sum > evidence/source-sha256.txt
           (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: always()
@@ -165,7 +190,8 @@ jobs:
           name: research-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence
       - uses: actions/download-artifact@v4
-        if: needs.native.result == 'success'
+        if: needs.native.result == 'success' || needs.native.result == 'failure'
+        continue-on-error: ${{ needs.native.result == 'failure' }}
         with:
           name: native-arm-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence/037
@@ -220,3 +246,8 @@ jobs:
           tar -xzf evidence.tar.gz
           sha256sum -c SHA256SUMS
           grep -Fx "commit=$GITHUB_SHA" manifest.txt
+          if test -f sources.tar.gz; then
+            mkdir source-copy
+            tar -xzf sources.tar.gz -C source-copy
+            (cd source-copy && sha256sum --quiet -c ../source-sha256.txt)
+          fi
