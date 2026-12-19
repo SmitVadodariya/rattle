@@ -40,6 +40,20 @@ Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. In
 - [033-cross-atomics.cjs](research/033-cross-atomics.cjs)
 - [034-message-passing.cjs](research/034-message-passing.cjs)
 
+- [035-concurrent.c](research/035-concurrent.c)
+
+## Concurrent execution
+
+[Run 50461740653](https://github.com/SmitVadodariya/rattle/actions/runs/50461740653) uses C11 atomics with a producer and consumer. Every batch starts after a reset barrier and ends before the next reset. Neither thread synchronizes between the two operations on an individual slot. The reader alternates its traversal direction across batches. Each mode covers 128 batches of 1,024 slots. Slots in one batch share a schedule and are not independent statistical trials.
+
+W1 selects a release store to the flag. R1 selects an acquire load of the flag. Otherwise flag operations use relaxed ordering. Data accesses are always relaxed atomics. The four count columns use (flag,data) order 00, 01, 10, 11. Only 10 means the flag is set and the data is stale. The producer can update data between the two reads, so 01 is compatible with correct publication.
+
+CI checks the total in every row, compares each observed pair with 034/orders.json, then injects one 10 into a synthetic W1R1 row while keeping the total fixed. The comparison must reject it. The model and observation checks only constrain individual pairs. They cannot prove the entire concurrent history valid. QEMU execution does not measure physical ARM64 or RV64 memory behaviour. No architecture-specific herd7 verdict is claimed.
+
+Reproduce locally with `gcc -std=c11 -O2 -static -pthread universal/research/035-concurrent.c -o /tmp/mp035 && /tmp/mp035`. The [release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50461740653-1) includes compiler versions, ELF files, focused disassembly and counts in 035. Use the workflow for the exact cross-compiler commands.
+
+No stale observations occurred in any mode. In the native CI sample three modes produced only 11, so schedule diversity was limited. Local repeat runs produced mixed W1R1 results. No frequency or safety inference follows from a missing outcome.
+
 ## Message passing and stale data
 
 A producer writes data (D) and publishes a flag (F). A consumer reads the flag (f) and data (d). Both words start at zero. The stores write one. The question is whether the consumer can observe (1,0).
