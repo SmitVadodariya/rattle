@@ -1,0 +1,188 @@
+name: Rattle Universal - checkpointed Stage 2
+on:
+  push:
+    branches: [universal/stage-two]
+    paths:
+      - '.github/workflows/universal-stage-two-checkpoint.yml'
+      - 'universal/tools/stage-two-checkpoint.*'
+      - 'universal/tools/stage-two-cage.sh'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-two-checkpoint
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Reconstruct exact Stage 1 from its completed MIR checkpoint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 190
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - name: Fetch only the previously verified Stage 1 artifact
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+            --proto '=https' --proto-redir '=https' \
+            --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --output "$RUNNER_TEMP/stage1-github-artifact.zip" \
+            'https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17318199044/zip'
+      - name: Restore the sealed MIR and require an identical Stage 1 compiler
+        run: timeout --kill-after=30s 165m bash universal/tools/stage-two-checkpoint.sh recover
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-rebuilt-stage1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            rattle/build/stage1/bootstrap
+            rattle/build/compiler/backend/abi/tables/listings/src/lib.rt
+            rattle/build/compiler/proving/logic-hashes/src/lib.rt
+            rattle/build/compiler/cli/source-hash/src/lib.rt
+          if-no-files-found: error
+          retention-days: 7
+  first:
+    name: Compile and seal the first dependency-ordered crate slice
+    needs: [recover]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.recover.outputs.artifact-id }}
+          merge-multiple: true
+          path: rattle/build
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Compile and seal the first dependency-ordered crate slice
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-two-checkpoint.sh part-one
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-part-one-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/part-one.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Seal completed crates after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-two-checkpoint.sh salvage part-one
+      - name: Keep the partial checkpoint without promoting it
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-part-one-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/part-one-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  second:
+    name: Resume crate compilation, produce shims and imports, and seal outputs
+    needs: [recover, first]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.recover.outputs.artifact-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.first.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage2-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Resume crate compilation, produce shims and imports, and seal outputs
+        env:
+          PRECEDING_DIGEST: ${{ needs.first.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-two-checkpoint.sh part-two
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-part-two-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/part-two.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Seal completed crates after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-two-checkpoint.sh salvage part-two
+      - name: Keep the partial checkpoint without promoting it
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-part-two-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage2-transfer/part-two-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  link:
+    name: Build the pinned runtime image, link Stage 2 and smoke-test it
+    needs: [recover, second]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.recover.outputs.artifact-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.second.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage2-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Build the pinned runtime image, link Stage 2 and smoke-test it
+        env:
+          PRECEDING_DIGEST: ${{ needs.second.outputs.digest }}
+        run: timeout --kill-after=30s 145m bash universal/tools/stage-two-checkpoint.sh link
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage2-link-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage2-transfer/rattle-stage2
+            ${{ runner.temp }}/stage2-transfer/antt-musl-image
+            ${{ runner.temp }}/stage2-transfer/stage2-sha256.txt
+          if-no-files-found: error
+          retention-days: 7
