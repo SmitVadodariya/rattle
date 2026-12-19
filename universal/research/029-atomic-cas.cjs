@@ -1,19 +1,44 @@
 'use strict';
-const assert=require('node:assert/strict');
-// Bounded abstract atomic CAS, two contenders, shared word initially zero.
-let schedules=0;
-function visit(pc,word,expected,success){
- if(pc.every(x=>x===2)){assert.equal(success.filter(Boolean).length,1);assert.ok(word===1||word===2);schedules++;return;}
- for(let t=0;t<2;t++)if(pc[t]<2){
- const p=pc.slice(),e=expected.slice(),s=success.slice();let w=word;
- if(p[t]++===0)e[t]=w;
- else {s[t]=w===0;if(s[t])w=t+1;}
- visit(p,w,e,s);
- }
+const assert = require('node:assert/strict');
+// Each contender reads once then attempts CAS(0, id), even after a nonzero read.
+// Compare the split check/write variant under exactly the same schedules.
+function explore(split) {
+  const stats = { schedules: 0, bothReadZero: 0, doubleWins: 0 };
+  function walk(pc, word, reads, returns, winners) {
+    if (pc.every(p => p === 2)) {
+      stats.schedules++;
+      const stale = reads.every(x => x === 0);
+      if (stale) stats.bothReadZero++;
+      assert.equal(winners.length, split && stale ? 2 : 1);
+      assert.equal(word, winners.at(-1));
+      if (winners.length === 2) stats.doubleWins++;
+      if (!split) {
+        for (let i = 0; i < 2; i++) {
+          assert.equal(returns[i], i + 1 === word ? 0 : word);
+          assert.ok(reads[i] === 0 || reads[i] === returns[i]);
+        }
+      }
+      return;
+    }
+    for (let t = 0; t < 2; t++) {
+      if (pc[t] === 2) continue;
+      const p = pc.slice(), r = reads.slice(), ret = returns.slice();
+      let next = word, wins = winners;
+      if (p[t]++ === 0) r[t] = word;
+      else {
+        ret[t] = split ? r[t] : word;
+        if (ret[t] === 0) {
+          next = t + 1;
+          wins = [...winners, next];
+        }
+      }
+      walk(p, next, r, ret, wins);
+    }
+  }
+  walk([0,0], 0, [], [], []);
+  return stats;
 }
-visit([0,0],0,[],[]);
-assert.equal(schedules,6);
-// Nonatomic check-then-write counterexample: both observe zero before either writes.
-let w=0;const a=w===0,b=w===0;if(a)w=1;if(b)w=2;
-assert.equal(Number(a)+Number(b),2);
-console.log({schedules,atomicSingleWinner:true,nonatomicCounterexample:true});
+const atomic = explore(false), split = explore(true);
+assert.deepEqual(atomic, { schedules: 6, bothReadZero: 4, doubleWins: 0 });
+assert.deepEqual(split, { schedules: 6, bothReadZero: 4, doubleWins: 4 });
+console.log({ atomic, split });
