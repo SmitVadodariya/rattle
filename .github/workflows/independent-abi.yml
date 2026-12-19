@@ -54,3 +54,23 @@ jobs:
           name: research-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence/
           retention-days: 90
+  publish:
+    needs: abi
+    if: always() && github.repository == 'SmitVadodariya/rattle' && github.ref == 'refs/heads/universal/independent-research'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: research-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+      - name: Publish permanent evidence release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -czf evidence.tar.gz -C evidence .
+          sha256sum evidence.tar.gz > evidence.tar.gz.sha256
+          gh release create "research-evidence-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" evidence.tar.gz evidence.tar.gz.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Research evidence $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Test evidence for $GITHUB_SHA; not a formal proof or compiler release." --prerelease
