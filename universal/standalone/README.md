@@ -1,4 +1,23 @@
-# Independent Rattle experiments 058–068
+# Independent Rattle experiments 058–076
+
+## Audit through 076 · 19 December 2026
+
+[Research index](../RESEARCH-INDEX.md) · [Commands, exit status and host counters](../evidence/076-audit.txt) · [Original 068 baseline run](../evidence/069-baseline.json)
+
+From the repository root on Linux x86-64, use Python 3.12, Node 24, Git and native GNU binutils as tested here. The first command checks the research tree and the listed source and workflow inputs. The [audit](audit.py) runs the numbered Node fixtures, replays a fresh 031 trace with 032, exercises the Python models and saved evidence, calls the 063–068 driver and includes the new mutation, export, layout and arithmetic regressions. It runs locally and creates temporary fixtures.
+
+~~~sh
+sha256sum --quiet -c universal/standalone/checkpoint.sha256
+python3 -B universal/standalone/audit.py
+python3 -B universal/standalone/audit.py --archives ARCHIVES --logs LOGS --gcc
+~~~
+
+- The expanded command uses the ZIPs and logs listed under 063–068 below. It also checks the 046 Rust output through three comparators and reconstructs the 18 saved cross-target runs. The archive and log options are independent. The replay executes small pinned Wasm modules from the repository. The archived ELF files remain data.
+- With `--gcc`, GCC builds the 035 and relay programs at both -O0 and -O3 with pthreads and UBSan. It also builds the 073 division comparison at -O2. All C executables are temporary.
+- Without both GNU cross toolchains and qemu-user, 019 and 024 are omitted and individual 033, 034 and 036 paths may print SKIP. Use `--require-targets` to make those omissions fatal. Archived output checking does not replace fresh target runs.
+- The expanded run used 52 top-level script invocations, including three partial scripts. Earlier totals in 069 counted child processes separately. No measured speed ratio applies to the compiler. See the [mutation](../evidence/070-timing.json), [division](../evidence/074-verify.json) and [Linux export](../evidence/075-export.json) measurements and the reproduction commands in the research index.
+
+The [validation fixes](../evidence/071-validation.txt), [archive replay](../evidence/072-targets.txt) and [balanced test inputs](../evidence/073-coverage.txt) are reproducible separately. A native RV64 machine with the required atomic and vector support, a sustained Windows project workload and work depending on the bootstrap owner remain outside this audit.
 
 ## Replay 063–068 · 19 December 2026
 
@@ -68,7 +87,7 @@ Each cell covers 11,796,480 observations of [035](../research/035-concurrent.c).
 
 All 256 four-slot assignments of uninitialized, plain, block 1 and block 2 were tested with 55 legal copy triples each. Every first copy was followed by two further copies. A 4,096-step history mixed writes and copies, one successful growth and one refused growth. Including the empty endpoint copy, 46,337 copies matched. All 192 invalid calls trapped with the entire memory unchanged. Three omitted-plane mutants and two omitted-address-check mutants failed. This bounded test assumes i32 arguments and fixed tag identities. It leaves general allocation lifetimes and arbitrary histories open.
 
-## Resume after 068
+## Historical handoff after 068
 
 The local verification pass ends at 068. Keep Stage 1 and its artifacts with the bootstrap owner. Native Linux RV64 with atomics and vectors, long-running Windows project measurements, the original standard-library fixture, generated obligations and general backend refinement remain open. The standalone checks do not promote a compiler stage.
 

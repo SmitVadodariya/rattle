@@ -140,3 +140,7 @@ Benchmarked the [059 archive verifier](../standalone/verify.py) on the same evid
 ## Checkpoint after 075 · 19 December 2026
 
 The [048 regression](../research/048-export-test.py) now rejects empty or untracked-only targets that could disappear from snapshots. The sorted path lookup reduced median synthetic Linux build time from 324 to 256 ms. [Recorded results](../evidence/075-export.json) include full member checks. A fresh Windows workload remains open.
+
+## Checkpoint after 076 · 19 December 2026
+
+The [combined audit](../standalone/README.md) passed in local-only and expanded modes. [Output](../evidence/076-audit.txt) preserves 12 target skips, two omitted scripts, the strict-mode rejection and native x86-64 concurrency counters. Full archive and log comparisons succeeded. Stage 1 and workflows remained separate.

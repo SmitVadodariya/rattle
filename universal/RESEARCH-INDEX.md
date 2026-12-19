@@ -2,6 +2,21 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 076 · 19 December 2026
+
+**Combined review of the independent research tree.** [Run the audit](standalone/README.md) · [Recorded results](evidence/076-audit.txt) · [Research source through 075](https://github.com/SmitVadodariya/rattle/commit/c7704e732cd273d89038099adb805491154d08cd)
+
+Both the local-only and expanded audits exited 0. The expanded audit ran 52 top-level script invocations. It included all 31 numbered Node fixtures, a fresh 031 trace checked with 032, the 063–068 replay with original archives and logs, and the 070–075 regressions. The checksum list now covers every tracked research file except the list itself, plus the referenced inputs outside this directory.
+
+| What ran | Outcome |
+| --- | --- |
+| Fresh x86-64 C tests at -O0 and -O3 with UBSan | All eight 035 rows had 131,072 observations apiece. No stale release/acquire observation. Two relay runs had zero stale reads in 200,000 rounds combined. This is finite sampling. |
+| Fresh local AArch64 and RV64 work | Missing cross-binutils and QEMU prevented 019 and 024. Three partial scripts reported 12 more omissions. The strict option exited 1 as expected. |
+| Saved target evidence | 18 ABI and native pairs, two arithmetic ZIPs and four job logs passed their checks. The 046 compatibility output passed three comparators. |
+| Measurements | Median ratios on this host were 5.12× for 010, 3.76× for 059 verification and 1.27× for synthetic Linux snapshot preparation. |
+
+The independent branch still needs physical RV64 execution and a sustained Windows project workload. The original fixture, generated obligations and compiler-stage validation depend on the bootstrap work. Neither a native target result nor a compiler proof is inferred from model or transcript checks.
+
 ## Independent status through 075 · 19 December 2026
 
 **Windows snapshot preparation.** On Linux a tracked directory link to a directory with only local files silently disappeared from the ZIP. The [exporter](windows/export.py) now stops if a directory link has no tracked descendants. This is a reproduced fixture bug. There is no evidence of a missing file in the archived Windows runs.
