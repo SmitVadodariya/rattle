@@ -230,6 +230,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Refuse incomplete bundles before creating a public tag.
+          (cd evidence && test -s source-sha256.txt && test -s sources.tar.gz &&
+            sha256sum --quiet -c SHA256SUMS && grep -Fx "commit=$GITHUB_SHA" manifest.txt)
+          mkdir preflight
+          tar -xzf evidence/sources.tar.gz -C preflight
+          (cd preflight && sha256sum --quiet -c ../evidence/source-sha256.txt)
           tar -czf evidence.tar.gz -C evidence .
           sha256sum evidence.tar.gz > evidence.tar.gz.sha256
           gh release create "research-evidence-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" evidence.tar.gz evidence.tar.gz.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Research evidence $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Test evidence for $GITHUB_SHA; not a formal proof or compiler release." --prerelease
