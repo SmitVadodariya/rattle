@@ -1,0 +1,37 @@
+"""Run on Linux with Python 3 and Git. Uses a temporary repository."""
+import sys
+import tempfile, os, subprocess, zipfile, json
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "windows"))
+from export import build, verify, rename, rust
+def git(*args):
+    subprocess.run(['git',*args],check=True)
+with tempfile.TemporaryDirectory() as tmp:
+    os.chdir(tmp)
+    git('init','-q')
+    for p in rename:
+        f=Path(p)
+        f.parent.mkdir(exist_ok=True,parents=True)
+        f.write_bytes(b'data')
+    Path(rust+'lib.rs').write_text('mod con;')
+    Path('regular').mkdir(); Path('regular/test').write_text('hello'); Path('alias').symlink_to('regular')
+    Path('other').symlink_to(rust)
+    git('add','.')
+    git('-c','user.name=Test','-c','user.email=test@example.org','commit','-qm','test')
+    build('fixture.zip')
+    verify('fixture.zip')
+    assert Path('snapshot/alias/test').read_text() == 'hello'
+    import shutil
+    assert 'constructor_rules.rs' in Path('snapshot',rust,'lib.rs').read_text()
+    manifest = Path('fixture.zip.json')
+    orig = json.loads(manifest.read_text())
+    for test in ('missing','tamper','extra'):
+        shutil.rmtree('snapshot')
+        altered = orig['hashes'].copy()
+        if test == 'missing': del altered['alias/test']
+        if test == 'tamper': altered['alias/test']='0'*64
+        if test == 'extra': altered['not-tracked']='0'*64
+        manifest.write_text(json.dumps(dict(orig,hashes=altered)))
+        try: verify('fixture.zip')
+        except ValueError: print('rejected',test)
+        else: raise AssertionError(test)
