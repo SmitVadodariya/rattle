@@ -235,3 +235,7 @@ The new archive covers the 031 WASM module and observations, 019 and 024 assembl
 045: [successful dual-kernel run](https://github.com/SmitVadodariya/rattle/actions/runs/50476846668), source commit `6809619c9927a433d93cc445848c53afc8340d82`. Logs explicitly report `kernel: new`, `kernel: proved`, the scalar32 theorem and `passed`. The omitted-square negative control failed with TypeMismatch as required. Native nat extension enabled; this is a value-model theorem, not compiler refinement. Artifact ID 17305098582, ZIP SHA256 `fb9b72c51ce704402c0685ac0eb1feabe7010a4291921531e846199c91dc1518`; the original ZIP is now preserved in Git in the verified-models folder.
 
 046: strict byte comparator integrated in ABI workflow commit `56d39361c5204911c5c7674d3be4952b581d2550`. Runs 15 negative controls and checks 65,585 rows against pinned receipt; archives source and both outputs. [CI run](https://github.com/SmitVadodariya/rattle/actions/runs/50477306319) passed the tests and failed to publish. See recovery above. Rust compatibility output is not Rattle output. Stage 1 extended trial remains in progress; stages 2–5 and compiler refinement remain open.
+
+
+## 047 recovery closure
+Run 50477820745 completed ABI, native and publish jobs successfully. Original scalar proof, ABI and native ZIPs recovered by ID and pinned SHA256; publication and download checksum verification passed. Permanent release: https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50477820745-1. Stage 1 still running at review. No full compiler proof claimed.
