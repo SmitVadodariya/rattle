@@ -1,0 +1,34 @@
+name: Windows tree verification
+on:
+  push:
+    branches: [universal/independent-research]
+    paths:
+      - '.github/workflows/independent-windows.yml'
+      - 'universal/windows/**'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Inspect tracked paths and links
+        run: |
+          python3 - <<'PY'
+          import subprocess, ntpath
+          seen={}
+          for row in subprocess.check_output(['git','ls-files','-s','-z']).decode().split('\0')[:-1]:
+              mode,p=row.split('\t',1)
+              if mode.startswith('120000'):
+                  import os
+                  print('LINK',p,os.readlink(p))
+              if any(__import__('pathlib').PureWindowsPath(c).is_reserved() or c.endswith((' ','.')) for c in p.split('/')): print('RESERVED',p)
+              key=p.casefold()
+              if key in seen: print('COLLISION',seen[key],p)
+              seen[key]=p
+          print('TRACKED',len(seen))
+          PY
