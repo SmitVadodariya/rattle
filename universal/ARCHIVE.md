@@ -25,6 +25,10 @@ python3 universal/tools/verify-research-evidence.py \
 
 This index is a point-in-time snapshot. For each new public research milestone, add its source SHA, run ID, attempt, verdict and release digest after checking the published release; log missing historical output as missing, not recovered. Carry the original inputs, assembly, outputs, commands, tool versions and negative controls when available. Do not call old log links durable storage. Keep a short bounded compiler-run receipt in Git after each completed engineering run, with no full transcript or credentials.
 
+## Verified readback
+
+[Verification run 50463767145](https://github.com/SmitVadodariya/rattle/actions/runs/50463767145/job/155709060524) successfully downloaded and checked all 19 pinned releases against the Git source recorded in their manifests. Thirteen passed per-member checks; the six legacy releases passed outer and source integrity checks only. As a negative control, the job changed one byte in its own downloaded copy and rejected it before archive inspection. No archived executable was run. The earlier strict run was useful: it revealed the historical absence of member lists rather than silently assuming older formats offered the same guarantees.
+
 ## Recovered publication failures
 
 Runs `50460134768` and `50460171583` completed their test job but failed release publication with HTTP 403. Their exact archived ZIPs were later recovered by [run 50460309453](https://github.com/SmitVadodariya/rattle/actions/runs/50460309453/job/155698392491). That job verified the original Actions artifact SHA-256 values, then checked the embedded ZIPs after downloading the [public recovery release](https://github.com/SmitVadodariya/rattle/releases/tag/research-evidence-50460309453-1). Do not rerun or reupload those two just to remediate publication.
