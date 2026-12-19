@@ -6,6 +6,7 @@ on:
       - '.github/workflows/independent-abi.yml'
       - 'universal/research/*.cjs'
       - 'universal/research/*.py'
+      - 'universal/research/*.c'
 permissions:
   contents: read
 jobs:
@@ -20,7 +21,7 @@ jobs:
           sparse-checkout: universal/research
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-user binutils-aarch64-linux-gnu binutils-riscv64-linux-gnu
+          sudo apt-get install -y --no-install-recommends qemu-user binutils-aarch64-linux-gnu binutils-riscv64-linux-gnu gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu libc6-dev-arm64-cross libc6-dev-riscv64-cross
       - name: Run all standalone research fixtures
         shell: bash
         run: |
@@ -41,6 +42,49 @@ jobs:
           python3 universal/research/019-emulate.py
           python3 universal/research/024-loop.py
           python3 universal/research/025-rounding.py
+      - name: Concurrent message passing and model comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/035
+          for target in x86_64 aarch64 riscv64; do
+            base=evidence/035/$target
+            prefix=""
+            runner=()
+            if [[ "$target" != x86_64 ]]; then
+              prefix="$target-linux-gnu-"
+              runner=("qemu-$target")
+            fi
+            "${prefix}gcc" --version > "$base.version"
+            "${prefix}gcc" -std=c11 -O2 -static -pthread -Wall -Wextra -Werror universal/research/035-concurrent.c -o "$base.elf"
+            "${prefix}objdump" -d --disassemble=producer "$base.elf" > "$base.asm"
+            "${prefix}objdump" -d --disassemble=main "$base.elf" >> "$base.asm"
+            echo "$target"
+            timeout 60s "${runner[@]}" "$base.elf" | tee "$base.txt"
+          done
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('evidence')
+          model = json.loads((root/'034/orders.json').read_text())
+          def check(lines):
+              assert len(lines)==4
+              for key,line in zip(['W0R0','W0R1','W1R0','W1R1'],lines):
+                  name,*fields = line.split()
+                  counts = list(map(int,fields))
+                  assert name==key and len(counts)==4 and min(counts)>=0 and sum(counts)==131072
+                  for i,n in enumerate(counts):
+                      if n and f'{i//2},{i%2}' not in model[key]:
+                          raise ValueError((key,i,n))
+          for target in ['x86_64','aarch64','riscv64']:
+              lines=(root/'035'/f'{target}.txt').read_text().splitlines()
+              check(lines)
+              try:
+                  check(lines[:-1]+['W1R1 0 0 1 131071'])
+              except ValueError:
+                  print(target,'matched 034 and rejected injected stale outcome')
+              else:
+                  raise RuntimeError('negative control survived')
+          PY
       - name: Archive evidence even on failure
         if: always()
         shell: bash
