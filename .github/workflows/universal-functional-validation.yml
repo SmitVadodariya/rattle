@@ -1,0 +1,129 @@
+name: Rattle independent functional validation
+on:
+  push:
+    branches: [universal/engineering-archive]
+    paths:
+      - '.github/workflows/universal-functional-validation.yml'
+      - 'universal/tools/independent-research-oracles.py'
+permissions:
+  contents: read
+jobs:
+  audited-source-reproduction:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '07bbbade47e6eb8d4cb93ab6f7f0884894d52ccc'
+          path: snapshot
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - name: Download public evidence as data only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download research-evidence-50463409424-1 --repo "$GITHUB_REPOSITORY" --pattern evidence.tar.gz --dir "$RUNNER_TEMP"
+      - name: Prepare free emulator and compiler tools
+        shell: bash
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends qemu-user binutils-aarch64-linux-gnu binutils-riscv64-linux-gnu gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu libc6-dev-arm64-cross libc6-dev-riscv64-cross
+          node --version
+          python3 --version
+          gcc --version
+          qemu-aarch64 --version
+          qemu-riscv64 --version
+      - name: Rerun the 35 reviewed executable research files in an isolated work directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C snapshot rev-parse HEAD)" = '07bbbade47e6eb8d4cb93ab6f7f0884894d52ccc'
+          root="$(realpath snapshot/universal/research)"
+          cd "$RUNNER_TEMP"
+          mkdir -p evidence/logs evidence/035
+          mapfile -t js <<'JS'
+            003-wasm-smoke.cjs
+            004-wasm.cjs
+            005-wasm-memory.cjs
+            006-wasm-store.cjs
+            007-wasm-control.cjs
+            008-wasm-i64.cjs
+            009-wasm-differential.cjs
+            010-wasm-mutation.cjs
+            011-wasm-survivors.cjs
+            012-wasm-calls.cjs
+            013-rv64m-wasm.cjs
+            014-rv64i.cjs
+            015-arm64-cross.cjs
+            016-arm64-loop.cjs
+            017-cross-loop.cjs
+            018-abi.cjs
+            020-extrema.cjs
+            021-provenance.cjs
+            022-simd.cjs
+            027-sc-litmus.cjs
+            028-tso-litmus.cjs
+            029-atomic-cas.cjs
+            030-wasm-atomics.cjs
+            031-wasm-contention.cjs
+            033-cross-atomics.cjs
+            034-message-passing.cjs
+            036-vector.cjs
+            038-tail-coverage.cjs
+            039-scalar-oracle.cjs
+            040-compare-scalar.cjs
+          JS
+          test "${#js[@]}" -eq 30
+          for f in "${js[@]}"; do
+            echo "=== $f ==="
+            timeout 60s node "$root/$f" | tee "evidence/logs/${f%%-*}.log"
+          done
+          for f in 019-emulate.py 024-loop.py 025-rounding.py; do
+            echo "=== $f ==="
+            timeout 90s python3 "$root/$f" | tee "evidence/logs/${f%%-*}.log"
+          done
+          timeout 30s python3 "$root/032-replay.py" evidence/031-results.json | tee evidence/logs/032.log
+          for arch in x86_64 aarch64 riscv64; do
+            prefix=""
+            runner=()
+            if test "$arch" != x86_64; then prefix="$arch-linux-gnu-"; runner=("qemu-$arch"); fi
+            "${prefix}gcc" -std=c11 -O2 -static -pthread -Wall -Wextra -Werror "$root/035-concurrent.c" -o "./035-$arch"
+            timeout 60s "${runner[@]}" "./035-$arch" | tee "evidence/035/$arch.txt"
+          done
+      - name: Differentially verify fresh and historical outputs with separately written oracles
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 universal/tools/independent-research-oracles.py x64 "$RUNNER_TEMP/evidence.tar.gz" snapshot/universal/research "$RUNNER_TEMP/evidence"
+  native-arm-reproduction:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '07bbbade47e6eb8d4cb93ab6f7f0884894d52ccc'
+          path: snapshot
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - name: Download public evidence as data only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download research-evidence-50463409424-1 --repo "$GITHUB_REPOSITORY" --pattern evidence.tar.gz --dir "$RUNNER_TEMP"
+      - name: Assemble from the pinned source and compare fresh ARM64 outputs
+        run: |
+          set -euo pipefail
+          test "$(git -C snapshot rev-parse HEAD)" = '07bbbade47e6eb8d4cb93ab6f7f0884894d52ccc'
+          test "$(uname -m)" = aarch64
+          grep -E '^(Architecture|Model name):' < <(LC_ALL=C lscpu)
+          as --version
+          gcc --version
+          python3 universal/tools/independent-research-oracles.py native "$RUNNER_TEMP/evidence.tar.gz" snapshot/universal/research "$RUNNER_TEMP"
