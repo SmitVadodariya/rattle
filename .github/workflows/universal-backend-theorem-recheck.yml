@@ -1,0 +1,72 @@
+name: Rattle scoped backend theorem two-kernel recheck
+on:
+  push:
+    branches: [universal/backend-theorem-recheck]
+    paths: ['.github/workflows/universal-backend-theorem-recheck.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-backend-theorem-recheck
+  cancel-in-progress: false
+jobs:
+  two-kernel-theorem:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          persist-credentials: false
+      - name: Build both pinned AnTT programs on the standard runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          grep -qw avx2 /proc/cpuinfo
+          free -h
+          df -h .
+          cd antt
+          rustc -vV
+          cargo build --locked --release -j 2 -p antt -p antt-core
+          sha256sum target/release/antt{,-core}
+      - name: Elaborate the original bootstrap theorem into an empty private cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$PWD/rattle"
+          checker="$PWD/antt/target/release/antt"
+          export ROOT="$RUNNER_TEMP/backend-theorem"
+          mkdir -p "$ROOT/src" "$ROOT/cache"
+          printf 'use RattleMiniProof.Theorem\n' > "$ROOT/src/Lib.antt"
+          python3 -c 'import json, sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads((p/"antt-project.json").read_text()); m={k:str((p/v).resolve()) for k,v in d["mounts"].items()}; m[d["name"]]=str(p); print(json.dumps({"name":"ThorBackendReceipt","mounts":m,"native-extensions":d["native-extensions"]}))' \
+            "$base/bootstrap/proof" > "$ROOT/antt-project.json"
+          "$base/bootstrap/mounts/generate.sh"
+          sha256sum "$base/bootstrap/proof/src/Theorem.antt"
+          ANTT_CACHE_DIR="$ROOT/cache" /usr/bin/time -v timeout --kill-after=30s 40m "$checker" check -j 1 \
+            --process-memory 11GiB --step-limit 400000000000 --memory-limit 256GiB "$ROOT/src/Lib.antt"
+          test -s "$ROOT/cache/RattleMiniProof.Theorem.oantt"
+          sha256sum "$ROOT/cache/RattleMiniProof.Theorem.oantt"
+      - name: Recheck the theorem with both kernels under a hard memory budget
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/backend-theorem"
+          core="$PWD/antt/target/release/antt-core"
+          set +e
+          /usr/bin/time -v timeout --kill-after=30s 95m "$core" --kernel both -j 1 \
+            --process-memory 11GiB --step-limit 400000000000 --memory-limit 256GiB --arena-nodes 4000000000 \
+            --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac \
+            --show RattleMiniProof.Theorem.pieces_are_compiled \
+            --show RattleMiniProof.Theorem.pieces_meet_claim "$root/cache" \
+            > "$root/core.log" 2>&1
+          rc=$?
+          set -e
+          printf 'Scoped checker status: %s\n' "$rc"
+          if (( rc != 0 )); then tail -n 45 "$root/core.log"; exit "$rc"; fi
+          grep -iE '^kernel:|axioms:|(^| )passed$|Maximum resident set size|Elapsed \(wall clock\)' "$root/core.log" | tail -n 19
+          grep -Fq 'RattleMiniProof.Theorem.pieces_are_compiled' "$root/core.log"
+          grep -Fq 'RattleMiniProof.Theorem.pieces_meet_claim' "$root/core.log"
+          test "$(grep -c '^-- it rests on .*; axioms: none$' "$root/core.log")" -ge 2
+          sha256sum "$root/core.log"
+          echo 'Scoped bootstrap theorem recheck passed. Native extensions allowed; no specific program verdict, full compiler, or full 040 proof was checked.'
