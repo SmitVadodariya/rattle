@@ -1,6 +1,8 @@
 # Scalar contract candidate
 
-Upstream guide: rattle/docs/GUIDE.md, sections Contracts and Operators need proofs. Natural-number models, % notation, result equality, total functions, and wrapping_add are documented. The exact wrapping_mul library contract and tactic discharge remain to be checked.
+Upstream guide: rattle/docs/GUIDE.md, sections Contracts and Operators need proofs. Natural-number models, % notation, result equality, total functions, and wrapping_add are documented. The [unsigned macro table](../../../rattle/library/core/src/num/unsigned.rt) maps u32 to At32. [At32](../../../rattle/library/core/specs/Numbers/Int.antt) evaluates the clause at width 32. The [wrapping_add and wrapping_mul clauses](../../../rattle/library/core/src/num/unsigned/arithmetic.rt) reduce the natural sum and product modulo 2^32. The [SIMD specification](../../../rattle/library/core/specs/Numbers/Simd.antt) defines the same operations on an unsigned 32-bit lane.
+
+Substitution gives the exact left side of [scalar32](../../proofs/scalar/src/Lib.antt). The theorem proves the final reduction is sufficient. Run python3 universal/evidence/057-contract.py from the root to check the pinned sources and six mutations. This is a textual consistency check. The compiler must still elaborate the clauses, generate the obligations and discharge them for the actual function. The tested Rust-dialect fixture contains no ensures clause.
 
 Mathematical specification for a,b in [0,2^32): result = ((a+b)*b) mod 2^32. Let M=2^32, a+b=qM+r, 0<=r<M. Then (a+b)b=qMb+rb, hence both have the same residue modulo M. Distributivity gives ab+b^2. This is an elementary mathematical argument, not an AnTT checker verdict.
 

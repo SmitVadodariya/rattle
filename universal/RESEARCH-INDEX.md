@@ -2,7 +2,22 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
-## Independent verification update, 19 December 2026
+## Current status through 057 · 19 December 2026
+
+See [051–057 results, limitations and replay commands](evidence/051-057.md). Earlier status entries below are historical.
+
+| Work | Checked result |
+| --- | --- |
+| [048–049](evidence/048-049-windows-layout.md) and [050](evidence/050-windows-relay.md) | Windows export, layout sampling, initial allocator tests and native C relay |
+| [051](evidence/relay/verify.py) | 72 herd7 queries across three models. Two initial disagreements preserved and explained |
+| [052](tools/audit-releases.py) | 31 releases reviewed in the final audit, including one historical failure and one quarantine |
+| [053](evidence/053-platform.json) | Both library suites passed on Windows and Linux, 36 and 33 tests respectively |
+| [054](proofs/scalar/src/Lib.antt) | 21 checked statements including eight new vector layout bounds |
+| [055](rv64/replay.py) | Original RV64 ELFs passed under QEMU, four vector lengths and five concurrent trials |
+| [056](scalar-targets/scalar.cjs) | 65,585 cases on three targets. Identical AArch64 ELF rechecked on native ARM |
+| [057](fixtures/scalar/CONTRACT.md) | Wrapping arithmetic and lane formulas traced to pinned core sources |
+
+## Earlier verification through 047
 
 The [verification records](evidence/verified-models/README.md) include the three original ZIPs from the two dual-kernel runs and the memory-model run. They are stored directly in Git. GitHub readback matched the original artifact digests. The pinned ZIPs are sufficient for checking the reports offline. Rebuilding the proofs and models uses the source commits in their [inventory](evidence/verified-models/inventory.json).
 
@@ -21,11 +36,10 @@ python3 universal/evidence/verified-models/test_verify.py
 
 ### Remaining work in dependency order
 
-1. Follow the [ongoing Stage 1 trial](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) and record its exit, resource evidence and executable hash if produced. The trial does not retain its build directory. A reproducible compiler handoff still needs a build that retains the executable, source revision, MIR and diagnostics.
-2. Complete stages 2–5, compare fixed points and run the regression suites. Compile the pinned full scalar fixture and capture stdout separately. Run the exact comparator and check the actual generated contract obligations with both kernels where eligible.
-3. Validate the lowering against the source semantics, including lane widths, memory bounds, aliasing, traps and ordering. Native RV64 execution and end-to-end proofs of the WASM, ARM64 and RISC-V backends remain outstanding.
-4. Resolve the three remaining Windows filename conflicts, test link handling and the allocator, and check native builds. A synthetic module import test alone cannot settle that.
-5. Retain failed runs and the incomplete tag's quarantine. Missing original chat turns, older transient logs and the initial reference binary cannot be inferred from their digests.
+1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) was still building the frontend at last inspection. Verify its checkpoint, source revision, MIR inventory, backend log and executable before advancing.
+2. Run stages 2–5, compare fixed points, run regression suites and check the original standard-library-linked fixture and generated contract obligations. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
+3. Independently of bootstrap, native RV64 hardware validation and Windows production commit-pressure measurement remain open. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
+4. Retain the failed runs and quarantine. Missing original chat turns, transient logs and the initial reference executable cannot be recovered from hashes alone.
 
 ## 044 Exact receipt and row checks
 

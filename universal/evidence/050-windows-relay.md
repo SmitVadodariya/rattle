@@ -6,7 +6,7 @@ The [platform run](https://github.com/SmitVadodariya/rattle/actions/runs/5048308
 
 The [relay run](https://github.com/SmitVadodariya/rattle/actions/runs/50482924167) tested [a C11 fixture](../memory/relay.c). The writer stores the round number and publishes flag 1 with release ordering. A second thread advances it to 2 with a relaxed atomic fetch-add. The reader acquires flag 2 and checks the payload. Barriers separate rounds. The eight builds observed zero stale values over 800,000 rounds. The result is bounded by the schedules exercised and the host compilers. Rattle-generated code and general compiler correctness remain outside this check.
 
-Run `python3 universal/evidence/050-verify.py` from the repository root. [Selected CI output](050-results.json) includes the original source revisions and job IDs. The verifier tests internal consistency and the relay source hash. Consult the linked jobs for provenance. The original Windows snapshot is a seven-day CI artifact. To rebuild it use the allocator revision and [workflow](../../.github/workflows/independent-windows.yml).
+Run `python3 universal/evidence/050-verify.py` from the repository root. [Selected CI output](050-results.json) includes the original source revisions and job IDs. The verifier checks internal consistency, the relay source hash and the five historical source files preserved in [050-sources.zip](050-sources.zip). This small reconstruction uses the exact original file bytes and is separate from the full Windows snapshot. Consult the linked jobs for provenance. The original Windows snapshot is a seven-day CI artifact. To rebuild it use the allocator revision and [workflow](../../.github/workflows/independent-windows.yml).
 
 ## Scope and reproducibility
 
