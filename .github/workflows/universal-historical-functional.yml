@@ -1,0 +1,34 @@
+name: Rattle historical functional evidence verification
+on:
+  push:
+    branches: [universal/engineering-archive]
+    paths:
+      - '.github/workflows/universal-historical-functional.yml'
+      - 'universal/tools/verify-historical-results.py'
+permissions:
+  contents: read
+jobs:
+  historical:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal
+          persist-credentials: false
+      - name: Fetch the pinned public archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/downloaded"
+          mkdir -p "$root"
+          python3 -c 'import json,re; d=json.load(open("universal/ARCHIVE-INDEX.json")); tags=[r["tag"] for r in d["releases"]]; assert tags and len(set(tags))==len(tags) and all(re.fullmatch(r"research-evidence-\d+-\d+",t) for t in tags); print("\n".join(tags))' > "$RUNNER_TEMP/tags"
+          while IFS= read -r tag; do
+            mkdir -p "$root/$tag"
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern 'evidence.tar.gz' --dir "$root/$tag"
+          done < "$RUNNER_TEMP/tags"
+      - name: Compute separate oracles for retained outputs and bounded models
+        run: python3 universal/tools/verify-historical-results.py universal/ARCHIVE-INDEX.json "$RUNNER_TEMP/downloaded"
