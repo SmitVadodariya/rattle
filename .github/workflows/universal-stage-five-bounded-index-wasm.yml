@@ -1,0 +1,51 @@
+name: Rattle K2 - bounded actual concrete projection with K1 layout
+on:
+  push:
+    branches: [universal/stage-five-bounded-index]
+    paths:
+      - '.github/workflows/universal-stage-five-bounded-index-wasm.yml'
+      - 'universal/tools/stage-five-bounded-index-wasm.sh'
+      - 'universal/tools/stage-five-bounded-index-wasm.cjs'
+      - 'universal/tools/stage-five-bounded-index-lower.py'
+permissions:
+  contents: read
+jobs:
+  wasm:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Execute actual typed concrete bound and dynamic indexed load
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact compiler-generated K2 and K1 layout reference artifact
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+            --proto '=https' --proto-redir '=https' \
+            --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --output "$RUNNER_TEMP/k2-verified.zip" \
+            https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17360874825/zip
+          curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+            --proto '=https' --proto-redir '=https' \
+            --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --output "$RUNNER_TEMP/k1-geometry.zip" \
+            https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17361506633/zip
+      - name: Lower only measured valid typed projection, then execute all cases
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-five-bounded-index-wasm.sh
+      - name: Save exact proofs of behavior and unsupported-shape refusals
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage5-bounded-index-wasm-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage5-bounded-index-wasm/
+          if-no-files-found: warn
+          retention-days: 7
