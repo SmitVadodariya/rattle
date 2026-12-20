@@ -1,0 +1,12 @@
+# Rattle N1: a restricted scalar emits ARM64 / RV64 ELF
+
+[Two-target CI run](https://github.com/SmitVadodariya/rattle/actions/runs/50604627673), [workflow revision b7cd4095](https://github.com/SmitVadodariya/rattle/commit/b7cd409541fccdb48569a9375e43bf5637a8ab3a). Both tests consumed the checked, genuine Rattle-emitted MIR and decoded operation sequence captured by the [W1 experiment](STAGE-FIVE-WASM-W1.md). The compiled Rattle fixture's admitted function lowers to `xor 2 l0 l1` followed by `return l2`. The same independent scalar corpus invokes the ELF's emitted ABI function 65,585 times. The validation driver is ordinary C and is not the emitter.
+
+| Target | Execution | Static ELF SHA-256 | Verified Actions ZIP SHA-256 |
+|---|---|---|---|
+| [ARM64 job](https://github.com/SmitVadodariya/rattle/actions/runs/50604627673/job/156147080365) | **Native** Linux aarch64 | `918623b34520e1f86896443d4ca92523d96fe1c847ff7f368f31191da05ea7b7` | [17357481717](https://github.com/SmitVadodariya/rattle/actions/runs/50604627673/artifacts/17357481717) `83e20eb93bfe2c4d2ace0b07ec0f5acd29baacde1c6bcdac74528aedd23f01a6` |
+| [RV64 job](https://github.com/SmitVadodariya/rattle/actions/runs/50604627673/job/156147080532) | **Emulated**, QEMU user mode 8.2.2 on Linux x86-64 | `c0c1304adf45dd0b637dc4cd1485d356bfd929a3582686f54022a8d3fe4460e6` | [17357541415](https://github.com/SmitVadodariya/rattle/actions/runs/50604627673/artifacts/17357541415) `f0240047fb7066846b3f65f4f025e47c782cf78757cca9e3f09b424914989d35` |
+
+Both saved outputs independently compared byte for byte with each other and the checked W1 native x64/WASM/Python reference: 65,585 decimal lines, 704,028 bytes, SHA-256 `330b071822505abc57d2f7ea75a463c6e24426597a7fe732df3ed20e495a91a4`. Both jobs checked ELF architecture, static linkage, and the actual XOR instruction. In each target sandbox a modified operation (XOR → AND) changed the test response from 1 to 2, and the emitter rejected an unsupported `call` stream without producing assembly.
+
+This is a tested semantic bridge for one restricted, side-effect-free unsigned scalar function, not a production Rattle architecture backend, RISC-V hardware result, compiler-host port, native Windows result, or checked refinement proof. The original 040 function with calls remains outside this narrow subset. Additional opcodes in the experimental scalar emitter are not all independently evidenced by this run.
