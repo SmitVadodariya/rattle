@@ -37,7 +37,7 @@ function compile(tsv) {
     assert(row<ops.length-1,"missing return");
     const d=id(a[0]);assert(d>=2,"assignment to parameter not in tiny subset");
     if(op==="copy"){assert(a.length===2);code.push(...operand(a[1]));}
-    else {assert(a.length===3 && (op==="add" || op==="sub" || op==="mul"));code.push(...operand(a[1]),...operand(a[2]),{add:0x6a,sub:0x6b,mul:0x6c}[op]);}
+    else {assert(a.length===3 && (op==="add" || op==="sub" || op==="mul" || op==="xor" || op==="and"));code.push(...operand(a[1]),...operand(a[2]),{add:0x6a,sub:0x6b,mul:0x6c,and:0x71,xor:0x73}[op]);}
     code.push(0x21,...leb(d)); initialized.add(d);
   }
   assert(ops.at(-1)[0]==="return");
@@ -66,8 +66,8 @@ async function main() {
   assert(text.equals(fs.readFileSync(expected)),"WASM output differs from the actual 040 native bytes");
   // A changed MIR-derived instruction must affect output; do not replace the decoded program with a hard-coded scalar.
   const ir=fs.readFileSync(input,"utf8");
-  const changed=ir.replace(/(^|\n)add\t/,"$1sub\t");
-  assert.notEqual(changed,ir,"expected decoded addition");
+  const changed=ir.replace(/(^|\n)xor\t/,"$1and\t");
+  assert.notEqual(changed,ir,"expected decoded bitwise XOR");
   const changedFn=(await WebAssembly.instantiate(compile(changed))).instance.exports.scalar;
   assert.notEqual(changedFn(3,2),fn(3,2));
   for(const bad of [ir+"return\tl0\n",ir.replace("return","jump"),ir.replace(/\tl0/g,"\tl65")])

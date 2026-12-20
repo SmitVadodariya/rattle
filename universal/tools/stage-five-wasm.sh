@@ -112,18 +112,53 @@ step "$compiler" "$stage" wasmreader link --unproved --image build/capsule/antt-
 check_file "$stage/wasmreader.link"
 install -m 0555 "$stage/wasmreader.link" "$stage/wasmreader"
 sha256sum "$stage/wasmreader" | tee "$receipt/reader.sha256"
-phase=decode
-$RUN_UNDER "$stage/wasmreader" build/capsule/scalar040.mir 'scalar040::scalar' >"$receipt/actual-mir.tsv" 2>"$receipt/decode.stderr" || {
+phase=prior-fixture-rejection
+bad=0
+$RUN_UNDER "$stage/wasmreader" build/capsule/scalar040.mir 'scalar040::scalar' >"$receipt/original040.stdout" 2>"$receipt/original040.rejection" || bad=$?
+[[ $bad == 2 && ! -s "$receipt/original040.stdout" ]]
+grep -F 'unsupported MIR statement' "$receipt/original040.rejection"
+phase=companion-native-build
+install -m 0444 "$repo/universal/tools/stage-five-wasm-fixture.rt" build/capsule/fixture.rt
+readonly native_libs=(core os access global alloc heap std)
+native_objects=()
+for n in "${native_libs[@]}"; do native_objects+=("build/capsule/$n.object"); done
+native_args=(--interface build/capsule/core.interface --codegen-interface build/capsule/core.codegen-interface --interface build/capsule/std.interface --codegen-interface build/capsule/std.codegen-interface)
+step "$compiler" "$stage" wasmfixture mir "${native_args[@]}" build/capsule/fixture.rt
+step "$compiler" "$stage" wasmfixture object --baseline "${native_args[@]}" build/capsule/fixture.rt
+step "$compiler" "$stage" wasmfixture link --unproved "${native_objects[@]}" "$stage/wasmfixture.object"
+check_file "$stage/wasmfixture.mir"
+check_file "$stage/wasmfixture.link"
+install -m 0444 "$stage/wasmfixture.mir" "$receipt/generated-fixture.mir"
+install -m 0444 "$repo/universal/tools/stage-five-wasm-fixture.rt" "$receipt/fixture.rt"
+install -m 0555 "$stage/wasmfixture.link" "$stage/wasmfixture"
+phase=companion-native-execute
+(ulimit -f 2048; $RUN_UNDER "$stage/wasmfixture") >"$receipt/native-observed.txt" 2>"$receipt/native.stderr"
+[[ ! -s "$receipt/native.stderr" && $(wc -l <"$receipt/native-observed.txt") == 65585 ]]
+python3 - "$receipt/expected.txt" <<'PY'
+import sys
+edge=(0,1,2,0x7fffffff,0x80000000,0xfffffffe,0xffffffff)
+state=39
+with open(sys.argv[1],"x",encoding="ascii",newline="\n") as f:
+    for a in edge:
+        for b in edge:f.write(str(a ^ b)+"\n")
+    for _ in range(65536):
+        a=(state*1664525+1013904223) % (1<<32)
+        state=(a*1664525+1013904223) % (1<<32)
+        f.write(str(a ^ state)+"\n")
+PY
+cmp "$receipt/expected.txt" "$receipt/native-observed.txt"
+phase=the-actual-mir-seam
+$RUN_UNDER "$stage/wasmreader" "$stage/wasmfixture.mir" 'wasmfixture::scalar' >"$receipt/actual-mir.tsv" 2>"$receipt/decode.stderr" || {
  rc=$?; cat "$receipt/decode.stderr" >&2; exit "$rc";
 }
 [[ ! -s "$receipt/decode.stderr" ]]
-# The same binary must reject a real but non-scalar function from the actual MIR file.
+cat "$receipt/actual-mir.tsv"
 bad=0
-$RUN_UNDER "$stage/wasmreader" build/capsule/scalar040.mir 'scalar040::main' >"$receipt/non-scalar.stdout" 2>"$receipt/non-scalar.stderr" || bad=$?
+$RUN_UNDER "$stage/wasmreader" "$stage/wasmfixture.mir" 'wasmfixture::main' >"$receipt/non-scalar.stdout" 2>"$receipt/non-scalar.stderr" || bad=$?
 [[ $bad == 2 && ! -s "$receipt/non-scalar.stdout" && -s "$receipt/non-scalar.stderr" ]]
 phase=lower-and-run
-node "$repo/universal/tools/stage-five-wasm.cjs" "$receipt/actual-mir.tsv" "$receipt/native040-observed.txt" "$receipt/scalar.wasm" "$receipt/wasm-observed.txt"
+node "$repo/universal/tools/stage-five-wasm.cjs" "$receipt/actual-mir.tsv" "$receipt/native-observed.txt" "$receipt/scalar.wasm" "$receipt/wasm-observed.txt"
 [[ $(wc -l <"$receipt/wasm-observed.txt") == 65585 ]]
-cmp "$receipt/native040-observed.txt" "$receipt/wasm-observed.txt"
-sha256sum "$stage/wasmreader" build/capsule/scalar040.mir "$receipt/"{actual-mir.tsv,scalar.wasm,wasm-observed.txt} | tee "$receipt/products.sha256"
+cmp "$receipt/native-observed.txt" "$receipt/wasm-observed.txt"
+sha256sum "$stage/wasmreader" "$stage/wasmfixture" "$receipt/"{fixture.rt,generated-fixture.mir,actual-mir.tsv,scalar.wasm,expected.txt,native-observed.txt,wasm-observed.txt} | tee "$receipt/products.sha256"
 phase=complete

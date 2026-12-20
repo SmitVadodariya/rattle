@@ -86,6 +86,8 @@ fn decode(path: &str, symbol: &str) -> Result<String, String> {
                         BinaryOp::Add(Mode::Wrapping) => "add",
                         BinaryOp::Sub(Mode::Wrapping) => "sub",
                         BinaryOp::Mul(Mode::Wrapping) => "mul",
+                        BinaryOp::BitXor => "xor",
+                        BinaryOp::BitAnd => "and",
                         _ => return Err(String::from("unsupported binary MIR operation")),
                     };
                     format!("{name}\t{dst}\t{}\t{}\n", operand(left, scalar_slots.as_slice())?, operand(right, scalar_slots.as_slice())?)
@@ -94,7 +96,7 @@ fn decode(path: &str, symbol: &str) -> Result<String, String> {
                     returned = true;
                     format!("return\t{}\n", operand(value, scalar_slots.as_slice())?)
                 }
-                _ => return Err(String::from("unsupported MIR statement")),
+                other => return Err(format!("unsupported MIR statement: {other:?}")),
             };
             out.push_str(line.as_str());
         }

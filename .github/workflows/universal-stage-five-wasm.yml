@@ -6,6 +6,7 @@ on:
       - '.github/workflows/universal-stage-five-wasm.yml'
       - 'universal/tools/stage-five-wasm.sh'
       - 'universal/tools/stage-five-wasm-reader.rt'
+      - 'universal/tools/stage-five-wasm-fixture.rt'
       - 'universal/tools/stage-five-wasm.cjs'
       - 'universal/tools/stage-five-wasm-shards.tsv'
 permissions:
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   exact-source:
     if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
-    name: Read real 040 MIR using the accepted compiler and validate emitted WASM
+    name: Reject original 040 outside the subset and validate a real compiler-generated scalar MIR
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     permissions:
