@@ -1,0 +1,68 @@
+name: Rattle Universal - native judge memory contract experiment
+on:
+  push:
+    branches: [universal/windows-judge-memory-probe]
+    paths: ['.github/workflows/universal-win64-judge-memory-contract.yml', 'universal/tools/win32-judge-contract/**']
+permissions:
+  contents: read
+jobs:
+  scoped-win64:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Compile and run the independent bounded Windows probe
+        shell: pwsh
+        run: |
+          $dir = New-Item (Join-Path $env:RUNNER_TEMP 'win64-contract') -ItemType Directory
+          $tree = git rev-parse HEAD:antt/kernels
+          if ($LASTEXITCODE -ne 0 -or $tree -ne 'e6ee4d536eba56f0057be1c18032d67782f55e04') { throw 'Trusted kernel tree differs' }
+          $tree | Set-Content (Join-Path $dir.FullName 'kernel-tree.txt')
+          rustc -vV | Tee-Object -FilePath (Join-Path $dir.FullName 'rustc.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Rust toolchain metadata failed' }
+          $exe = Join-Path $dir.FullName 'probe.exe'
+          rustc --edition=2024 -D warnings -C opt-level=2 -C overflow-checks=on universal/tools/win32-judge-contract/probe.rs -o $exe
+          if ($LASTEXITCODE -ne 0) { throw 'MSVC compilation failed' }
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash | Set-Content (Join-Path $dir.FullName 'binary-sha256.txt')
+          & $exe 2>&1 | Tee-Object -FilePath (Join-Path $dir.FullName 'native-result.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Native contract probe failed' }
+          Remove-Item $exe
+      - name: Retain Windows observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-window-contract-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/win64-contract/*.txt
+            ${{ runner.temp }}/win64-contract/*.log
+          if-no-files-found: error
+          retention-days: 30
+  pinned-linux-judge:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Compare unchanged original Linux memory tests
+        working-directory: antt
+        run: |
+          set -eu -o pipefail
+          test "$(git rev-parse HEAD:antt/kernels)" = e6ee4d536eba56f0057be1c18032d67782f55e04
+          mkdir "$RUNNER_TEMP/linux-contract"
+          git rev-parse HEAD:antt/kernels | tee "$RUNNER_TEMP/linux-contract/kernel-tree.txt"
+          cargo test --locked --release -p antt-judge --lib raw::tests -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/linux-contract/original-raw-tests.log"
+          grep -F 'a_window_reaches_past_the_last_cell ... ok' "$RUNNER_TEMP/linux-contract/original-raw-tests.log"
+          grep -F 'a_window_begins_in_its_room - should panic ... ok' "$RUNNER_TEMP/linux-contract/original-raw-tests.log"
+          grep -F 'what_is_released_is_zero_and_no_more ... ok' "$RUNNER_TEMP/linux-contract/original-raw-tests.log"
+      - name: Retain unchanged Linux observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-window-contract-${{ github.run_id }}
+          path: ${{ runner.temp }}/linux-contract
+          if-no-files-found: error
+          retention-days: 30
