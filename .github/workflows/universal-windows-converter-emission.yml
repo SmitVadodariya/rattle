@@ -1,0 +1,115 @@
+name: Rattle Universal - Windows converter output versus Linux
+on:
+  push:
+    branches: [universal/windows-real-names]
+    paths: ['.github/workflows/universal-windows-converter-emission.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-converter:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Native checkout of the exact path-verified source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git init -q source
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          Set-Location source
+          git config core.symlinks true
+          git config core.longpaths true
+          git config core.autocrlf false
+          git config core.protectNTFS true
+          git fetch -q --no-tags --depth=1 https://github.com/SmitVadodariya/rattle.git 699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne '699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce') { throw 'inexact checkout' }
+          git checkout -q --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'native checkout failed' }
+      - name: Record actual pinned MSVC Rust host, not a Linux cross build
+        shell: pwsh
+        working-directory: source/antt
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = rustc -vV
+          $v | Write-Host
+          if ($LASTEXITCODE -ne 0 -or ($v -join "`n") -notmatch 'host: x86_64-pc-windows-msvc') { throw 'pinned MSVC host compiler unavailable' }
+      - name: Build a native PE converter then run its actual engine on checked-in compiler inputs
+        working-directory: source/antt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo build --locked -p agda2antt --bin agda2antt
+          if ($LASTEXITCODE -ne 0) { throw 'native converter did not build' }
+          $binary = (Resolve-Path target/debug/agda2antt.exe).Path
+          $fixture = (Resolve-Path tools/agda2antt/fixtures/modules).Path
+          $out = "$env:RUNNER_TEMP/converter-native"
+          New-Item -ItemType Directory -Path $out | Out-Null
+          Set-Content -LiteralPath "$out/antt-project.json" -Encoding utf8NoBOM -Value '{"name":"modules","src":"src"}'
+          & $binary emit --library "$fixture/agda/modules.agda-lib" --out "$out/src" "$fixture/dumps/Above.dump" "$fixture/dumps/Woven.dump" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/native-converter.log"
+          if ($LASTEXITCODE -ne 0) { throw 'native converter emit failed' }
+          $files = @(Get-ChildItem -LiteralPath "$out/src" -Recurse -Filter '*.antt')
+          if ($files.Length -lt 2) { throw 'incomplete native output' }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $binary
+          $files | Sort-Object FullName | ForEach-Object { Write-Host "$($_.FullName.Substring($out.Length+1)) $((Get-FileHash $_.FullName).Hash)" }
+      - name: Save complete emitted output for independent Linux comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-emitted-modules-${{ github.run_id }}
+          path: ${{ runner.temp }}/converter-native/src
+          retention-days: 30
+          if-no-files-found: ignore
+  linux-parity:
+    needs: windows-converter
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce
+          persist-credentials: false
+      - name: Emit the same frozen fixture on native Linux
+        working-directory: antt
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/linux-emission"
+          mkdir -p "$out"
+          printf '%s\n' '{"name":"modules","src":"src"}' >"$out/antt-project.json"
+          f="$PWD/tools/agda2antt/fixtures/modules"
+          cargo run --locked -p agda2antt --bin agda2antt -- emit --library "$f/agda/modules.agda-lib" --out "$out/src" "$f/dumps/Above.dump" "$f/dumps/Woven.dump"
+      - name: Compare all relative names and exact native emitted bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" >"$RUNNER_TEMP/artifacts.json"
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess, zipfile
+          from pathlib import Path
+          tmp=Path(os.environ["RUNNER_TEMP"]); run=int(os.environ["GITHUB_RUN_ID"])
+          rows=[x for x in json.loads((tmp/"artifacts.json").read_text())["artifacts"] if x["name"]==f"windows-emitted-modules-{run}" and not x["expired"]]
+          assert len(rows)==1
+          x=rows[0]; bundle=tmp/"windows-emitted-modules.zip"
+          with bundle.open("wb") as out: subprocess.run(["gh","api",f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{x['id']}/zip"],stdout=out,check=True)
+          assert "sha256:"+hashlib.sha256(bundle.read_bytes()).hexdigest()==x["digest"]
+          with zipfile.ZipFile(bundle) as z:
+              names=[e.filename for e in z.infolist() if not e.is_dir()]
+              assert len(names)==len(set(names)) and len(names)>=2
+              windows={n:hashlib.sha256(z.read(n)).hexdigest() for n in names}
+          src=tmp/"linux-emission/src"
+          linux={f.relative_to(src).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in src.rglob("*") if f.is_file()}
+          if windows!=linux:
+              raise SystemExit(f"different output: {sorted(k for k in windows.keys()|linux.keys() if windows.get(k)!=linux.get(k))}")
+          (tmp/"emission-manifest.json").write_text(json.dumps(linux,sort_keys=True,indent=2)+"\n")
+          print(f"All {len(linux)} output files had identical paths and bytes on native MSVC Windows and Linux; small modules fixture, not full Cubical regeneration.")
+          PY
+      - name: Preserve cross-platform manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-emission-manifest-${{ github.run_id }}
+          path: ${{ runner.temp }}/emission-manifest.json
+          if-no-files-found: error
+          retention-days: 30
