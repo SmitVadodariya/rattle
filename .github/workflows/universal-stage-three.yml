@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 20
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify the actual wrapper before consuming artifacts
         run: |
@@ -95,13 +95,13 @@ jobs:
     timeout-minutes: 360
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 6
       matrix:
         shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 20
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
@@ -125,7 +125,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ $SHARD =~ ^[1-6]$ ]]
-          timeout --kill-after=30s 325m bash universal/tools/rattle-resume-opt.sh "opt-$SHARD"
+          timeout --kill-after=30s 330m bash universal/tools/rattle-resume-opt.sh "opt-$SHARD"
       - name: Keep the immutable optimized shard
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
@@ -162,7 +162,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 20
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
