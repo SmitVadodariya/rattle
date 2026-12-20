@@ -1,0 +1,443 @@
+name: Rattle Universal - gated Stage 3 dev bootstrap
+on:
+  push:
+    branches: [universal/stage-three]
+    paths:
+      - '.github/workflows/universal-stage-three.yml'
+      - 'universal/tools/stage-three-*'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-three
+  cancel-in-progress: false
+jobs:
+  core:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Verify Stage 2 artifacts and actually lower the Stage 3 core crate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      input-id: ${{ steps.inputs.outputs.artifact-id }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - name: Validate workflow tooling before consuming saved artifacts
+        run: |
+          set -euo pipefail
+          python3 -m py_compile universal/tools/stage-three-transport.py
+          bash -n universal/tools/stage-three-build.sh
+          bash -n universal/tools/stage-three-cage.sh
+      - name: Download only the verified Stage 2 bundle and sealed generated inputs
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17335778447 stage2-validated.outer.zip
+          get 17331508346 generated-rt.outer.zip
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Fresh artifact validation and core body/interface/layout in the exact cage
+        run: timeout --kill-after=30s 125m bash universal/tools/stage-three-build.sh core
+      - id: inputs
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-verified-stage2-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            rattle/build/stage2/rattle
+            rattle/build/cargo/x86_64-unknown-linux-musl/release/image
+            rattle/build/compiler/backend/abi/tables/listings/src/lib.rt
+            rattle/build/compiler/proving/logic-hashes/src/lib.rt
+            rattle/build/compiler/cli/source-hash/src/lib.rt
+          if-no-files-found: error
+          retention-days: 7
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-core-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/core.zip
+          if-no-files-found: error
+          retention-days: 7
+  body1:
+    name: Lower and checkpoint Stage 3 bodies slice 1 of 3
+    needs: [core]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.core.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.core.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Lower and checkpoint Stage 3 bodies slice 1 of 3
+        env:
+          PRECEDING_DIGEST: ${{ needs.core.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-three-build.sh body-1
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-body-1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/body-1.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save completed prefix after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-three-build.sh salvage body-1
+      - name: Preserve partial products without promoting them
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-body-1-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/body-1-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  body2:
+    name: Lower and checkpoint Stage 3 bodies slice 2 of 3
+    needs: [core, body1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.core.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.body1.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Lower and checkpoint Stage 3 bodies slice 2 of 3
+        env:
+          PRECEDING_DIGEST: ${{ needs.body1.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-three-build.sh body-2
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-body-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/body-2.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save completed prefix after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-three-build.sh salvage body-2
+      - name: Preserve partial products without promoting them
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-body-2-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/body-2-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  body3:
+    name: Lower and checkpoint Stage 3 bodies slice 3 of 3
+    needs: [core, body2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.core.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.body2.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Lower and checkpoint Stage 3 bodies slice 3 of 3
+        env:
+          PRECEDING_DIGEST: ${{ needs.body2.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-three-build.sh body-3
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-body-3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/body-3.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save completed prefix after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-three-build.sh salvage body-3
+      - name: Preserve partial products without promoting them
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-body-3-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/body-3-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  opt1:
+    name: Optimize independent Stage 3 object shard 1 of 3
+    needs: [core, body3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.core.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.body3.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Optimize independent Stage 3 object shard 1 of 3
+        env:
+          PRECEDING_DIGEST: ${{ needs.body3.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-three-build.sh opt-1
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-opt-1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/opt-1.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save completed prefix after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-three-build.sh salvage opt-1
+      - name: Preserve partial products without promoting them
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-opt-1-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/opt-1-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  opt2:
+    name: Optimize independent Stage 3 object shard 2 of 3
+    needs: [core, body3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.core.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.body3.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Optimize independent Stage 3 object shard 2 of 3
+        env:
+          PRECEDING_DIGEST: ${{ needs.body3.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-three-build.sh opt-2
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-opt-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/opt-2.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save completed prefix after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-three-build.sh salvage opt-2
+      - name: Preserve partial products without promoting them
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-opt-2-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/opt-2-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  opt3:
+    name: Optimize independent Stage 3 object shard 3 of 3
+    needs: [core, body3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.core.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.body3.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: build
+        name: Optimize independent Stage 3 object shard 3 of 3
+        env:
+          PRECEDING_DIGEST: ${{ needs.body3.outputs.digest }}
+        run: timeout --kill-after=30s 325m bash universal/tools/stage-three-build.sh opt-3
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-opt-3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/opt-3.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save completed prefix after a failed or timed-out command
+        if: failure()
+        run: timeout --kill-after=30s 15m bash universal/tools/stage-three-build.sh salvage opt-3
+      - name: Preserve partial products without promoting them
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-opt-3-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/opt-3-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  link:
+    name: Verify all optimized objects, link and smoke-test Stage 3
+    needs: [core, opt1, opt2, opt3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.core.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.opt1.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.opt2.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.opt3.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Link with the unchanged Stage 2 runtime image and verify CLI
+        env:
+          OPT1_DIGEST: ${{ needs.opt1.outputs.digest }}
+          OPT2_DIGEST: ${{ needs.opt2.outputs.digest }}
+          OPT3_DIGEST: ${{ needs.opt3.outputs.digest }}
+        run: timeout --kill-after=30s 65m bash universal/tools/stage-three-build.sh link
+      - name: Save validated Stage 3 compiler and runtime image
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-validated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage3-transfer/rattle-stage3
+            ${{ runner.temp }}/stage3-transfer/antt-musl-image
+            ${{ runner.temp }}/stage3-transfer/stage3-sha256.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Retain unvalidated linked candidate only for diagnosis
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage3-UNVALIDATED-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/quarantine
+          if-no-files-found: ignore
+          retention-days: 7
