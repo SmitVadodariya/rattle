@@ -290,16 +290,25 @@ fn map_few(bytes: usize) -> Option<*mut u8> {
     is_short().then(|| (0..2048).find_map(few))?
 }
 
+#[cfg(windows)]
+mod win32_cells;
+#[cfg(windows)]
+pub use win32_cells::{Cells, Room};
+
 /// Words for one thread at a time, zero at first; a power of two of them, and how many they may come to.
+#[cfg(not(windows))]
 pub struct Cells(*mut Cell<u64>, Cell<usize>, usize);
 
 // SAFETY: it owns its mapping, and a `Room` cannot leave the thread that borrows it.
+#[cfg(not(windows))]
 unsafe impl Send for Cells {}
 
 /// A borrow of them, in which a place is cut to their number.
+#[cfg(not(windows))]
 #[derive(Clone, Copy)]
 pub struct Room<'h>(&'h [Cell<u64>]);
 
+#[cfg(not(windows))]
 impl Cells {
     /// All at once where address space is free; else a few, and more on need.
     pub fn new(few: usize, most: usize) -> Option<Cells> {
@@ -325,6 +334,7 @@ impl Cells {
     }
 }
 
+#[cfg(not(windows))]
 impl<'h> Room<'h> {
     #[inline(always)]
     pub fn at(self, place: usize) -> &'h Cell<u64> {
@@ -389,6 +399,7 @@ pub fn release(words: &[Cell<u64>]) {
         .for_each(|w| w.set(0));
 }
 
+#[cfg(not(windows))]
 impl Drop for Cells {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.

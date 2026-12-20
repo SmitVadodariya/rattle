@@ -1,0 +1,9 @@
+# Windows evaluator cell arena
+
+This experiment connects a native backing to `antt-values::raw::Cells` and `Room` under `cfg(windows)`. Linux retains its original implementation verbatim. Intended geometry: a stable contiguous reservation, a power-of-two committed prefix, indexing through the current mask, bounds limited by the caller's maximum, and failure rather than returning unreadable memory. No executable mappings, foreign processes, elevated permissions or quota changes.
+
+The native test compiles the precise production module, checks growth with extant borrows, zeroed new storage, failure preserving state, cross-thread ownership transfer, and reads OS page state before/after growth and release. It is NOT a native build of the whole refiner. New commits can still fail due to system or job quotas. Do not replace a quota with a guessed number; snapshot memory availability isn't a process/job ceiling.
+
+Unported: atomic `Words` and zeroed `Table` storage/mask semantics, address-space budgeting, giving memory back while preserving live readability, and independent kernel(s) if affected. No broader memory or platform gate is marked satisfied. No integration with a proof mechanism or OS restriction is changed. Any complete port must exercise refusal under a real constrained job and rerun the independent refiner and kernel acceptance suites.
+
+Microsoft API references: [VirtualAlloc](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc), [VirtualFree](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree), [VirtualQuery](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualquery) and [process versus job limits](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information).
