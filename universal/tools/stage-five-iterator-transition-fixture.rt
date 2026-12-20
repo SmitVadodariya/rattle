@@ -1,0 +1,38 @@
+#![dialect(Rust)]
+
+use core::array::IntoIter;
+
+// Keep the exact next transition visible in the native object. The root
+// owner remains the caller, and library code, not the harness, moves a Slot.
+#[inline(never)]
+fn transition(it:&mut IntoIter<u32,7>)->Option<u32> {
+    it.next()
+}
+
+fn show(x:Option<u32>)->u32 {
+    match x {
+        Some(v)=>v & 0x7fffffff,
+        None=>0xffffffff,
+    }
+}
+
+fn main() {
+    let mut seed=39u32;
+    for _ in 0..64 {
+        let mut a=[0u32;7];
+        for i in 0..7 {
+            seed=seed.wrapping_mul(1664525).wrapping_add(1013904223);
+            a[i]=seed;
+        }
+        for k in 0..8 {
+            let mut it=a.into_iter();
+            for _ in 0..k { assert!(it.next().is_some()); }
+            let one=transition(&mut it);
+            let two=transition(&mut it);
+            let after=it.next();
+            println!("{}",show(one));
+            println!("{}",show(two));
+            println!("{}",show(after));
+        }
+    }
+}
