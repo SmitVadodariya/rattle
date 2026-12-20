@@ -1,0 +1,55 @@
+name: Rattle K1 - explicit closed target-layout context and cache namespace
+on:
+  push:
+    branches: [universal/stage-five-layout-context]
+    paths:
+      - '.github/workflows/universal-stage-five-layout-context.yml'
+      - 'universal/tools/stage-five-layout-context*'
+      - 'universal/tools/target_layout_context.py'
+permissions:
+  contents: read
+jobs:
+  exact-layout:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch exact accepted native and layout artifacts
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+              curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+                --proto '=https' --proto-redir '=https' \
+                --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+                --header 'Accept: application/vnd.github+json' \
+                --output "$RUNNER_TEMP/$2" \
+                "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17356074679 stage5-accepted.zip
+          get 17361495775 j1-source.zip
+      - name: Install free distribution cross-target compiler tools if needed
+        run: |
+          set -euo pipefail
+          if ! command -v clang || ! command -v wasm-ld; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends clang lld
+          fi
+      - name: Compare native fixed point and independent WASM32 target layout
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-five-layout-context.sh
+      - name: Save geometry, cache and fixed point receipts
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage5-layout-context-witness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage5-layout-context/
+          if-no-files-found: warn
+          retention-days: 7
