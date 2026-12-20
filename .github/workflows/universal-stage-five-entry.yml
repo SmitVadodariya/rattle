@@ -1,0 +1,67 @@
+name: Rattle E1 - audit actual original 040 entry and standard-library MIR boundary
+on:
+  push:
+    branches: [universal/stage-five-040-entry-audit]
+    paths:
+      - '.github/workflows/universal-stage-five-entry.yml'
+      - 'universal/tools/stage-five-entry.sh'
+      - 'universal/tools/stage-five-entry-reader.rt'
+      - 'universal/tools/stage-five-entry-census.py'
+      - 'universal/tools/stage-five-wasm-shards.tsv'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-three
+  cancel-in-progress: false
+jobs:
+  exact-source:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Inventory actual 040 main and library MIR, then test unchanged interpreter eligibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the exact accepted GitHub compiler and standard-library artifacts
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            [[ "$1" =~ ^[0-9]+$ && "$2" =~ ^[a-z0-9-]+\.zip$ ]]
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17356074679 stage5-accepted.zip
+          get 17355488934 stage5-core.zip
+          get 17356094017 stage5-bodies.zip
+          get 17357225773 native040.zip
+          get 17357985120 n2-core.zip
+          while IFS=$'\t' read -r shard aid size sum; do
+            [[ $shard =~ ^([1-9]|1[0-9]|20)$ && $size =~ ^[1-9][0-9]*$ && $sum =~ ^[0-9a-f]{64}$ ]]
+            get "$aid" "wasm-shard-$shard.zip"
+          done < universal/tools/stage-five-wasm-shards.tsv
+      - name: Install the known isolated execution support
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Compile exact source, execute and record real comparison
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-five-entry.sh
+      - name: Save output, errors and hashes even if the fixture is not accepted
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage5-040-entry-witness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage5-040-entry/
+          if-no-files-found: warn
+          retention-days: 7
