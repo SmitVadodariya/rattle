@@ -18,16 +18,7 @@ def check(archives,tmp):
     require({p.stem for p in tests.glob('*.rt')}==set(EXPECTED),'test inventory')
     require(digest((tests/'BUILD.bazel').read_bytes())==
             '9b1e0eda6d85177dac3b1bbb09d22fed171a1d5de94aa25f188b76e0b31679eb','expected statuses')
-    pins = dict(line.split('  ')[::-1] for line in (U/'evidence/083-sha256.txt').read_text().splitlines())
-    out = tmp/'products'
-    with archive(archives,17333158143) as outer, ZipFile(BytesIO(outer.read('slice-4.zip'))) as z:
-        for crate in LIBS:
-            for kind in ('interface','codegen-interface','object'):
-                name = f'{crate}.{kind}'
-                data = z.read(name)
-                require(digest(data)==pins['baseline1/'+name],name)
-                put(out/name,data)
-    compilers = {stage:compiler(archives,tmp,stage) for stage in (1,2,3)}
+    out,compilers = prepare(archives,tmp)
     for case,expected in EXPECTED.items():
         std = case in ('success','failure')
         libs = list(LIBS) if std else ['core']
@@ -49,6 +40,20 @@ def check(archives,tmp):
             exe.unlink()
         require(len(set(products))==1,case+' cross-stage differences')
     print('All 15 native cases matched upstream statuses, identical objects, executables and streams across stages.')
+
+
+def prepare(archives,tmp):
+    pins = dict(line.split('  ')[::-1] for line in (U/'evidence/083-sha256.txt').read_text().splitlines())
+    out = tmp/'products'
+    with archive(archives,17333158143) as outer, ZipFile(BytesIO(outer.read('slice-4.zip'))) as z:
+        for crate in LIBS:
+            for kind in ('interface','codegen-interface','object'):
+                name = f'{crate}.{kind}'
+                data = z.read(name)
+                require(digest(data)==pins['baseline1/'+name],name)
+                put(out/name,data)
+    compilers = {stage:compiler(archives,tmp,stage) for stage in (1,2,3)}
+    return out,compilers
 
 
 if __name__=='__main__':

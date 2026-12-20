@@ -40,7 +40,8 @@ def compiler(archives, tmp, stage):
 
 def sources(archives, tmp, proofs=False):
     # This snapshot materialized Git symlinks. Only use the pinned Rattle and model inputs.
-    prefixes = ('rattle/library/', 'rattle/tests/main/', 'rattle/compiler/cli/rattle/profile.txt')
+    prefixes = ('rattle/library/', 'rattle/tests/main/', 'rattle/tests/arrays/',
+                'rattle/tests/first_programs/', 'rattle/compiler/cli/rattle/profile.txt')
     if proofs:
         prefixes += ('rattle/logic/', 'rattle/antt/', 'rattle/bazel/', 'rattle/bootstrap/',
                      'x86-model/x86/antt/', 'x86-model/x86-user/antt/')

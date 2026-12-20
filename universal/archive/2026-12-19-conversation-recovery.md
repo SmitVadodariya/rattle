@@ -180,3 +180,7 @@ Extended the earlier 073 coverage correction to three unproved native IO builds 
 ## Checkpoint after 085 · 20 December 2026
 
 Ran the five pinned upstream entry points locally with each recovered compiler. [085](../evidence/085-main.txt) records the 15 statuses, diagnostics and product hashes. Reran 080 including MIR interpretation after updating the shared helpers. Its entire log matched. [The research index](../RESEARCH-INDEX.md) separates completed checks from the remaining host, checker and bootstrap dependencies. No workflows or owner branches were changed.
+
+## Checkpoint after 087 · 20 December 2026
+
+The [three baseline runs per case](../evidence/086-programs.txt) and [Stage 3 whole-program run](../evidence/087-whole.txt) each matched the same 9,732 stdout bytes across 41 upstream cases. The 15 earlier 085 checks passed again after sharing their library preparation. Initial driver probes omitted library bodies, supplied source directly to optimized object generation and assumed main.rt at the package root. Corrected the driver to use the declared roots and whole-program bodies. Kept the source archive, expected files and bootstrap workflows unchanged.

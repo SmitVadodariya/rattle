@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–085
+# Independent Rattle experiments 058–087
 
 ## Stage verification and compiler replay · 20 December 2026
 
@@ -42,6 +42,19 @@ Run `python3 -B universal/standalone/check_balanced.py ARCHIVES` with the Stage 
 ## Upstream entry-point regressions · 085
 
 Run `python3 -B universal/standalone/check_main.py ARCHIVES` with the three compiler inputs, source ZIP and slice 4 from 079. The [driver](check_main.py) checks all 21 saved library files against 083 before compiling and linking each entry point separately for each compiler. It pins the upstream [test list](../../rattle/tests/main/BUILD.bazel). The panic expectation comes from [tests/defs.bzl](../../rattle/tests/defs.bzl). The stream checks additionally require empty stdout and empty stderr except for the exact failure diagnostic recorded in [085](../evidence/085-main.txt). The shared inputs isolate differences in compiling each test and linking it. This covers only the native baseline entry points.
+
+## Array and example regressions · 086–087
+
+Use the same eight pinned ZIPs and isolated host described above. Run from the repository root.
+
+~~~sh
+python3 -B universal/standalone/check_programs.py ARCHIVES
+python3 -B universal/standalone/check_whole.py ARCHIVES
+~~~
+
+The [baseline driver](check_programs.py) reads the pinned tests/arrays and tests/first_programs BUILD declarations. It uses the upstream default src/main.rt and explicit root overrides, including one .rs input. It checks 15 and 26 cases respectively. All stages reuse 21 verified library products from 085. The [optimized driver](check_whole.py) instead regenerates library bodies and supplies them all to the Stage 3 whole-program optimizer. Both compare stdout byte for byte to upstream files or an empty stream. Native non-panic stderr must be empty. Panic text must contain panicked. The three baseline stderr streams must match each other exactly.
+
+[Baseline results](../evidence/086-programs.txt) · [Optimized results](../evidence/087-whole.txt). Each row records the expected status and output after successful comparison. The last digest identifies the executable. The checks cover native execution with unproved linking. They do not run the Bazel proof or constant evaluation targets.
 
 ## Audit through 077 · 19 December 2026
 
