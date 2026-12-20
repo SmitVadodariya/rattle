@@ -38,6 +38,36 @@ def execute(key,cc,src,libs,out):
     f, = [v for n,v in declarations(folder,'program_test') if n==int(line)]
     if any(k in f for k in ('loopback','processor')):
         return 'SKIP '+key+' '+f['name']
+    return application(package,key,f,folder,cc,src,libs,out)
+
+
+def application(package,key,f,folder,cc,src,libs,out):
+    deps,linked = dependencies(f,folder,cc,src,libs,out)
+    opts = [v for k,value in f.get('crate_env',{}).items() for v in ('--env','example/'+k+'='+value)]
+    root = str(source(folder,f,'main').relative_to(src))
+    compile_step(cc,src,out,'example','object',['--baseline',*opts,*flags(deps),root])
+    exe = compile_step(cc,src,out,'example','link',['--unproved',*[f'/out/{c}.object' for c in [*linked,'example']]])
+    if package=='programs/quadratic/solve':
+        # Literal doubles in the upstream genrule. No shell evaluation.
+        data,expected = pack('<ddd',1,-5,6),pack('<d',3)
+    else:
+        data = (folder/f['input']).read_bytes() if 'input' in f else None
+        expected = (folder/f['output']).read_bytes() if 'output' in f else b''
+    if 'signal' in f:
+        require(f['signal']=='TERM' and package=='programs/linux/signals','signal case')
+        helper = out/'ready_signal'
+        subprocess.run(['gcc','-std=c11','-static','-O2','-Wall','-Wextra','-Werror',
+                        U/'standalone/ready_signal.c','-o',helper],check=True,timeout=60)
+        p = run(helper,src=out,timeout=45)
+    else:
+        p = run(exe,f.get('arguments',['/tmp']),data=data,variables=f.get('variables'),
+                limits=f.get('ulimits',()),timeout=45)
+    code = f.get('status',0)
+    require((p.returncode,p.stdout)==(code,expected),(p.returncode,p.stderr[:160],p.stdout[:80]))
+    return f"PASS {key} {f['name']} {code} {len(expected)} {digest(expected)}"
+
+
+def dependencies(f,folder,cc,src,libs,out):
     for path in libs.iterdir():
         if path.suffix!='.mir':
             shutil.copyfile(path,out/path.name)
@@ -69,28 +99,7 @@ def execute(key,cc,src,libs,out):
         return name
 
     deps = list(dict.fromkeys([add('//library/core',folder)]+[add(x,folder) for x in f.get('deps',[])]))
-    opts = [v for k,value in f.get('crate_env',{}).items() for v in ('--env','example/'+k+'='+value)]
-    root = str(source(folder,f,'main').relative_to(src))
-    compile_step(cc,src,out,'example','object',['--baseline',*opts,*flags(deps),root])
-    exe = compile_step(cc,src,out,'example','link',['--unproved',*[f'/out/{c}.object' for c in [*linked,'example']]])
-    if package=='programs/quadratic/solve':
-        # Literal doubles in the upstream genrule. No shell evaluation.
-        data,expected = pack('<ddd',1,-5,6),pack('<d',3)
-    else:
-        data = (folder/f['input']).read_bytes() if 'input' in f else None
-        expected = (folder/f['output']).read_bytes() if 'output' in f else b''
-    if 'signal' in f:
-        require(f['signal']=='TERM' and package=='programs/linux/signals','signal case')
-        helper = out/'ready_signal'
-        subprocess.run(['gcc','-std=c11','-static','-O2','-Wall','-Wextra','-Werror',
-                        U/'standalone/ready_signal.c','-o',helper],check=True,timeout=60)
-        p = run(helper,src=out,timeout=45)
-    else:
-        p = run(exe,f.get('arguments',['/tmp']),data=data,variables=f.get('variables'),
-                limits=f.get('ulimits',()),timeout=45)
-    code = f.get('status',0)
-    require((p.returncode,p.stdout)==(code,expected),(p.returncode,p.stderr[:160],p.stdout[:80]))
-    return f"PASS {key} {f['name']} {code} {len(expected)} {digest(expected)}"
+    return deps,linked
 
 
 def suite(cc,src,libs):

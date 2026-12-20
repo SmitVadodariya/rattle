@@ -200,3 +200,7 @@ Replayed the scalar proof under Stage 5 and checked both artifact digests agains
 ## Checkpoint after 094 · 20 December 2026
 
 The [094 driver](../standalone/stage5_extra.py) recovered 73 of the 84 cases initially excluded by 090. Checked disjoint case identities and all 11 remaining exclusions against the prior list. The [receipt](../evidence/094-extra.txt) records the initial malformed environment option and successful correction. The combined counts are 565 native, 404 interpreted and 50 optimized executions plus 286 exact diagnostic checks. Scope remains Linux x86-64.
+
+## Checkpoint after 095 · 20 December 2026
+
+Added the [generated suite](../standalone/stage5_generated.py) and [receipt](../evidence/095-generated.txt). Preserved both initial path mismatches. A fresh Stage 5 preparation passed all 110 applicable generated native tests and all 77 additional error tests. Rechecked the shared 094 driver and confirmed identical results.

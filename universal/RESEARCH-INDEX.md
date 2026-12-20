@@ -2,6 +2,10 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 095 · 20 December 2026
+
+**110 generated native cases and 77 exact rejection diagnostics passed.** [095 results](evidence/095-generated.txt) expand 112 program declarations and 77 error declarations from the selected packages. Two assuming variants require separate foreign-code and proof configuration. The 094 replay matched its prior output exactly. These additions bring the Linux execution count to 1,129 across native, interpreter and optimized configurations, plus 363 diagnostic checks. Separate configurations may use the same source.
+
 ## Independent status through 094 · 20 December 2026
 
 **[73 additional native programs passed](evidence/094-extra.txt).** Revisited all 84 direct exclusions in 090. The combined total is 565 distinct native cases out of 576 direct program_test declarations in the selected folders. Seven require loopback networking and four request a processor-specific path that unproved linking cannot certify. No socket policy was relaxed. The 404 interpreter and 50 optimized tests are additional executions of overlapping cases. The 286 negative compiler tests are separate. [Reproduction](standalone/README.md).

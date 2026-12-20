@@ -28,7 +28,8 @@ def run(binary, args=(), src=None, output=None, timeout=300, data=None, variable
                '--ro-bind',str(Path(binary).resolve()),'/app','--seccomp',str(policy.fileno())]
         if limits:
             options = {'-s 512':'--stack=524288','-s 1024':'--stack=1048576',
-                       '-s 8192':'--stack=8388608','-v 1000000':'--as=1024000000'}
+                       '-s 8192':'--stack=8388608','-v 1000000':'--as=1024000000',
+                       '-v 604000':'--as=618496000','-v 500000':'--as=512000000'}
             cmd = ['prlimit',*[options[limit] for limit in limits],'--',*cmd]
         for key,value in (variables or {}).items():
             if key not in ("MODEL","MODE","text"):

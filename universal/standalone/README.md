@@ -1,4 +1,10 @@
-# Independent Rattle experiments 058–094
+# Independent Rattle experiments 058–095
+
+## Generated cases and additional diagnostics · 095
+
+Run `python3 -B universal/standalone/stage5_generated.py ARCHIVES` with the 089 ZIPs and 094 prerequisites. The [driver](stage5_generated.py) reads the pinned BUILD syntax in the selected directories using a limited expression evaluator. It expands program_test comprehensions and both direct and generated errors_test declarations. The heap cases keep their specified address-space limits. Expected aborts and stack overflows are compared to the upstream status values. Native programs use unproved linking. The two assuming variants require their own foreign image and axioms.
+
+The [receipt](../evidence/095-generated.txt) includes two initial path mismatches. For nested sources the upstream runner compiles by basename from the source directory. Correcting the working directory reproduced the original stderr exactly without normalizing paths. The repeated 094 run matched its previous 73 successes and 11 exclusions.
 
 ## Stage 5 verification and upstream regressions · 089–090
 
