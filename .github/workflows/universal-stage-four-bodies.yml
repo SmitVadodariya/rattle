@@ -1,0 +1,208 @@
+name: Rattle Stage 4 - remaining compiler bodies
+on:
+  push:
+    branches: [universal/stage-three]
+    paths:
+      - '.github/workflows/universal-stage-four-bodies.yml'
+      - 'universal/tools/stage-four-bodies.sh'
+      - 'universal/tools/stage-four-inputs.py'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-three
+  cancel-in-progress: false
+jobs:
+  body1:
+    name: Generate and checkpoint Stage 4 bodies 1–69 of 208
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.compile.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download only verified compiler inputs
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            [[ "$1" =~ ^[0-9]+$ && "$2" =~ ^[a-z0-9-]+\.zip$ ]]
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17352727143 stage3-accepted.zip
+          get 17337378889 stage3-generated.zip
+          get 17354021316 stage4-core.zip
+      - name: Install the existing isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: compile
+        name: Generate real Stage 4 body and interface products
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-four-bodies.sh 1 build
+      - id: upload
+        name: Save the completed immutable body prefix
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-complete-body-1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage4-body-checkpoints/stage4-body-1.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Seal a completed prefix if the runner is still available
+        if: failure() || cancelled()
+        run: timeout --kill-after=20s 15m bash universal/tools/stage-four-bodies.sh 1 salvage
+      - name: Save any partial prefix without promoting it
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-partial-body-1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage4-body-checkpoints/stage4-body-1-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  body2:
+    name: Generate and checkpoint Stage 4 bodies 70–139 of 208
+    needs: body1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.compile.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download only verified compiler inputs
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            [[ "$1" =~ ^[0-9]+$ && "$2" =~ ^[a-z0-9-]+\.zip$ ]]
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17352727143 stage3-accepted.zip
+          get 17337378889 stage3-generated.zip
+      - name: Download the exact immediately preceding sealed prefix
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.body1.outputs.id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage4-previous
+      - name: Install the existing isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: compile
+        name: Generate real Stage 4 body and interface products
+        env:
+          PRECEDING_DIGEST: ${{ needs.body1.outputs.sha256 }}
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-four-bodies.sh 2 build
+      - id: upload
+        name: Save the completed immutable body prefix
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-complete-body-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage4-body-checkpoints/stage4-body-2.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Seal a completed prefix if the runner is still available
+        if: failure() || cancelled()
+        run: timeout --kill-after=20s 15m bash universal/tools/stage-four-bodies.sh 2 salvage
+      - name: Save any partial prefix without promoting it
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-partial-body-2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage4-body-checkpoints/stage4-body-2-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
+  body3:
+    name: Generate and checkpoint Stage 4 bodies 140–208 of 208
+    needs: body2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.compile.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download only verified compiler inputs
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            [[ "$1" =~ ^[0-9]+$ && "$2" =~ ^[a-z0-9-]+\.zip$ ]]
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17352727143 stage3-accepted.zip
+          get 17337378889 stage3-generated.zip
+      - name: Download the exact immediately preceding sealed prefix
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.body2.outputs.id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage4-previous
+      - name: Install the existing isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: compile
+        name: Generate real Stage 4 body and interface products
+        env:
+          PRECEDING_DIGEST: ${{ needs.body2.outputs.sha256 }}
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-four-bodies.sh 3 build
+      - id: upload
+        name: Save the completed immutable body prefix
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-complete-body-3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage4-body-checkpoints/stage4-body-3.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Seal a completed prefix if the runner is still available
+        if: failure() || cancelled()
+        run: timeout --kill-after=20s 15m bash universal/tools/stage-four-bodies.sh 3 salvage
+      - name: Save any partial prefix without promoting it
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-partial-body-3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage4-body-checkpoints/stage4-body-3-partial.zip
+          if-no-files-found: ignore
+          retention-days: 7
