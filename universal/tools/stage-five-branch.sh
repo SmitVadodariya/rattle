@@ -131,7 +131,8 @@ for n in choose trap_probe; do
  cat "$receipt/$n.mir.txt"
 done
 grep -F 'Cond(' "$receipt/choose.mir.txt"
-grep -F 'Abort(UserAbort)' "$receipt/trap_probe.mir.txt"
+grep -E '^0:Call\(' "$receipt/trap_probe.mir.txt"
+grep -Fx '0:Unreachable' "$receipt/trap_probe.mir.txt"
 phase=native-branch
 (ulimit -f 2048; $RUN_UNDER "$stage/branchfixture") >"$receipt/native-x64.txt" 2>"$receipt/native.stderr"
 [[ ! -s "$receipt/native.stderr" && $(wc -l <"$receipt/native-x64.txt") == 4265 ]]
@@ -148,5 +149,5 @@ rc=0
 printf 'native_user_abort_shell_status=%s stdout_bytes=%s\n' "$rc" "$(wc -c <"$receipt/trap-stdout.txt")" | tee "$receipt/trap-execution.txt"
 [[ $rc == 132 && ! -s "$receipt/trap-stdout.txt" ]]
 sha256sum "$receipt/"{branch-fixture.mir,branch-fixture.rt,choose.mir.txt,trap_probe.mir.txt,native-x64.txt,expected.txt} | tee "$receipt/products.sha256"
-echo 'Typed compiler-generated scalar branch and explicit native abort shape verified. No target trap lowering claimed.'
+echo 'Typed compiler-generated scalar branch verified. Native abort witness uses a call plus unreachable and is not a target trap-lowering claim.'
 phase=complete
