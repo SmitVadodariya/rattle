@@ -2,6 +2,10 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 096 · 20 December 2026
+
+**Prepared a [local VM runner](standalone/vm/README.md) for the dual-kernel recheck.** The [offline tests and host measurements](evidence/096-preflight.txt) show five passing driver tests and a blocked local run. This session has about 9 GiB available, no swap and under 18 GiB free disk. The upstream estimate for the final step is about 41 GB. The VM can reuse the accepted Stage 5 ZIP or bootstrap from pinned source. The ordered verdict caches, listing and MIR must still be built. **compiler_satisfies_claim remains NOT_TESTED.**
+
 ## Independent status through 095 · 20 December 2026
 
 **110 generated native cases and 77 exact rejection diagnostics passed.** [095 results](evidence/095-generated.txt) expand 112 program declarations and 77 error declarations from the selected packages. Two assuming variants require separate foreign-code and proof configuration. The 094 replay matched its prior output exactly. These additions bring the Linux execution count to 1,129 across native, interpreter and optimized configurations, plus 363 diagnostic checks. Separate configurations may use the same source.

@@ -1,4 +1,10 @@
-# Independent Rattle experiments 058–095
+# Independent Rattle experiments 058–096
+
+## Local VM proof and remaining suites · 096
+
+[Run guide](vm/README.md) · [Guest driver](vm/proof.sh) · [Admission checks](vm/preflight.py) · [Offline results](../evidence/096-preflight.txt)
+
+Use a disposable Ubuntu x86-64 guest with AVX2 and 64 GiB RAM. A lower-memory guest with sufficient existing swap is an unmeasured opt-in experiment. No cloud resources are provisioned. The guest driver preserves the upstream dual-kernel checks and assembly and records phase logs. The separate test driver requests the 11 direct exclusions from 094, two foreign cases from 095 and broader upstream suites. No guest result is claimed.
 
 ## Generated cases and additional diagnostics · 095
 

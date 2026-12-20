@@ -204,3 +204,7 @@ The [094 driver](../standalone/stage5_extra.py) recovered 73 of the 84 cases ini
 ## Checkpoint after 095 · 20 December 2026
 
 Added the [generated suite](../standalone/stage5_generated.py) and [receipt](../evidence/095-generated.txt). Preserved both initial path mismatches. A fresh Stage 5 preparation passed all 110 applicable generated native tests and all 77 additional error tests. Rechecked the shared 094 driver and confirmed identical results.
+
+## Checkpoint after 096 · 20 December 2026
+
+Verified the upstream recheck and cache scripts at the source anchor. Prepared [096](../standalone/vm/README.md) for a dedicated local guest and retained the [offline results](../evidence/096-preflight.txt). Neither the default nor experimental memory policy admitted this workspace. No paid service, workflow dispatch or kernel downgrade. The final checker, VM suites and non-x86 hosts remain open.

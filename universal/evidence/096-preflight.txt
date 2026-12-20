@@ -1,0 +1,16 @@
+test_ancestor_limits (__main__.Gates.test_ancestor_limits) ... ok
+test_order_and_members (__main__.Gates.test_order_and_members) ... ok
+test_shell (__main__.Gates.test_shell) ... ok
+test_sizes (__main__.Gates.test_sizes) ... ok
+test_swap_requires_explicit_choice_and_headroom (__main__.Gates.test_swap_requires_explicit_choice_and_headroom) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.099s
+
+OK
+{"phase": "start", "available_GiB": 9.08, "swap_free_GiB": 0.0, "swap_opt_in": false, "disk_free_GiB": 17.56, "cpus": 9, "avx2": true, "blockers": ["below guest memory target", "low disk headroom", "start requires 100 GiB free disk"]}
+start status 2
+{"phase": "final", "available_GiB": 9.08, "swap_free_GiB": 0.0, "swap_opt_in": false, "disk_free_GiB": 17.56, "cpus": 9, "avx2": true, "blockers": ["below guest memory target", "low disk headroom"]}
+final status 2
+{"phase": "start", "available_GiB": 9.08, "swap_free_GiB": 0.0, "swap_opt_in": true, "disk_free_GiB": 17.56, "cpus": 9, "avx2": true, "blockers": ["below guest memory target", "low disk headroom", "start requires 100 GiB free disk"]}
+swap opt-in status 2
