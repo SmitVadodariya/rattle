@@ -1,0 +1,127 @@
+// I1: typed evidence only; no target code generation in this inspector.
+#![dialect(Rust)]
+use cli::{disk, header::Kind};
+use codegen::Unit;
+use limits::CompilationConfig;
+use mir::{Body, Statement, FunctionRef};
+use mir_library::Foreign;
+
+#[unconfined]
+fn print_body(body: Body<'_>, depth: u32, consumed: &mut u32) -> Result<(),String> {
+    if depth > 128 { return Err(String::from("entry MIR depth above I1 bounds")); }
+    for s in body {
+        *consumed += 1;
+        if *consumed>4096 { return Err(String::from("entry MIR count above I1 bounds")); }
+        match s {
+            Statement::Cond(test, yes, no) => {
+                println!("{depth}:Cond({test:?})");
+                println!("{depth}:Then");
+                print_body(yes,depth+1,consumed)?;
+                println!("{depth}:Else");
+                print_body(no,depth+1,consumed)?;
+                println!("{depth}:EndCond");
+            }
+            Statement::Block(inner) => {
+                println!("{depth}:Block");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndBlock");
+            }
+            Statement::Loop(inner) => {
+                println!("{depth}:Loop");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndLoop");
+            }
+            Statement::WithStorage(slot,ty,inner) => {
+                println!("{depth}:WithStorage({slot},{ty:?})");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndStorage");
+            }
+            Statement::WithWitness(_,_,_,_,inner) => {
+                println!("{depth}:WithWitness");
+                print_body(inner,depth+1,consumed)?;
+            }
+            Statement::Switch(test,arms,other) => {
+                println!("{depth}:Switch({test:?})");
+                for arm in arms {
+                    println!("{depth}:Arm({:?})",arm.keys);
+                    print_body(arm.body,depth+1,consumed)?;
+                }
+                println!("{depth}:Default");
+                print_body(other,depth+1,consumed)?;
+                println!("{depth}:EndSwitch");
+            }
+            Statement::Call(dst,fun,args) => {
+                if let FunctionRef::Function(id, _) = &fun { println!("DIRECT:{}",id.to_bits()); }
+                println!("{depth}:Call({dst:?}, {fun:?}, {args:?})");
+            }
+            other => println!("{depth}:{other:?}"),
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn selected(n:&str)->bool {
+    matches!(n,
+      "core::array::iter::impl-IntoIterator-for-T-N::into_iter" |
+      "core::array::iter::impl-Iterator-for-IntoIter-T-N::next" |
+      "core::array::iter::impl-Drop-for-IntoIter-T-N::drop" |
+      "core::array::iter::clear" |
+      "core::option::Option::impl-Drop::drop" |
+      "core::slot::from_array") ||
+      (n.starts_with("core::slot::") &&
+       (n.ends_with("::take_whole") || n.ends_with("::clear") || n.ends_with("::drop"))) ||
+      (n.starts_with("core::array::traits::") && n.ends_with("::index_mut"))
+}
+#[unconfined]
+fn run(args: &[String]) -> Result<(),String> {
+    let (_, (unit, foreign)) =
+        disk::read_with_limits::<(Unit, Foreign)>(args[2].as_str(), Kind::Mir, CompilationConfig::default())?;
+    if args[1].as_str()=="index" && args.len()==3 {
+        for f in unit.functions() { println!("F\t{}\t{}",f.id().to_bits(),f.name().as_str()); }
+        for d in unit.declarations() { println!("D\t{}\t{}",d.id().to_bits(),d.name().as_str()); }
+        return Ok(());
+    }
+    let family=args[1].as_str()=="family" && args.len()==3;
+    if !family && (args[1].as_str()!="entry" || args.len()!=4 ||
+         !matches!(args[3].as_str(),"scalar040::main" | "iterfixture::take7")) {
+        return Err(String::from("unsupported I1 inspector request"));
+    }
+    let mut seen_functions=0u32;
+    for named in unit.functions() {
+        let symbol=named.name();
+        let symbol=symbol.as_str();
+        if (family && !selected(symbol)) || (!family && symbol!=args[3].as_str()) { continue; }
+        seen_functions+=1;
+        if seen_functions>20 || (!family && seen_functions!=1) {
+            return Err(String::from("too many exact I1 functions"));
+        }
+        let f=named.item().get();
+        println!("entry={symbol}\titem={}\tparameters={:?}\tresult={:?}\tvariables={:?}\tforeign={}",named.id().to_bits(), f.parameters, f.result,f.variables,foreign.names().len());
+        println!("type_terms={:?}\ttype_parameter_count={}\tentry={:?}",f.generics.terms,f.generics.parameter_count,f.entry);
+        let mut seen=0u32;
+        print_body(f.body,0,&mut seen)?;
+        println!("total_statements={seen}");
+    }
+    if family {
+        for d in unit.declarations() {
+            let symbol=d.name();
+            let symbol=symbol.as_str();
+            if matches!(symbol,"core::array::iter::IntoIter" | "core::array::iter::Window" |
+                  "core::slot::Slot" | "core::mem::maybe_uninit::MaybeUninit" | "core::option::Option") {
+                println!("definition={symbol}\titem={}\ttyped={:?}",d.id().to_bits(),d.item().get());
+            }
+        }
+    }
+    if seen_functions>0 { Ok(()) } else { Err(String::from("missing exact I1 function")) }
+}
+
+#[unconfined]
+fn main()->u8 {
+    let args:Vec<String>=std::env::args().collect();
+    if args.len()<3 { return 2; }
+    match run(args.as_slice()) {
+        Ok(())=>0,
+        Err(error)=>{ eprintln!("{error}"); 2 }
+    }
+}

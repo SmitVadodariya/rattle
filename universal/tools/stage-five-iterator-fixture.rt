@@ -1,0 +1,36 @@
+#![dialect(Rust)]
+
+// Actual by-value core array iterator at precisely original 040's [u32;7]
+// instantiation. The fold is order-sensitive; no replacement iterator.
+fn take7(items:[u32;7], limit:u32)->u32 {
+    let mut count=0u32;
+    let mut score=0x13579bdfu32;
+    for item in items {
+        score=((score << 7) | (score >> 25)) ^ item;
+        count=count+1;
+        if count == limit { break; }
+    }
+    score ^ count
+}
+
+fn main() {
+    let refset=[0,1,2,0x7fffffffu32,0x80000000,0xfffffffe,0xffffffff];
+    let reversed=[0xffffffff,0xfffffffe,0x80000000,0x7fffffffu32,2,1,0];
+    let equal=[0xaaaaaaaa_u32;7];
+    for lim in 1..9 {
+        println!("{}",take7(refset,lim));
+        println!("{}",take7(reversed,lim));
+        println!("{}",take7(equal,lim));
+    }
+    let mut state=39u32;
+    for _ in 0..64 {
+        let mut data=[0u32;7];
+        for index in 0..7 {
+            state=state.wrapping_mul(1664525).wrapping_add(1013904223);
+            data[index]=state;
+        }
+        for lim in 1..9 {
+            println!("{}",take7(data,lim));
+        }
+    }
+}
