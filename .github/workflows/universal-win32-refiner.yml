@@ -1,0 +1,48 @@
+name: Rattle Universal - real Windows refiner compile and evaluator execution
+on:
+  push:
+    branches: [universal/windows-values-cells]
+    paths: ['antt/crates/antt-values/src/raw/win32_words.rs', '.github/workflows/universal-win32-refiner.yml']
+permissions:
+  contents: read
+jobs:
+  native-refiner:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Build the real locked libraries under native MSVC
+        shell: pwsh
+        working-directory: antt
+        run: |
+          rustc -vV
+          cargo build --release --locked -p antt-values -p antt-refiner
+          if ($LASTEXITCODE -ne 0) { throw 'real library build failed' }
+          Get-FileHash target/release/libantt_values.rlib,target/release/libantt_refiner.rlib
+      - name: Run unchanged upstream public evaluator places tests against exact release library
+        working-directory: antt
+        shell: pwsh
+        run: |
+          $bin = Join-Path $env:RUNNER_TEMP 'native-places-test.exe'
+          rustc --edition=2024 --test -O crates/antt-values/tests/places.rs --extern antt_values=target/release/libantt_values.rlib -L dependency=target/release/deps -o $bin
+          if ($LASTEXITCODE -ne 0) { throw 'could not link authentic upstream evaluator tests' }
+          & $bin --test-threads=1
+          if ($LASTEXITCODE -ne 0) { throw 'real native evaluator did not pass' }
+      - name: Evaluate kernel-backed refiner suite separately, without skipping or stubbing its kernel
+        working-directory: antt
+        shell: pwsh
+        run: |
+          cargo test --locked --release -p antt-refiner --test antt_refiner_groups -- --test-threads=1
+          if ($LASTEXITCODE -ne 0) { throw 'independent kernel-backed groups not verified; see exact compiler diagnostic' }
+  linux-regression:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Full original evaluator and refiner tests, locked sources, no platform replacements
+        working-directory: antt
+        run: cargo test --locked --release -p antt-values -p antt-refiner -- --test-threads=1

@@ -4,6 +4,8 @@
 mod cell_backend;
 #[path = "../../../antt/crates/antt-values/src/raw/win32_table.rs"]
 mod table_backend;
+#[path = "../../../antt/crates/antt-values/src/raw/win32_words.rs"]
+mod word_backend;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::ffi::c_void;
 use std::io;
@@ -25,6 +27,15 @@ fn main() {
     // SAFETY: wrapper verifies the newly applied cap and our membership.
     let job = unsafe { cells_set_test_limit(64 * mib) };
     let _job = TestJob(NonNull::new(job).unwrap_or_else(|| panic!("could not install stricter test-only 64 MiB cap: {}", io::Error::last_os_error())));
+    let word_base = word_backend::open(64*1024, 512*mib).expect("small real term prefix fits");
+    // SAFETY: these are committed, aligned words in an exclusively owned live allocation.
+    unsafe { word_base.cast::<u32>().write(0x9333) };
+    assert!(!word_backend::commit_prefix(word_base,128*mib),"term store ignored OS cap");
+    println!("Windows rejected 128 MiB shared term prefix: {}",io::Error::last_os_error());
+    assert!(word_backend::commit_prefix(word_base,1024*1024));
+    assert_eq!(unsafe {word_base.cast::<u32>().read()},0x9333);
+    // Release rather than retaining a private mapping after the bounded control.
+    unsafe{word_backend::close(word_base)};
     let tiny = table_backend::zeroed::<AtomicU64>(1024).expect("small table fits cap");
     tiny[37].store(2192, Ordering::Relaxed);
     assert!(table_backend::zeroed::<AtomicU64>(1 << 24).is_none(), "128 MiB fixed table bypassed job cap");
