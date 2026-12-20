@@ -1,0 +1,29 @@
+#![dialect(Rust)]
+
+// One equality branch, one local written by both predecessors, then used after the merge.
+fn join(a: u32, b: u32) -> u32 {
+    let merged = if a == b {
+        (a & 0x7fffffff) ^ 0x80000001
+    } else {
+        b & 0x7fffffff
+    };
+    merged ^ 0x13579bdf
+}
+
+fn main() {
+    let edge = [
+        0u32, 1, 2, 31, 32, 65535, 65536, 0x7ffffffe, 0x7fffffff, 0x80000000, 0x80000001,
+        0xfffffffe, 0xffffffff
+    ];
+    for a in edge {
+        for b in edge { println!("{}", join(a,b)); }
+    }
+    let mut s = 39u32;
+    for i in 0u32..4096 {
+        s = s.wrapping_mul(1664525).wrapping_add(1013904223);
+        let a = s;
+        s = s.wrapping_mul(1664525).wrapping_add(1013904223);
+        let b = if i & 1 == 0 { a } else { s };
+        println!("{}", join(a,b));
+    }
+}
