@@ -1,0 +1,38 @@
+name: Rattle Universal - Windows evaluator atomic table
+on:
+  push:
+    branches: [universal/windows-values-cells]
+    paths: ['antt/crates/antt-values/src/raw/win32_table.rs', '.github/workflows/universal-windows-table.yml']
+permissions:
+  contents: read
+jobs:
+  windows-native:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Build actual fixed atomic table module and exercise concurrent modifications
+        shell: pwsh
+        run: |
+          $src = 'antt/crates/antt-values/src/raw/win32_table.rs'
+          rustc -vV
+          foreach ($mode in @('debug','release')) {
+            $opts = @('--edition=2024','--test',$src,'-o',"$env:RUNNER_TEMP/table-$mode.exe")
+            if ($mode -eq 'release') { $opts += '-O' }
+            rustc @opts
+            if ($LASTEXITCODE -ne 0) { throw 'native compile failed' }
+            & "$env:RUNNER_TEMP/table-$mode.exe" --test-threads=1
+            if ($LASTEXITCODE -ne 0) { throw 'native tests failed' }
+          }
+  linux-regression:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Run the existing Linux evaluator tests against real storage
+        working-directory: antt
+        run: cargo test --locked -p antt-values --lib -- --test-threads=1

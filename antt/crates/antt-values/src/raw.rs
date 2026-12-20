@@ -11,7 +11,9 @@ use std::cell::Cell;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::atomic::Ordering::{Relaxed, Release};
-use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize};
+use std::sync::atomic::{AtomicU32, AtomicUsize};
+#[cfg(not(windows))]
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 
 /// The bytes that the process may map: of address space, or of data if that is less.
@@ -407,24 +409,36 @@ impl Drop for Cells {
     }
 }
 
+#[cfg(windows)]
+mod win32_table;
+#[cfg(windows)]
+pub use win32_table::{Table, zeroed};
+
 /// A zeroed table whose pages are committed as they are touched.
+#[cfg(not(windows))]
 pub struct Table<T>(*mut T, usize);
 
 // SAFETY: it holds atomics.
+#[cfg(not(windows))]
 unsafe impl<T: Atomic> Sync for Table<T> {}
 // SAFETY: it owns its mapping.
+#[cfg(not(windows))]
 unsafe impl<T: Atomic> Send for Table<T> {}
 
 /// # Safety
 /// All zeros is a value of the type, which threads may share.
+#[cfg(not(windows))]
 pub unsafe trait Atomic {}
 // SAFETY: it is so.
+#[cfg(not(windows))]
 unsafe impl Atomic for AtomicU64 {}
 
+#[cfg(not(windows))]
 pub fn zeroed<T: Atomic>(len: usize) -> Option<Table<T>> {
     reserve(len).map(|base| Table(base, len))
 }
 
+#[cfg(not(windows))]
 impl<T: Atomic> std::ops::Deref for Table<T> {
     type Target = [T];
     #[inline(always)]
@@ -434,6 +448,7 @@ impl<T: Atomic> std::ops::Deref for Table<T> {
     }
 }
 
+#[cfg(not(windows))]
 impl<T> Drop for Table<T> {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.

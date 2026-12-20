@@ -2,6 +2,9 @@
 //! A closed, ordinary MSVC process. No effects on GitHub runner or parent jobs.
 #[path = "../../../antt/crates/antt-values/src/raw/win32_cells.rs"]
 mod cell_backend;
+#[path = "../../../antt/crates/antt-values/src/raw/win32_table.rs"]
+mod table_backend;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::ffi::c_void;
 use std::io;
 use std::ptr::NonNull;
@@ -22,6 +25,11 @@ fn main() {
     // SAFETY: wrapper verifies the newly applied cap and our membership.
     let job = unsafe { cells_set_test_limit(64 * mib) };
     let _job = TestJob(NonNull::new(job).unwrap_or_else(|| panic!("could not install stricter test-only 64 MiB cap: {}", io::Error::last_os_error())));
+    let tiny = table_backend::zeroed::<AtomicU64>(1024).expect("small table fits cap");
+    tiny[37].store(2192, Ordering::Relaxed);
+    assert!(table_backend::zeroed::<AtomicU64>(1 << 24).is_none(), "128 MiB fixed table bypassed job cap");
+    println!("Windows rejected 128 MiB fixed atomic table: {}", io::Error::last_os_error());
+    assert_eq!(tiny[37].load(Ordering::Relaxed), 2192);
     let cells = cell_backend::Cells::new(8192, 1 << 26).expect("64 KiB initial commit fits cap");
     let old = cells.room(); old.at(19).set(0xc0ffee);
     let base = old.all().as_ptr().cast::<c_void>();
