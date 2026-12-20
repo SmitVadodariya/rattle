@@ -1,5 +1,7 @@
 # Engineering archive map and replay
 
+> **Current project status and all workstreams:** [Engineering status, evidence and restart handbook](ENGINEERING-HANDBOOK.md). This map below preserves its earlier archive/replay snapshot; use the handbook for the later 040, bootstrap, Windows and proof results.
+
 This is a **public** source and evidence archive. It does not include a complete chat transcript or private attachments. No chat, account records, credentials, or unrelated files belong here.
 
 | Record | Where it lives | How to interpret it |
