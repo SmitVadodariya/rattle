@@ -6,13 +6,23 @@ use limits::CompilationConfig;
 use mir::{BinaryOp, Entry, IntTy, Mode, Operand, Rvalue, Statement, Ty};
 use mir_library::Foreign;
 
-fn operand(value: Operand) -> Result<String, String> {
+fn operand(value: Operand, scalar_slots: &[bool]) -> Result<String, String> {
     match value {
-        Operand::Copy(local) => Ok(format!("l{local}")),
+        Operand::Copy(local) => {
+            require_scalar(local, scalar_slots)?;
+            Ok(format!("l{local}"))
+        },
         Operand::Constant(Ty::Int(IntTy::U32), bits) if bits <= u32::MAX as u64 => {
             Ok(format!("c{bits}"))
         }
         _ => Err(String::from("unsupported operand")),
+    }
+}
+
+fn require_scalar(local: u32, slots: &[bool]) -> Result<(), String> {
+    match slots.get(local as usize) {
+        Some(value) if *value => Ok(()),
+        _ => Err(format!("non-u32 or absent MIR local {local}")),
     }
 }
 
@@ -54,7 +64,11 @@ fn decode(path: &str, symbol: &str) -> Result<String, String> {
             return Err(String::from("unsupported scalar signature"));
         }
         for t in f.parameters { if t != scalar { return Err(String::from("non-u32 parameter")); } }
-        for t in f.variables.clone() { if t != scalar { return Err(String::from("non-u32 local")); } }
+        // A front end can retain irrelevant typed slots, such as Unit. We never
+        // lower or access them. Every copy, destination and return is checked
+        // against the official types before serialization.
+        let mut scalar_slots = vec![true, true];
+        for t in f.variables.clone() { scalar_slots.push(t == scalar); }
         let mut out = format!("rattle-wasm-i32-v1\t2\t{}\n", f.variables.len());
         let mut returned = false;
         let mut count = 0u32;
@@ -62,19 +76,23 @@ fn decode(path: &str, symbol: &str) -> Result<String, String> {
             count += 1;
             if count > 64 || returned { return Err(String::from("invalid statement count or return position")); }
             let line = match stmt {
-                Statement::Assign(dst, Rvalue::Operand(value)) => format!("copy\t{dst}\t{}\n", operand(value)?),
+                Statement::Assign(dst, Rvalue::Operand(value)) => {
+                    require_scalar(dst, scalar_slots.as_slice())?;
+                    format!("copy\t{dst}\t{}\n", operand(value, scalar_slots.as_slice())?)
+                },
                 Statement::Assign(dst, Rvalue::Binary(op, ty, left, right)) if ty == scalar => {
+                    require_scalar(dst, scalar_slots.as_slice())?;
                     let name = match op {
                         BinaryOp::Add(Mode::Wrapping) => "add",
                         BinaryOp::Sub(Mode::Wrapping) => "sub",
                         BinaryOp::Mul(Mode::Wrapping) => "mul",
                         _ => return Err(String::from("unsupported binary MIR operation")),
                     };
-                    format!("{name}\t{dst}\t{}\t{}\n", operand(left)?, operand(right)?)
+                    format!("{name}\t{dst}\t{}\t{}\n", operand(left, scalar_slots.as_slice())?, operand(right, scalar_slots.as_slice())?)
                 }
                 Statement::Return(value) => {
                     returned = true;
-                    format!("return\t{}\n", operand(value)?)
+                    format!("return\t{}\n", operand(value, scalar_slots.as_slice())?)
                 }
                 _ => return Err(String::from("unsupported MIR statement")),
             };
