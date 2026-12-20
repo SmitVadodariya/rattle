@@ -1,0 +1,42 @@
+#![dialect(Rust)]
+
+// C1 allows equality of two primitive u32 parameters and these two terminal constants.
+fn choose(a: u32, b: u32) -> u32 {
+    if a == b {
+        return 0xa5a5a5a5;
+    }
+    0x80000001
+}
+
+fn trap_probe(a: u32, b: u32) -> u32 {
+    if a == b { return a; }
+    abort()
+}
+
+fn main() {
+    let argc = std::env::args().count();
+    if argc == 2 {
+        println!("{}", trap_probe(3, 3));
+        return;
+    }
+    if argc == 3 {
+        // Deliberate abort witness. C1 does not lower this function to other targets.
+        println!("{}", trap_probe(3, 4));
+        return;
+    }
+    let edge = [
+        0u32, 1, 2, 31, 32, 65535, 65536, 0x7ffffffe, 0x7fffffff, 0x80000000, 0x80000001,
+        0xfffffffe, 0xffffffff
+    ];
+    for a in edge {
+        for b in edge { println!("{}", choose(a,b)); }
+    }
+    let mut s = 39u32;
+    for i in 0u32..4096 {
+        s = s.wrapping_mul(1664525).wrapping_add(1013904223);
+        let a = s;
+        s = s.wrapping_mul(1664525).wrapping_add(1013904223);
+        let b = if i & 1 == 0 { a } else { s };
+        println!("{}", choose(a,b));
+    }
+}

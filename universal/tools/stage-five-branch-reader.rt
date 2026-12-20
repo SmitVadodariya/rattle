@@ -1,0 +1,69 @@
+// Read only the reviewed two functions of C1 from an actual native compiler MIR file.
+#![dialect(Rust)]
+use cli::{disk, header::Kind};
+use codegen::Unit;
+use limits::CompilationConfig;
+use mir::{Body, Statement};
+use mir_library::Foreign;
+
+#[unconfined]
+fn run(path: &str, symbol: &str) -> Result<(), String> {
+    let (_, (unit, _foreign)) =
+        disk::read_with_limits::<(Unit, Foreign)>(path, Kind::Mir, CompilationConfig::default())?;
+    let mut found = false;
+    for named in unit.functions() {
+        if named.name().as_str() == symbol {
+            if found { return Err(String::from("duplicate C1 symbol")); }
+            found = true;
+        }
+    }
+    if !found { return Err(String::from("requested C1 symbol not found")); }
+    for named in unit.functions() {
+        if named.name().as_str() == symbol {
+            println!("C1 symbol: {symbol}");
+            let f = named.item().get();
+            println!("parameters={:?} result={:?} variables={:?} entry={:?}", f.parameters, f.result, f.variables, f.entry);
+            dump(f.body, 0)?;
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn dump(body: Body<'_>, depth: u32) -> Result<(), String> {
+    if depth > 3 { return Err(String::from("C1 shape nesting limit")); }
+    let mut count = 0u32;
+    for stmt in body {
+        count += 1;
+        if count > 32 { return Err(String::from("C1 shape size limit")); }
+        match stmt {
+            Statement::Cond(test, yes, no) => {
+                println!("{depth}:Cond({test:?})");
+                println!("{depth}:Then");
+                dump(yes, depth+1)?;
+                println!("{depth}:Else");
+                dump(no, depth+1)?;
+                println!("{depth}:EndCond");
+            }
+            Statement::Block(inner) => {
+                println!("{depth}:Block");
+                dump(inner, depth+1)?;
+                println!("{depth}:EndBlock");
+            }
+            other => println!("{depth}:{other:?}"),
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let a: Vec<String> = std::env::args().collect();
+    if a.len()!=3 { return 2; }
+    let symbol = a[2].as_str();
+    if symbol!="branchfixture::choose" && symbol!="branchfixture::trap_probe" { return 2; }
+    match run(a[1].as_str(), symbol) {
+        Ok(()) => 0,
+        Err(e) => { eprintln!("{e}"); 2 }
+    }
+}
