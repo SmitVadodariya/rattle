@@ -150,7 +150,9 @@ step "$compiler" "$stage" transitionfixture mir "${native_args[@]}" build/capsul
 step "$compiler" "$stage" transitionfixture object --baseline "${native_args[@]}" build/capsule/transition.rt
 native_objects=(); mir_args=(); libs=()
 for n in core os access global alloc heap std; do
-  native_objects+=("build/capsule/$n.object"); mir_args+=("$stage/$n.mir"); libs+=("$bodies/$n.bodies")
+  native_objects+=("build/capsule/$n.object"); mir_args+=("$stage/$n.mir")
+  install -m 0444 "$bodies/$n.bodies" "build/capsule/$n.bodies"
+  libs+=("build/capsule/$n.bodies")
 done
 step "$compiler" "$stage" transitionfixture link --unproved "${native_objects[@]}" "$stage/transitionfixture.object"
 check_file "$stage/transitionfixture.mir";check_file "$stage/transitionfixture.link"
