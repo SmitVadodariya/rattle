@@ -19,7 +19,7 @@ cd "$top/rattle"
 install -d -m 0755 build/{capsule,validated-input,seam}
 install -d -m 0777 build/stage3
 source bootstrap/steps.sh
-tool=$repo/universal/tools/stage-three-transport.py
+transport=$repo/universal/tools/stage-three-transport.py
 python3 "$repo/universal/tools/stage-five-scalar040-inputs.py" binary "$RUNNER_TEMP/stage5-accepted.zip" build/validated-input
 want=9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da
 phase=verified-transport
@@ -111,6 +111,7 @@ step "$compiler" "$stage" wasmreader link --unproved --image build/capsule/antt-
   >"$receipt/link.stdout" 2>"$receipt/link.stderr" || { rc=$?; cat "$receipt/link.stderr" >&2; exit "$rc"; }
 check_file "$stage/wasmreader.link"
 install -m 0555 "$stage/wasmreader.link" "$stage/wasmreader"
+sha256sum "$stage/wasmreader" | tee "$receipt/reader.sha256"
 phase=decode
 $RUN_UNDER "$stage/wasmreader" build/capsule/scalar040.mir 'scalar040::scalar' >"$receipt/actual-mir.tsv" 2>"$receipt/decode.stderr" || {
  rc=$?; cat "$receipt/decode.stderr" >&2; exit "$rc";
