@@ -2,6 +2,10 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 083 · 20 December 2026
+
+**Fresh Stage 1 and Stage 3 baseline builds matched.** [Both sets](evidence/083-fresh.txt) started with empty output directories. Each produced 28 library files, the scalar MIR, object and linked executable. All 31 products plus stdout were byte-identical. The [manifest](evidence/083-sha256.txt) includes the three compiler binaries and checked scalar artifacts. This comparison concerns a single program and its libraries. The bootstrap fixed point remains a separate test.
+
 ## Independent status through 082 · 20 December 2026
 
 **[Expanded audit](evidence/082-audit.txt) finished with target omissions.** Investigated a GCC -O3 abort and reproduced exhaustion of the historical relay's spin limit. The local [elapsed-time variant](standalone/relay_wait.py) detected both an unreachable flag and incorrect payloads. Normal builds passed 200,000 rounds in total. The rerun covered 53 script invocations including three partial scripts with 12 explicit skips. Fresh 019 and 024 also need cross tools.
@@ -440,6 +444,8 @@ python3 universal/research/032-replay.py replay/031-results.json
 The new archive covers the 031 WASM module and observations, 019 and 024 assembly and ELF files, 024 input data, and both emulator suites' expected and actual bytes on successful execution. Checksums detect changes relative to the recorded digests. The replay checks trace consistency and does not independently establish which binary ran.
 
 ## Earlier outstanding items at 044
+
+**20 December follow-up.** [083](evidence/083-fresh.txt) records retention of the recovered executables, fresh MIR and exact full output. [081](evidence/081-obligations.txt) covers the generated scalar library obligation. Independent recheck is still open.
 
 [Extended stage-one trial](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) was running at this review. Retain the compiler executable, MIR and exact full fixture output on a suitable host. Check the scalar contract with AnTT and independently recheck eligible claims with both kernels. Native RV64, architecture-specific memory model checks and machine-checked backend refinement remain open. Historical transient binaries, complete assistant turns and some early logs remain unavailable. See the project recovery record for scope.
 

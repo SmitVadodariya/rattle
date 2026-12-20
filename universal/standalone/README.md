@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–082
+# Independent Rattle experiments 058–083
 
 ## Stage verification and compiler replay · 20 December 2026
 
@@ -28,6 +28,12 @@ The proof and typing commands do not use `--unproved`. The automatic-only and wr
 [Audit output and initial abort](../evidence/082-audit.txt) · [Original relay history](../evidence/050-windows-relay.md)
 
 Run `python3 -B universal/standalone/relay_wait.py` to test forced timeout and wrong data. The expanded audit below uses a temporary copy of the hash-pinned 050 relay with a monotonic ten-second wait checked between spin batches. It still checks all 100,000 payloads per build and requires exact stdout. The audit fails on either timeout or stale data. The archived fixture, ordering operations and CI remain unchanged.
+
+## Fresh baseline comparison · 083
+
+[31 build products and stdout](../evidence/083-fresh.txt) · [Retained file hashes](../evidence/083-sha256.txt)
+
+Run `python3 -B universal/standalone/check_fresh.py --archives ARCHIVES` to rebuild both sets from empty directories with artifact IDs 17331508346, 17352727143 and 17317659395. This is the slow path. The original experiment used per-crate commands and saved the two output directories. The final comparator ran on those directories with `--compare FIRST THIRD`, checking filenames, byte equality, digests and three output comparators. The manifest lists one copy of the matching set. It can also verify the extracted build-product backup with `sha256sum -c PATH_TO_083_SHA256_TXT` from its root. These extracted products cannot substitute for the input ZIPs.
 
 ## Audit through 077 · 19 December 2026
 

@@ -93,9 +93,9 @@ def execute(label, exe, tmp):
     compare(label,result.stdout,tmp)
 
 
-def baseline(cc, src, out, stage):
+def baseline(cc, src, out, *, saved_libraries):
     for name,deps in CRATES.items():
-        if stage==1 and name!='scalar':
+        if saved_libraries and name!='scalar':
             continue  # use the original Stage 1 library products sealed by the Stage 2 job
         root = 'scalar.rt' if name=='scalar' else f'library/{name}/src/lib.rt'
         flags = [v for dep in deps for k in ('interface','codegen-interface')
@@ -132,7 +132,7 @@ def replay(archives,tmp,interpret):
                 name = f'{crate}.{kind}'
                 put(first/name,z.read(name))
     for stage,out in [(1,first),(3,third)]:
-        exe = baseline(compilers[stage],src,out,stage)
+        exe = baseline(compilers[stage],src,out,saved_libraries=(stage==1))
         execute(f'baseline{stage}',exe,tmp)
     for entry in first.iterdir():
         require(entry.read_bytes()==(third/entry.name).read_bytes(),entry.name)

@@ -2,7 +2,7 @@
 
 ## Execution evidence · 20 December 2026
 
-[080](../../evidence/080-compiler.txt) built the unchanged Rust-dialect [main](src/main.rt) with the real standard library using Stages 1–3. All five native runs and the Stage 3 MIR interpreter reproduced 65,585 rows and 704,099 bytes exactly. See the [replay instructions](../../standalone/README.md) for the Stage 1 library inputs. Execution checks the IO fixture. The total arithmetic function below carries its own separate proof obligation.
+[080](../../evidence/080-compiler.txt) built the unchanged Rust-dialect [main](src/main.rt) with the real standard library using Stages 1–3. All five native runs and the Stage 3 MIR interpreter reproduced 65,585 rows and 704,099 bytes exactly. See the [replay instructions](../../standalone/README.md) for the Stage 1 library inputs. [083](../../evidence/083-fresh.txt) then rebuilt every library from source on both Stage 1 and Stage 3. All 31 products and stdout matched. Execution checks the IO fixture. The total arithmetic function below carries its own separate proof obligation.
 
 ## Arithmetic contract
 

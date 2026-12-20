@@ -168,3 +168,7 @@ Checked the original 057 candidate unchanged in a [separate library](../fixtures
 ## Checkpoint after 082 · 20 December 2026
 
 Preserved the first relay failure in [082](../evidence/082-audit.txt) and updated [050](../evidence/050-windows-relay.md). The original pinned relay and workflows remain unchanged. The expanded local audit now distinguishes lack of progress from stale data and fails on either. The full available archive, logs and GCC rerun exited 0 with the fresh target omissions recorded.
+
+## Checkpoint after 083 · 20 December 2026
+
+The slow source-only library build finished. [083](../evidence/083-fresh.txt) extends 080 by checking the seven library MIR files and removing all saved library inputs. Rechecked the 31 products, exact stdout and all 40 retained file hashes. Recorded the archive digest and [replay instructions](../standalone/README.md). Large executable files remain outside Git.
