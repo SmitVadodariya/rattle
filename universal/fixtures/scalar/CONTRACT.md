@@ -25,12 +25,12 @@ The [checked library](../scalarcheck/src/lib.rt) contains this function.
         a.wrapping_add(b).wrapping_mul(b)
     }
 
-The [AnTT proof](../scalarcheck/proofs/Lib.antt) uses the two wrapping-operation postconditions and the natural number modular multiplication lemma. Stage 3 accepted the generated return proof and typing. Automatic tactics alone left the return goal open. Replacing the final multiplier with a made the same proof fail. The proof adds no axioms. It relies on upstream core contracts.
+The [AnTT proof](../scalarcheck/proofs/Lib.antt) uses the two wrapping-operation postconditions and the natural number modular multiplication lemma. Stages 3 and 5 accepted the generated return proof and typing. [091](../../evidence/091-proof.txt) reproduced both artifact digests from 083 and both rejection controls with the final compiler. Automatic tactics alone left the return goal open. Replacing the final multiplier with a made the same proof fail. The proof adds no axioms. It relies on upstream core contracts.
 
 The IO harness and this library share an expression. The harness does not call this library. Totality of println-based main, a proof of code generation, a linked program verdict and an independent two-kernel replay remain outside this result. The pinned recheck examples cover cat and verified. Neither carries a claim for this fixture.
 
 | Gate | Evidence |
 | --- | --- |
 | Native build, MIR execution and exact output | Passed in 080 for the original fixture |
-| Generated return proof and typing | Passed in 081 for scalarcheck |
+| Generated return proof and typing | Passed in 081 and 091 for scalarcheck |
 | Independent recheck | Open. Requires an eligible scalar claim, its supporting artifacts and both recheck kernels |

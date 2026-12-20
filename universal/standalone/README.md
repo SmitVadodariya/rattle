@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–090
+# Independent Rattle experiments 058–093
 
 ## Stage 5 verification and upstream regressions · 089–090
 
@@ -13,6 +13,20 @@ python3 -B universal/standalone/stage5_cases.py ARCHIVES --mode mir --workers 3
 [089](../evidence/089-stage5.txt) checks the ZIP pins and inventory, compares the compiler and runtime digests and shared members, executes the saved alias and unit programs and compares regenerated baseline interfaces, codegen interfaces, MIR and objects with 083. The recorded test runs reused that clean preparation. [090](stage5_cases.py) reads literal top-level program_test declarations in the selected source folders without executing BUILD files. It accepts standalone core and std dependencies, resolves .rt and .rs roots and matches stdout bytes and status. Each result records the source folder, BUILD line, test name, expected status, byte count and SHA-256 of matched stdout. MIR aborts follow the upstream outcome convention. Native linking uses --unproved. These are execution checks, without proof, constant-evaluation or stderr assertions.
 
 The [initial 455-case run](../evidence/090-initial.txt) omitted the default test directory argument. Supplying the private /tmp as argv[1] follows tests/defs.bzl. Resolving default Rust-dialect roots added 37 cases. The [native](../evidence/090-native.txt) and [MIR](../evidence/090-mir.txt) logs list 84 direct declarations excluded before selection for special dependencies, inputs or computed fields. Another 88 selected tests disable interpretation or require input. Generated declarations and other test families fall outside this count.
+
+## Stage 5 scalar proof, diagnostics and optimized execution · 091–093
+
+Use the inputs listed under 089 below. The first command also needs 17331508346.zip for the original compiler logic pins.
+
+~~~sh
+python3 -B universal/standalone/check_obligations.py ARCHIVES --stage 5
+python3 -B universal/standalone/stage5_errors.py ARCHIVES
+python3 -B universal/standalone/stage5_optimized.py ARCHIVES
+~~~
+
+- [091](../evidence/091-proof.txt) repeats 081 with fresh logic and contracts. The theorem and typing SHA-256 values matched 083. Automatic tactics alone and multiplication by the wrong factor failed as required.
+- [092](../evidence/092-errors.txt) uses the pinned tests/errors inventory. Each source is compiled by basename with core, std and linked/low dependencies. Exact stderr and return code 1 are mandatory. Each row records the source, exit status and matched stderr digest.
+- [093](../evidence/093-optimized.txt) selects only optimize_too cases in the 090 slice. It builds whole programs at O3 with fallback disabled and links with --unproved. The 50 PASS records matched the corresponding native rows. SKIP lines before them refer to the same excluded declarations as 090.
 
 ## Stage verification and compiler replay · 20 December 2026
 

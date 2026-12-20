@@ -2,6 +2,10 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 093 · 20 December 2026
+
+**The final compiler matched all 286 expected diagnostics and passed 50 optimized runs.** [091](evidence/091-proof.txt) reproduced the scalar theorem and typing digests under Stage 5 with both negative controls. [092](evidence/092-errors.txt) covered every .rt and .rs case under tests/errors. [093](evidence/093-optimized.txt) exercised the 50 programs from 090 that opt into optimization. Every exit status and stdout matched its baseline record. This brings the independent execution total for 090–093 to 946 runs, plus 286 rejection cases. The [scalar result](fixtures/scalar/CONTRACT.md) leaves independent two-kernel verification open.
+
 ## Independent status through 090 · 20 December 2026
 
 **Stage 5 passed 492 native and 404 interpreted tests.** The [engineering handbook](https://github.com/SmitVadodariya/rattle/blob/f9dccc9fea18a6bfeba0d7b9681e2ab283d3edf1/universal/ENGINEERING-HANDBOOK.md) records the completed bootstrap and identifies independent regressions as open. [089](evidence/089-stage5.txt) checked both final ZIPs, compiler and runtime identity, 209 links and the 837-entry inventory. Stage 5 reproduced all 28 earlier baseline library products. This verifies the retained receipts and a fresh subset of products. The full fixed-point comparison was performed by the upstream jobs.

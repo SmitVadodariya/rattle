@@ -192,3 +192,7 @@ The [three baseline runs per case](../evidence/086-programs.txt) and [Stage 3 wh
 ## Checkpoint after 090 · 20 December 2026
 
 Read the engineering handbook and checked the accepted final compilers against their provider digests. [089](../evidence/089-stage5.txt) reproduced all 28 baseline library products. [090](../standalone/README.md) records 492 native runs and 404 interpreter runs with zero final failures. The first directory-argument failures are preserved separately. No bootstrap or CI job was changed.
+
+## Checkpoint after 093 · 20 December 2026
+
+Replayed the scalar proof under Stage 5 and checked both artifact digests against [083](../evidence/083-sha256.txt). [091](../evidence/091-proof.txt) records the checked scope. Every one of the [286 diagnostics](../evidence/092-errors.txt) matched the upstream bytes. All [50 optimized executions](../evidence/093-optimized.txt) matched baseline. No full compiler theorem or cross-target validation is inferred.

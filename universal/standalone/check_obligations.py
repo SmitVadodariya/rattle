@@ -47,8 +47,12 @@ def libraries(src, out, archives):
     return args
 
 
-def check(archives,tmp):
-    cc = compiler(archives,tmp,3)
+def check(archives,tmp,stage=3):
+    if stage==5:
+        from stage5 import verify
+        cc = verify(archives,tmp)
+    else:
+        cc = compiler(archives,tmp,3)
     src = sources(archives,tmp,proofs=True)
     out = tmp/'products'
     out.mkdir()
@@ -102,12 +106,13 @@ def check(archives,tmp):
     step(['typing','--crate-name','scalarcheck','--output','/out/scalarcheck.typing',
           *common,*dependencies,'/out/scalarcheck.theorem'])
     theorem('wrong_factor','proofs/Lib.antt','changed.rt',('proofs/Lib.antt','known.args.a','known.args.b'))
-    print('Stage 3 checked the scalar library theorem and typing against core contracts.')
+    print(f'Stage {stage} checked the scalar library theorem and typing against core contracts.')
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archives',type=Path)
+    parser.add_argument('--stage',type=int,choices=[3,5],default=3)
     args = parser.parse_args()
     with TemporaryDirectory() as folder:
-        check(args.archives,Path(folder))
+        check(args.archives,Path(folder),args.stage)
