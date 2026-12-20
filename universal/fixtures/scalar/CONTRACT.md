@@ -1,5 +1,11 @@
 # Scalar contract candidate
 
+## Execution evidence · 20 December 2026
+
+[080](../../evidence/080-compiler.txt) built the unchanged Rust-dialect [main](src/main.rt) with the real standard library using Stages 1–3. All five native runs and the Stage 3 MIR interpreter reproduced 65,585 rows and 704,099 bytes exactly. See the [replay instructions](../../standalone/README.md) for the Stage 1 library inputs. Execution checks the IO fixture. The total arithmetic function below carries its own separate proof obligation.
+
+## Arithmetic contract
+
 Upstream guide: rattle/docs/GUIDE.md, sections Contracts and Operators need proofs. Natural-number models, % notation, result equality, total functions, and wrapping_add are documented. The [unsigned macro table](../../../rattle/library/core/src/num/unsigned.rt) maps u32 to At32. [At32](../../../rattle/library/core/specs/Numbers/Int.antt) evaluates the clause at width 32. The [wrapping_add and wrapping_mul clauses](../../../rattle/library/core/src/num/unsigned/arithmetic.rt) reduce the natural sum and product modulo 2^32. The [SIMD specification](../../../rattle/library/core/specs/Numbers/Simd.antt) defines the same operations on an unsigned 32-bit lane.
 
 Substitution gives the exact left side of [scalar32](../../proofs/scalar/src/Lib.antt). The theorem proves the final reduction is sufficient. Run python3 universal/evidence/057-contract.py from the root to check the pinned sources and six mutations. This is a textual consistency check. The compiler must still elaborate the clauses, generate the obligations and discharge them for the actual function. The tested Rust-dialect fixture contains no ensures clause.

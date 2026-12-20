@@ -1,0 +1,39 @@
+080 | 20 December 2026 | Linux x86-64 AVX2, Python 3.12.16, Node v24.24.0, bubblewrap 0.12.0, libseccomp.so.2
+Stage 1 build subcommand probe (unsupported)
+error: the bootstrap compiler doesn't have this step
+Replay from repository root with the eight numbered ZIPs in 079-bootstrap.json
+python3 -B -u universal/standalone/check_compilers.py ARCHIVES --interpret
+710dbe4f7b13fa5c00193243ff2118a5b16d933024f6aff2fa1943dd6350006f  universal/fixtures/scalar/src/main.rt
+1bde0c4c0c0759d49208dc8ee9eaeea26f3e334c86ce8bcc899725bb872baa8e  universal/standalone/check_bootstrap.py
+499530bc0263fd12cc2a609bf7348b05128c8a423130b9c347409801dff89e60  universal/standalone/check_compilers.py
+7174d3e766196ab697378920f25d608dc73810129ec4d96c43c385cf37cd52e5  universal/standalone/isolated.py
+Stage 1 executable matches backend log via saved Stage 2 input
+Stage 2 executable and image match job log and sidecar
+Stage 3 executable and image match job log and sidecar
+Resumed Stage 3 consumed the Stage 2 compiler and image
+17353556972 verified 2 products and accepted Stage 3 transport
+17354021316 verified 4 products and accepted Stage 3 transport
+Stage 4 scope: core only
+Three isolated CLI smoke checks returned expected usage and exit 1
+Stage 3 archived alias exit 7 empty streams
+Stage 3 archived unit exit 0 empty streams
+baseline1 ELF 313168 55bd8eba7d86249e710e90b3dca2a5c77fc79fe74fbfba55d941796c08e23f6d
+baseline1 65585 rows 704099 bytes 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da three comparators passed
+baseline3 ELF 313168 55bd8eba7d86249e710e90b3dca2a5c77fc79fe74fbfba55d941796c08e23f6d
+baseline3 65585 rows 704099 bytes 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da three comparators passed
+Stage 1 and 3 matched 21 library products plus scalar MIR, object and linked ELF
+scalar MIR 2a4dfc052646381867478d4eb0328ae5573cba8be37ea3f6260682046840d283
+interpreted3 65585 rows 704099 bytes 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da three comparators passed
+dev2 ELF 83752 226d15abcf0e52251aa828c6e65a94ff079591a219ccd60c341a080b918dccda
+dev2 65585 rows 704099 bytes 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da three comparators passed
+dev3 ELF 83752 226d15abcf0e52251aa828c6e65a94ff079591a219ccd60c341a080b918dccda
+dev3 65585 rows 704099 bytes 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da three comparators passed
+optimized3 ELF 86768 a950c50f6f2ec71ec44869331cf5774fbbbbf0058faa8f7907bb951023933041
+optimized3 65585 rows 704099 bytes 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da three comparators passed
+Stage 2 and 3 dev executables identical
+Rebuilt core.interface 92d491b809f5edd1659909b0862469c425d34cd38e239e80346180b1e60fb72f
+Rebuilt core.codegen-interface 8b9f12f552273e20905a72d6a8b59c8858a3cc97ea36010cb239e3426e61c99b
+Rebuilt core.bodies 0b3afc83d3168663c1900fc3a91344b5caf3eec4e33765a45cf63d55134c7582
+Rebuilt core.object 654d3fb140b4b2974481a5c6cf5c937797b44e1e74317f54b4fa27de1ed1e6e6
+exit 0 | all five native programs exited 0 with empty stderr, interpreter returned 0
+Link and build used --unproved. No program verdict claimed.

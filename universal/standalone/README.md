@@ -1,4 +1,19 @@
-# Independent Rattle experiments 058–077
+# Independent Rattle experiments 058–080
+
+## Stage verification and compiler replay · 20 December 2026
+
+[Stage 1 history](../evidence/078-stage-one.md) · [Job evidence](../evidence/079-results.txt) · [Pinned inputs](../evidence/079-bootstrap.json) · [Compiler results](../evidence/080-compiler.txt)
+
+From the root of this branch, save each GitHub Actions artifact in the receipt as `ARCHIVES/<id>.zip`, preserving the outer ZIP. For example, with authenticated read access, use `gh api repos/SmitVadodariya/rattle/actions/artifacts/17331508346/zip > ARCHIVES/17331508346.zip`. Artifact retention is limited. A digest cannot restore expired bytes.
+
+~~~sh
+python3 -B universal/standalone/check_bootstrap.py ARCHIVES
+python3 -B universal/standalone/check_compilers.py ARCHIVES --interpret
+~~~
+
+The first command inspects the first six ZIPs as data. The second needs all eight and executes verified artifacts. Use an isolated Linux x86-64 AVX2 test machine with user namespaces, Python 3.12, Node 24, bubblewrap and libseccomp.so.2. The [runner](isolated.py) restricts filesystem access, drops capabilities and blocks socket creation. Use only trusted inputs. The source ZIP materializes symlinks. Its Rattle and x86-model revisions match the upstream trees in the receipt. The modified top-level Windows AnTT tree is excluded.
+
+Stage 1 lacks the combined build command. The replay recompiles the fixture and links seven sets of saved Stage 1 library products from the fourth slice of run 50542433075. That run failed later. The replay compares the products individually against a fresh Stage 3 baseline. The optional interpreter check raises the step limit to three billion. The linked programs use `--unproved`. Only the Stage 3 optimized fixture enforces `--no-fallback`. The separate profiled core comparison uses the Stage 4 job's settings.
 
 ## Audit through 077 · 19 December 2026
 

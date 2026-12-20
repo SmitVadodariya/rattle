@@ -103,6 +103,19 @@
       "name": "windows-source",
       "bytes": 283326306,
       "sha256": "6c9b080083d869d4bfe39fbbe35be734075f20396719a9d4f630fbdd84935c92"
+    },
+    {
+      "id": 17333158143,
+      "run": 50542433075,
+      "revision": "c2d436882c6d2dfc38c480c3b7929ef03f7c8284",
+      "name": "stage2-slice-4-50542433075-1",
+      "bytes": 65821733,
+      "sha256": "ca5f8efd6d8e2b1a0572f1dfef86352535b89d61369cb74f4f4204e1d52c47ab"
     }
-  ]
+  ],
+  "archiveSourceTrees": {
+    "rattle": "2000144385f657df9884c1502f07d23242dbbdf6",
+    "x86-model": "ca1080aea66ff4a43dda093c83d6b48c7a045473",
+    "antt": "53c5b3a3fffa097119166ee394ec17b427c9f539"
+  }
 }

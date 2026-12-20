@@ -2,6 +2,12 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 080 · 20 December 2026
+
+**Standard-library scalar fixture passed.** [Six executions](evidence/080-compiler.txt) gave identical 704,099-byte streams across Stages 1 and 3 baseline, Stage 3 MIR interpretation, Stages 2 and 3 dev and Stage 3 O3 with fallback disabled. Each passed three comparators over 65,585 rows. The baseline comparison matched 21 library files plus the scalar MIR, object and ELF. The two dev executables were identical. [Replay instructions](standalone/README.md) cover the saved Stage 1 products. Linking used `--unproved`.
+
+Stage 3 also regenerated all four [Stage 4 core](https://github.com/SmitVadodariya/rattle/actions/runs/50596302678) products byte for byte. This checks the first crate only.
+
 ## Independent status through 079 · 20 December 2026
 
 **Stages 1–3 confirmed.** The [job excerpts and local results](evidence/079-results.txt) record the successful recoveries. The [receipt](evidence/079-bootstrap.json) pins source revisions, job IDs, artifact IDs, byte counts and SHA-256 values.
@@ -214,7 +220,7 @@ python3 universal/evidence/verified-models/test_verify.py
 ### Remaining work in dependency order
 
 1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) completed the frontend with 76 crates and 2,679 MIR files. The [078 status record](evidence/078-stage-one.md) confirms the upload metadata and backend handoff. [079](evidence/079-results.txt) subsequently confirmed successful backend completion, executable identity and the CLI smoke test.
-2. Stage 2 recovery and Stage 3 dev acceptance passed. Check the full Stage 4 compiler, Stage 5 fixed point, regression suites, original standard-library-linked fixture and generated obligations independently. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
+2. Stage 2 recovery and Stage 3 dev acceptance passed. Check the full Stage 4 compiler, Stage 5 fixed point, regression suites and generated obligations independently. [080](evidence/080-compiler.txt) completed the original standard-library-linked fixture on x86-64. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
 3. Native RV64 execution still requires a suitable Linux host with atomic and vector support. Windows commit pressure has been measured for retained sessions. Large-project compiler workloads and prolonged growth still need separate measurement. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
 4. Retain the failed runs and quarantine. Missing original chat turns, transient logs and the initial reference executable cannot be recovered from hashes alone.
 
