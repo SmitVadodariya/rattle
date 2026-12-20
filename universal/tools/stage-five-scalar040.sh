@@ -118,6 +118,8 @@ readelf -l "$stage/scalar040.link" >"$receipt/elf-program-headers.txt"
 ! grep -w INTERP "$receipt/elf-program-headers.txt"
 install -m 0555 "$stage/scalar040.link" "$receipt/scalar040.elf"
 runroot=$(mktemp -d /tmp/public-scalar040-run.XXXXXXXX)
+# bwrap resolves the owned input after dropping to UID 65534. Allow traversal only.
+chmod 0711 "$runroot"
 install -m 0555 "$stage/scalar040.link" "$runroot/scalar040.elf"
 cmp -- "$receipt/scalar040.elf" "$runroot/scalar040.elf"
 sha256sum "$compiler" "$stage/scalar040.object" "$receipt/scalar040.elf" | tee "$receipt/native-products.sha256"
