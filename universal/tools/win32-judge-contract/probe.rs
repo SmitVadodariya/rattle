@@ -271,7 +271,7 @@ fn main() {
 
     let mut charge = (0, 0, 0, 0);
     // Includes the unchanged Linux test's unaligned, tiny, empty and complete range shapes.
-    for (first, last) in [(100, cells-7), (100, 105), (0, 0), (0, cells)] {
+    for (first, last) in [(100usize, cells-7), (100, 105), (0, 0), (0, cells)] {
         seed(&mut a, cells, salt_a);
         let lo = (first * 8).next_multiple_of(page).min(last * 8);
         let hi = ((last * 8) / page * page).max(lo);
