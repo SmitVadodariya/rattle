@@ -52,6 +52,14 @@ The [independent research record](https://github.com/SmitVadodariya/rattle/blob/
 
 The 404 and 50 runs overlap the native cases. Of 576 direct program_test declarations in the selected folders, seven loopback and four processor-specific cases remain open. Generated declarations and other test families are outside that count. The unproved native links establish execution results only. The scalar proof assumes core contracts and leaves the executable-wide claim open.
 
+### Additional regressions and local proof runner · 20 December 2026
+
+[Checkpoint 095](https://github.com/SmitVadodariya/rattle/blob/157a60eee9678d54aa53cf728086b9a9a3cb3412/universal/evidence/095-generated.txt) adds 110 native executions from generated declarations and 77 rejection tests with exact diagnostic matches. Both foreign-image variants in tests/programs/assuming remain open. Together with the earlier table, the independent slice covers 1,129 program executions across modes and 363 rejection tests. Counts include repeated configurations of the same source. The 11 earlier manual exclusions remain separate.
+
+[Checkpoint 096](https://github.com/SmitVadodariya/rattle/blob/157a60eee9678d54aa53cf728086b9a9a3cb3412/universal/standalone/vm/README.md) provides a local Multipass launcher for an existing x86-64 machine, a pinned source checkout, an optional verified Stage 5 artifact input, an ordered cache manifest and a dual-kernel run with listing, MIR, source comparison and assembly. The test driver names the 11 manual exclusions and both foreign-image cases. It also requests the upstream suites. The 64 GiB guest is the preferred configuration. Existing guest swap is an experimental fallback only.
+
+[Five offline runner tests](https://github.com/SmitVadodariya/rattle/blob/157a60eee9678d54aa53cf728086b9a9a3cb3412/universal/evidence/096-preflight.txt) passed. The available workspace failed the memory and disk checks. No VM or paid resource was started. **The final compiler claim remains NOT_TESTED.** A successful source claim, fixed point or launcher self-test cannot close it.
+
 ## 2. Original 040: whole program vs scalar body
 
 - **Whole program, native x64:** The accepted Stage 5 compiler linked the
