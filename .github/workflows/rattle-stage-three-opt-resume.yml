@@ -1,0 +1,205 @@
+name: Rattle Universal - resume Stage 3 optimization from saved bodies
+on:
+  push:
+    branches: [universal/stage-three]
+    paths:
+      - '.github/workflows/rattle-stage-three-opt-resume.yml'
+      - 'universal/tools/rattle-resume-opt.*'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-three
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Verify frozen Stage 3 inputs and run a real core optimizer checkpoint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      input-id: ${{ steps.inputs.outputs.artifact-id }}
+      body-id: ${{ steps.bodies.outputs.artifact-id }}
+      core-id: ${{ steps.object.outputs.artifact-id }}
+      body-digest: ${{ steps.seed.outputs.body-digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - name: Verify the actual wrapper before consuming artifacts
+        run: |
+          set -euo pipefail
+          python3 -m py_compile universal/tools/rattle-resume-opt.py
+          bash -n universal/tools/rattle-resume-opt.sh
+          bash -n universal/tools/stage-three-cage.sh
+      - name: Download only the two authorized immutable saved artifacts
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17337378889 stage3-inputs.outer.zip
+          get 17337454483 stage3-body.outer.zip
+      - name: Install and use the same isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - id: seed
+        name: Validate exact saved products and optimize real core without recompiling bodies
+        run: timeout --kill-after=30s 125m bash universal/tools/rattle-resume-opt.sh seed
+      - id: inputs
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: resumed-stage3-inputs-${{ github.run_id }}
+          path: |
+            rattle/build/stage2/rattle
+            rattle/build/cargo/x86_64-unknown-linux-musl/release/image
+            rattle/build/compiler/backend/abi/tables/listings/src/lib.rt
+            rattle/build/compiler/proving/logic-hashes/src/lib.rt
+            rattle/build/compiler/cli/source-hash/src/lib.rt
+          if-no-files-found: error
+          retention-days: 7
+      - id: bodies
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: resumed-stage3-frozen-bodies-${{ github.run_id }}
+          path: ${{ runner.temp }}/stage3-transfer/body-3.zip
+          if-no-files-found: error
+          retention-days: 7
+      - id: object
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: resumed-stage3-core-object-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/stage3-transfer/seed-core.zip
+            ${{ runner.temp }}/stage3-transfer/seed-core.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  optimize:
+    needs: gate
+    name: Optimize and save independent Stage 3 shard ${{ matrix.shard }} of 6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.gate.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.gate.outputs.body-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Optimize independently from the sealed bodies
+        env:
+          SHARD: ${{ matrix.shard }}
+          BODY_DIGEST: ${{ needs.gate.outputs.body-digest }}
+        run: |
+          set -euo pipefail
+          [[ $SHARD =~ ^[1-6]$ ]]
+          timeout --kill-after=30s 325m bash universal/tools/rattle-resume-opt.sh "opt-$SHARD"
+      - name: Keep the immutable optimized shard
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: resumed-stage3-complete-opt-${{ matrix.shard }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/stage3-transfer/opt-${{ matrix.shard }}.zip
+            ${{ runner.temp }}/stage3-transfer/opt-${{ matrix.shard }}.sha256
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save verified completed prefix when the runner still exists
+        if: failure() || cancelled()
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          [[ $SHARD =~ ^[1-6]$ ]]
+          timeout --kill-after=30s 15m bash universal/tools/rattle-resume-opt.sh salvage "opt-$SHARD"
+      - name: Preserve partial outputs without treating them as complete
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: resumed-stage3-partial-opt-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage3-transfer/opt-${{ matrix.shard }}-partial.zip
+            ${{ runner.temp }}/stage3-transfer/opt-${{ matrix.shard }}-partial.sha256
+          if-no-files-found: ignore
+          retention-days: 7
+
+  link:
+    needs: [gate, optimize]
+    name: Verify every optimized object, link the compiler and verify isolated CLI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.gate.outputs.input-id }}
+          merge-multiple: true
+          path: rattle/build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.gate.outputs.core-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: resumed-stage3-complete-opt-*-${{ github.run_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage3-transfer
+      - name: Install the isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Link only the verified 209 optimized objects and require actual CLI behavior
+        run: timeout --kill-after=30s 65m bash universal/tools/rattle-resume-opt.sh link
+      - name: Save validated Stage 3 compiler and exact runtime
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: resumed-stage3-validated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage3-transfer/rattle-stage3
+            ${{ runner.temp }}/stage3-transfer/antt-musl-image
+            ${{ runner.temp }}/stage3-transfer/stage3-sha256.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Keep a failed link candidate explicitly unvalidated
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: resumed-stage3-UNVALIDATED-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage3-transfer/quarantine
+          if-no-files-found: ignore
+          retention-days: 7
