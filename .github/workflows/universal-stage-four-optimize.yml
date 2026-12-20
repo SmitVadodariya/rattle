@@ -1,0 +1,153 @@
+name: Rattle Stage 4 O3 - full optimizer fan-out and link
+on:
+  push:
+    branches: [universal/stage-three]
+    paths:
+      - '.github/workflows/universal-stage-four-optimize.yml'
+      - 'universal/tools/stage-four-opt.sh'
+      - 'universal/tools/stage-four-previous.py'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-three
+  cancel-in-progress: false
+env:
+  STAGE4_BODY_RUN: "50600051245"
+  STAGE4_BODY_COMMIT: "4e827ea605b899e395b3c0defc0ac006dd9f0398"
+  STAGE4_BODY_OUTER: "9aa1f485bcde35c70a3c15f2fe4bd6e594f4992421d54e0505cee29c5302dc07"
+  STAGE4_BODY_INNER: "7c7b5519b74704a0cc64ad1b88fab03dc476b6ce88a4d373c15eb9cbc6f14067"
+  STAGE4_BODY_BYTES: "40881133"
+jobs:
+  optimize:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Optimize and save Stage 4 O3 shard ${{ matrix.shard }} of 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download only pinned sources for this job
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            [[ "$1" =~ ^[0-9]+$ && "$2" =~ ^[a-z0-9-]+\.zip$ ]]
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17352727143 stage3-accepted.zip
+          get 17356045114 stage4-bodies.zip
+      - name: Install the existing isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Optimize the exact Stage 4 bodies with upstream O3 and sealed profile
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-four-opt.sh opt "$SHARD"
+      - name: Save and seal the complete independent object shard
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-complete-opt-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage4-optimized/opt-${{ matrix.shard }}.zip
+            ${{ runner.temp }}/stage4-optimized/opt-${{ matrix.shard }}.sha256
+          if-no-files-found: error
+          retention-days: 7
+      - name: Salvage verified completed optimizer prefix without promoting it
+        if: failure() || cancelled()
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: timeout --kill-after=20s 15m bash universal/tools/stage-four-opt.sh salvage "$SHARD"
+      - name: Save partial products only when recoverable
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-partial-opt-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage4-optimized/opt-${{ matrix.shard }}-partial.zip
+            ${{ runner.temp }}/stage4-optimized/opt-${{ matrix.shard }}-partial.sha256
+          if-no-files-found: ignore
+          retention-days: 7
+  link:
+    needs: optimize
+    name: Verify 209 O3 objects and run Stage 4 CLI and independent native checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download only pinned sources for this job
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            [[ "$1" =~ ^[0-9]+$ && "$2" =~ ^[a-z0-9-]+\.zip$ ]]
+            curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+              --proto '=https' --proto-redir '=https' \
+              --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$RUNNER_TEMP/$2" \
+              "https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/$1/zip"
+          }
+          get 17352727143 stage3-accepted.zip
+          get 17354021316 stage4-core.zip
+      - name: Download only complete optimizer products from this exact attempt
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: stage4-complete-opt-*-${{ github.run_id }}-${{ github.run_attempt }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/stage4-all-shards
+      - name: Install the existing isolated compiler runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Link Stage 4 and run two unchanged upstream programs with the result
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-four-opt.sh link 0
+      - name: Publish only the validated Stage 4 compiler and runtime checkpoint to this Actions run
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: verified-stage4-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage4-optimized/rattle-stage4
+            ${{ runner.temp }}/stage4-optimized/antt-musl-image
+            ${{ runner.temp }}/stage4-optimized/stage4-sha256.txt
+            ${{ runner.temp }}/stage4-optimized/link-inputs.sha256
+            ${{ runner.temp }}/stage4-optimized/functional/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save link diagnostics without promoting a failed compiler
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage4-unvalidated-link-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stage4-optimized/cli.stdout
+            ${{ runner.temp }}/stage4-optimized/cli.stderr
+            ${{ runner.temp }}/stage4-optimized/elf-header.txt
+            ${{ runner.temp }}/stage4-optimized/functional/results.tsv
+          if-no-files-found: ignore
+          retention-days: 7
