@@ -36,6 +36,11 @@ for kind in interface codegen-interface object; do
   source_step "$compiler" "$compiled" library/core "$kind"
   check_output "$compiled/core.$kind"
 done
+# Bubblewrap's unprivileged setup must be able to traverse the bind source.
+# Keep CI receipts private; only the individual public test ELF leaves it.
+exec_dir=$(mktemp -d /tmp/rattle-functional-exec.XXXXXXXX)
+[[ $exec_dir =~ ^/tmp/rattle-functional-exec\.[A-Za-z0-9]{8}$ && -O $exec_dir && ! -L $exec_dir ]]
+chmod 0711 "$exec_dir"
 printf 'fixture\texpected_exit\tobserved_exit\tstdout_bytes\tstderr_bytes\n' >"$receipt/results.tsv"
 for name in alias unit; do
   phase=$name-compile
@@ -51,12 +56,16 @@ for name in alias unit; do
   readelf -h "$receipt/$name.elf" >"$receipt/$name.elf-header.txt"
   grep -Eq 'Machine:.*(X86-64|x86-64)' "$receipt/$name.elf-header.txt"
   sha256sum "$receipt/$name.elf" | sed "s|$receipt/||" >>"$receipt/programs.sha256"
+  executable=$exec_dir/$name.elf
+  install -m 0555 "$receipt/$name.elf" "$executable"
+  check_output "$executable"
+  cmp -- "$receipt/$name.elf" "$executable"
   expected=0; if [[ $name == alias ]]; then expected=7; fi
   rc=0
   timeout --kill-after=5s 45s sudo -n bwrap --unshare-all --unshare-user \
     --uid 65534 --gid 65534 --cap-drop ALL --die-with-parent --clearenv \
     --setenv LC_ALL C --setenv HOME /tmp --tmpfs /tmp --dev /dev \
-    --ro-bind "$receipt/$name.elf" /app --chdir /tmp /app \
+    --ro-bind "$executable" /app --chdir /tmp /app \
     </dev/null >"$receipt/$name.stdout" 2>"$receipt/$name.stderr" || rc=$?
   printf '%s\t%d\t%d\t%d\t%d\n' "$name" "$expected" "$rc" \
     "$(wc -c <"$receipt/$name.stdout")" "$(wc -c <"$receipt/$name.stderr")" | tee -a "$receipt/results.tsv"
