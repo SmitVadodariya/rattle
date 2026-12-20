@@ -172,3 +172,7 @@ Preserved the first relay failure in [082](../evidence/082-audit.txt) and update
 ## Checkpoint after 083 · 20 December 2026
 
 The slow source-only library build finished. [083](../evidence/083-fresh.txt) extends 080 by checking the seven library MIR files and removing all saved library inputs. Rechecked the 31 products, exact stdout and all 40 retained file hashes. Recorded the archive digest and [replay instructions](../standalone/README.md). Large executable files remain outside Git.
+
+## Checkpoint after 084 · 20 December 2026
+
+Extended the earlier 073 coverage correction to three unproved native IO builds without modifying the original fixture. The [084 results](../evidence/084-balanced.txt) pin input, reference, driver and binary hashes and record the failure mode on truncated stdin. The two dev binaries were identical. Updated the 073 section and [contract notes](../fixtures/scalar/CONTRACT.md).

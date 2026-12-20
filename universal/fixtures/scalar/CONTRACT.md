@@ -4,6 +4,10 @@
 
 [080](../../evidence/080-compiler.txt) built the unchanged Rust-dialect [main](src/main.rt) with the real standard library using Stages 1–3. All five native runs and the Stage 3 MIR interpreter reproduced 65,585 rows and 704,099 bytes exactly. See the [replay instructions](../../standalone/README.md) for the Stage 1 library inputs. [083](../../evidence/083-fresh.txt) then rebuilt every library from source on both Stage 1 and Stage 3. All 31 products and stdout matched. Execution checks the IO fixture. The total arithmetic function below carries its own separate proof obligation.
 
+## Additional input coverage
+
+[084](../../evidence/084-balanced.txt) ran the same scalar expression through a separate stdin driver. The original random loop only produced even/odd operand pairs. The 073 supplement covers all 65,536 low-byte combinations once each with independently sampled upper bits. Both dev compilers and Stage 3 O3 passed, including rejection of truncated input by panic. The original source and reference stream remain unchanged.
+
 ## Arithmetic contract
 
 Upstream guide: rattle/docs/GUIDE.md, sections Contracts and Operators need proofs. Natural-number models, % notation, result equality, total functions, and wrapping_add are documented. The [unsigned macro table](../../../rattle/library/core/src/num/unsigned.rt) maps u32 to At32. [At32](../../../rattle/library/core/specs/Numbers/Int.antt) evaluates the clause at width 32. The [wrapping_add and wrapping_mul clauses](../../../rattle/library/core/src/num/unsigned/arithmetic.rt) reduce the natural sum and product modulo 2^32. The [SIMD specification](../../../rattle/library/core/specs/Numbers/Simd.antt) defines the same operations on an unsigned 32-bit lane.

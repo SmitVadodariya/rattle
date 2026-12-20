@@ -2,6 +2,10 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 084 · 20 December 2026
+
+**[Balanced native tests passed](evidence/084-balanced.txt).** The Stage 2 and Stage 3 dev programs and Stage 3 O3 with fallback disabled each matched all 65,536 pairs from 073. Both Wasm modules also matched. Removing the final byte produced the expected unexpected-end-of-file panic on all three native builds. [Driver and replay](standalone/check_balanced.py).
+
 ## Independent status through 083 · 20 December 2026
 
 **Fresh Stage 1 and Stage 3 baseline builds matched.** [Both sets](evidence/083-fresh.txt) started with empty output directories. Each produced 28 library files, the scalar MIR, object and linked executable. All 31 products plus stdout were byte-identical. The [manifest](evidence/083-sha256.txt) includes the three compiler binaries and checked scalar artifacts. This comparison concerns a single program and its libraries. The bootstrap fixed point remains a separate test.
@@ -108,6 +112,8 @@ python3 -B universal/standalone/bench_verify.py "$old" ARCHIVES/17317997442.zip
 | 056 scalar and 036 SIMD | 65,536 even/odd scalar pairs, 1,711 odd/even vector lanes | Both executed every low-byte pair once with new upper bits. All 65,536 results per module matched `a*b + b*b` modulo 2³². |
 | 033 atomics | Two of 16 combinations of old parity, compare success, desired parity and delta parity | All 16 combinations ran 128 times each. Failed comparisons covered every single-bit difference. All 2,048 records including guards matched. |
 | 059 division and remainder | 65,536 even/odd generated pairs across 32 flag groups | Each group ran every pair of low five bits twice plus 100 boundaries. Narrow cases include nonzero upper words. All 68,736 rows matched Python identities, the pinned Wasm and a fresh x86-64 GCC build with undefined-behavior checks. Three malformed C streams were rejected. |
+
+[084](evidence/084-balanced.txt) extended the same scalar input bytes to three native Rattle builds with a stdin driver. All three matched the decimal reference. The original 073 Wasm receipts remain unchanged.
 
 [Reproduction and checks](standalone/check_coverage.py) · [Wasm runner](standalone/coverage.cjs) · [Two archived modules](evidence/073-images.json) · [Commands and digests](evidence/073-coverage.txt)
 

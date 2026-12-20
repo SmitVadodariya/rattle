@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–083
+# Independent Rattle experiments 058–084
 
 ## Stage verification and compiler replay · 20 December 2026
 
@@ -34,6 +34,10 @@ Run `python3 -B universal/standalone/relay_wait.py` to test forced timeout and w
 [31 build products and stdout](../evidence/083-fresh.txt) · [Retained file hashes](../evidence/083-sha256.txt)
 
 Run `python3 -B universal/standalone/check_fresh.py --archives ARCHIVES` to rebuild both sets from empty directories with artifact IDs 17331508346, 17352727143 and 17317659395. This is the slow path. The original experiment used per-crate commands and saved the two output directories. The final comparator ran on those directories with `--compare FIRST THIRD`, checking filenames, byte equality, digests and three output comparators. The manifest lists one copy of the matching set. It can also verify the extracted build-product backup with `sha256sum -c PATH_TO_083_SHA256_TXT` from its root. These extracted products cannot substitute for the input ZIPs.
+
+## Balanced native input · 084
+
+Run `python3 -B universal/standalone/check_balanced.py ARCHIVES` with the Stage 2 and Stage 3 compiler archives and source archive from 079. The [driver](check_balanced.py) combines the original scalar function with a temporary Rust-dialect main that reads 65,536 pairs of little-endian u32 values from stdin. It checks both pinned 073 Wasm outputs in binary and all three native outputs as decimal lines against the expanded polynomial. The [results](../evidence/084-balanced.txt) also show deliberate truncation by one byte. Each native driver panics on that short read. This fixed-count driver does not test trailing bytes, graceful error handling or the original 49 edge cases.
 
 ## Audit through 077 · 19 December 2026
 

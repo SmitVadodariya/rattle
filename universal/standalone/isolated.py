@@ -5,7 +5,7 @@ from tempfile import TemporaryFile
 import subprocess
 import sys
 
-def run(binary, args=(), src=None, output=None, timeout=300):
+def run(binary, args=(), src=None, output=None, timeout=300, data=None):
     # No network namespace is available on the review host. Block socket creation.
     lib = C.CDLL('libseccomp.so.2')
     lib.seccomp_init.restype = C.c_void_p
@@ -31,5 +31,6 @@ def run(binary, args=(), src=None, output=None, timeout=300):
         if output is not None:
             cmd += ['--bind',str(Path(output).resolve()),'/out']
         return subprocess.run([*cmd,'--chdir','/src' if src else '/tmp','/app',*args],
-                          pass_fds=(policy.fileno(),),capture_output=True,stdin=subprocess.DEVNULL,
+                          pass_fds=(policy.fileno(),),capture_output=True,input=data,
+                          stdin=subprocess.DEVNULL if data is None else None,
                           timeout=timeout)

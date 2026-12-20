@@ -1,0 +1,16 @@
+084 | 20 December 2026 | balanced stdin on Linux x86-64, Python 3.12.16 and Node 24.24.0
+python3 -B -u universal/standalone/check_balanced.py ARCHIVES
+dc5710e439293cadec89e8ac2efbf644fbc8e544185cafa7615bb5514a97387d  universal/standalone/check_balanced.py
+9b2f99fd56347dc36514a95df6bd174967dd584bcdbf95db654e088c23e794cf  universal/standalone/isolated.py
+88edc9e06c9cf12fa7b8de8af4ee4448d3d5c5a142d50c8f62140d8e698bfe12  universal/standalone/check_compilers.py
+Generated driver 5b92afa15773b4bfb3c7de457992b3a962fcacfd0a89536f059147b4c23198d8 decimal reference 703853 e4d220c55bf8e6a6ea4005b16e31f652eed2263a8f75d396f17396151b9159c8
+scalar.wasm 262144 bytes OK, sha256 input 3f71d86dd7bb43e2dc13fc6c71eb46bf397c649d0828dfd6592e65f6747320a1 output d18dbf472f528135ca9d94c51e960d8918c19ec65311569e729516ed247843b6
+036/simd.wasm 262144 bytes OK, sha256 input 3f71d86dd7bb43e2dc13fc6c71eb46bf397c649d0828dfd6592e65f6747320a1 output d18dbf472f528135ca9d94c51e960d8918c19ec65311569e729516ed247843b6
+dev3 eee21b25a38f30bca33214548ef98fb89c481a5f37745dc0fa8e3c2dd661080e matched 65536 rows
+dev3 short input rejected with UnexpectedEof 132
+dev2 eee21b25a38f30bca33214548ef98fb89c481a5f37745dc0fa8e3c2dd661080e matched 65536 rows
+dev2 short input rejected with UnexpectedEof 132
+optimized3 9f97543ebc64834a908f6a357efb5fc51d19f37a10fbbea2c87294942e31028a matched 65536 rows
+optimized3 short input rejected with UnexpectedEof 132
+Stage 2 and 3 dev executables identical
+exit 0 | The one-byte-short test causes read_exact().unwrap() to panic. This checks failure detection only.
