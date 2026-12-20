@@ -23,7 +23,9 @@ mod candidate {
             count = count + 1;
         }
         p.left = value;
-        p.left ^ p.right
+        // Consume the owned record explicitly after its last borrow.
+        let Pair { left, right }=pair;
+        left ^ right
     }
 }
 
