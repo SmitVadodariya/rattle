@@ -32,9 +32,12 @@ pub(super) fn before_reset(m: &mut Machine<'_>, loader: &Pen, out: &[u8]) {
 fn axiom(id: u64, announce_level: bool) -> Vec<u8> {
     // Same axiom-of-Type-0 pattern as the pinned public integration test (tests/door.rs).
     let mut frame = Vec::new();
-    for n in [u64::MAX, u64::MAX, 1, id, 1, 4, 0, 0, 0, 0, 0, 1, 0] {
+    for n in [u64::MAX, u64::MAX, 1, id, 1, 4, 0] {
         put(&mut frame, n);
     }
+    // The original Caller sends a level definition only on its first use per Door.
+    if announce_level { frame.extend([0, 0]); }
+    frame.extend([0, 0, 1, 0]);
     frame
 }
 
