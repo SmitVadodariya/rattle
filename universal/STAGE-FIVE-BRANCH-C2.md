@@ -1,0 +1,14 @@
+# Rattle C2: measured branch merge and post-join use
+
+[Stage-5 native producer](https://github.com/SmitVadodariya/rattle/actions/runs/50606250312/job/156152109463) compiled the dedicated fixture; this is distinct from the two terminal-return branches of [C1](STAGE-FIVE-BRANCH-C1.md). Actual typed MIR: equality assigns Bool l4; on true, private l5 feeds an assignment to l3; on false, the other arm assigns that same l3; after the join, XOR consumes l3 into l2, which is returned. The MIR binary has SHA `9b8a12301030178b6ab963a29fa2c6e95c42371d60c558c376d2254824255620`.
+
+[Three clean target jobs](https://github.com/SmitVadodariya/rattle/actions/runs/50606443598) lowered only that restricted shape. Each executed 4,265 cases, reaching the high-bit true path 2,061 times and the false path 2,204 times. All 45,662 output bytes matched independently generated Python output and the real native Linux x86-64 output, SHA `72a82a520f9f63c37260ce51598ed1259bf04d54770fe2aef45b6c820e1457a2`. Exchanging the compiled predecessor effects changed the directly executed first result from 2,471,992,286 to 324,508,639. Removing a predecessor's assignment, reading the actual one-arm local l5 after the join, and inserting a call were rejected without writing downstream artifacts. These are narrow test/validation controls.
+
+| Stage | Execution | Artifact and ZIP SHA-256 |
+|---|---|---|
+| [Producer](https://github.com/SmitVadodariya/rattle/actions/runs/50606250312/job/156152109463) | Native Linux x86-64 | [17357673111](https://github.com/SmitVadodariya/rattle/actions/runs/50606250312/artifacts/17357673111) `348a2e59a97910f83c45775bfcfce5ee6be758dbe9feea4d0f338c0cb3ebd46a` |
+| [WASM](https://github.com/SmitVadodariya/rattle/actions/runs/50606443598/job/156152708353) | WASM in Node on Linux x86-64 | [17358490099](https://github.com/SmitVadodariya/rattle/actions/runs/50606443598/artifacts/17358490099) `a8286b3b1b186556ba59cf78671a1642775048cedee8f9f06ba52c0a5b97472d` |
+| [ARM64](https://github.com/SmitVadodariya/rattle/actions/runs/50606443598/job/156152708301) | Physical Linux AArch64 | [17358136177](https://github.com/SmitVadodariya/rattle/actions/runs/50606443598/artifacts/17358136177) `a99675c88d2a7e246f11ad8cae5dcf86b23c9115c3f2ad46cce348b4f9a60273` |
+| [RV64](https://github.com/SmitVadodariya/rattle/actions/runs/50606443598/job/156152708090) | QEMU 8.2.2 user mode on x86-64 | [17358470632](https://github.com/SmitVadodariya/rattle/actions/runs/50606443598/artifacts/17358470632) `c90c6ef2998ee625429fae21b233ff7cf09c89276566d655d75454ddb91c95f2` |
+
+Independent artifact verification compared actual inherited MIR and all target/reference bodies, verified native ELF machine IDs 183/243, and checked exact negative-control receipts. No general control flow, memory layout semantics, target traps, function calls, native RV64 hardware or proof is established.
