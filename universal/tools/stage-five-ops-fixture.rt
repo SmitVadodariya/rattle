@@ -1,0 +1,39 @@
+#![dialect(Rust)]
+
+fn and_u32(a: u32, b: u32) -> u32 {
+    a & b
+}
+fn copy_u32(a: u32, _b: u32) -> u32 {
+    let copy = a;
+    copy
+}
+fn constant_u32(_a: u32, _b: u32) -> u32 {
+    0x80000001
+}
+fn mixed_u32(a: u32, b: u32) -> u32 {
+    let word = a ^ 0xa5a5a5a5;
+    word & b
+}
+
+fn print_case(a: u32, b: u32) {
+    println!("{},{},{},{},{},{},{}",
+        a.wrapping_add(b), a.wrapping_sub(b), a.wrapping_mul(b),
+        and_u32(a,b), copy_u32(a,b), constant_u32(a,b), mixed_u32(a,b));
+}
+
+fn main() {
+    let edges = [
+        0u32, 1, 2, 31, 32, 65535, 65536, 0x7ffffffe, 0x7fffffff, 0x80000000, 0x80000001,
+        0xfffffffe, 0xffffffff
+    ];
+    for a in edges {
+        for b in edges { print_case(a, b); }
+    }
+    let mut s = 39u32;
+    for _ in 0..4096 {
+        s = s.wrapping_mul(1664525).wrapping_add(1013904223);
+        let a = s;
+        s = s.wrapping_mul(1664525).wrapping_add(1013904223);
+        print_case(a,s);
+    }
+}

@@ -1,0 +1,118 @@
+// Experimental reader for exactly one function in a compiler-produced crate MIR.
+#![dialect(Rust)]
+use cli::{disk, header::Kind};
+use codegen::Unit;
+use limits::CompilationConfig;
+use mir::{BinaryOp, Entry, IntTy, Mode, Operand, Rvalue, Statement, Ty};
+use mir_library::Foreign;
+
+fn operand(value: Operand, scalar_slots: &[bool]) -> Result<String, String> {
+    match value {
+        Operand::Copy(local) => {
+            require_scalar(local, scalar_slots)?;
+            Ok(format!("l{local}"))
+        },
+        Operand::Constant(Ty::Int(IntTy::U32), bits) if bits <= u32::MAX as u64 => {
+            Ok(format!("c{bits}"))
+        }
+        _ => Err(String::from("unsupported operand")),
+    }
+}
+
+fn require_scalar(local: u32, slots: &[bool]) -> Result<(), String> {
+    match slots.get(local as usize) {
+        Some(value) if *value => Ok(()),
+        _ => Err(format!("non-u32 or absent MIR local {local}")),
+    }
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() != 3 {
+        eprintln!("expected MIR path and exact symbol");
+        return 2;
+    }
+    match decode(args[1].as_str(), args[2].as_str()) {
+        Ok(text) => { print!("{text}"); 0 }
+        Err(error) => { eprintln!("{error}"); 2 }
+    }
+}
+
+fn wanted(name: &str, query: &str, f: &mir::Function<'_>) -> bool {
+    let scalar = Ty::Int(IntTy::U32);
+    if query.starts_with("wrapping_") {
+        let mut params = f.parameters.clone();
+        let tag = format!("::{query}");
+        return name.ends_with(tag.as_str()) && params.len() == 2 && f.result == scalar
+            && params.next() == Some(scalar) && params.next() == Some(scalar);
+    }
+    name == query
+}
+
+#[unconfined]
+fn decode(path: &str, symbol: &str) -> Result<String, String> {
+    let (_, (unit, _foreign)) =
+        disk::read_with_limits::<(Unit, Foreign)>(path, Kind::Mir, CompilationConfig::default())?;
+    // The admitted function's complete body is checked; foreign metadata
+    // elsewhere in core is not reachable (the profile admits no calls).
+    let mut found = false;
+    for named in unit.functions() {
+        if wanted(named.name().as_str(), symbol, &named.item().get()) {
+            if found { return Err(String::from("duplicate MIR symbol")); }
+            found = true;
+        }
+    }
+    if !found { return Err(String::from("MIR symbol not found")); }
+    for named in unit.functions() {
+        if !wanted(named.name().as_str(), symbol, &named.item().get()) { continue; }
+        let f = named.item().get();
+        let scalar = Ty::Int(IntTy::U32);
+        if f.generics.parameter_count != 0 || f.generics.terms.len() != 0
+            || f.parameters.len() != 2 || f.result != scalar
+            || f.variables.len() > 64 || !matches!(f.entry, Entry::Start) {
+            return Err(String::from("unsupported scalar signature"));
+        }
+        for t in f.parameters { if t != scalar { return Err(String::from("non-u32 parameter")); } }
+        // A front end can retain irrelevant typed slots, such as Unit. We never
+        // lower or access them. Every copy, destination and return is checked
+        // against the official types before serialization.
+        let mut scalar_slots = vec![true, true];
+        for t in f.variables.clone() { scalar_slots.push(t == scalar); }
+        eprintln!("Selected actual MIR symbol: {}", named.name().as_str());
+        let mut out = format!("rattle-wasm-i32-v1\t2\t{}\n", f.variables.len());
+        let mut returned = false;
+        let mut count = 0u32;
+        for stmt in f.body {
+            count += 1;
+            if count > 64 || returned { return Err(String::from("invalid statement count or return position")); }
+            let line = match stmt {
+                Statement::Assign(dst, Rvalue::Operand(value)) => {
+                    require_scalar(dst, scalar_slots.as_slice())?;
+                    format!("copy\t{dst}\t{}\n", operand(value, scalar_slots.as_slice())?)
+                },
+                Statement::Assign(dst, Rvalue::Binary(op, ty, left, right)) if ty == scalar => {
+                    require_scalar(dst, scalar_slots.as_slice())?;
+                    let name = match op {
+                        BinaryOp::Add(Mode::Wrapping) => "add",
+                        BinaryOp::Sub(Mode::Wrapping) => "sub",
+                        BinaryOp::Mul(Mode::Wrapping) => "mul",
+                        BinaryOp::BitXor => "xor",
+                        BinaryOp::BitAnd => "and",
+                        _ => return Err(String::from("unsupported binary MIR operation")),
+                    };
+                    format!("{name}\t{dst}\t{}\t{}\n", operand(left, scalar_slots.as_slice())?, operand(right, scalar_slots.as_slice())?)
+                }
+                Statement::Return(value) => {
+                    returned = true;
+                    format!("return\t{}\n", operand(value, scalar_slots.as_slice())?)
+                }
+                other => return Err(format!("unsupported MIR statement: {other:?}")),
+            };
+            out.push_str(line.as_str());
+        }
+        if !returned { return Err(String::from("missing MIR return")); }
+        return Ok(out);
+    }
+    Err(String::from("MIR symbol disappeared"))
+}
