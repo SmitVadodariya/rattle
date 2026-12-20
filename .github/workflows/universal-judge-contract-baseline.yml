@@ -1,0 +1,36 @@
+name: Rattle Universal - unchanged judge allocation contract baseline
+on:
+  push:
+    branches: [universal/windows-values-cells]
+    paths: ['.github/workflows/universal-judge-contract-baseline.yml']
+permissions:
+  contents: read
+jobs:
+  ubuntu-contract:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Prove kernel source tree unchanged and run its original raw allocation and refiner group tests
+        working-directory: antt
+        run: |
+          set -eu -o pipefail
+          base=7743a8259596006566c379d9417a321f100b3e6f
+          git fetch --depth=1 --no-tags https://github.com/SmitVadodariya/rattle.git "$base"
+          old=$(git rev-parse "$base:antt/kernels")
+          now=$(git rev-parse "HEAD:antt/kernels")
+          test "$old" = "$now"
+          mkdir "$RUNNER_TEMP/contract"
+          printf '%s\n' "$old" | tee "$RUNNER_TEMP/contract/kernel-tree.txt"
+          cargo test --locked --release -p antt-judge --lib raw::tests -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/contract/unaltered-judge.log"
+          cargo test --locked --release -p antt-refiner --test antt_refiner_groups -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/contract/unaltered-groups.log"
+      - name: Retain baseline identity and original test receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unchanged-linux-judge-${{ github.run_id }}
+          path: ${{ runner.temp }}/contract
+          retention-days: 30
+          if-no-files-found: error
