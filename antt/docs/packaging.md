@@ -302,6 +302,7 @@ A module comes from a file, from a folder's `Lib.antt`, from a mount or, under `
 - **The tree of modules.**
   A library's root module is `src/Lib.antt`, and it is named as the library.
   Every other file is a module only because its parent's header says `mod B` or `pub mod B` (§1.1): the root module declares the files beside it, and `src/A.antt`, or `src/A/Lib.antt` in its stead, declares `src/A/B.antt` or `src/A/B/Lib.antt`, or the library that is mounted at `A.B`.
+  The Universal experimental fork also accepts the reserved Win32 leaf names `CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, and `LPT1`–`LPT9`, case-insensitively, as `__antt_win__.<exact spelling>.antt`. For example `src/Names/__antt_win__.Con.antt` is the standalone public module `Names.Con`, not a module named `__antt_win__`. The ordinary module declaration and visibility rules are unchanged. On POSIX either legacy location still works if the escaped file is absent; providing both representations is an error. The escape does not apply to directory components.
   A file under `src/` to which no chain of `mod` lines leads from the root is no module.
   A check of it is refused, a check of its library fails on it, and either says which line is missing from which module's header.
   A `mod` line whose child has no file is refused too (§1.2 item 3).

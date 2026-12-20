@@ -1,0 +1,84 @@
+name: Rattle Universal - standalone Win32 leaf and real cold-cache comparison
+on:
+  push:
+    branches: [universal/windows-standalone-namespace]
+    paths:
+      - '.github/workflows/universal-standalone-con.yml'
+      - 'antt/crates/antt-elab/src/project.rs'
+      - 'antt/crates/antt-elab/src/project/win32_leaf.rs'
+      - 'antt/mathlib/third_party/mathlib/src/Names*'
+      - 'antt/mathlib/third_party/mathlib/src/Names/**'
+      - 'universal/tools/bench-standalone-con.py'
+permissions:
+  contents: read
+jobs:
+  resolver:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Run project resolver tests, including real file identity and duplicate refusal
+        working-directory: antt
+        run: cargo test --locked -p antt-elab --lib project::
+  native-leaf:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Fetch exact revision; preserve ordinary NTFS protections and real symlinks
+        shell: pwsh
+        run: |
+          git init -q source
+          Set-Location source
+          git config core.protectNTFS true
+          git config core.autocrlf false
+          git config core.longpaths true
+          git config core.symlinks true
+          git fetch --no-tags --depth=1 https://github.com/SmitVadodariya/rattle.git $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'fetch' }
+          git checkout -q --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'normal checkout failed' }
+          if ((git hash-object -- antt/mathlib/third_party/mathlib/src/Names/__antt_win__.Con.antt) -ne 'decbbdc297cf43fa4b9ae85b0c9f3ff61d446163') { throw 'original standalone payload mismatch' }
+          if ((git hash-object -- antt/mathlib/third_party/mathlib/src/Names.antt) -ne '8dccf2dfe5ca7b44da27db8a589aaa7f01576c60') { throw 'namespace index was altered' }
+          git diff-files --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'tracked differences' }
+      - name: Run std-only path encoding tests with native MSVC (not the full elaborator)
+        working-directory: source/antt
+        shell: pwsh
+        run: |
+          rustc -vV
+          rustc --edition=2024 --test crates/antt-elab/src/project/win32_leaf.rs -o "$env:RUNNER_TEMP/win32-leaf.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'compile leaf tests' }
+          & "$env:RUNNER_TEMP/win32-leaf.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'native leaf tests' }
+  real-cold-abba:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 230
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Build experimental source resolver once and hash the tested executable
+        working-directory: antt
+        run: cargo build --locked --release -p antt --bin antt && sha256sum target/release/antt
+      - name: Preserve exact test binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: standalone-elaborator-${{ github.run_id }}
+          path: antt/target/release/antt
+          retention-days: 7
+          if-no-files-found: error
+      - name: Check equivalent real client, negative controls, printed types, memory and wall time
+        run: python3 -u universal/tools/bench-standalone-con.py
+      - name: Preserve bounded reports and logs (exclude caches)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: standalone-con-abba-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/rattle-con-bench/*.log
+            ${{ runner.temp }}/rattle-con-bench/*.json
+          retention-days: 30
+          if-no-files-found: ignore
