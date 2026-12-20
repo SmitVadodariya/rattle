@@ -1,4 +1,5 @@
 name: Rattle Universal - resume Stage 3 optimization from saved bodies
+run-name: "Resume Stage 3 optimization from sealed checkpoints (${{ github.sha }})"
 on:
   push:
     branches: [universal/stage-three]
