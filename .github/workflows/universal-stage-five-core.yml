@@ -1,0 +1,59 @@
+name: Rattle Stage 5 - checkpointed upstream O3 core
+on:
+  push:
+    branches: [universal/stage-three]
+    paths:
+      - '.github/workflows/universal-stage-five-core.yml'
+      - 'universal/tools/stage-five-core.sh'
+      - 'universal/tools/stage-five-anchor.py'
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-stage-three
+  cancel-in-progress: false
+jobs:
+  core:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Optimize the pinned Stage 5 core with the Stage 4 compiler and compare four independent products
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the exact accepted Stage 4 archive
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+            --proto '=https' --proto-redir '=https' \
+            --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --output "$RUNNER_TEMP/stage4-accepted.zip" \
+            https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17356070789/zip
+          curl --fail --show-error --silent --location --max-time 120 --retry 2 \
+            --proto '=https' --proto-redir '=https' \
+            --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --output "$RUNNER_TEMP/stage4-core-reference.zip" \
+            https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17354021316/zip
+      - name: Install the same isolated execution support
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+      - name: Use the exact upstream O3 command and measure core optimization
+        run: timeout --kill-after=30s 335m bash universal/tools/stage-five-core.sh "$RUNNER_TEMP/stage4-accepted.zip"
+      - name: Save exact Stage 5 core products and provenance
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage5-core-gate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage5-core-receipts/
+          if-no-files-found: warn
+          retention-days: 7
