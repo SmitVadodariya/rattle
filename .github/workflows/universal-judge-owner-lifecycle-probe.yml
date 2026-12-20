@@ -1,0 +1,51 @@
+name: Rattle Universal - original Judge Door lifecycle feasibility
+on:
+  push:
+    branches: [universal/windows-judge-lifecycle-probe]
+    paths: ['.github/workflows/universal-judge-owner-lifecycle-probe.yml', 'universal/tools/judge-owner-lifecycle/**']
+permissions:
+  contents: read
+jobs:
+  observed-linux-door:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Prove pinned kernel tree and run actual Door/Tied on isolated cfg(test) observers
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$PWD"
+          out="$RUNNER_TEMP/judge-lifecycle-receipts"
+          work="$RUNNER_TEMP/isolated-judge-contract"
+          mkdir -p "$out"
+          tree=e6ee4d536eba56f0057be1c18032d67782f55e04
+          test "$(git rev-parse HEAD:antt/kernels)" = "$tree"
+          git worktree add --detach "$work" HEAD
+          test "$(git -C "$work" rev-parse HEAD:antt/kernels)" = "$tree"
+          git rev-parse HEAD:antt/kernels | tee "$out/kernel-tree.txt"
+          base=$(git hash-object "$repo/antt/kernels/judge/src/door.rs")
+          fixture=$(git hash-object "$repo/antt/kernels/judge/tests/door.rs")
+          printf 'door_blob=%s\nfixture_blob=%s\n' "$base" "$fixture" | tee "$out/source-blobs.txt"
+          trap 'git -C "$repo" worktree remove --force "$work"' EXIT
+          python3 "$repo/universal/tools/judge-owner-lifecycle/overlay.py" "$work" "$repo/universal/tools/judge-owner-lifecycle/probe.rs"
+          git -C "$work" diff --check
+          git -C "$work" diff --stat -- antt/kernels | tee "$out/ephemeral-overlay.diffstat"
+          test "$(git hash-object "$work/antt/kernels/judge/tests/door.rs")" = "$fixture"
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$out/lifecycle.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$out/lifecycle.log"
+          test "$(git hash-object "$repo/antt/kernels/judge/src/door.rs")" = "$base"
+          test -z "$(git status --porcelain -- antt/kernels)"
+      - name: Retain fault and ownership evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: judge-owner-lifecycle-${{ github.run_id }}
+          path: ${{ runner.temp }}/judge-lifecycle-receipts
+          retention-days: 30
+          if-no-files-found: error
