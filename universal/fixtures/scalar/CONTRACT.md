@@ -1,4 +1,4 @@
-# Scalar contract candidate
+# Scalar contract and verification status
 
 ## Execution evidence · 20 December 2026
 
@@ -8,11 +8,11 @@
 
 Upstream guide: rattle/docs/GUIDE.md, sections Contracts and Operators need proofs. Natural-number models, % notation, result equality, total functions, and wrapping_add are documented. The [unsigned macro table](../../../rattle/library/core/src/num/unsigned.rt) maps u32 to At32. [At32](../../../rattle/library/core/specs/Numbers/Int.antt) evaluates the clause at width 32. The [wrapping_add and wrapping_mul clauses](../../../rattle/library/core/src/num/unsigned/arithmetic.rt) reduce the natural sum and product modulo 2^32. The [SIMD specification](../../../rattle/library/core/specs/Numbers/Simd.antt) defines the same operations on an unsigned 32-bit lane.
 
-Substitution gives the exact left side of [scalar32](../../proofs/scalar/src/Lib.antt). The theorem proves the final reduction is sufficient. Run python3 universal/evidence/057-contract.py from the root to check the pinned sources and six mutations. This is a textual consistency check. The compiler must still elaborate the clauses, generate the obligations and discharge them for the actual function. The tested Rust-dialect fixture contains no ensures clause.
+Substitution gives the exact left side of [scalar32](../../proofs/scalar/src/Lib.antt). The theorem proves the final reduction is sufficient. Run python3 universal/evidence/057-contract.py from the root to check the pinned sources and six mutations. This is a textual consistency check. [081](../../evidence/081-obligations.txt) separately checked the compiler-generated return obligation for the plain-Rattle function. The tested Rust-dialect fixture contains no ensures clause.
 
 Mathematical specification for a,b in [0,2^32): result = ((a+b)*b) mod 2^32. Let M=2^32, a+b=qM+r, 0<=r<M. Then (a+b)b=qMb+rb, hence both have the same residue modulo M. Distributivity gives ab+b^2. This is an elementary mathematical argument, not an AnTT checker verdict.
 
-Candidate plain-Rattle function (not compiled):
+The [checked library](../scalarcheck/src/lib.rt) contains this function.
 
     #[total]
     pub fn scalar(a: u32, b: u32) -> u32
@@ -21,6 +21,12 @@ Candidate plain-Rattle function (not compiled):
         a.wrapping_add(b).wrapping_mul(b)
     }
 
-Keep the IO harness separate from the total function. Do not claim totality of println-based main. Check the exact prelude operator syntax and library contracts before adopting this candidate. No new axioms permitted. Record compiler version, MIR, proof goals, verdict and executable digest. Compare output using 040-compare-scalar.cjs. Independent recheck must use eligible claims and both kernels where supported; resource aborts and upstream trust assumptions remain.
+The [AnTT proof](../scalarcheck/proofs/Lib.antt) uses the two wrapping-operation postconditions and the natural number modular multiplication lemma. Stage 3 accepted the generated return proof and typing. Automatic tactics alone left the return goal open. Replacing the final multiplier with a made the same proof fail. The proof adds no axioms. It relies on upstream core contracts.
 
-Acceptance: successful actual Rattle build, exact output match, checked contract, independent recheck evidence. These are separate gates. No gate has been satisfied merely by this document.
+The IO harness and this library share an expression. The harness does not call this library. Totality of println-based main, a proof of code generation, a linked program verdict and an independent two-kernel replay remain outside this result. The pinned recheck examples cover cat and verified. Neither carries a claim for this fixture.
+
+| Gate | Evidence |
+| --- | --- |
+| Native build, MIR execution and exact output | Passed in 080 for the original fixture |
+| Generated return proof and typing | Passed in 081 for scalarcheck |
+| Independent recheck | Open. Requires an eligible scalar claim, its supporting artifacts and both recheck kernels |

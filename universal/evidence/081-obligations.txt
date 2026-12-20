@@ -1,0 +1,24 @@
+081 | 20 December 2026 | Same Linux host and isolation as 080
+Initial probe without a visible /proc/self/exe, exit 1
+error: module `Rattle.core.specs.Lemmas.Auto`: it is not at hand, and the part of it from a lower step of the build cannot be used: another build of antt wrote it. Run that step again with this build of antt
+Used a fresh private PID namespace with read-only procfs and clean caches for the following probes.
+Automatic tactic alone, exit 1
+error: `scalar` has goals that its tactic doesn't prove
+    goal returns, line 5 : ⟦result ≡ ((a + b) * b) % 4294967296⟧ where a = args.a, b = args.b, result = wrapping_mul.result
+      from Rattle.scalarcheck.crate.needs use scalar-returns-goal
+Wrong multiplier a in place of b, exit 1
+error: as printed, the two types differ only where one has `known.args.a % 2 ^ 32 ≡ ?0 this_target known` (expected), right after `known.wrapping_add.result *`
+Fresh replay from repository root
+python3 -B -u universal/standalone/check_obligations.py ARCHIVES
+4478e599b98c653008823852bafc0a2ba2fcfd2fad5dcfe768d863197e9d936f  universal/fixtures/scalarcheck/src/lib.rt
+038c29b3b6f3cd4c22cb873930a144d93c86b626a430458b9eb2235bd96b1829  universal/fixtures/scalarcheck/proofs/Lib.antt
+4cdcc5c053a205d27d6c8a545df8c4072127759090c5a26084ac6b4238db87f8  universal/standalone/check_obligations.py
+37 compiler logic hashes and module lists matched, 41 libraries supplied
+logic checked_logic exit 0 cache
+contracts core exit 0 48660da776ff1139a5ce11731e022dd01dc237d492ff4c3a60c932b5e9256223
+theorem /out/automatic.theorem rejected as expected goal returns scalar-returns-goal
+theorem scalarcheck exit 0 44abadcf05e91b2e768c7e064f93790dc9101a43c96998a67180f8d222652159
+typing scalarcheck exit 0 6a36552846b13f8d129e70338816172d9a5de98ba33f858a79de8673c276da76
+theorem /out/wrong_factor.theorem rejected as expected proofs/Lib.antt known.args.a known.args.b
+Stage 3 checked the scalar library theorem and typing against core contracts.
+exit 0 | Digests identify this run. The replayer checks exit codes, products and negative diagnostics.

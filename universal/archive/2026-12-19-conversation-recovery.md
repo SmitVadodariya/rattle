@@ -160,3 +160,7 @@ Verified [Stage 1–3 recovery evidence and the Stage 4 core gate](../evidence/0
 ## Checkpoint after 080 · 20 December 2026
 
 The [080 replay](../standalone/check_compilers.py) matched the unchanged IO fixture to the reference in all six configurations. Preserved the unsupported Stage 1 build probe and worked through the per-crate interface instead. The [evidence](../evidence/080-compiler.txt) records the exact source, MIR, executables and output digests. The original [contract notes](../fixtures/scalar/CONTRACT.md) and [056 record](../evidence/051-057.md) now distinguish execution from proof. Stage 4 core reproduced in isolation. No workflow dispatch or bootstrap branch changes.
+
+## Checkpoint after 081 · 20 December 2026
+
+Checked the original 057 candidate unchanged in a [separate library](../fixtures/scalarcheck/src/lib.rt). Preserved both failed controls and the initial cache failure in [081](../evidence/081-obligations.txt). Fresh caches with a read-only private procfs resolved the build identity problem. The [replay](../standalone/check_obligations.py) checks the pinned logic inventories before generating the proof obligation. Updated the original contract notes and 057 record.

@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–080
+# Independent Rattle experiments 058–081
 
 ## Stage verification and compiler replay · 20 December 2026
 
@@ -14,6 +14,14 @@ python3 -B universal/standalone/check_compilers.py ARCHIVES --interpret
 The first command inspects the first six ZIPs as data. The second needs all eight and executes verified artifacts. Use an isolated Linux x86-64 AVX2 test machine with user namespaces, Python 3.12, Node 24, bubblewrap and libseccomp.so.2. The [runner](isolated.py) restricts filesystem access, drops capabilities and blocks socket creation. Use only trusted inputs. The source ZIP materializes symlinks. Its Rattle and x86-model revisions match the upstream trees in the receipt. The modified top-level Windows AnTT tree is excluded.
 
 Stage 1 lacks the combined build command. The replay recompiles the fixture and links seven sets of saved Stage 1 library products from the fourth slice of run 50542433075. That run failed later. The replay compares the products individually against a fresh Stage 3 baseline. The optional interpreter check raises the step limit to three billion. The linked programs use `--unproved`. Only the Stage 3 optimized fixture enforces `--no-fallback`. The separate profiled core comparison uses the Stage 4 job's settings.
+
+## Generated return obligation · 081
+
+Run `python3 -B universal/standalone/check_obligations.py ARCHIVES` on the same host with Bash. It uses the Stage 3 compiler, Stage 1 input and source ZIP. A digest-checked bootstrap script generates the call table in the temporary source directory. The script checks 37 compiler-pinned library inventories and hashes before loading all 41 logic libraries. Each replay builds fresh logic, interfaces and core contracts. A read-only procfs in the private PID namespace lets separate compiler processes identify the executable for cache reuse.
+
+[Results](../evidence/081-obligations.txt) · [Proof](../fixtures/scalarcheck/proofs/Lib.antt) · [Scope](../fixtures/scalar/CONTRACT.md)
+
+The proof and typing commands do not use `--unproved`. The automatic-only and wrong-factor controls must fail for the expected reasons. A successful replay covers this library relative to core contracts. A separate recheck would need the appropriate claim, MIR caches and independent checker tools.
 
 ## Audit through 077 · 19 December 2026
 

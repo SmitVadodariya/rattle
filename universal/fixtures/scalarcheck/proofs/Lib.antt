@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.scalarcheck.crate.needs use scalar-returns-goal
+from Prim.Native.Nat use ◌%◌, ◌*◌, ◌+◌
+from native.Nat use mod-mul-mod
+from std.Path use ap, ◌∙◌
+
+pub scalar-returns {𝓁} : scalar-returns-goal {𝓁}
+scalar-returns known =
+    known.wrapping_mul.ensures.value ∙
+    ap (λ t. (t * known.args.b) % 4294967296) known.wrapping_add.ensures.value ∙
+    mod-mul-mod (known.args.a + known.args.b) known.args.b 4294967296
