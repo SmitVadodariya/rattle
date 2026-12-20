@@ -25,12 +25,41 @@ jobs:
         working-directory: antt
         shell: pwsh
         run: |
-          $bin = Join-Path $env:RUNNER_TEMP 'native-places-test.exe'
-          rustc --edition=2024 --test -O crates/antt-values/tests/places.rs --extern antt_values=target/release/libantt_values.rlib -L dependency=target/release/deps -o $bin
-          if ($LASTEXITCODE -ne 0) { throw 'could not link authentic upstream evaluator tests' }
-          & $bin --test-threads=1
-          if ($LASTEXITCODE -ne 0) { throw 'real native evaluator did not pass' }
+          $probe='target/native-public-probe'
+          New-Item -ItemType Directory -Path $probe -Force | Out-Null
+          @'
+          [package]
+          name = "rattle-native-evaluator-probe"
+          version = "0.0.0"
+          edition = "2024"
+          publish = false
+          [workspace]
+          resolver = "3"
+          [dependencies]
+          antt-values = {path = "../../crates/antt-values"}
+          [[test]]
+          name = "upstream_places"
+          path = "../../crates/antt-values/tests/places.rs"
+          '@ | Set-Content "$probe/Cargo.toml"
+          Copy-Item -LiteralPath 'Cargo.lock' -Destination "$probe/Cargo.lock" -Force
+          cargo metadata --no-deps --offline --manifest-path "$probe/Cargo.toml" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'public consumer manifest invalid' }
+          cargo generate-lockfile --offline --manifest-path "$probe/Cargo.toml"
+          if ($LASTEXITCODE -ne 0) { throw 'offline resolution unavailable' }
+          @'
+          from pathlib import Path
+          import tomllib
+          def ext(p):
+              return {(a['name'],a['version'],a['source'],a['checksum']) for a in tomllib.loads(Path(p).read_text())['package'] if 'source' in a}
+          gold=ext('Cargo.lock'); used=ext('target/native-public-probe/Cargo.lock')
+          assert used and used <= gold, f"unapproved dependency differences: {used-gold}"
+          print(f"Verified all {len(used)} external package versions, sources and checksums against exact workspace lock")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'consumer resolved a dependency outside the original lock' }
+          cargo test --locked --offline --release --manifest-path "$probe/Cargo.toml" --test upstream_places -- --test-threads=1
+          if ($LASTEXITCODE -ne 0) { throw 'unchanged native evaluator suite failed' }
       - name: Evaluate kernel-backed refiner suite separately, without skipping or stubbing its kernel
+        if: always()
         working-directory: antt
         shell: pwsh
         run: |
