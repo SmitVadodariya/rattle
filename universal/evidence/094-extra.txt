@@ -1,0 +1,86 @@
+INITIAL-DRIVER-FAIL language/macros/variables:6 RuntimeError(('example', 'object', 1, b'error: expected CRATE/NAME=VALUE, and found `EMPTY=`\n'))
+PASS language/constants/across_crates:6 across_crates 31 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/constants/borrowed_values:6 borrowed_values 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/constants/closures:6 closures 15 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/families/app:6 app 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/futures/app:6 app 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/futures/returned:6 returned 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/futures/sent:11 sent 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/futures/sizes:6 sizes 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/hidden/app:6 app 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/linked/app:6 app 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/linked/mains:6 mains 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/linked/unused:6 unused 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/long_tuples:6 long_tuples 0 1429 945ccbc82fd13d13dcd48822977444e4255c1bba9dacde018a38db1a5a31b761
+PASS language/macros/c:6 c 143 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/macros/variables:6 variables 0 52 64c3e92af1d3426e4ede74e3cd95680ace49c2ec31f78171e3d39c2f5222f988
+PASS language/padded/app:6 app 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/patterns/complete_constants:14 complete_constants 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/returned/app:6 app 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/ring/b:6 b 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/rival_impls/unseen/app:6 app 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS language/type_ids:6 type_ids 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS library/forms:40 two_views 0 383 3747efc2534727d6b91f229694bfccf918d75dd33f3aa351e0719b2cf4ddfb50
+PASS library/io:15 shared 0 64 e2981e57258c132e865f4bf762dd50c70f4a7f36a751011c9368e6106ca33117
+PASS library/io:29 many_readers 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+SKIP library/net:24 sockets
+SKIP library/net:34 empty
+SKIP library/net:43 options
+SKIP library/net:53 threads
+PASS library/sequences:73 large_rotations 0 20 93d9c53cb1dc27de3801cd99901251feca8c7e1ef02c94c61e3c9d85e7f52e7a
+PASS library/sequences:84 large_fills 23 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS library/threads/dialect:28 ending 0 6 d427caeb7e861bafef99b1e2dfc0db498f8e6e57686d531e3a26e294ddcc0efe
+PASS programs/allocator/app:6 app 1 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/allocator/dyn_app:6 dyn_app 1 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+SKIP programs/assembly/avx512:6 avx512
+SKIP programs/assembly/avx512_copies:6 avx512_copies
+SKIP programs/assembly/avx512_instructions:6 avx512_instructions
+SKIP programs/assembly/floats:7 floats
+PASS programs/bare:6 bare 5 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/boxes:6 boxes 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/cells:8 cells 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/chosen:6 chosen 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/counter:8 counter 200 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/branch:6 branch 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/cache:6 cache 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/chain:6 chain 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/counted:6 counted 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/detached:6 detached 100 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/diamond/top:6 top 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/initial:6 initial 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/late:6 late 132 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/layers/app:6 app 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/layouts:6 layouts 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/merging:6 merging 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/nested:6 nested 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/destructors/uses/buffer:6 buffer 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/families/app:6 app 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/feeding/app:6 app 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/impl_trait/game:6 game 9 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/impl_trait/plumber:6 plumber 0 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/inputs/echo:6 echo 0 15 95d4e80027367dd487900bc7d673c7151e2e6941501d57f188d66b139bfde077
+PASS programs/inputs/variable:6 variable 102 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/keyed/app:6 app 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/keyed/counting:6 counting 12 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/later/app:6 app 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/lending/reader:6 reader 21 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/levels/app:6 app 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/levels/instances:6 instances 19 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/levels/linked:6 linked 3 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+SKIP programs/linux/options:6 options
+PASS programs/linux/signals:7 signals 15 6 ed1a545bb85e55816bbf9566b028b2a0bc456b88f49f6f266c0401048824194b
+SKIP programs/linux/sockets:6 sockets
+SKIP programs/linux/tcp:6 tcp
+PASS programs/noting:6 noting 7 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/orders/app:6 app 19 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/owner/app:6 app 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/quadratic:6 quadratic 3 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/quadratic/solve:19 solve 0 8 161f4c0b1a18a0501127332c387e782b5acc10c6c7a9f7e494c1e3394c49bad5
+PASS programs/queue/app:6 app 15 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/separate/c:6 c 42 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/set/app:6 app 1 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/shapes/app:6 app 34 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/steps:6 steps 3 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/vec/app:6 app 33 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PASS programs/writers:6 writers 0 6 5eda15904b90665240a3d80543c9e21dce26fb9914b38c3e422d174d6f419a5a
+passed 73 failed 0 excluded 11

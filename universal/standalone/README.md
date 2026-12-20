@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–093
+# Independent Rattle experiments 058–094
 
 ## Stage 5 verification and upstream regressions · 089–090
 
@@ -27,6 +27,14 @@ python3 -B universal/standalone/stage5_optimized.py ARCHIVES
 - [091](../evidence/091-proof.txt) repeats 081 with fresh logic and contracts. The theorem and typing SHA-256 values matched 083. Automatic tactics alone and multiplication by the wrong factor failed as required.
 - [092](../evidence/092-errors.txt) uses the pinned tests/errors inventory. Each source is compiled by basename with core, std and linked/low dependencies. Exact stderr and return code 1 are mandatory. Each row records the source, exit status and matched stderr digest.
 - [093](../evidence/093-optimized.txt) selects only optimize_too cases in the 090 slice. It builds whole programs at O3 with fallback disabled and links with --unproved. The 50 PASS records matched the corresponding native rows. SKIP lines before them refer to the same excluded declarations as 090.
+
+## Additional Stage 5 dependencies and runtime cases · 094
+
+Run `python3 -B universal/standalone/stage5_extra.py ARCHIVES` using the 089 inputs below. Use Linux with GCC, static libc, prlimit and the isolation dependencies. The [driver](stage5_extra.py) reads the 84 exclusions in 090, resolves local crate dependencies, compiles their interfaces and baseline objects, and links each application with --unproved. It supports literal arguments and selected environment values. The initial macro test omitted the crate prefix on --env. The corrected form passed. The quadratic input and expected output use the doubles specified by its pinned genrule.
+
+Three tests use the declared stack or address-space limits. The [signal helper](ready_signal.c) runs in the isolated namespace, waits for its own child to emit ready and sends that child SIGTERM. Success requires the child to exit normally with status 15 and match the expected stream.
+
+The [receipt](../evidence/094-extra.txt) preserves the failed driver probe and the corrected run. Seven loopback cases remain excluded because the isolated runner denies sockets and the host denied network namespace setup. Four processor cases remain outside this unproved baseline. Host AVX-512 flags alone cannot establish execution of the requested assembly. Generated tests, other suites and proofs are outside the denominator.
 
 ## Stage verification and compiler replay · 20 December 2026
 

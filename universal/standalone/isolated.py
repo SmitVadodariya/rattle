@@ -5,7 +5,7 @@ from tempfile import TemporaryFile
 import subprocess
 import sys
 
-def run(binary, args=(), src=None, output=None, timeout=300, data=None):
+def run(binary, args=(), src=None, output=None, timeout=300, data=None, variables=None, limits=()):
     # No network namespace is available on the review host. Block socket creation.
     lib = C.CDLL('libseccomp.so.2')
     lib.seccomp_init.restype = C.c_void_p
@@ -26,6 +26,14 @@ def run(binary, args=(), src=None, output=None, timeout=300, data=None):
                '--die-with-parent','--new-session','--proc','/proc','--remount-ro','/proc','--cap-drop','ALL','--clearenv',
                '--setenv','LC_ALL','C','--setenv','HOME','/tmp','--tmpfs','/tmp','--dev','/dev',
                '--ro-bind',str(Path(binary).resolve()),'/app','--seccomp',str(policy.fileno())]
+        if limits:
+            options = {'-s 512':'--stack=524288','-s 1024':'--stack=1048576',
+                       '-s 8192':'--stack=8388608','-v 1000000':'--as=1024000000'}
+            cmd = ['prlimit',*[options[limit] for limit in limits],'--',*cmd]
+        for key,value in (variables or {}).items():
+            if key not in ("MODEL","MODE","text"):
+                raise ValueError(key)
+            cmd += ["--setenv",key,value]
         if src is not None:
             cmd += ['--ro-bind',str(Path(src).resolve()),'/src']
         if output is not None:
