@@ -1,0 +1,32 @@
+name: Rattle Universal - Win32 cell arena under a real job memory cap
+on:
+  push:
+    branches: [universal/windows-values-cells]
+    paths: ['universal/tools/win32-cells-quota/**', '.github/workflows/universal-windows-cells-quota.yml']
+permissions:
+  contents: read
+jobs:
+  constrained-native:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Build with the installed Microsoft SDK and run a strictly capped test process
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'MSVC not installed on Windows runner' }
+          $dev = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
+          $obj = Join-Path $env:RUNNER_TEMP 'cells-job.obj'
+          $cmd = 'call "' + $dev + '" >nul && cl /nologo /W4 /WX /MD /c universal/tools/win32-cells-quota/test-limit.c /Fo"' + $obj + '"'
+          & cmd.exe /d /c $cmd
+          if ($LASTEXITCODE -ne 0) { throw 'could not compile Windows SDK wrapper' }
+          $bin = Join-Path $env:RUNNER_TEMP 'cells-quota.exe'
+          rustc -vV
+          rustc --edition=2024 -O 'universal/tools/win32-cells-quota/probe.rs' -C "link-arg=$obj" -o $bin
+          if ($LASTEXITCODE -ne 0) { throw 'could not compile real evaluator cell arena with quota harness' }
+          & $bin
+          if ($LASTEXITCODE -ne 0) { throw 'strict commit quota test did not pass' }
