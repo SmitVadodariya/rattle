@@ -1,0 +1,161 @@
+name: Rattle Universal - native Windows components (not bootstrap)
+on:
+  push:
+    branches: [universal/windows-real-names]
+    paths: ['.github/workflows/universal-native-windows-components.yml']
+permissions:
+  contents: read
+jobs:
+  windows-pattern-compiler:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Native checkout of the exact path-verified source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git init -q source
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          Set-Location source
+          git config core.symlinks true
+          git config core.longpaths true
+          git config core.autocrlf false
+          git config core.protectNTFS true
+          git fetch -q --no-tags --depth=1 https://github.com/SmitVadodariya/rattle.git 699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne '699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce') { throw 'inexact checkout' }
+          git checkout -q --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'native checkout failed' }
+      - name: Record actual pinned MSVC Rust host, not a Linux cross build
+        shell: pwsh
+        working-directory: source/antt
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = rustc -vV
+          $v | Write-Host
+          if ($LASTEXITCODE -ne 0 -or ($v -join "`n") -notmatch 'host: x86_64-pc-windows-msvc') { throw 'pinned MSVC host compiler unavailable' }
+      - name: Compile and run real match compiler and elaborator tree tests
+        working-directory: source/antt
+        shell: pwsh
+        run: |
+          cargo test --locked -p antt-matches -p antt-tree 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/pattern-tree.log"
+          if ($LASTEXITCODE -ne 0) { throw 'native pattern/tree tests failed' }
+      - name: Preserve native output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-match-tree-${{ github.run_id }}
+          path: ${{ runner.temp }}/pattern-tree.log
+          if-no-files-found: ignore
+          retention-days: 30
+  windows-converter:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Native checkout of the exact path-verified source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git init -q source
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          Set-Location source
+          git config core.symlinks true
+          git config core.longpaths true
+          git config core.autocrlf false
+          git config core.protectNTFS true
+          git fetch -q --no-tags --depth=1 https://github.com/SmitVadodariya/rattle.git 699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne '699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce') { throw 'inexact checkout' }
+          git checkout -q --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'native checkout failed' }
+      - name: Record actual pinned MSVC Rust host, not a Linux cross build
+        shell: pwsh
+        working-directory: source/antt
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = rustc -vV
+          $v | Write-Host
+          if ($LASTEXITCODE -ne 0 -or ($v -join "`n") -notmatch 'host: x86_64-pc-windows-msvc') { throw 'pinned MSVC host compiler unavailable' }
+      - name: Build a native PE converter then run its actual engine on checked-in compiler inputs
+        working-directory: source/antt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo build --locked -p agda2antt --bin agda2antt
+          if ($LASTEXITCODE -ne 0) { throw 'native converter did not build' }
+          $binary = (Resolve-Path target/debug/agda2antt.exe).Path
+          $fixture = (Resolve-Path tools/agda2antt/fixtures/modules).Path
+          $out = "$env:RUNNER_TEMP/converter-native"
+          New-Item -ItemType Directory -Path $out | Out-Null
+          & $binary emit --library "$fixture/agda/modules.agda-lib" --out "$out/src" "$fixture/dumps/Above.dump" "$fixture/dumps/Woven.dump" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/native-converter.log"
+          if ($LASTEXITCODE -ne 0) { throw 'native converter emit failed' }
+          $files = @(Get-ChildItem -LiteralPath "$out/src" -Recurse -Filter '*.antt')
+          if ($files.Length -lt 2) { throw 'incomplete native output' }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $binary
+          $files | Sort-Object FullName | ForEach-Object { Write-Host "$($_.FullName.Substring($out.Length+1)) $((Get-FileHash $_.FullName).Hash)" }
+      - name: Save complete emitted output for independent Linux comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-converter-output-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/native-converter.log
+            ${{ runner.temp }}/converter-native/src
+          retention-days: 30
+          if-no-files-found: ignore
+  refiner-boundary:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - name: Native checkout of the exact path-verified source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git init -q source
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          Set-Location source
+          git config core.symlinks true
+          git config core.longpaths true
+          git config core.autocrlf false
+          git config core.protectNTFS true
+          git fetch -q --no-tags --depth=1 https://github.com/SmitVadodariya/rattle.git 699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne '699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce') { throw 'inexact checkout' }
+          git checkout -q --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'native checkout failed' }
+      - name: Record actual pinned MSVC Rust host, not a Linux cross build
+        shell: pwsh
+        working-directory: source/antt
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = rustc -vV
+          $v | Write-Host
+          if ($LASTEXITCODE -ne 0 -or ($v -join "`n") -notmatch 'host: x86_64-pc-windows-msvc') { throw 'pinned MSVC host compiler unavailable' }
+      - name: Classify actual refiner build as supported, unsupported POSIX APIs, or unexpected failure
+        working-directory: source/antt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $out = "$env:RUNNER_TEMP/refiner-boundary.log"
+          cargo check --locked -p antt-refiner 2>&1 | Tee-Object -FilePath $out
+          $code = $LASTEXITCODE
+          $log = Get-Content -Raw -LiteralPath $out
+          if ($code -eq 0) {
+            Write-Output 'REFINER_COMPILES=true (not a full program or bootstrap)'
+            cargo test --locked -p antt-refiner
+            if ($LASTEXITCODE -ne 0) { throw 'refiner compiled but tests failed' }
+          } elseif ($log -match '(?is)(cannot find|unresolved import|not found).{0,140}(mmap|mprotect|munmap|MAP_PRIVATE|RLIMIT_AS|getrlimit|sysconf)' -and $log -match 'antt-(appendvec|values)') {
+            Write-Output "REFINER_COMPILES=false; native compiler returned $code and the retained output identifies unported POSIX memory APIs. A green classification job does not mean Windows refiner support."
+          } else {
+            throw "Unexpected refiner blocker (exit $code): inspect the saved diagnostics"
+          }
+          exit 0
+      - name: Preserve native compiler diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-refiner-boundary-${{ github.run_id }}
+          path: ${{ runner.temp }}/refiner-boundary.log
+          retention-days: 30
+          if-no-files-found: ignore
