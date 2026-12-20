@@ -11,7 +11,7 @@ for lib in libs:
         assert k in ("F","D") and n.isdecimal() and s
         rows.setdefault(n,set()).add((lib,k,s))
 root=(p/"entry-mir.txt").read_text().splitlines()
-assert root[0].startswith("entry=scalar040::main\t") and "\tresult=Unit\t" in root[0]
+assert root[0].startswith("entry=scalar040::main\t") and "\tresult=Int(U8)\t" in root[0]
 obs=collections.Counter()
 max_depth=0
 direct=[]

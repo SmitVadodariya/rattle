@@ -145,7 +145,7 @@ for n in os access global alloc heap std; do
 done
 phase=measure-entry
 $RUN_UNDER "$stage/wasmreader" entry build/capsule/scalar040.mir 'scalar040::main' >"$receipt/entry-mir.txt"
-grep -E '^entry=scalar040::main.*result=Unit' "$receipt/entry-mir.txt"
+grep -E '^entry=scalar040::main.*result=Int\(U8\)' "$receipt/entry-mir.txt"
 cat "$receipt/entry-mir.txt"
 for n in "${library_names[@]}" 040; do
   in="$stage/$n.mir"
@@ -163,7 +163,11 @@ rc=0
  >"$receipt/interpret.stdout" 2>"$receipt/interpret.stderr" || rc=$?
 printf 'unchanged_entry_interpret_status=%s stdout_bytes=%s\n' "$rc" "$(wc -c <"$receipt/interpret.stdout")" | tee "$receipt/interpret-status.txt"
 cat "$receipt/interpret.stderr"
-if [[ -s "$stage/entry-interpret-result.txt" ]]; then cp -- "$stage/entry-interpret-result.txt" "$receipt/interpreter-result.txt"; fi
+if [[ -s "$stage/entry-interpret-result.txt" ]]; then cp -- "$stage/entry-interpret-result.txt" "$receipt/interpreter-result.txt"; cat "$receipt/interpreter-result.txt"; fi
+if [[ $rc == 0 ]]; then
+  sha256sum "$receipt/interpret.stdout" | tee "$receipt/interpret-stdout.sha256"
+  printf 'interpreter_rows=%s\n' "$(wc -l <"$receipt/interpret.stdout")" | tee "$receipt/interpret-lines.txt"
+fi
 # A blocked interpreter isn't substituted with another source or marked as a target pass.
 sha256sum "$receipt/"{entry-mir.txt,boundary.json,interpret-status.txt} "$stage/"{core,os,access,global,alloc,heap,std}.mir | tee "$receipt/products.sha256"
 echo 'E1 inventory complete. No complete target binary or interpreted fixture is asserted by this run.'
