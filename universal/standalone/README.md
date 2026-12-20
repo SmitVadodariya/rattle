@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–081
+# Independent Rattle experiments 058–082
 
 ## Stage verification and compiler replay · 20 December 2026
 
@@ -22,6 +22,12 @@ Run `python3 -B universal/standalone/check_obligations.py ARCHIVES` on the same 
 [Results](../evidence/081-obligations.txt) · [Proof](../fixtures/scalarcheck/proofs/Lib.antt) · [Scope](../fixtures/scalar/CONTRACT.md)
 
 The proof and typing commands do not use `--unproved`. The automatic-only and wrong-factor controls must fail for the expected reasons. A successful replay covers this library relative to core contracts. A separate recheck would need the appropriate claim, MIR caches and independent checker tools.
+
+## Local relay regression · 082
+
+[Audit output and initial abort](../evidence/082-audit.txt) · [Original relay history](../evidence/050-windows-relay.md)
+
+Run `python3 -B universal/standalone/relay_wait.py` to test forced timeout and wrong data. The expanded audit below uses a temporary copy of the hash-pinned 050 relay with a monotonic ten-second wait checked between spin batches. It still checks all 100,000 payloads per build and requires exact stdout. The audit fails on either timeout or stale data. The archived fixture, ordering operations and CI remain unchanged.
 
 ## Audit through 077 · 19 December 2026
 

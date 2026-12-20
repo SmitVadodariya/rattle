@@ -9,6 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from relay_wait import local_source
 from check_archive import EVIDENCE, HERE, members, require, trial
 
 ROOT = HERE.parents[1]
@@ -50,12 +51,13 @@ def execute(command, cwd=ROOT, trace=False):
 
 def concurrency(tmp):
     print(execute(["gcc","--version"]).splitlines()[0])
-    for source in ("research/035-concurrent.c", "memory/relay.c"):
+    relay = local_source(tmp)
+    for source in ("research/035-concurrent.c", relay.name):
         for opt in ("-O0", "-O3"):
             binary = tmp/"host-test"
             execute(["gcc","-std=c11",opt,"-Wall","-Wextra","-Werror","-pthread",
                      "-fsanitize=undefined","-fno-sanitize-recover=undefined",
-                     U/source,"-o",binary])
+                     U/source if source.startswith("research/") else relay,"-o",binary])
             output = execute([binary],tmp)
             if source.startswith("research/"):
                 trial(output)

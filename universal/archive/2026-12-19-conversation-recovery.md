@@ -164,3 +164,7 @@ The [080 replay](../standalone/check_compilers.py) matched the unchanged IO fixt
 ## Checkpoint after 081 · 20 December 2026
 
 Checked the original 057 candidate unchanged in a [separate library](../fixtures/scalarcheck/src/lib.rt). Preserved both failed controls and the initial cache failure in [081](../evidence/081-obligations.txt). Fresh caches with a read-only private procfs resolved the build identity problem. The [replay](../standalone/check_obligations.py) checks the pinned logic inventories before generating the proof obligation. Updated the original contract notes and 057 record.
+
+## Checkpoint after 082 · 20 December 2026
+
+Preserved the first relay failure in [082](../evidence/082-audit.txt) and updated [050](../evidence/050-windows-relay.md). The original pinned relay and workflows remain unchanged. The expanded local audit now distinguishes lack of progress from stale data and fails on either. The full available archive, logs and GCC rerun exited 0 with the fresh target omissions recorded.

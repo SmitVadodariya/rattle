@@ -1,0 +1,87 @@
+082 | 20 December 2026 | local Linux x86-64
+Original audit stopped at -O3 on memory/relay.c (SIGABRT). The -O0 run passed.
+Diagnostic copy added fprintf with __LINE__ before abort sites. First two -O3 runs
+rounds=100000 stale=0
+abort line 22
+Line 22 is the end of wait_for. This reproduced a spin budget failure. The first audit had no line diagnostic.
+python3 -B universal/standalone/relay_wait.py
+stalled exit 124 relay timeout waiting for flag 3
+wrong exit 1 rounds=100000 stale=100000
+Controls exit 0
+python3 -B universal/standalone/audit.py --archives ARCHIVES --logs LOGS --gcc
+Host Linux x86_64 Python 3.12.16 Node v24.24.0
+Archives True logs True GCC True
+PASS research/003-wasm-smoke.cjs
+PASS research/004-wasm.cjs
+PASS research/005-wasm-memory.cjs
+PASS research/006-wasm-store.cjs
+PASS research/007-wasm-control.cjs
+PASS research/008-wasm-i64.cjs
+PASS research/009-wasm-differential.cjs
+PASS research/010-wasm-mutation.cjs
+PASS research/011-wasm-survivors.cjs
+PASS research/012-wasm-calls.cjs
+PASS research/013-rv64m-wasm.cjs
+PASS research/014-rv64i.cjs
+PASS research/015-arm64-cross.cjs
+PASS research/016-arm64-loop.cjs
+PASS research/017-cross-loop.cjs
+PASS research/018-abi.cjs
+PASS research/020-extrema.cjs
+PASS research/021-provenance.cjs
+PASS research/022-simd.cjs
+PASS research/027-sc-litmus.cjs
+PASS research/028-tso-litmus.cjs
+PASS research/029-atomic-cas.cjs
+PASS research/030-wasm-atomics.cjs
+PASS research/031-wasm-contention.cjs
+PASS research/032-replay.py
+research/033-cross-atomics.cjs SKIP aarch64
+research/033-cross-atomics.cjs SKIP riscv64
+PARTIAL research/033-cross-atomics.cjs
+research/034-message-passing.cjs SKIP assembly TEMP/aarch64-00
+research/034-message-passing.cjs SKIP assembly TEMP/riscv64-00
+research/034-message-passing.cjs SKIP assembly TEMP/aarch64-01
+research/034-message-passing.cjs SKIP assembly TEMP/riscv64-01
+research/034-message-passing.cjs SKIP assembly TEMP/aarch64-10
+research/034-message-passing.cjs SKIP assembly TEMP/riscv64-10
+research/034-message-passing.cjs SKIP assembly TEMP/aarch64-11
+research/034-message-passing.cjs SKIP assembly TEMP/riscv64-11
+PARTIAL research/034-message-passing.cjs
+research/036-vector.cjs SKIP aarch64
+research/036-vector.cjs SKIP riscv64
+PARTIAL research/036-vector.cjs
+PASS research/038-tail-coverage.cjs
+PASS research/039-scalar-oracle.cjs
+PASS research/040-compare-scalar.cjs
+PASS research/042-reduced-width.cjs
+019 and 024 fresh runs omitted, missing aarch64-linux-gnu-as, aarch64-linux-gnu-ld, qemu-aarch64, riscv64-linux-gnu-as, riscv64-linux-gnu-ld, qemu-riscv64
+PASS research/025-rounding.py
+PASS research/048-export-test.py
+PASS standalone/check_layout.py
+PASS memory/051-relay-model.py
+PASS tools/043-rvv.py
+PASS evidence/verified-models/verify.py
+PASS evidence/verified-models/test_verify.py
+PASS evidence/050-verify.py
+PASS evidence/relay/verify.py
+PASS evidence/053-verify.py
+PASS evidence/054-055-verify.py
+PASS standalone/check_mutations.cjs
+PASS standalone/check_equivalence.cjs
+PASS evidence/check-scalar-stdout.cjs
+PASS research/040-compare-scalar.cjs
+PASS evidence/044-check.cjs
+PASS evidence/check-scalar-stdout.cjs
+PASS tools/verify-recovered-046.py
+PASS standalone/check_targets.py
+PASS standalone/replay.py
+PASS standalone/check_coverage.py
+gcc (Debian 14.2.0-19) 14.2.0
+research/035-concurrent.c -O0 W0R0 5992 0 0 125080 / W0R1 8751 2 0 122319 / W1R0 8529 2 0 122541 / W1R1 8416 1 0 122655
+research/035-concurrent.c -O3 W0R0 68552 0 0 62520 / W0R1 97125 1 0 33946 / W1R0 64512 0 0 66560 / W1R1 60776 0 0 70296
+relay-clock.c -O0 rounds=100000 stale=0
+relay-clock.c -O3 rounds=100000 stale=0
+Script invocations 53 including 3 partial scripts, 12 explicit target skips
+Audit finished with target omissions
+exit 0 with omissions | 019 and 024 also excluded, missing GNU cross tools and QEMU

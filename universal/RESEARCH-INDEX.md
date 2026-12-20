@@ -2,6 +2,10 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 082 · 20 December 2026
+
+**[Expanded audit](evidence/082-audit.txt) finished with target omissions.** Investigated a GCC -O3 abort and reproduced exhaustion of the historical relay's spin limit. The local [elapsed-time variant](standalone/relay_wait.py) detected both an unreachable flag and incorrect payloads. Normal builds passed 200,000 rounds in total. The rerun covered 53 script invocations including three partial scripts with 12 explicit skips. Fresh 019 and 024 also need cross tools.
+
 ## Independent status through 081 · 20 December 2026
 
 **Stage 3 checked the [scalar contract](fixtures/scalar/CONTRACT.md).** The [explicit proof](fixtures/scalarcheck/proofs/Lib.antt) discharged the generated return goal and typing passed. [Replay and negative controls](evidence/081-obligations.txt) confirm the automatic tactic alone left the goal open and the wrong multiplier failed. This result assumes core contracts. It excludes the IO harness, executable correctness and independent kernel replay.

@@ -10,6 +10,8 @@ Run `python3 universal/evidence/050-verify.py` from the repository root. [Select
 
 ## Scope and reproducibility
 
+**20 December 2026 follow-up.** The [082 audit](082-audit.txt) stopped with SIGABRT on GCC -O3. A diagnostic build reproduced an abort when the ten-million-spin budget expired at line 22. The first abort had no location. The [local replay](../standalone/relay_wait.py) now checks monotonic time between batches in a temporary copy, leaving the CI input and its historical hash intact. The wrong-payload control counted 100,000 mismatches and exited 1. Waiting for unreachable flag 3 exited 124. Both normal builds passed with zero stale reads over 200,000 rounds combined.
+
 **19 December 2026 follow-up.** The [077 audit](077-audit.txt) compiled the relay with GCC 14.2 and UBSan on Linux x86-64. Both -O0 and -O3 completed 100,000 rounds each with zero stale reads. This finite sample cannot establish ordering on other processors. The [071 receipt controls](071-validation.txt) cover the later 058 platform measurements. A sustained Windows project run remains open.
 
 The [first attempt](https://github.com/SmitVadodariya/rattle/actions/runs/50482815214) exposed a second set of 21 Unix-only references in the judge dependency. The second run includes that port. Both runs are separate from Stage 1 and earlier kernel verification. The memory tests do not certify proof checking under the modified code. They filter Cargo tests to raw::tests. The refiner check uses cargo check, without running a compiler bootstrap.
