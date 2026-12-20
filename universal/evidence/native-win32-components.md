@@ -1,0 +1,10 @@
+# Native Windows findings (experimental only)
+
+Tested source: [699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce](https://github.com/SmitVadodariya/rattle/commit/699eeecf9fcccb23c42f67cf44c3a1a5f0fc37ce). This receipt applies to this fork, not upstream or the full Rattle compiler.
+
+* [Native Windows/MSVC tests](https://github.com/SmitVadodariya/rattle/actions/runs/50612771121/job/156172634631): 406 tests passed, 1 ignored for AnTT's match compiler and tree representation (includes docs); these aren't test counts for the complete elaborator.
+* [Exact refiner compile diagnostic](https://github.com/SmitVadodariya/rattle/actions/runs/50612771121/job/156172634952): the Rust compile failed on unsupported Unix address-space/resource APIs. The green job only denotes a successful characterization of this blocker. No memory-safety setting or resource guard was removed.
+* [Native converter execution](https://github.com/SmitVadodariya/rattle/actions/runs/50612946906/job/156173187985): agda2antt.exe built and ran on Windows Server 2025. Two checked-in input dumps produced 28 declarations in five modules, all without holes or skips. The fixture has seven output files counting the additional index output files. The earlier attempt lacked the required project manifest; the corrected harness supplied it on both platforms.
+* [Independent Linux output comparison](https://github.com/SmitVadodariya/rattle/actions/runs/50612946906/job/156173635362): same source and inputs; all 7 output paths and SHA-256 contents match with no newline or other normalization. Windows archive [17361035560](https://github.com/SmitVadodariya/rattle/actions/runs/50612946906/artifacts/17361035560) SHA-256 `d1f40490a00f5e26a618dbf5014cca6838712d414df85b04b031a28e51a458a3`; comparison manifest [17361180411](https://github.com/SmitVadodariya/rattle/actions/runs/50612946906/artifacts/17361180411) `950ffeeb30fb6a5bbaa65fa6fa5c52c8f5fa1ab07f9ea93f262a3e33aa449651`.
+
+No full Cubical regeneration, no native refiner, and no Windows self-host were demonstrated. Rattle's documented bootstrap still produces/executes an x86-64 Linux ELF with its Linux runtime.

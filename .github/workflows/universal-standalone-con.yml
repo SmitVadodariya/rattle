@@ -21,7 +21,7 @@ jobs:
         with: {persist-credentials: false}
       - name: Run project resolver tests, including real file identity and duplicate refusal
         working-directory: antt
-        run: cargo test --locked -p antt-elab --lib project::
+        run: 'cargo test --locked -p antt-elab --lib project::'
   native-leaf:
     if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
     runs-on: windows-2025
