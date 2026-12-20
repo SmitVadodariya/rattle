@@ -18,12 +18,11 @@ assert ident(body) == "decbbdc297cf43fa4b9ae85b0c9f3ff61d446163"
 assert b"pub mod Quotient where" in body and b"pub ruleset simps =" in body
 old = b"pub mod Con\n"
 assert original.splitlines(keepends=True).count(old) == 1
-inside = b"".join(b"  " + line if line.rstrip(b"\r\n") else line for line in body.splitlines(keepends=True))
-new = b"pub mod Con where\n" + inside
+replacement = b"mod PortableCon\npub use mathlib.Names.PortableCon as Con\n"
 actual = Path(names).read_bytes()
-assert actual == original.replace(old, new, 1)
-assert actual.replace(new, old, 1) == original
-assert b"".join(line[2:] if line.rstrip(b"\r\n") else line for line in inside.splitlines(keepends=True)) == body
+assert actual == original.replace(old, replacement, 1)
+assert actual.replace(replacement, old, 1) == original
+assert Path(names[:-5]+"/PortableCon.antt").read_bytes() == body
 assert not Path(con).exists()
-print("Exact original Names outside Con and full Con source including nested Quotient + ruleset preserved.", flush=True)
+print("Original module payload, all other Names bytes, and the public logical name are preserved.")
 print("candidate names SHA256:", hashlib.sha256(actual).hexdigest())
