@@ -1,0 +1,94 @@
+name: Rattle verified compiler claim with both kernels
+on:
+  push:
+    branches: [universal/verified-claim-recheck]
+    paths: ['.github/workflows/universal-verified-claim-recheck.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rattle-universal-verified-claim-recheck
+  cancel-in-progress: false
+jobs:
+  source-claim:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          persist-credentials: false
+      - name: Build both pinned AnTT programs on the standard runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          grep -qw avx2 /proc/cpuinfo
+          free -h
+          df -h .
+          cd antt
+          rustc -vV
+          cargo build --locked --release -j 2 -p antt -p antt-core
+          sha256sum target/release/antt{,-core}
+      - name: Reconstruct the actual verified compiler specification
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/verified-claim"
+          mkdir -p "$root/cache" "$root/receipt"
+          cd rattle
+          export LC_ALL=C
+          bootstrap/mounts/generate.sh
+          bootstrap/recheck/claim.sh verified "$root/source"
+          cmp bootstrap/recheck/claims/verified.antt "$root/source/Claim/src/Wanted.antt"
+          awk 'NF!=2 || seen[$1]++ {exit 1} END {if(NR!=14)exit 1}' bootstrap/recheck/claims/verified.crates
+          awk '{print $1}' bootstrap/recheck/claims/verified.crates | while read -r crate; do
+            test -d "$root/source/Rattle-$crate-specs/src"
+          done
+          sha256sum bootstrap/recheck/claims/verified.{antt,crates} bootstrap/recheck/{claim,recheck}.sh > "$root/receipt/sources.sha256"
+          git rev-parse HEAD > "$root/receipt/source.commit"
+          cp bootstrap/recheck/claims/verified.crates "$root/receipt/"
+          sha256sum ../antt/target/release/{antt,antt-core} > "$root/receipt/checkers.sha256"
+          cd "$root"
+          export ANTT_CACHE_DIR="$root/cache"
+          /usr/bin/time -v -o receipt/elaboration.time timeout --kill-after=30s 50m \
+            "$GITHUB_WORKSPACE/antt/target/release/antt" check -j 1 \
+              --process-memory 11GiB --step-limit 400000000000 --memory-limit 256GiB \
+              source/Claim/src/All.antt > receipt/elaboration.log 2>&1 || { tail -30 receipt/elaboration.log; exit 1; }
+          test -s cache/Claim.Wanted.oantt
+          sha256sum cache/Claim.Wanted.oantt > receipt/claim-cache.sha256
+      - name: Check the original typed claim and reject an independently mistyped witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/verified-claim"
+          core="$GITHUB_WORKSPACE/antt/target/release/antt-core"
+          type='"RattleLinuxInputs.Inputs.Inputs" → "RattleGuarantees.Guarantee.Claim" {0, 0}'
+          term='"Claim.Wanted.claim"'
+          printf '"Listing.claim" : "std.Path.◌≡◌" {1} (%s) (%s) (%s)\n' "$type" "$term" "$term" > claim.core.antt
+          printf '"Listing.claim" = "std.Path.refl" {1} (%s) (%s)\n' "$type" "$term" >> claim.core.antt
+          head -1 claim.core.antt > wrong.core.antt
+          printf '"Listing.claim" = "std.Bool.false"\n' >> wrong.core.antt
+          args=(--kernel both -j 1 --process-memory 11GiB --step-limit 400000000000 --memory-limit 256GiB --arena-nodes 4000000000 --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --show Listing.claim)
+          /usr/bin/time -v -o receipt/positive.time timeout --kill-after=30s 75m "$core" "${args[@]}" cache claim.core.antt > positive.listing 2> receipt/positive.err || { tail -30 receipt/positive.err; exit 1; }
+          grep -F '"Listing.claim"' positive.listing | cut -c1-150 | head -c 800 || :
+          grep -Fq 'Listing.claim' positive.listing
+          grep -Fq 'Claim.Wanted.claim' positive.listing
+          grep -Eq '^-- it rests on .*; axioms: none$' positive.listing
+          sha256sum positive.listing > receipt/positive-listing.sha256
+          grep -E '^-- it rests on .*; axioms: none$' positive.listing | cut -c1-500 > receipt/axioms.txt
+          set +e
+          /usr/bin/time -v -o receipt/negative.time timeout --kill-after=30s 75m "$core" "${args[@]}" cache wrong.core.antt > receipt/negative.log 2>&1
+          result=$?
+          set -e
+          test "$result" -eq 1
+          grep -Ei '(type|mismatch|expected|infer)' receipt/negative.log | tail -n 3 | cut -c1-400
+          printf 'source_claim\tPASS\nkernels_requested\tboth\nwrong_typed_witness_exit\t%s\ncompiler_satisfies_claim\tNOT_TESTED\n' "$result" | tee receipt/result.tsv
+          cp claim.core.antt wrong.core.antt receipt/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: compiler-source-claim-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-claim/receipt
+          retention-days: 7
+          if-no-files-found: warn
