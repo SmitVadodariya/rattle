@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–084
+# Independent Rattle experiments 058–085
 
 ## Stage verification and compiler replay · 20 December 2026
 
@@ -38,6 +38,10 @@ Run `python3 -B universal/standalone/check_fresh.py --archives ARCHIVES` to rebu
 ## Balanced native input · 084
 
 Run `python3 -B universal/standalone/check_balanced.py ARCHIVES` with the Stage 2 and Stage 3 compiler archives and source archive from 079. The [driver](check_balanced.py) combines the original scalar function with a temporary Rust-dialect main that reads 65,536 pairs of little-endian u32 values from stdin. It checks both pinned 073 Wasm outputs in binary and all three native outputs as decimal lines against the expanded polynomial. The [results](../evidence/084-balanced.txt) also show deliberate truncation by one byte. Each native driver panics on that short read. This fixed-count driver does not test trailing bytes, graceful error handling or the original 49 edge cases.
+
+## Upstream entry-point regressions · 085
+
+Run `python3 -B universal/standalone/check_main.py ARCHIVES` with the three compiler inputs, source ZIP and slice 4 from 079. The [driver](check_main.py) checks all 21 saved library files against 083 before compiling and linking each entry point separately for each compiler. It pins the upstream [test list](../../rattle/tests/main/BUILD.bazel). The panic expectation comes from [tests/defs.bzl](../../rattle/tests/defs.bzl). The stream checks additionally require empty stdout and empty stderr except for the exact failure diagnostic recorded in [085](../evidence/085-main.txt). The shared inputs isolate differences in compiling each test and linking it. This covers only the native baseline entry points.
 
 ## Audit through 077 · 19 December 2026
 

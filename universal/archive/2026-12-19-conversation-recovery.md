@@ -176,3 +176,7 @@ The slow source-only library build finished. [083](../evidence/083-fresh.txt) ex
 ## Checkpoint after 084 · 20 December 2026
 
 Extended the earlier 073 coverage correction to three unproved native IO builds without modifying the original fixture. The [084 results](../evidence/084-balanced.txt) pin input, reference, driver and binary hashes and record the failure mode on truncated stdin. The two dev binaries were identical. Updated the 073 section and [contract notes](../fixtures/scalar/CONTRACT.md).
+
+## Checkpoint after 085 · 20 December 2026
+
+Ran the five pinned upstream entry points locally with each recovered compiler. [085](../evidence/085-main.txt) records the 15 statuses, diagnostics and product hashes. Reran 080 including MIR interpretation after updating the shared helpers. Its entire log matched. [The research index](../RESEARCH-INDEX.md) separates completed checks from the remaining host, checker and bootstrap dependencies. No workflows or owner branches were changed.

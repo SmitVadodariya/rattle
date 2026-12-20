@@ -2,6 +2,12 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 085 · 20 December 2026
+
+**[All 15 entry-point runs passed](evidence/085-main.txt).** Stages 1, 2 and 3 each compiled the five upstream tests/main cases. Unit and success exited 0, alias exited 7, never aborted with status 132 and failure exited 1 with the expected error. Objects, executables and streams matched across compilers for each case. [Replay guide](standalone/README.md).
+
+**Bootstrap status at 13:26 IST.** [Stage 4 core](https://github.com/SmitVadodariya/rattle/actions/runs/50596302678) succeeded. Only the older Stage 3 run 50557296684 appeared queued. No active Stage 4 build appeared. The full Stage 4 compiler, Stage 5 fixed point and remaining suites stay with the bootstrap owner. See [remaining work](#remaining-work-in-dependency-order) for host and proof requirements.
+
 ## Independent status through 084 · 20 December 2026
 
 **[Balanced native tests passed](evidence/084-balanced.txt).** The Stage 2 and Stage 3 dev programs and Stage 3 O3 with fallback disabled each matched all 65,536 pairs from 073. Both Wasm modules also matched. Removing the final byte produced the expected unexpected-end-of-file panic on all three native builds. [Driver and replay](standalone/check_balanced.py).
@@ -238,8 +244,8 @@ python3 universal/evidence/verified-models/test_verify.py
 ### Remaining work in dependency order
 
 1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) completed the frontend with 76 crates and 2,679 MIR files. The [078 status record](evidence/078-stage-one.md) confirms the upload metadata and backend handoff. [079](evidence/079-results.txt) subsequently confirmed successful backend completion, executable identity and the CLI smoke test.
-2. Stage 2 recovery and Stage 3 dev acceptance passed. Check the full Stage 4 compiler, Stage 5 fixed point, regression suites and an independent two-kernel recheck. [081](evidence/081-obligations.txt) passed the generated scalar return proof and typing. [080](evidence/080-compiler.txt) completed the original standard-library-linked fixture on x86-64. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
-3. Native RV64 execution still requires a suitable Linux host with atomic and vector support. Windows commit pressure has been measured for retained sessions. Large-project compiler workloads and prolonged growth still need separate measurement. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
+2. Stage 2 recovery and Stage 3 dev acceptance passed. Check the full Stage 4 compiler, Stage 5 fixed point, the remaining upstream regression suites and an independent two-kernel recheck. [085](evidence/085-main.txt) covers all five native baseline programs in tests/main on Stages 1–3. [081](evidence/081-obligations.txt) passed the generated scalar return proof and typing. [080](evidence/080-compiler.txt) completed the original standard-library-linked fixture on x86-64. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
+3. Fresh 019, 024 and the skipped parts of 033, 034 and 036 require AArch64 and RISC-V cross-binutils and user-mode QEMU. Native RV64 execution still requires a suitable Linux host with atomic and vector support. Windows commit pressure has been measured for retained sessions. Large-project compiler workloads and prolonged growth still need separate measurement. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
 4. Retain the failed runs and quarantine. Missing original chat turns, transient logs and the initial reference executable cannot be recovered from hashes alone.
 
 ## 044 Exact receipt and row checks
