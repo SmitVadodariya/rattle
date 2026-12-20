@@ -1,0 +1,42 @@
+#![dialect(Rust)]
+
+mod candidate {
+    #![dialect(Rattle)]
+
+    struct Pair {
+        left:u32,
+        right:u32,
+    }
+
+    // Both the bounded loop and the private record affect the returned value.
+    pub fn composed(a:u32,b:u32)->u32 {
+        let mut pair=Pair { left:a, right:b };
+        let p=&mut pair;
+        let mut count=0u32;
+        let mut value=p.left;
+        while count < 5 {
+            match count {
+                0 => { value = value ^ p.right; }
+                1 => { value = value & 0x7fffffff; }
+                _ => { value = value ^ count; }
+            }
+            count = count + 1;
+        }
+        p.left = value;
+        p.left ^ p.right
+    }
+}
+
+fn main() {
+    let edge=[0u32,1,2,31,32,65535,65536,0x7ffffffe,0x7fffffff,0x80000000,0x80000001,0xfffffffe,0xffffffff];
+    for a in edge {
+        for b in edge { println!("{}",candidate::composed(a,b)); }
+    }
+    let mut s=39u32;
+    for _ in 0..4096 {
+        s=s.wrapping_mul(1664525).wrapping_add(1013904223);
+        let a=s;
+        s=s.wrapping_mul(1664525).wrapping_add(1013904223);
+        println!("{}",candidate::composed(a,s));
+    }
+}
