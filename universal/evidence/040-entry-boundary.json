@@ -1,0 +1,155 @@
+{
+  "actual_entry": "entry=scalar040::main\titem=8458975179992508802\tparameters=[]\tresult=Int(U8)\tvariables=[Int(U8), Unit, Int(U8), Term(2), Int(U32), Term(3), NonNull, Term(4), NonNull, Int(U32), Term(3), NonNull, Term(4), NonNull, Int(U32), Term(6), NonNull, NonNull, Int(U32), NonNull, NonNull, NonNull, NonNull, NonNull, Term(9), NonNull, Term(11), NonNull, NonNull, Term(9), NonNull, Term(11), NonNull, Unit, Term(8), Int(I32), Int(I32), Int(I32), Int(I32), Bool, Int(I32), Int(I32), Int(U32), Int(U32), Int(U32), Int(U32), Int(U32), Term(6), NonNull, NonNull, Int(U32), NonNull, NonNull, NonNull, NonNull, NonNull, Term(9), NonNull, Term(11), NonNull, NonNull, Term(9), NonNull, Term(11), NonNull, Unit, Term(8), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]\tforeign=0",
+  "direct_call_sites": 22,
+  "non_direct_call_sites": 0,
+  "observed_nesting_depth": 17,
+  "operations": {
+    "Assign": 54,
+    "Block": 16,
+    "Call": 22,
+    "Cond": 1,
+    "Exit": 9,
+    "Loop": 3,
+    "Return": 1,
+    "Store": 6,
+    "Switch": 2,
+    "Unreachable": 2,
+    "WithStorage": 6
+  },
+  "static_targets": [
+    {
+      "id": "11887117572019382255",
+      "resolved_in_materialized_mir": [
+        [
+          "core",
+          "F",
+          "core::num::unsigned::arithmetic::impl-u32::wrapping_mul"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "13964988360723914664",
+      "resolved_in_materialized_mir": [
+        [
+          "core",
+          "F",
+          "core::array::iter::impl-IntoIterator-for-T-N::into_iter"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "14691891135743831907",
+      "resolved_in_materialized_mir": [
+        [
+          "std",
+          "F",
+          "std::fmt::printing::impl-Printer-2::display"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "18040728046047335837",
+      "resolved_in_materialized_mir": [
+        [
+          "040",
+          "F",
+          "scalar040::scalar"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "3101176498261701519",
+      "resolved_in_materialized_mir": [
+        [
+          "core",
+          "F",
+          "core::array::iter::impl-Iterator-for-IntoIter-T-N::next"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "3148418081449362541",
+      "resolved_in_materialized_mir": [
+        [
+          "std",
+          "F",
+          "std::fmt::printing::impl-Printer::print"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "6398986158624374419",
+      "resolved_in_materialized_mir": [
+        [
+          "std",
+          "F",
+          "std::fmt::printing::output::impl-Arguments::begin"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "7988871752271903412",
+      "resolved_in_materialized_mir": [
+        [
+          "core",
+          "F",
+          "core::option::Option::impl-Drop::drop"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "8449337010140951690",
+      "resolved_in_materialized_mir": [
+        [
+          "core",
+          "F",
+          "core::array::iter::impl-Drop-for-IntoIter-T-N::drop"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "9782134879525959944",
+      "resolved_in_materialized_mir": [
+        [
+          "core",
+          "F",
+          "core::num::unsigned::arithmetic::impl-u32::wrapping_add"
+        ]
+      ],
+      "sites": 2
+    },
+    {
+      "id": "18098866507862808553",
+      "resolved_in_materialized_mir": [
+        [
+          "std",
+          "F",
+          "std::rt::enter_main"
+        ]
+      ],
+      "sites": 1
+    },
+    {
+      "id": "7110896757933255108",
+      "resolved_in_materialized_mir": [
+        [
+          "std",
+          "F",
+          "std::rt::leave_main"
+        ]
+      ],
+      "sites": 1
+    }
+  ],
+  "target_eligibility": "rejected: outside current scalar/branch/leaf-call emitter contract",
+  "typed_statement_count": 122
+}
