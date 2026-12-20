@@ -1,0 +1,77 @@
+name: Rattle N2 - actual MIR operations across three execution targets
+on:
+  push:
+    branches: [universal/stage-five-ops]
+    paths:
+      - '.github/workflows/universal-stage-five-ops-targets.yml'
+      - 'universal/tools/stage-five-ops-targets.sh'
+      - 'universal/tools/stage-five-ops-targets.c'
+      - 'universal/tools/stage-five-ops-targets.cjs'
+permissions:
+  contents: read
+jobs:
+  scalar:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Verified Rattle arithmetic - ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - target: wasm
+            label: WASM in Node on Linux x64
+            runner: ubuntu-24.04
+          - target: arm64
+            label: native Linux ARM64
+            runner: ubuntu-24.04-arm
+          - target: riscv64
+            label: Linux RV64 QEMU user mode on x86-64
+            runner: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Obtain the single immutable N2 MIR producer receipt
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+            --proto '=https' --proto-redir '=https' \
+            --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --output "$RUNNER_TEMP/n2-verified.zip" \
+            https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17357985120/zip
+      - name: Install free architecture-specific tools as needed
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          if [[ $TARGET == wasm ]]; then exit 0; fi
+          packages=(bubblewrap binutils)
+          if [[ $TARGET == arm64 ]]; then
+            packages+=(gcc libc6-dev)
+          elif [[ $TARGET == riscv64 ]]; then
+            packages+=(gcc-riscv64-linux-gnu libc6-dev-riscv64-cross binutils-riscv64-linux-gnu qemu-user-static)
+          else
+            exit 2
+          fi
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+      - name: Verify source receipt, lower and execute only checked MIR streams
+        env:
+          TARGET: ${{ matrix.target }}
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-five-ops-targets.sh "$TARGET"
+      - name: Save emitted target artifacts and exact behavioral witnesses
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage5-ops-target-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage5-ops-target-${{ matrix.target }}/
+          if-no-files-found: warn
+          retention-days: 7
