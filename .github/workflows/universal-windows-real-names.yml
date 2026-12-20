@@ -1,0 +1,72 @@
+name: Rattle Universal - real Con namespace and Windows paths
+on:
+  push:
+    branches: [universal/windows-real-names]
+    paths:
+      - '.github/workflows/universal-windows-real-names.yml'
+      - 'universal/tools/*real-names.py'
+      - 'antt/mathlib/third_party/mathlib/src/Names.antt'
+      - 'antt/mathlib/third_party/mathlib/src/Names/Con.antt'
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Normal native clone checkout must report only the two existing wildcard paths
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          git --version
+          git init -q probe
+          if ($LASTEXITCODE -ne 0) { throw 'init failed' }
+          Set-Location probe
+          git fetch -q --no-tags --depth=1 https://github.com/SmitVadodariya/rattle.git $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne $env:GITHUB_SHA) { throw 'fetch failed or mismatched commit' }
+          $msg = git checkout --detach $env:GITHUB_SHA 2>&1
+          $code = $LASTEXITCODE
+          $msg | ForEach-Object { Write-Output "$_" }
+          if ($code -eq 0) { throw 'checkout succeeded unexpectedly; reassess blockers' }
+          $expected = @('antt/port/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt','antt/third_party/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt')
+          $bad = @($msg | ForEach-Object { if ("$_" -match "invalid path '([^']+)'") { $Matches[1] } })
+          if ($bad.Count -ne 2 -or @(Compare-Object -CaseSensitive $expected $bad).Count -ne 0) { throw 'unexpected invalid-path set' }
+          Write-Output 'Only the two wildcard paths remain; native full checkout still fails.'
+          exit 0
+  consumer:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [original, inline]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify complete vendored file transformation and prior Rust rename
+        run: |
+          set -euo pipefail
+          git rev-parse 7743a8259596006566c379d9417a321f100b3e6f^{commit} >/dev/null || git fetch --no-tags --depth=1 https://github.com/SmitVadodariya/rattle.git 7743a8259596006566c379d9417a321f100b3e6f
+          python3 universal/tools/check-real-names.py
+          test "$(git rev-parse HEAD:antt/crates/antt-refiner/src/constructors.rs)" = de87c8a48c23427d0e2503b9ea732e3d4a33e146
+      - name: Restore original physical layout only in the comparison job
+        if: matrix.variant == 'original'
+        run: git restore --source=7743a8259596006566c379d9417a321f100b3e6f -- antt/mathlib/third_party/mathlib/src/Names.antt antt/mathlib/third_party/mathlib/src/Names/Con.antt
+      - name: Build the same pinned AnTT checker in both variants
+        working-directory: antt
+        run: cargo build --locked --release -p antt --bin antt
+      - name: Actual mathlib public, nested, and negative consumer
+        run: python3 -u universal/tools/probe-real-names.py "$PWD" "$RUNNER_TEMP/real-names" "$PWD/antt/target/release/antt"
+      - name: Save bounded diagnostics even for a failed consumer
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: real-names-${{ matrix.variant }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/real-names/*.log
+          if-no-files-found: ignore
+          retention-days: 30
