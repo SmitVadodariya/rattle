@@ -1,5 +1,7 @@
 # Stage 1 status at 22:51 IST on 19 December 2026
 
+**Closed on 20 December.** [Backend job 155853258247](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067/job/155853258247) finished successfully at 23:09 IST on 19 December. The command exited 0, the isolated no-argument check returned its expected 1, and the [079 verifier](../standalone/check_bootstrap.py) matched the binary saved downstream to the logged digest. The following snapshot preserves the earlier observation.
+
 [Run 50493443067, attempt 1](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) · [Workflow](https://github.com/SmitVadodariya/rattle/blob/ca9897e41fdbb441f3f96b2045efa68bfe270852/.github/workflows/universal-stage-one-checkpoint.yml) · [Checkpoint driver](https://github.com/SmitVadodariya/rattle/blob/ca9897e41fdbb441f3f96b2045efa68bfe270852/universal/tools/stage-one-checkpoint.sh) · [Assembly script](https://github.com/SmitVadodariya/rattle/blob/ca9897e41fdbb441f3f96b2045efa68bfe270852/rattle/bootstrap/assemble.sh)
 
 This is a read-only observation of the separate trial at `ca9897e41fdbb441f3f96b2045efa68bfe270852`. All times below are IST. See the linked run for later changes.

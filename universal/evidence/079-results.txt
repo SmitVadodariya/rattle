@@ -1,0 +1,40 @@
+079 · 20 December 2026 · selected GitHub job log lines in UTC
+Job 155853258247
+2026-12-19T17:39:07.2198190Z Stage 1 backend command exit: 0
+2026-12-19T17:39:07.3434802Z afa2ab2610a69e38f57c0628b600283de3cd6e138a14242dfe8e93715982b764  build/stage1/bootstrap
+2026-12-19T17:39:07.3898670Z Isolated no-argument exit: 1
+2026-12-19T17:39:07.3906738Z Stage 1 compiler produced and its CLI smoke passed; no Stage 2, fixed point, or program verdict was checked.
+
+Job 155985260458
+2026-12-19T23:34:09.3545400Z Stage 2 CLI smoke: status=1 stdout_bytes=0 stderr_bytes=10482
+2026-12-19T23:34:09.5148514Z 3afba12bb911d5190573d1c0f68495464d0339aaf7f8f4f2093ca90cd20c286c  rattle-stage2
+2026-12-19T23:34:09.5565169Z 9980da911864f150123f594c692a61f4950289f77c9c538c1fda1681ffd30e01  antt-musl-image
+2026-12-19T23:34:09.5570303Z Stage 2 linked and CLI smoke passed. No Stage 3, fixed point or per-program proof claimed.
+
+Job 156111509513
+2026-12-20T06:51:26.6916190Z Stage 3 CLI smoke: status=1 stdout_bytes=0 stderr_bytes=10482
+2026-12-20T06:51:26.8260828Z 3766975e477db29a75ae4b765d91fe4ec3094f4bcc62986fa131cce1e2accda5  rattle-stage3
+2026-12-20T06:51:26.8678072Z 9980da911864f150123f594c692a61f4950289f77c9c538c1fda1681ffd30e01  antt-musl-image
+2026-12-20T06:51:26.8684946Z Stage 3 dev compiler linked and CLI smoke passed. No O3, fixed point, or per-program proof was checked.
+
+Job 156120205481
+2026-12-20T07:23:17.1152453Z 3766975e477db29a75ae4b765d91fe4ec3094f4bcc62986fa131cce1e2accda5  rattle-stage3
+2026-12-20T07:23:17.1153613Z 9980da911864f150123f594c692a61f4950289f77c9c538c1fda1681ffd30e01  antt-musl-image
+2026-12-20T07:23:20.1319452Z Exact Stage 3 compiler produced two x86-64 ELFs with independently expected exits 7 and 0.
+
+Job 156121005388
+2026-12-20T07:26:01.2137688Z 3766975e477db29a75ae4b765d91fe4ec3094f4bcc62986fa131cce1e2accda5  rattle-stage3
+2026-12-20T07:26:01.2138433Z 9980da911864f150123f594c692a61f4950289f77c9c538c1fda1681ffd30e01  antt-musl-image
+2026-12-20T07:26:08.8317937Z Stage 4 O3 core passed and sealed. This is one crate, not a full Stage 4 compiler or Stage 5 fixed point.
+
+Local Linux x86-64
+python3 -B universal/standalone/check_bootstrap.py ARCHIVES
+Python 3.12.16
+Stage 1 executable matches backend log via saved Stage 2 input
+Stage 2 executable and image match job log and sidecar
+Stage 3 executable and image match job log and sidecar
+Resumed Stage 3 consumed the Stage 2 compiler and image
+17353556972 verified 2 products and accepted Stage 3 transport
+17354021316 verified 4 products and accepted Stage 3 transport
+Stage 4 scope: core only
+Exit 0

@@ -2,6 +2,19 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 079 · 20 December 2026
+
+**Stages 1–3 confirmed.** The [job excerpts and local results](evidence/079-results.txt) record the successful recoveries. The [receipt](evidence/079-bootstrap.json) pins source revisions, job IDs, artifact IDs, byte counts and SHA-256 values.
+
+| Gate | Result |
+| --- | --- |
+| [Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) | Backend succeeded. Recovered the exact binary from the Stage 2 input archive on run 50542433075. That later run itself failed. |
+| [Stage 2](https://github.com/SmitVadodariya/rattle/actions/runs/50552739740) | Link recovery passed. Both the executable and its AnTT image match the inputs to the Stage 3 recovery. |
+| [Stage 3](https://github.com/SmitVadodariya/rattle/actions/runs/50592992215) | Recovered dev compiler passed. [Functional acceptance](https://github.com/SmitVadodariya/rattle/actions/runs/50596048198) used the accepted ZIP. Locally reran the saved alias and unit executables in isolation with exits 7 and 0 and empty output. |
+| [Stage 4 core](https://github.com/SmitVadodariya/rattle/actions/runs/50596302678) | Passed for one crate. Four products verified. No full Stage 4 compiler or Stage 5 fixed point established here. |
+
+Run `python3 -B universal/standalone/check_bootstrap.py ARCHIVES` with the first six ZIPs named by ID in the receipt. The [verifier](standalone/check_bootstrap.py) reads bytes without executing binaries. The seventh ZIP supplies source for subsequent local experiments. Only the older Stage 3 run 50557296684 appeared queued at 13:08 IST. It was left untouched.
+
 ## Independent status through 078 · 19 December 2026
 
 **Original reports reconciled.** The [Stage 1 snapshot](evidence/078-stage-one.md) records a successful frontend, the saved 2,679 MIR files and the backend handoff. The combined backend step remained in progress at 22:51 IST. The trial belongs to the bootstrap branch.
@@ -200,8 +213,8 @@ python3 universal/evidence/verified-models/test_verify.py
 
 ### Remaining work in dependency order
 
-1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) completed the frontend with 76 crates and 2,679 MIR files. The [078 status record](evidence/078-stage-one.md) confirms the upload metadata and backend handoff. Backend completion, executable digest and isolated CLI test remain unconfirmed at that snapshot.
-2. Run stages 2–5, compare fixed points, run regression suites and check the original standard-library-linked fixture and generated contract obligations. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
+1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) completed the frontend with 76 crates and 2,679 MIR files. The [078 status record](evidence/078-stage-one.md) confirms the upload metadata and backend handoff. [079](evidence/079-results.txt) subsequently confirmed successful backend completion, executable identity and the CLI smoke test.
+2. Stage 2 recovery and Stage 3 dev acceptance passed. Check the full Stage 4 compiler, Stage 5 fixed point, regression suites, original standard-library-linked fixture and generated obligations independently. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
 3. Native RV64 execution still requires a suitable Linux host with atomic and vector support. Windows commit pressure has been measured for retained sessions. Large-project compiler workloads and prolonged growth still need separate measurement. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
 4. Retain the failed runs and quarantine. Missing original chat turns, transient logs and the initial reference executable cannot be recovered from hashes alone.
 
