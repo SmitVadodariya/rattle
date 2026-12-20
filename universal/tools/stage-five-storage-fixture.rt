@@ -1,12 +1,17 @@
 #![dialect(Rust)]
 
-// Borrow only the two statically bound positions. The compiler chooses their typed
-// storage/projections; target eligibility is decided from the actual emitted MIR.
+// Private record, no trans-ABI layout or escaped reference. Adaptation is
+// admitted only if the observed MIR fields and storage lifetime are direct.
+struct Pair {
+    left:u32,
+    right:u32,
+}
+
 fn slots(a:u32,b:u32)->u32 {
-    let mut slots=[a,b];
-    let [ref mut first, ref second]=slots;
-    *first=a ^ 0xa5a5a5a5;
-    *first & *second
+    let mut pair=Pair { left:a, right:b };
+    let p=&mut pair;
+    p.left=a ^ 0xa5a5a5a5;
+    p.left & p.right
 }
 
 fn main() {

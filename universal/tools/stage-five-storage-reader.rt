@@ -74,7 +74,12 @@ fn run(args: &[String]) -> Result<(),String> {
         print_body(f.body,0,&mut seen)?;
         println!("total_statements={seen}");
     }
-    if found { Ok(()) } else { Err(String::from("missing exact 040 entry")) }
+    for d in unit.declarations() {
+        if d.name().as_str()=="storagefixture::Pair" {
+            println!("private_record_id={}\tdefinition={:?}",d.id().to_bits(),d.item().get());
+        }
+    }
+    if found { Ok(()) } else { Err(String::from("missing exact M1 function")) }
 }
 
 #[unconfined]
