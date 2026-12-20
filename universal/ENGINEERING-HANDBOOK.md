@@ -38,6 +38,20 @@ When resuming, seal and verify the producing run, exact member set, compiler,
 runtime image and hashes; replay only the failed gate. A cancelled job or
 emitted-but-untested ELF is not an accepted checkpoint.
 
+### Independent Stage 5 regressions · 20 December 2026
+
+The [independent research record](https://github.com/SmitVadodariya/rattle/blob/5eac0aa403703d2c85d320eaeac8790ff62cbcb8/universal/RESEARCH-INDEX.md) verifies the two final compiler ZIPs and the retained inventory, then reproduces 28 baseline library products. The following Linux x86-64 runs used the accepted Stage 5 compiler. [Replay commands and scope](https://github.com/SmitVadodariya/rattle/blob/5eac0aa403703d2c85d320eaeac8790ff62cbcb8/universal/standalone/README.md).
+
+| Check | Result |
+| --- | --- |
+| Direct native programs | [492 initial](https://github.com/SmitVadodariya/rattle/blob/5eac0aa403703d2c85d320eaeac8790ff62cbcb8/universal/evidence/090-native.txt) plus [73 additional](https://github.com/SmitVadodariya/rattle/blob/5eac0aa403703d2c85d320eaeac8790ff62cbcb8/universal/evidence/094-extra.txt) passed. The 565 cases are distinct. |
+| MIR interpreter | [404 runs](https://github.com/SmitVadodariya/rattle/blob/5eac0aa403703d2c85d320eaeac8790ff62cbcb8/universal/evidence/090-mir.txt) matched expected outcomes and exact stdout. |
+| Whole-program O3 | [50 runs](https://github.com/SmitVadodariya/rattle/blob/5eac0aa403703d2c85d320eaeac8790ff62cbcb8/universal/evidence/093-optimized.txt) matched baseline with fallback disabled. |
+| Rejection diagnostics | [286 cases](https://github.com/SmitVadodariya/rattle/blob/5eac0aa403703d2c85d320eaeac8790ff62cbcb8/universal/evidence/092-errors.txt) under tests/errors each exited 1 with exact expected stderr. |
+| Scalar library proof | [Theorem and typing](https://github.com/SmitVadodariya/rattle/blob/5eac0aa403703d2c85d320eaeac8790ff62cbcb8/universal/evidence/091-proof.txt) matched the earlier artifact digests. Both negative controls failed as expected. |
+
+The 404 and 50 runs overlap the native cases. Of 576 direct program_test declarations in the selected folders, seven loopback and four processor-specific cases remain open. Generated declarations and other test families are outside that count. The unproved native links establish execution results only. The scalar proof assumes core contracts and leaves the executable-wide claim open.
+
 ## 2. Original 040: whole program vs scalar body
 
 - **Whole program, native x64:** The accepted Stage 5 compiler linked the
