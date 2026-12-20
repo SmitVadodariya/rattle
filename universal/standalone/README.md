@@ -1,4 +1,4 @@
-# Independent Rattle experiments 058–087
+# Independent Rattle experiments 058–088
 
 ## Stage verification and compiler replay · 20 December 2026
 
@@ -55,6 +55,10 @@ python3 -B universal/standalone/check_whole.py ARCHIVES
 The [baseline driver](check_programs.py) reads the pinned tests/arrays and tests/first_programs BUILD declarations. It uses the upstream default src/main.rt and explicit root overrides, including one .rs input. It checks 15 and 26 cases respectively. All stages reuse 21 verified library products from 085. The [optimized driver](check_whole.py) instead regenerates library bodies and supplies them all to the Stage 3 whole-program optimizer. Both compare stdout byte for byte to upstream files or an empty stream. Native non-panic stderr must be empty. Panic text must contain panicked. The three baseline stderr streams must match each other exactly.
 
 [Baseline results](../evidence/086-programs.txt) · [Optimized results](../evidence/087-whole.txt). Each row records the expected status and output after successful comparison. The last digest identifies the executable. The checks cover native execution with unproved linking. They do not run the Bazel proof or constant evaluation targets.
+
+## Stage 3 interpreter · 088
+
+Run `python3 -B universal/standalone/check_interpreted.py ARCHIVES` with the pinned source and Stage 3 ZIPs. The [driver](check_interpreted.py) regenerates seven sets of library interfaces, codegen interfaces and MIR and checks them against 083. It follows the upstream interpreter outcome convention for returns and aborts, then compares exact stdout. The [results](../evidence/088-interpreted.txt) retain the initial capacity failure and the three explicit upstream exclusions. The native tests still exercise those cases.
 
 ## Audit through 077 · 19 December 2026
 

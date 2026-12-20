@@ -2,6 +2,12 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 088 · 20 December 2026
+
+**[Stage 3 MIR interpretation](evidence/088-interpreted.txt) passed all 38 eligible array and first-program cases.** Each result matched its upstream outcome and exact stdout. Checked the 38 shared status and output records against both native sets in 086–087. The pinned array tests large, patterns and rows explicitly disable interpretation. All three passed the four native builds.
+
+**Stage 4 update at 13:39 IST.** [Run 50600051245](https://github.com/SmitVadodariya/rattle/actions/runs/50600051245) started at 13:38 IST. The first job was generating bodies and interfaces for items 1–69. The [workflow at the run revision](https://github.com/SmitVadodariya/rattle/blob/4e827ea605b899e395b3c0defc0ac006dd9f0398/.github/workflows/universal-stage-four-bodies.yml) places 70–139 and 140–208 in dependent jobs. A completed body checkpoint alone does not establish a linked compiler or fixed point. This observation supersedes the earlier idle snapshot.
+
 ## Independent status through 087 · 20 December 2026
 
 **164 native runs passed.** All 15 array cases and 26 first programs matched the pinned upstream exit statuses and stdout. [086](evidence/086-programs.txt) compares three baseline compilers using the same library files. Each case produced identical objects and executables across stages. [087](evidence/087-whole.txt) compiled each program and all seven libraries together with Stage 3 O3 and fallback disabled. Six programs intentionally panic. The runners checked for a panic diagnostic and status 132. [Replay guide](standalone/README.md).

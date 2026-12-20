@@ -184,3 +184,7 @@ Ran the five pinned upstream entry points locally with each recovered compiler. 
 ## Checkpoint after 087 · 20 December 2026
 
 The [three baseline runs per case](../evidence/086-programs.txt) and [Stage 3 whole-program run](../evidence/087-whole.txt) each matched the same 9,732 stdout bytes across 41 upstream cases. The 15 earlier 085 checks passed again after sharing their library preparation. Initial driver probes omitted library bodies, supplied source directly to optimized object generation and assumed main.rt at the package root. Corrected the driver to use the declared roots and whole-program bodies. Kept the source archive, expected files and bootstrap workflows unchanged.
+
+## Checkpoint after 088 · 20 December 2026
+
+[Interpreter results](../evidence/088-interpreted.txt) add 38 checks to the 164 native runs. An initial probe exhausted the interpreter's static allocation limit on arrays/large. Read the pinned BUILD exclusions and reran the eligible set with default limits. All matched. The [Stage 4 body run](https://github.com/SmitVadodariya/rattle/actions/runs/50600051245) had started on the separate owner branch. It was observed read-only. Check live status before attempting any downstream comparison.
