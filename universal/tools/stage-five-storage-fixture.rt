@@ -1,0 +1,24 @@
+#![dialect(Rust)]
+
+// Borrow only the two statically bound positions. The compiler chooses their typed
+// storage/projections; target eligibility is decided from the actual emitted MIR.
+fn slots(a:u32,b:u32)->u32 {
+    let mut slots=[a,b];
+    let [ref mut first, ref second]=slots;
+    *first=a ^ 0xa5a5a5a5;
+    *first & *second
+}
+
+fn main() {
+    let edge=[0u32,1,2,31,32,65535,65536,0x7ffffffe,0x7fffffff,0x80000000,0x80000001,0xfffffffe,0xffffffff];
+    for a in edge {
+        for b in edge { println!("{}",slots(a,b)); }
+    }
+    let mut s=39u32;
+    for _ in 0..4096 {
+        s=s.wrapping_mul(1664525).wrapping_add(1013904223);
+        let a=s;
+        s=s.wrapping_mul(1664525).wrapping_add(1013904223);
+        println!("{}",slots(a,s));
+    }
+}
