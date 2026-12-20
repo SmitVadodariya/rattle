@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - name: Verify real vendored bytes and unchanged Rust constructor module
         run: |
           set -euo pipefail
@@ -57,20 +57,27 @@ jobs:
           set -euo pipefail
           cargo build --locked --release -p antt --bin antt
           sha256sum target/release/antt
+      - name: Save a reusable checker for this source revision
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-linux-antt-release-${{ github.run_id }}
+          path: antt/target/release/antt
+          if-no-files-found: error
+          retention-days: 7
       - name: Check real old layout
         run: |
           set -euo pipefail
-          git restore --source=7743a8259596006566c379d9417a321f100b3e6f -- antt/mathlib/third_party/mathlib/src/Names.antt antt/mathlib/third_party/mathlib/src/Names/{Con,PortableCon}.antt
+          git restore --source=7743a8259596006566c379d9417a321f100b3e6f -- antt/mathlib/third_party/mathlib/src/Names.antt antt/mathlib/third_party/mathlib/src/Names/Con.antt
           test ! -e antt/mathlib/third_party/mathlib/src/Names/PortableCon.antt
           python3 -u universal/tools/probe-real-names.py "$PWD" "$RUNNER_TEMP/real-original" "$PWD/antt/target/release/antt"
-      - name: Restore candidate and check separate public export, neighbors and privacy
+      - name: Restore candidate and check the public and nested exports plus neighbors
         if: "success() || failure()"
         run: |
           set -euo pipefail
           # Con.antt was materialized outside the candidate index for the comparison.
           test "$(git hash-object antt/mathlib/third_party/mathlib/src/Names/Con.antt)" = decbbdc297cf43fa4b9ae85b0c9f3ff61d446163
           mv antt/mathlib/third_party/mathlib/src/Names/Con.antt "$RUNNER_TEMP/original-Con.antt"
-          git restore --source=HEAD -- antt/mathlib/third_party/mathlib/src/Names.antt antt/mathlib/third_party/mathlib/src/Names/PortableCon.antt
+          git restore --source=HEAD -- antt/mathlib/third_party/mathlib/src/Names.antt
           python3 universal/tools/check-real-names.py
           python3 -u universal/tools/probe-real-names.py "$PWD" "$RUNNER_TEMP/real-candidate" "$PWD/antt/target/release/antt"
       - name: Preserve diagnostics for both variants
