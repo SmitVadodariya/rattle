@@ -1,0 +1,73 @@
+name: Rattle N1 - physical ARM64 and emulated RV64 from sealed scalar MIR
+on:
+  push:
+    branches: [universal/stage-five-native-scalar]
+    paths:
+      - '.github/workflows/universal-stage-five-native-seam.yml'
+      - 'universal/tools/stage-five-native-seam.sh'
+      - 'universal/tools/stage-five-native-seam.py'
+      - 'universal/tools/stage-five-native-driver.c'
+permissions:
+  contents: read
+jobs:
+  scalar-target:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    name: Verified Rattle scalar - ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - target: arm64
+            runner: ubuntu-24.04-arm
+            label: native Linux ARM64
+          - target: riscv64
+            runner: ubuntu-24.04
+            label: Linux RV64 QEMU user mode on x86-64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Retrieve exact verified W1 public artifact
+        env:
+          GH_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --location --max-time 600 --retry 2 \
+            --proto '=https' --proto-redir '=https' \
+            --header "Authorization: Bearer $GH_ARTIFACT_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --output "$RUNNER_TEMP/w1-verified.zip" \
+            https://api.github.com/repos/SmitVadodariya/rattle/actions/artifacts/17356952268/zip
+      - name: Install free native or cross-target execution tools
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          packages=(bubblewrap binutils)
+          if [[ $TARGET == arm64 ]]; then
+            packages+=(gcc libc6-dev)
+          elif [[ $TARGET == riscv64 ]]; then
+            packages+=(gcc-riscv64-linux-gnu libc6-dev-riscv64-cross binutils-riscv64-linux-gnu qemu-user-static)
+          else
+            exit 2
+          fi
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+      - name: Lower sealed real MIR and run target ELF
+        env:
+          TARGET: ${{ matrix.target }}
+        run: timeout --kill-after=30s 330m bash universal/tools/stage-five-native-seam.sh "$TARGET"
+      - name: Save exact input/assembly/ELF and replay outputs
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage5-native-seam-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage5-native-seam-${{ matrix.target }}/
+          if-no-files-found: warn
+          retention-days: 7
