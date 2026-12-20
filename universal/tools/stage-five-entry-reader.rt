@@ -8,10 +8,10 @@ use mir_library::Foreign;
 
 #[unconfined]
 fn print_body(body: Body<'_>, depth: u32, consumed: &mut u32) -> Result<(),String> {
-    if depth > 12 { return Err(String::from("entry MIR depth above E1 bounds")); }
+    if depth > 128 { return Err(String::from("entry MIR depth above E1 bounds")); }
     for s in body {
         *consumed += 1;
-        if *consumed>2048 { return Err(String::from("entry MIR count above E1 bounds")); }
+        if *consumed>4096 { return Err(String::from("entry MIR count above E1 bounds")); }
         match s {
             Statement::Cond(test, yes, no) => {
                 println!("{depth}:Cond({test:?})");

@@ -13,14 +13,16 @@ for lib in libs:
 root=(p/"entry-mir.txt").read_text().splitlines()
 assert root[0].startswith("entry=scalar040::main\t") and "\tresult=Unit\t" in root[0]
 obs=collections.Counter()
+max_depth=0
 direct=[]
 for line in root[1:]:
     if (m:=re.fullmatch(r"DIRECT:(\d+)",line)):direct.append(m[1])
-    elif (m:=re.match(r"^\d+:([A-Za-z_]+)",line)):obs[m[1]]+=1
+    elif (m:=re.match(r"^(\d+):([A-Za-z_]+)",line)):
+        max_depth=max(max_depth,int(m[1]));obs[m[2]]+=1
     elif not re.fullmatch("total_statements=[0-9]+",line):raise ValueError("invalid typed stream")
 assert obs["Loop"] and obs["Call"] and obs["WithStorage"] and obs["Call"]>=len(direct)
 assert sum(obs.values())==int(root[-1].split("=")[1])
-report={"actual_entry":root[0],"typed_statement_count":sum(obs.values()),
+report={"actual_entry":root[0],"typed_statement_count":sum(obs.values()),"observed_nesting_depth":max_depth,
         "operations":dict(sorted(obs.items())),
         "direct_call_sites":len(direct),"non_direct_call_sites":obs["Call"]-len(direct),
         "static_targets":[{"id":n,"sites":k,"resolved_in_materialized_mir":[list(x) for x in sorted(rows.get(n,set()))]}
