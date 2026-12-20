@@ -14,7 +14,7 @@ Source: `3237c1496bb7566637d2bacf51c67d8c984d4e56`. Profile: the unmodified upst
 
 Both compiler ELF files (111,869,920 bytes) have SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. The shared reference runtime image has SHA-256 `9980da911864f150123f594c692a61f4950289f77c9c538c1fda1681ffd30e01`.
 
-The real Stage 5 compiler consumed freshly generated Stage 5 products for link; the Stage 4 reference objects were restored separately for comparison. The equality manifest is [retained in Git](evidence/stage5-fixed-point-tree.sha256), SHA-256 `95ba42e859cc4e83a1ec6f7f1cc87af7afaa302e04b66a37747d6e8551f241f4`. This is a digest index, not a bundle of the objects.
+The accepted Stage 4 compiler linked freshly generated Stage 5 objects to produce the Stage 5 compiler; the Stage 4 reference objects were restored separately for comparison. The equality manifest is [retained in Git](evidence/stage5-fixed-point-tree.sha256), SHA-256 `95ba42e859cc4e83a1ec6f7f1cc87af7afaa302e04b66a37747d6e8551f241f4`. This is a digest index, not a bundle of the objects.
 
 ## Recovery identifiers
 
