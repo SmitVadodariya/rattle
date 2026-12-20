@@ -1,0 +1,158 @@
+// J1: typed evidence only; no target code generation in this inspector.
+#![dialect(Rust)]
+use cli::{disk, header::Kind};
+use codegen::Unit;
+use limits::CompilationConfig;
+use layout::{Concrete, ItemMap, Types};
+use mir::Ty;
+use mir::{Body, Statement, FunctionRef};
+use mir_library::Foreign;
+
+#[unconfined]
+fn print_body(body: Body<'_>, depth: u32, consumed: &mut u32) -> Result<(),String> {
+    if depth > 128 { return Err(String::from("entry MIR depth above J1 bounds")); }
+    for s in body {
+        *consumed += 1;
+        if *consumed>4096 { return Err(String::from("entry MIR count above J1 bounds")); }
+        match s {
+            Statement::Cond(test, yes, no) => {
+                println!("{depth}:Cond({test:?})");
+                println!("{depth}:Then");
+                print_body(yes,depth+1,consumed)?;
+                println!("{depth}:Else");
+                print_body(no,depth+1,consumed)?;
+                println!("{depth}:EndCond");
+            }
+            Statement::Block(inner) => {
+                println!("{depth}:Block");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndBlock");
+            }
+            Statement::Loop(inner) => {
+                println!("{depth}:Loop");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndLoop");
+            }
+            Statement::WithStorage(slot,ty,inner) => {
+                println!("{depth}:WithStorage({slot},{ty:?})");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndStorage");
+            }
+            Statement::WithWitness(_,_,_,_,inner) => {
+                println!("{depth}:WithWitness");
+                print_body(inner,depth+1,consumed)?;
+            }
+            Statement::Switch(test,arms,other) => {
+                println!("{depth}:Switch({test:?})");
+                for arm in arms {
+                    println!("{depth}:Arm({:?})",arm.keys);
+                    print_body(arm.body,depth+1,consumed)?;
+                }
+                println!("{depth}:Default");
+                print_body(other,depth+1,consumed)?;
+                println!("{depth}:EndSwitch");
+            }
+            Statement::Call(dst,fun,args) => {
+                if let FunctionRef::Function(id, _) = &fun { println!("DIRECT:{}",id.to_bits()); }
+                println!("{depth}:Call({dst:?}, {fun:?}, {args:?})");
+            }
+            other => println!("{depth}:{other:?}"),
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn describe(types:&mut Types<'_>, label:&str, concrete:Concrete)->Result<(),String> {
+    let geometry=types.layout(concrete).map_err(|e| format!("{e:?}"))?;
+    println!("layout={label}\tsize={}\talign={}\tniche_size={}\tniche_count={}",geometry.size(),geometry.align(),geometry.niche_size(),geometry.niche_count());
+    if let Some(shape)=types.try_shape(concrete) {
+        let tag=shape.tag();
+        println!("shape={label}\tvariants={}\ttag_offset={}\ttag_size={}\tuntagged={:?}",shape.variant_count(),tag.offset(),tag.size(),shape.untagged());
+        for variant in 0..shape.variant_count() {
+            let count=shape.field_count(variant).unwrap_or(0);
+            if count>16 { return Err(String::from("oversized shape in J1")); }
+            println!("variant={label}\tindex={variant}\tfields={count}\ttag={:?}",shape.tag_of_variant(variant));
+            for field in 0..count {
+                println!("field={label}\tvariant={variant}\tindex={field}\toffset={:?}",shape.offset(variant,field));
+            }
+        }
+        if label=="Option<u32>" {
+            for raw in [0u64,1,2,255,256,0xffffffff,0xffffffffffffffff] {
+                println!("decode={label}\traw={raw}\tvariant={:?}",shape.variant_of_tag(raw));
+            }
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn layout(args:&[String], original:&Unit)->Result<(),String> {
+    if args.len()!=10 { return Err(String::from("exact original plus seven MIR inputs required")); }
+    let mut declarations=ItemMap::new(CompilationConfig::default());
+    for named in original.declarations() {
+        declarations.insert(named.id(),&named.item().get());
+    }
+    for path in &args[3..] {
+        let (_, (other, _)) =
+            disk::read_with_limits::<(Unit, Foreign)>(path.as_str(), Kind::Mir, CompilationConfig::default())?;
+        for named in other.declarations() {
+            if declarations.find(named.id()).is_some() {
+                return Err(format!("duplicate declaration {}",named.id().to_bits()));
+            }
+            declarations.insert(named.id(),&named.item().get());
+        }
+    }
+    let named=original.functions().iter().find(|f| f.name().as_str()=="scalar040::main").ok_or_else(||String::from("missing pinned 040 main"))?;
+    if named.id().to_bits()!=8458975179992508802 { return Err(String::from("wrong pinned 040 main ID")); }
+    let function=named.item().get();
+    let mut types=Types::new(&declarations);
+    let env=types.instantiate(&function.generics,&[]).map_err(|e| format!("{e:?}"))?;
+    let source=env.lookup(2).map_err(|e| format!("{e:?}"))?;
+    let iterator=env.lookup(3).map_err(|e| format!("{e:?}"))?;
+    let option=env.lookup(4).map_err(|e| format!("{e:?}"))?;
+    println!("authority=rattle-layout-engine\ttarget=x86_64-linux\tentry=scalar040::main");
+    describe(&mut types,"[u32;7]",source)?;
+    describe(&mut types,"IntoIter<u32,7>",iterator)?;
+    describe(&mut types,"Option<u32>",option)?;
+    let (_, window)=types.try_shape(iterator).and_then(|s|s.field(0,0)).ok_or_else(||String::from("iterator field missing"))?;
+    describe(&mut types,"Window<u32,7>",window)?;
+    let (_, slots)=types.try_shape(window).and_then(|s|s.field(0,2)).ok_or_else(||String::from("window slots missing"))?;
+    describe(&mut types,"[Slot<u32>;7]",slots)?;
+    let (_, slot)=types.try_shape(slots).and_then(|s|s.field(0,0)).ok_or_else(||String::from("slot missing"))?;
+    describe(&mut types,"Slot<u32>",slot)?;
+    describe(&mut types,"usize",Concrete::scalar(Ty::Usize))?;
+    describe(&mut types,"NonNull",Concrete::scalar(Ty::NonNull))?;
+    Ok(())
+}
+
+#[unconfined]
+fn run(args:&[String])->Result<(),String> {
+    let (_, (unit, foreign)) =
+        disk::read_with_limits::<(Unit, Foreign)>(args[2].as_str(), Kind::Mir, CompilationConfig::default())?;
+    if args[1].as_str()=="layout" { return layout(args,&unit); }
+    if args[1].as_str()!="entry" || args.len()!=4 || args[3].as_str()!="optionfixture::choose" {
+        return Err(String::from("unsupported J1 reader operation"));
+    }
+    for named in unit.functions() {
+        if named.name().as_str()!=args[3].as_str() { continue; }
+        let f=named.item().get();
+        println!("entry={}\titem={}\tparameters={:?}\tresult={:?}\tvariables={:?}\tforeign={}",args[3].as_str(),named.id().to_bits(),f.parameters,f.result,f.variables,foreign.names().len());
+        println!("type_terms={:?}\ttype_parameter_count={}\tentry={:?}",f.generics.terms,f.generics.parameter_count,f.entry);
+        let mut seen=0u32;
+        print_body(f.body,0,&mut seen)?;
+        println!("total_statements={seen}");
+        return Ok(());
+    }
+    Err(String::from("missing exact J1 fixture"))
+}
+
+#[unconfined]
+fn main()->u8 {
+    let args:Vec<String>=std::env::args().collect();
+    if args.len()<3 { return 2; }
+    match run(args.as_slice()) {
+        Ok(())=>0,
+        Err(error)=>{eprintln!("{error}");2}
+    }
+}

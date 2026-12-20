@@ -1,0 +1,25 @@
+#![dialect(Rust)]
+
+// Actual Core Option<u32>, initialized once and matched via a rooted borrow.
+fn choose(selector:u32, value:u32)->u32 {
+    let mut option:Option<u32> = if selector & 1 == 0 { Some(value) } else { None };
+    let rooted=&mut option;
+    match rooted {
+        Some(payload) => *payload ^ 0xa5a5a5a5,
+        None => 0x9e3779b9,
+    }
+}
+
+fn main() {
+    let edge=[0u32,1,2,31,32,65535,65536,0x7ffffffe,0x7fffffff,0x80000000,0x80000001,0xfffffffe,0xffffffff];
+    for a in edge {
+        for b in edge { println!("{}",choose(a,b)); }
+    }
+    let mut s=39u32;
+    for _ in 0..4096 {
+        s=s.wrapping_mul(1664525).wrapping_add(1013904223);
+        let a=s;
+        s=s.wrapping_mul(1664525).wrapping_add(1013904223);
+        println!("{}",choose(a,s));
+    }
+}
