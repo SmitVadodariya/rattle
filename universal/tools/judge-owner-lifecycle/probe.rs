@@ -29,7 +29,7 @@ pub(super) fn before_reset(m: &mut Machine<'_>, loader: &Pen, out: &[u8]) {
         crate::limit::limit(Limit::Memory);
     }
 }
-fn axiom(id: u64) -> Vec<u8> {
+fn axiom(id: u64, announce_level: bool) -> Vec<u8> {
     // Same axiom-of-Type-0 pattern as the pinned public integration test (tests/door.rs).
     let mut frame = Vec::new();
     for n in [u64::MAX, u64::MAX, 1, id, 1, 4, 0, 0, 0, 0, 0, 1, 0] {
@@ -41,7 +41,7 @@ fn axiom(id: u64) -> Vec<u8> {
 #[test]
 fn actual_reply_is_truncated_on_post_answer_memory_failure_and_owner_leaves_pool() {
     let prefix = [0x5a, 0xa5];
-    let frame = axiom(9);
+    let frame = axiom(9, true);
     let plain = Kernel::open();
     let mut normal = plain.connect();
     let mut expected = prefix.to_vec();
@@ -72,7 +72,7 @@ fn actual_reply_is_truncated_on_post_answer_memory_failure_and_owner_leaves_pool
 
     let mut new_door = constrained.connect();
     let mut fresh = Vec::new();
-    assert!(new_door.exchange(&axiom(10), 0, &mut fresh));
+    assert!(new_door.exchange(&axiom(10, true), 0, &mut fresh));
     assert_eq!(fresh[0], 0);
     assert_eq!(session.hands.lock().unwrap().len(), 1);
     println!("different_public_door_accepted_next=true");
@@ -83,11 +83,14 @@ fn clean_owner_can_be_reused_and_real_tied_replacement_moves_its_pen() {
     let k = Kernel::open();
     let session = k.0.as_deref().expect("real session");
     let mut door = k.connect();
-    for id in [9, 10] {
-        let mut out = Vec::new();
-        assert!(door.exchange(&axiom(id), 0, &mut out));
-        assert_eq!(out[0], 0);
-    }
+    let mut first = Vec::new();
+    assert!(door.exchange(&axiom(9, true), 0, &mut first));
+    assert_eq!(first[0], 0);
+    let first_owner = door.last;
+    let mut second = Vec::new();
+    assert!(door.exchange(&axiom(10, false), 0, &mut second), "{second:?}");
+    assert_eq!(second[0], 0);
+    assert_eq!(first_owner, door.last);
     let mut hands = session.hands.lock().unwrap();
     assert_eq!(hands.len(), 1);
     let hand = hands.last_mut().unwrap();
