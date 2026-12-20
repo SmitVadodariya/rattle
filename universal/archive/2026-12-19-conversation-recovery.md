@@ -188,3 +188,7 @@ The [three baseline runs per case](../evidence/086-programs.txt) and [Stage 3 wh
 ## Checkpoint after 088 · 20 December 2026
 
 [Interpreter results](../evidence/088-interpreted.txt) add 38 checks to the 164 native runs. An initial probe exhausted the interpreter's static allocation limit on arrays/large. Read the pinned BUILD exclusions and reran the eligible set with default limits. All matched. The [Stage 4 body run](https://github.com/SmitVadodariya/rattle/actions/runs/50600051245) had started on the separate owner branch. It was observed read-only. Check live status before attempting any downstream comparison.
+
+## Checkpoint after 090 · 20 December 2026
+
+Read the engineering handbook and checked the accepted final compilers against their provider digests. [089](../evidence/089-stage5.txt) reproduced all 28 baseline library products. [090](../standalone/README.md) records 492 native runs and 404 interpreter runs with zero final failures. The first directory-argument failures are preserved separately. No bootstrap or CI job was changed.

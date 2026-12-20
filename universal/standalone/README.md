@@ -1,4 +1,18 @@
-# Independent Rattle experiments 058–088
+# Independent Rattle experiments 058–090
+
+## Stage 5 verification and upstream regressions · 089–090
+
+From the repository root use the isolated Linux x86-64 environment below. Store the original 079 source ZIP 17317659395 and [final artifacts](https://github.com/SmitVadodariya/rattle/blob/2f43a78fe9523e4b19e00b0582d98452cf444eaa/universal/STAGE-FIVE-FIXED-POINT.md) 17356070789 and 17356074679 as ARCHIVES/ID.zip. Each test command includes verification and a clean library build.
+
+~~~sh
+python3 -B universal/standalone/stage5.py ARCHIVES
+python3 -B universal/standalone/stage5_cases.py ARCHIVES --mode native --workers 4
+python3 -B universal/standalone/stage5_cases.py ARCHIVES --mode mir --workers 3
+~~~
+
+[089](../evidence/089-stage5.txt) checks the ZIP pins and inventory, compares the compiler and runtime digests and shared members, executes the saved alias and unit programs and compares regenerated baseline interfaces, codegen interfaces, MIR and objects with 083. The recorded test runs reused that clean preparation. [090](stage5_cases.py) reads literal top-level program_test declarations in the selected source folders without executing BUILD files. It accepts standalone core and std dependencies, resolves .rt and .rs roots and matches stdout bytes and status. Each result records the source folder, BUILD line, test name, expected status, byte count and SHA-256 of matched stdout. MIR aborts follow the upstream outcome convention. Native linking uses --unproved. These are execution checks, without proof, constant-evaluation or stderr assertions.
+
+The [initial 455-case run](../evidence/090-initial.txt) omitted the default test directory argument. Supplying the private /tmp as argv[1] follows tests/defs.bzl. Resolving default Rust-dialect roots added 37 cases. The [native](../evidence/090-native.txt) and [MIR](../evidence/090-mir.txt) logs list 84 direct declarations excluded before selection for special dependencies, inputs or computed fields. Another 88 selected tests disable interpretation or require input. Generated declarations and other test families fall outside this count.
 
 ## Stage verification and compiler replay · 20 December 2026
 

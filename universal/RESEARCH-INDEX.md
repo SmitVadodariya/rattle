@@ -2,6 +2,21 @@
 
 Inventory against upstream baseline 3237c1496bb7566637d2bacf51c67d8c984d4e56. Independent research branch only; Thor's baseline and stage-one branches remain separate.
 
+## Independent status through 090 · 20 December 2026
+
+**Stage 5 passed 492 native and 404 interpreted tests.** The [engineering handbook](https://github.com/SmitVadodariya/rattle/blob/f9dccc9fea18a6bfeba0d7b9681e2ab283d3edf1/universal/ENGINEERING-HANDBOOK.md) records the completed bootstrap and identifies independent regressions as open. [089](evidence/089-stage5.txt) checked both final ZIPs, compiler and runtime identity, 209 links and the 837-entry inventory. Stage 5 reproduced all 28 earlier baseline library products. This verifies the retained receipts and a fresh subset of products. The full fixed-point comparison was performed by the upstream jobs.
+
+| Direct upstream cases | [Native](evidence/090-native.txt) | [MIR](evidence/090-mir.txt) |
+| --- | ---: | ---: |
+| Library | 250 | 180 |
+| Language | 124 | 123 |
+| Programs | 65 | 52 |
+| First programs | 26 | 26 |
+| Arrays | 15 | 12 |
+| Dialect | 12 | 11 |
+
+Every shared case matched its expected status and exact output in both modes. [Initial failures](evidence/090-initial.txt) came from omitting the default scratch-directory argument. The corrected native runner passed all ten. [Scope and reproduction](standalone/README.md) list exclusions.
+
 ## Independent status through 088 · 20 December 2026
 
 **[Stage 3 MIR interpretation](evidence/088-interpreted.txt) passed all 38 eligible array and first-program cases.** Each result matched its upstream outcome and exact stdout. Checked the 38 shared status and output records against both native sets in 086–087. The pinned array tests large, patterns and rows explicitly disable interpretation. All three passed the four native builds.
@@ -254,7 +269,7 @@ python3 universal/evidence/verified-models/test_verify.py
 ### Remaining work in dependency order
 
 1. [Original Stage 1](https://github.com/SmitVadodariya/rattle/actions/runs/50461026539) reached its 330-minute limit after writing 2,679 MIR batches. Exit 124 produced no verified compiler. The [checkpoint retry](https://github.com/SmitVadodariya/rattle/actions/runs/50493443067) completed the frontend with 76 crates and 2,679 MIR files. The [078 status record](evidence/078-stage-one.md) confirms the upload metadata and backend handoff. [079](evidence/079-results.txt) subsequently confirmed successful backend completion, executable identity and the CLI smoke test.
-2. Stage 2 recovery and Stage 3 dev acceptance passed. Check the full Stage 4 compiler, Stage 5 fixed point, the remaining upstream regression suites and an independent two-kernel recheck. [085](evidence/085-main.txt) covers all five native baseline programs in tests/main on Stages 1–3. Checkpoints 086–087 add the arrays and first_programs native suites. [081](evidence/081-obligations.txt) passed the generated scalar return proof and typing. [080](evidence/080-compiler.txt) completed the original standard-library-linked fixture on x86-64. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
+2. Stage 2 recovery and Stage 3 dev acceptance passed. Stage 4 and Stage 5 reached the fixed point recorded in 089. Remaining work includes regressions outside the 090 slice and an independent two-kernel recheck. [085](evidence/085-main.txt) covers all five native baseline programs in tests/main on Stages 1–3. Checkpoints 086–087 add the arrays and first_programs native suites. [081](evidence/081-obligations.txt) passed the generated scalar return proof and typing. [080](evidence/080-compiler.txt) completed the original standard-library-linked fixture on x86-64. The [reduced IO result](https://github.com/SmitVadodariya/rattle/actions/runs/50484079743) used a test shim. The [scoped bootstrap theorem](https://github.com/SmitVadodariya/rattle/actions/runs/50477866876) did not check a specific program.
 3. Fresh 019, 024 and the skipped parts of 033, 034 and 036 require AArch64 and RISC-V cross-binutils and user-mode QEMU. Native RV64 execution still requires a suitable Linux host with atomic and vector support. Windows commit pressure has been measured for retained sessions. Large-project compiler workloads and prolonged growth still need separate measurement. Full WASM, ARM64 and RV64 compiler integration and refinement still require source-to-MIR, memory, traps, ordering and instruction-level arguments.
 4. Retain the failed runs and quarantine. Missing original chat turns, transient logs and the initial reference executable cannot be recovered from hashes alone.
 

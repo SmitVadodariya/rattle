@@ -1,0 +1,10 @@
+17356070789 11 2a2e04985cff61597590f24cbd06e8996169e87b43b81a50c9d58ada544c9257 rattle-stage4 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+837 manifest entries, 209 link hashes, shared files, alias and unit passed
+17356074679 12 296aadda92b9371d75bcb51f642f4d8d1b000f59680c35b117fb8852aeb4c497 rattle-stage5 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+matched core
+matched os
+matched access
+matched heap
+matched global
+matched alloc
+matched std
