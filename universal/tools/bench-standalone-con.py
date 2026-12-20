@@ -1,4 +1,4 @@
-"""Paired cold-cache timing and real import/type equivalence; Linux only on a disposable checkout."""
+"""Paired cold-cache timing and real import/declaration equivalence; Linux only on a disposable checkout."""
 from __future__ import annotations
 from pathlib import Path
 import hashlib, json, os, re, statistics, subprocess, sys
@@ -30,13 +30,13 @@ try:
         assert metrics
         terms={}
         for term in ["Con","comap","unwrap"]:
-            cmd=subprocess.run(["timeout","180",str(exe),"type","src/Client.antt",term],cwd=folder,env=dict(os.environ,ANTT_CACHE_DIR=str(folder/"cache")),stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+            cmd=subprocess.run(["timeout","240",str(exe),"print","src/Client.antt",term],cwd=folder,env=dict(os.environ,ANTT_CACHE_DIR=str(folder/"cache")),stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             (temp/f"{ix}-{mode}-{term}.log").write_bytes(cmd.stdout+cmd.stderr)
             if cmd.returncode or not cmd.stdout.strip():
-                raise SystemExit(f"Could not verify type of {term} ({mode}): {(cmd.stdout+cmd.stderr)[-1100:]}")
+                raise SystemExit(f"Could not print declaration of {term} ({mode}): {(cmd.stdout+cmd.stderr)[-1100:]}")
             terms[term]=hashlib.sha256(cmd.stdout).hexdigest()
-        if results: assert terms==results[0]["types"], "Real types differ between representations"
-        results.append(dict(mode=mode,seconds=float(metrics[1]),peak_rss_kib=int(metrics[2]),types=terms))
+        if results: assert terms==results[0]["declaration_sha256"], "Real declarations differ between representations"
+        results.append(dict(mode=mode,seconds=float(metrics[1]),peak_rss_kib=int(metrics[2]),declaration_sha256=terms))
         (temp/"report.json").write_text(json.dumps(results,indent=2)+"\n")
 finally:
     if legacy.exists() and not encoded.exists() and digest_blob(legacy)=="decbbdc297cf43fa4b9ae85b0c9f3ff61d446163":
