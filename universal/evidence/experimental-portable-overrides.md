@@ -1,0 +1,7 @@
+# Experimental Windows checkout and converter mapping
+
+The [real Con source comparison](https://github.com/SmitVadodariya/rattle/actions/runs/50609090614) accepted original and header-safe inline layouts and rejected a missing member in both. The cold check of this particular real consumer rose from 257.59 s / 3,478,832 KiB peak RSS to 856.44 s / 9,038,856 KiB. That is one measurement on the same checker/runner, not a general benchmark; do not promote this branch by default. [Native Git for Windows](https://github.com/SmitVadodariya/rattle/actions/runs/50609090614/job/156161108357) rejected only the remaining wildcard override (one tracked vendor file and its relative symlink).
+
+This next candidate stores those paths as `pushout_iso-star.override` without changing the original vendor blob, the relative nature of its port symlink, or the logical declaration `pushout_iso*`. Its extension cannot collide with an ordinary declaration ending in `-star` (that still uses `.antt`). Exact path lookups and directory scans share a narrow module+name mapping. Existing POSIX-only trees can keep the old filename; a duplicate mapping is rejected.
+
+Tests separately exercise the real bytes and splicer, the full emitter on a clearly labeled small fixture, and native full checkout with real symlinks, path protections on, and a clean index. These checks are not a native Windows compiler build, a full regeneration of Cubical from Agda, or a new proof. Verify the actual run before accepting this candidate. No changes to main or upstream.

@@ -1,0 +1,84 @@
+name: Rattle Universal - native Windows checkout and reversible override map
+on:
+  push:
+    branches: [universal/windows-real-names]
+    paths:
+      - '.github/workflows/universal-windows-safe-overrides.yml'
+      - 'antt/tools/agda2antt/**'
+      - 'antt/port/cubical/overrides/**'
+      - 'antt/third_party/cubical/overrides/**'
+permissions:
+  contents: read
+jobs:
+  native-checkout:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - name: Full native checkout retaining real symlinks and normal path protections
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          git --version
+          git init -q probe
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          Set-Location probe
+          # Preserve actual links rather than Git for Windows' optional text-file substitution.
+          # Long paths and exact line endings are normal checkout features; protectNTFS remains on.
+          git config core.symlinks true
+          git config core.longpaths true
+          git config core.autocrlf false
+          git config core.protectNTFS true
+          git fetch -q --no-tags --depth=1 https://github.com/SmitVadodariya/rattle.git $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne $env:GITHUB_SHA) { throw 'inexact or failed fetch' }
+          $msg = git checkout --detach $env:GITHUB_SHA 2>&1
+          $code = $LASTEXITCODE
+          $msg | ForEach-Object { Write-Output "$_" }
+          if ($code -ne 0 -or (($msg -join "`n") -match '(?im)invalid path|have collided|unable to create')) { throw 'native checkout incomplete' }
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'wrong checked-out revision' }
+          $part = 'Cubical.Hits.Pushout.Properties/pushout_iso-star.override'
+          $port = "antt/port/cubical/overrides/$part"
+          $vendor = "antt/third_party/cubical/overrides/$part"
+          if ((git ls-files -s -- $port) -notmatch '^120000 ') { throw 'not tracked as a symlink' }
+          $link = Get-Item -LiteralPath $port -Force
+          if ($link.LinkType -ne 'SymbolicLink') { throw 'worktree contains a text stub instead of a symlink' }
+          $resolved = $link.ResolveLinkTarget($true)
+          if ($null -eq $resolved -or $resolved.FullName -ine (Get-Item -LiteralPath $vendor).FullName) { throw 'linked override is not the exact tracked vendor file' }
+          if ((git hash-object -- $vendor) -ne '5aa5f5f5aacedc5fb62b9fc62d43357f81293f97') { throw 'original override payload changed' }
+          git diff-files --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'checkout has modified tracked entries' }
+          Write-Output "Native exact clean checkout: $(git ls-files | Measure-Object | Select-Object -ExpandProperty Count) tracked entries; tested relative link resolves to the original vendored bytes."
+  converter:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify tracked vendor bytes, relative target, historical generated source
+        run: |
+          set -euo pipefail
+          part=Cubical.Hits.Pushout.Properties/pushout_iso-star.override
+          vendor=antt/third_party/cubical/overrides/$part
+          port=antt/port/cubical/overrides/$part
+          test "$(git hash-object "$vendor")" = 5aa5f5f5aacedc5fb62b9fc62d43357f81293f97
+          test "$(readlink "$port")" = "../../../../third_party/cubical/overrides/$part"
+          test "$(realpath "$vendor")" = "$(realpath "$port")"
+          test "$(git ls-files -s "$port" | cut -d' ' -f1)" = 120000
+          cmp "$vendor" "$port"
+          grep -Fq -- '-- OVERRIDE (hand-written: overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt)' antt/third_party/cubical/src/Cubical/Hits/Pushout/Properties.antt
+      - name: Exercise both lookup directions, actual payload, duplicate refusal and full converter
+        working-directory: antt
+        run: |
+          set -euo pipefail
+          cargo test --locked -p agda2antt 2>&1 | tee "$RUNNER_TEMP/converter.log"
+      - name: Save converter evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: portable-override-converter-${{ github.run_id }}
+          path: ${{ runner.temp }}/converter.log
+          retention-days: 30
+          if-no-files-found: ignore
