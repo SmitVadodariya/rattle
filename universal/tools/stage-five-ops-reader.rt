@@ -68,10 +68,12 @@ fn decode(path: &str, symbol: &str) -> Result<String, String> {
         if !wanted(named.name().as_str(), symbol, &named.item().get()) { continue; }
         let f = named.item().get();
         let scalar = Ty::Int(IntTy::U32);
-        if f.generics.parameter_count != 0 || f.generics.terms.len() != 0
+        // Non-parameter MIR terms may be carried as metadata. The whitelist
+        // never consumes a Type Term, generic argument or term-bearing operation.
+        if f.generics.parameter_count != 0 || f.generics.terms.len() > 64
             || f.parameters.len() != 2 || f.result != scalar
             || f.variables.len() > 64 || !matches!(f.entry, Entry::Start) {
-            return Err(String::from("unsupported scalar signature"));
+            return Err(format!("unsupported scalar signature: generic parameters={}, terms={}, parameters={}, variables={}, entry={:?}", f.generics.parameter_count, f.generics.terms.len(), f.parameters.len(), f.variables.len(), f.entry));
         }
         for t in f.parameters { if t != scalar { return Err(String::from("non-u32 parameter")); } }
         // A front end can retain irrelevant typed slots, such as Unit. We never
