@@ -1,0 +1,65 @@
+{
+  "first": {
+    "archive": "original GitHub Actions download",
+    "commit": "842687eb0c271aa710b91884c4b298fb2221592d",
+    "controls_refused": 9,
+    "results": {
+      "changed": {
+        "binary_sha256": "6cf2642f2d1dc3476181ebe566f6064e17cd33b3bb238bd4bef43e0e56d4d589",
+        "bytes": 131330,
+        "first_entries": [
+          2,
+          19
+        ],
+        "sha256": "db52a219a14f450d70a8a49ddea367f67dbfc76f5fdbbed06ed9489fb86bec30"
+      },
+      "original": {
+        "binary_sha256": "c23c1ff92705918fed27db3c8f78170d702b9649003ba45b3613c40078b06b28",
+        "bytes": 131330,
+        "first_entries": [
+          7,
+          19
+        ],
+        "sha256": "144716d22b91e8073d352c4bc24ead8de11ae9dbb4691f564cb5cf31f00f372d"
+      }
+    },
+    "scope": "verified archive, native AArch64 executable, two exact MIR programs",
+    "zip_members": 154,
+    "zip_sha256": "a3954ac85c1c0e008f6deeac31791cbe931f2646772dcdff225af8b3051b5e2c"
+  },
+  "final": {
+    "archive": "original GitHub Actions download",
+    "commit": "b7584a5ad5ac62a5f4b56bc8d455c76ecd716ee0",
+    "controls_refused": 9,
+    "results": {
+      "changed": {
+        "binary_sha256": "4655a19f17991369e022a0646118a32a73f57e771e34308cf03058e9aaa923ac",
+        "bytes": 131330,
+        "first_entries": [
+          2,
+          19
+        ],
+        "max_rss_kib": 1000,
+        "sha256": "db52a219a14f450d70a8a49ddea367f67dbfc76f5fdbbed06ed9489fb86bec30"
+      },
+      "original": {
+        "binary_sha256": "78192cf4122103894cc3456ab23ca5d2739febd2128f53c984b5dcbf1480ae67",
+        "bytes": 131330,
+        "first_entries": [
+          7,
+          19
+        ],
+        "max_rss_kib": 1000,
+        "sha256": "144716d22b91e8073d352c4bc24ead8de11ae9dbb4691f564cb5cf31f00f372d"
+      }
+    },
+    "scope": "verified archive, native AArch64 executable, two exact MIR programs",
+    "zip_members": 156,
+    "zip_sha256": "a5d664c7cc2f7fdc19e190ec1cbec6918eb30a3e5ae43e676455115e1cea7a63"
+  },
+  "assembly_identical_in_both_runs": {
+    "branch": "2cff8895de0dfd96726ad8631b9dc8e654d20f0a29fa5646c8347e647c83b60a",
+    "branch_changed": "f3bebc37b2e81651c58ff12af10b05b89c2e18d50e5293096c005ae5a64a34c0",
+    "import_case": "d9c4c6694ffb37d99a627ad9f501c444544217ea141313be50b4451b95b5dc2e"
+  }
+}
