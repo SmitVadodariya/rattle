@@ -1,0 +1,23 @@
+# Native Win64 opaque wide-object placement and retirement
+
+[All three CI jobs passed in run 50738261557](https://github.com/SmitVadodariya/rattle/actions/runs/50738261557) at [experimental source e1e9acd7](https://github.com/SmitVadodariya/rattle/commit/e1e9acd73c869049ace5eb5957ea8ec35b1dadf0). Windows is still unable to start a trusted Judge Session. This is a Big-only, new-object placement gate, not general native interning, arena reset, full Judge, or proof. `main` and upstream are unchanged.
+
+## What changed
+
+Tracked Linux `Machine::wide` and the fresh tail of `Machine::commit` now share [the existing two-cell placement geometry, canonical trailing-zero count, and row/header-store order](https://github.com/SmitVadodariya/rattle/blob/e1e9acd73c869049ace5eb5957ea8ec35b1dadf0/antt/kernels/judge/src/heap_placement.rs) with an experimental native publisher. Linux's lookup/reuse and Meter paths are unchanged. The native publisher validates the exact new extent, prepares its pages, writes canonical limbs then metadata, advances its cursor, and **only then** constructs an opaque live token. The public-shaped native open method no longer accepts a caller-provided ready range. It checks owning identity and generation first, verifies the exact published header and current whole payload, and hands out **read-only scalar access**, not mutable Cells. The token keeps neither its originating allocation nor a retired generation alive.
+
+## Actual measured results
+
+- [Native Windows VM, job 156567322247](https://github.com/SmitVadodariya/rattle/actions/runs/50738261557/job/156567322247): the republished native owner recovered all **37,833 actual door-test source bytes**, **4,730 canonical limbs**, at first cell **2**. SHA-256 of bytes taken from the open native handle matched the pinned input `d4d568877124f6e6d2d636db294ca69f8df6476f7185719843c49fb0aee6a48c`. Appended trailing zeros were not counted as live limbs.
+- A **different populated owner at the same numeric offset** was rejected before querying its deliberately cold header; a dropped owner was also refused. Reusing precisely the same live offset **in the same native reservation after a generation change** did not revive stale handles, including with the new generation's header page intentionally inaccessible. A different but structurally valid Big header was rejected because it did not match the minted extent. A valid token could not open a payload with a real reserved hole at **cells 1,536..2,048** even though each side remained readable; exclusive repair restored exact bits.
+- Out-of-bound and not-Big publication attempts left an empty owner's cursor and commitment unchanged. Three wholly owned native reservations were observed FREE after release. Outside the owner module, Rust rejected a token struct literal with **E0451**, the private-field diagnostic.
+- [Linux original Judge suite, job 156567322201](https://github.com/SmitVadodariya/rattle/actions/runs/50738261557/job/156567322201): **88 passed**, 0 failed, 0 ignored.
+- [Linux baseline versus candidate, job 156567321953](https://github.com/SmitVadodariya/rattle/actions/runs/50738261557/job/156567321953): all four original wire transcripts matched byte-for-byte including costs, SHA-256 `48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd`. The existing unfinished-reply retraction/close behavior and healthy reuse passed their separate probes.
+
+- [linux-wide-publication-regressions-receipt](https://github.com/SmitVadodariya/rattle/actions/runs/50738261557/artifacts/17411915313) (2650 bytes, `sha256:fc3d461fb3259c642413a42a9088e8e87e6f185cd96eaa3cf80840fbcda2f5ab`).
+- [linux-wide-publication-byte-parity-receipt](https://github.com/SmitVadodariya/rattle/actions/runs/50738261557/artifacts/17411805599) (1492 bytes, `sha256:c9104781460af520d14cdf57c1725dc96d27e0acd1aebfa4924b596521cab073`).
+- [windows-opaque-wide-publication-receipt](https://github.com/SmitVadodariya/rattle/actions/runs/50738261557/artifacts/17411302687) (561 bytes, `sha256:3ea0945e6a0288cf80546aea09936af42739e9ddddbf80115f262e2883400fab`).
+
+## Next boundary
+
+The optional native store does not resolve a real Machine duplicate to an existing live capability. The next independent checkpoint must preserve actual native lookup/reuse semantics and distinguish a genuinely new owner publication from a returned existing object, without faithfully reproducing old full-Room references over partial commitment or weakening original negative verdicts. Other object kinds, cross-component lifetime and arena reset semantics, native proof inputs and full start are outside this gate.
