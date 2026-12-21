@@ -163,7 +163,7 @@ run receipt fuel id args =
     show (drive program fuel 65536 [] t []
       (record {calls = 0; allocations = 0; releases = 0; loads = 0; stores = 0}))
 
-abbrev pub observations : String
+pub observations : String
 observations =
     run main_branch 1024 18061 []
     ++ (";" ++ run main_imports 1024 18065 [])
