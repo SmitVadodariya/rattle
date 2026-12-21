@@ -7,7 +7,7 @@ use crate::heap_placement::{
     finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
     wide_limb_start,
 };
-use crate::heap_tables::{Tier, find_in_table, route_tables};
+use crate::heap_tables::{Tier, find_in_table, grown_table_bits, rehash_vacancy, route_tables};
 use crate::room_bounds::{cell_range, extent_end};
 use crate::value::{Header, Kind, PLACE, Tag, Val};
 use std::cell::Cell;
@@ -454,6 +454,53 @@ impl RoutedRows {
         Ok(())
     }
 
+    /// Treat the incoming promotion as occupying its real old slot before
+    /// scanning, exactly as Linux put-then-grow does. Nothing changes in the
+    /// old table until this method returns a fully checked replacement.
+    fn grow_with_pending(
+        &self, heap: &WideHeap, slot: usize, hash: u64, incoming: &LiveWide,
+    ) -> Result<Self, SpanError> {
+        if slot >= self.stamps.len() || self.taken + 1 != 1usize << (self.bits - 1) {
+            return Err(SpanError::TableLifecycle);
+        }
+        let snapshot = self.cells.with_range(0..self.stamps.len(), |r| {
+            r.iter().map(Cell::get).collect::<Vec<_>>()
+        })?;
+        if snapshot[slot] != 0 || self.stamps[slot].is_some() {
+            return Err(SpanError::UnboundRow);
+        }
+        let hash_mask = !0_u64 << PLACE;
+        let row_for = |live: &LiveWide| -> Result<u64, SpanError> {
+            let h = heap.with_live_wide(live, |p| mix(limbs_mixed(p.0,Cell::get),live.header.0))?;
+            Ok(h & hash_mask | live.value.payload() as u64)
+        };
+        let pending_word = row_for(incoming)?;
+        if pending_word & hash_mask != hash & hash_mask {
+            return Err(SpanError::UnboundRow);
+        }
+        let mut ordered = Vec::new();
+        for (i,r) in snapshot.into_iter().enumerate() {
+            if i == slot {
+                ordered.push((pending_word,incoming.clone()));
+            } else if r != 0 {
+                let live = self.stamps[i].as_ref().ok_or(SpanError::UnboundRow)?;
+                // Validate actual generation, complete live object and raw
+                // hash/offset association before allocating the new table.
+                if row_for(live)? != r { return Err(SpanError::UnboundRow) }
+                ordered.push((r,live.clone()));
+            } else if self.stamps[i].is_some() {
+                return Err(SpanError::UnboundRow);
+            }
+        }
+        if ordered.len() != self.taken + 1 { return Err(SpanError::UnboundRow) }
+        let mut next = Self::with_first_bits(grown_table_bits(self.bits))?;
+        for (r,live) in ordered {
+            let slot = rehash_vacancy(next.bits,r,|at| next.read(at).map(|v|v == 0))?;
+            next.puts_stamp(slot,r,&live)?;
+        }
+        Ok(next)
+    }
+
     fn find(
         &self, heap: &WideHeap, h: u64, header: Header, parts: &[u64],
     ) -> Result<Result<LiveWide, usize>, SpanError> {
@@ -528,7 +575,15 @@ impl RoutedWideTables {
             self.rows(tier).find(heap,h,header,parts)
         })?;
         if let (Ok(live), Some(slot)) = (&decision.result,decision.promote_hot) {
-            self.hot.puts_stamp(slot,h,live)?;
+            if self.hot.taken + 1 == 1usize << (self.hot.bits - 1) {
+                let next = self.hot.grow_with_pending(heap,slot,h,live)?;
+                // No scoped slices survive grow_with_pending. Exchange the
+                // owner only after full rehash, then release the old mapping.
+                let old = std::mem::replace(&mut self.hot,next);
+                drop(old);
+            } else {
+                self.hot.puts_stamp(slot,h,live)?;
+            }
             self.met += 1;
         }
         Ok(decision.result)
