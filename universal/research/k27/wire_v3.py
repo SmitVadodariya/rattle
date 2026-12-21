@@ -232,7 +232,7 @@ class Function:
         vars_=[f'{SCALARS[t][1]} v{i} __attribute__((unused))=0u;'
                for i,t in enumerate(self.types) if i>=len(self.params) and t in SCALARS]
         ps=', '.join(f'{SCALARS[t][1]} v{i} __attribute__((unused))' for i,t in enumerate(self.params)) or 'void'
-        return f'{SCALARS[self.result][1]} {link_name(self.id)}({ps}) {{\n'+'\n'.join(vars_+code)+'\n}\n'
+        return f'__attribute__((noinline)) {SCALARS[self.result][1]} {link_name(self.id)}({ps}) {{\n'+'\n'.join(vars_+code)+'\n}\n'
 
 
 def link_name(uid):return 'rattle_fn_'+uid
