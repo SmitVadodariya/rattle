@@ -1,0 +1,42 @@
+{
+  "stage": "K30",
+  "same_admission": {
+    "kind": "same-admission",
+    "caller": "1549270813374433682",
+    "point": 5,
+    "loan_point": 4,
+    "root": 1,
+    "argument": 3,
+    "destination": 4,
+    "loan": 0,
+    "same_compiler_body": true,
+    "official_solution": true,
+    "atom_present_after": true
+  },
+  "emitter": {
+    "kind": "emitted-at-point",
+    "point": 5,
+    "argument": 3,
+    "destination": 4,
+    "callee": "15483147634422997013",
+    "packed_argument": 3,
+    "packed_destination": 4,
+    "local_ordinal": 2
+  },
+  "packed": {
+    "kind": "packed-call",
+    "callee": "15483147634422997013",
+    "argument": 3,
+    "destination": 4,
+    "path": "root/0/2"
+  },
+  "controls": {
+    "authentic_duplicate": 2,
+    "shared_overlap_rejected": true,
+    "packed_mismatches": 2,
+    "native_geometry_mislabelling_rejected": true
+  },
+  "native_exit": 27,
+  "interpreter_return": 27,
+  "target_borrow_authorized": false
+}
