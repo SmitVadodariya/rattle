@@ -156,7 +156,7 @@ primitive _ = false
 abbrev drive : Program → ℕ → ℕ → Memory → Work → List Frame → Tally → Observation
 drive _ zero _ _ _ _ _ = stopped "fuel-exhausted"
 drive program (suc fuel) address memory work frames counts =
-    let next = λ w f. drive program fuel address memory w f counts in
+    let next : Work → List Frame → Observation = λ w f. drive program fuel address memory w f counts in
     elim work [
       | invoking (O.call target args result) ↦ elim (program.functions target.id) [
           | none ↦ next (following (value_tree (enter program (O.call target args result)))) frames
