@@ -3,7 +3,8 @@
 //! This is not wired to Machine: existing Room assumes every potential window
 //! is already accessible. This owner grants only individually validated borrows.
 
-use crate::room_bounds::cell_range;
+use crate::room_bounds::{cell_range, extent_end};
+use crate::value::{Header, Kind, Tag, Val};
 use std::cell::Cell;
 use std::ffi::c_void;
 use std::mem::{size_of,zeroed};
@@ -52,6 +53,8 @@ pub(crate) enum SpanError {
     Geometry,
     Overflow,
     Bound,
+    Publication,
+    Header,
     Uncommitted,
     Guard,
     Protection,
@@ -198,6 +201,48 @@ impl Arena {
             )
         };
         Ok(f(part))
+    }
+    /// Validated small-object gateway for canonical Big literal limbs only.
+    /// `initialized` must be supplied by the publisher; this layer does not
+    /// establish allocation identity or ownership of an arbitrary Val.
+    pub(crate) fn with_wide_limbs<T>(
+        &self,
+        v: Val,
+        initialized: Range<usize>,
+        f: impl for<'a> FnOnce(&'a [Cell<u64>]) -> T,
+    ) -> Result<T, SpanError> {
+        let ready = cell_range(self.logical, initialized).map_err(|_| SpanError::Publication)?;
+        if v.0 & 31 != Tag::Lit as u64 {
+            return Err(SpanError::Header);
+        }
+        // Numerals have a row and a header immediately before the first limb.
+        let first = v.payload();
+        if first < 2 || first - 2 < ready.start || first >= ready.end {
+            return Err(SpanError::Publication);
+        }
+        // Verify the one header word before constructing even that reference;
+        // copy it before consulting or exposing any payload bytes.
+        let header = self.with_range(first - 1..first, |w| Header(w[0].get()))?;
+        let n = header.len();
+        if header.checked_kind() != Some(Kind::Big) || header.aux() != 0 || n == 0
+            || n >= Header::MAX_PARTS - 1
+        {
+            return Err(SpanError::Header);
+        }
+        let end = extent_end(first, n).ok_or(SpanError::Overflow)?;
+        if end > ready.end {
+            return Err(SpanError::Publication);
+        }
+        // Logical readiness does not imply native page readiness. Check the
+        // complete payload separately. Width/canonical checks are in this scope.
+        self.with_range(first..end, |limbs| {
+            if limbs.last().expect("nonempty header").get() == 0
+                || (n == 1 && limbs[0].get() <= Val::MAX_NAT)
+            {
+                return Err(SpanError::Header);
+            }
+            Ok(f(limbs))
+        })?
     }
 }
 impl Drop for Arena {
