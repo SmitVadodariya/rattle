@@ -1,0 +1,65 @@
+name: K33 actual typed operation inventory for original borrowing functions
+on:
+  push:
+    branches: [universal/wasm-k33-original-borrow-packets]
+    paths: ['.github/workflows/k33-borrow-packets.yml','universal/research/k33/**']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  exact-packed-bodies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: pinned
+          ref: 9956ed0e130650c6f55972c27ff627444f58354b
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare official typed MIR reader for the unchanged upstream fixture
+        run: |
+          set -eu
+          python3 universal/research/k33/prepare.py pinned "$RUNNER_TEMP/k33" universal/research/k33/export-tail.sh
+          python3 - <<'PY'
+          import pathlib,hashlib,base64,os
+          f=pathlib.Path('universal/research/archive/k31/moment-receipt.zip.b64')
+          b=base64.b64decode(f.read_bytes())
+          assert hashlib.sha256(b).hexdigest()=='c78f6a31a163bea292e6c1d7c3c4a5da861ee7d054457096e525af4519558999'
+          (pathlib.Path(os.environ['RUNNER_TEMP'])/'k31-verified.zip').write_bytes(b)
+          PY
+          bash -n "$RUNNER_TEMP/k33/export-run.sh"
+      - name: Fetch exact independently hashed Stage 5 inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$2"; }
+          get 17356074679 stage5-accepted.zip
+          get 17355488934 stage5-core.zip
+          get 17356094017 stage5-bodies.zip
+          get 17357225773 native040.zip
+          get 17357985120 n2-core.zip
+          while IFS=$'\t' read -r shard aid size sum; do
+            [[ "$shard" =~ ^([1-9]|1[0-9]|20)$ && "$aid" =~ ^[0-9]+$ ]]
+            get "$aid" "wasm-shard-$shard.zip"
+          done < pinned/universal/tools/stage-five-wasm-shards.tsv
+      - name: Ensure the original cage is installed
+        run: command -v bwrap || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends bubblewrap; }
+      - name: Read both binary MIR functions through the actual compiler library
+        run: |
+          export K33="$RUNNER_TEMP/k33"
+          cd pinned
+          timeout --kill-after=20s 34m bash "$K33/export-run.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k33-original-packets-${{ github.run_id }}
+          path: ${{ runner.temp }}/k33-export-receipt/
+          retention-days: 30
