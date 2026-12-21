@@ -1,0 +1,16 @@
+entry=operations::main	item=17422456465260797478	parameters=[]	result=Int(U8)	variables=[Int(U8), NonNull, RawPointer, Usize, RawPointer, RawPointer, RawPointer, Unit, RawPointer, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Int(U8))]	type_parameter_count=0	entry=Start
+0:WithStorage(1,Int(U8))
+1:Store(Place { pointer: Copy(1), ty: Int(U8), projections: [] }, Constant(Int(U8), 0))
+1:Assign(2, AddressOf(Place { pointer: Copy(1), ty: Int(U8), projections: [] }))
+1:Assign(4, Operand(Copy(2)))
+1:Assign(3, Intrinsic(Addr, [Copy(4)]))
+1:Assign(6, Operand(Copy(2)))
+1:Assign(5, Intrinsic(WithAddr, [Copy(6), Copy(3)]))
+1:Store(Place { pointer: Copy(5), ty: Int(U8), projections: [] }, Constant(Int(U8), 7))
+1:Assign(7, Operand(Constant(Unit, 0)))
+1:Assign(8, Operand(Copy(2)))
+1:Assign(0, Load(Place { pointer: Copy(8), ty: Int(U8), projections: [] }))
+0:EndStorage
+0:Return(Copy(0))
+total_statements=12

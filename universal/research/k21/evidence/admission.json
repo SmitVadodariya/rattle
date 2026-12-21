@@ -1,0 +1,18 @@
+{
+  "operations": {
+    "WithStorage": 1,
+    "Store": 2,
+    "AddressOf": 1,
+    "Addr": 1,
+    "WithAddr": 1,
+    "Load": 1
+  },
+  "rejections": {
+    "forged-integer-address": "with_addr requires the exact same rooted address",
+    "same-width-foreign-root": "with_addr requires the exact same rooted address",
+    "invented-offset": "unsupported projection or place",
+    "ended-lifetime": "storage lifetime ended",
+    "uninitialized-load": "load before initialization",
+    "wrong-width": "not the original live scalar storage extent"
+  }
+}
