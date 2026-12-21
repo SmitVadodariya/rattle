@@ -39,6 +39,7 @@ jobs:
           get 17356094017 stage5-bodies.zip
           get 17357225773 native040.zip
           get 17412934715 borrowed-native.zip
+          get 17357985120 n2-core.zip
           while IFS=$'\t' read -r shard aid size sum; do
             [[ "$shard" =~ ^([1-9]|1[0-9]|20)$ && "$aid" =~ ^[0-9]+$ ]]
             get "$aid" "wasm-shard-$shard.zip"
