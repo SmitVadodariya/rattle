@@ -1,0 +1,41 @@
+name: Recheck original ARM64 Core-only MIR receipts
+on:
+  push:
+    branches: [exp/arm64-core-only-mir]
+    paths: ['.github/workflows/arm64-core-mir-parity-recovery.yml', 'universal/evidence/arm64-core-mir-recovery/check.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate-preserved-products:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/evidence/arm64-core-mir-recovery
+          persist-credentials: false
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: core-mir-aarch64
+          path: arm
+          run-id: '50855334144'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: core-mir-x86_64
+          path: x64
+          run-id: '50855334144'
+          github-token: ${{ github.token }}
+      - name: Verify typed helpers, exact refusals and cross-host bytes without rerunning Rattle
+        run: |
+          set -euo pipefail
+          python3 universal/evidence/arm64-core-mir-recovery/check.py arm x64 | tee parity.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: core-mir-parity-report
+          path: parity.txt
+          if-no-files-found: error
+          retention-days: 7
