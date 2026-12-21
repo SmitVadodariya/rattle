@@ -1,0 +1,17 @@
+entry=std::fmt::integer::impl-Radix::digit_bits	item=18043276710999580441	parameters=[Term(2)]	result=Term(1)	variables=[Term(1), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Int(U32)), Named(ItemId { hash: 17723169604853152851 }, [0]), Named(ItemId { hash: 2424610293203997095 }, [])]	type_parameter_count=0	entry=Start
+0:Assign(5, VariantOf(Copy(0)))
+0:Switch(Copy(5))
+0:Arm([0])
+1:Assign(1, Construct(Term(1), 1, [Constant(Int(U32), 1)]))
+0:Arm([1])
+1:Assign(1, Construct(Term(1), 1, [Constant(Int(U32), 3)]))
+0:Arm([2])
+1:Assign(1, Construct(Term(1), 0, []))
+0:Arm([3, 4])
+1:Assign(1, Construct(Term(1), 1, [Constant(Int(U32), 4)]))
+0:Default
+1:Unreachable
+0:EndSwitch
+0:Return(Copy(1))
+total_statements=8

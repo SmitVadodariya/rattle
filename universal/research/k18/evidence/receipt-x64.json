@@ -1,0 +1,12 @@
+{
+  "arch": "x64",
+  "wasm_sha256": "ff9868daa916cb6c9bea3cbcf3b4ec3dbd5c5ee5c1700d69233966314b0e766c",
+  "original_display_calls": 65585,
+  "observed_bytes": 704099,
+  "stdout_sha256": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+  "literal_supply": "original immutable compiler MIR; no host literal injection",
+  "original_guarded_formatter_and_stream": true,
+  "negative_runtime_cases": 3,
+  "dirty_input_cases": 5,
+  "scope": "the external harness supplies numeric input iteration only; original print/literals/formatting/stream composed and verified, not unchanged original entry"
+}

@@ -1,0 +1,8 @@
+entry=core::str::from_utf8_unchecked	item=339810007894923261	parameters=[Term(2)]	result=Term(0)	variables=[Term(0), Term(2), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 17991486991580700496 }, []), Type(Int(U8)), Named(ItemId { hash: 12759133523821173070 }, [1])]	type_parameter_count=0	entry=Start
+0:Assign(5, Extract(Copy(0), 0, 1))
+0:Assign(3, Extract(Copy(0), 0, 0))
+0:Assign(2, Construct(Term(2), 0, [Copy(3), Copy(5)]))
+0:Assign(1, Construct(Term(0), 0, [Copy(2)]))
+0:Return(Copy(1))
+total_statements=5
