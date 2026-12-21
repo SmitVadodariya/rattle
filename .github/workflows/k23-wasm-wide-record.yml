@@ -1,0 +1,71 @@
+name: K23 mixed-width aggregate on standalone WASI
+on:
+  push:
+    branches: ['universal/prelayout-hardware-k4']
+    paths:
+      - universal/research/k23/lower.py
+      - universal/research/k23/test_lower.py
+      - universal/research/k23/verify.mjs
+      - .github/workflows/k23-wasm-wide-record.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  wide-aggregate:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k21
+            universal/research/k22
+            universal/research/k23
+      - name: Read authenticated compiler MIR, native status and interpreter receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p k23-native k23-wasm-output
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17413201790/zip > k23.zip
+          printf '%s  %s\n' 8f02e54284984c353ce13879476b4f19cb37b199fa7e8a95a4b41027e0f32364 k23.zip | sha256sum -c
+          unzip -oq k23.zip -d k23-native
+          if ! command -v clang-18 || ! command -v wasm-ld-18 || ! command -v llvm-objdump-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18
+          fi
+      - name: Build actual wide functions and check objective Wasm scalar geometry
+        run: |
+          set -euo pipefail
+          cd universal/research/k23
+          ar="$RUNNER_TEMP/k23-native"
+          out="$RUNNER_TEMP/k23-wasm-output"
+          python3 test_lower.py "$ar" "$out"
+          c() { clang-18 --target=wasm32 -O2 -mbulk-memory -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
+          c -c ../k21/wasi_exit.c -o "$out/exit.o"
+          c -c "$out/original-geometry.c" -o "$out/geometry.o"
+          wasm-ld-18 --no-entry --export-memory --fatal-warnings "$out/geometry.o" -o "$out/geometry.wasm"
+          for v in original mutant; do
+            objects=("$out/exit.o")
+            for n in main source_add source_distance source_sign; do
+              c -c "$out/$v-$n.c" -o "$out/$v-$n.o"
+              objects+=("$out/$v-$n.o")
+            done
+            wasm-ld-18 --entry=_start --export-memory --initial-memory=131072 --max-memory=131072 --fatal-warnings "${objects[@]}" -o "$out/$v.wasm"
+            llvm-objdump-18 -d "$out/$v.wasm" > "$out/$v-disassembly.txt"
+            for op in i32.store8 i32.load8_u i64.store i64.load i64.add i64.sub; do grep -q "$op" "$out/$v-disassembly.txt"; done
+          done
+          node --no-warnings verify.mjs "$ar" "$out"
+          sha256sum "$out"/{original.wasm,mutant.wasm,geometry.wasm}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k23-wasm-wide-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k23-wasm-output/
+          if-no-files-found: error
+          retention-days: 30
