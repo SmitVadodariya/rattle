@@ -64,6 +64,55 @@ fn erased(source: &str, id: ItemId, n: usize) -> Result<(),String> {
     Err(String::from("source item absent from sealed MIR"))
 }
 
+
+#[unconfined]
+fn scan_mir(body: mir::Body<'_>, target: ItemId, depth: u32, calls: &mut u32, selected: &mut u32)
+ -> Result<(),String> {
+    if depth>12 {return Err(String::from("bound packed body depth"));}
+    for op in body {
+        match op {
+            mir::Statement::Call(to,mir::FunctionRef::Function(id,generic),args)=>{
+                *calls+=1;
+                if id!=target {continue;}
+                if generic.len()!=0 || args.len()!=1 {return Err(String::from("unexpected packed call signature"));}
+                for arg in args {
+                    let mir::Operand::Copy(from)=arg else {return Err(String::from("packed caller lacks a local operand"));};
+                    let callee=id.to_bits();
+                    println!("{{\"kind\":\"packed-call\",\"callee\":\"{callee}\",\"argument\":{from},\"destination\":{to}}}");
+                }
+                *selected+=1;
+            }
+            mir::Statement::Call(..)=>return Err(String::from("packed indirect/generic call refused")),
+            mir::Statement::WithStorage(_,_,b) | mir::Statement::Block(b)=>{
+                scan_mir(b,target,depth+1,calls,selected)?;
+            }
+            mir::Statement::Cond(_,left,right)=>{
+                scan_mir(left,target,depth+1,calls,selected)?;
+                scan_mir(right,target,depth+1,calls,selected)?;
+            }
+            mir::Statement::Loop(..) | mir::Statement::Switch(..) => return Err(String::from("unexpected packed control for the closed caller")),
+            _=>{}
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn exact_packed_caller(path: &str,caller: ItemId,callee: ItemId) -> Result<(),String> {
+    let (_, (unit, foreign)) = disk::read_with_limits::<(Unit,Foreign)>(path,Kind::Mir,CompilationConfig::default())?;
+    if foreign.names().len()!=0 {return Err(String::from("foreign call boundary"));}
+    for f in unit.functions() {
+        if f.id()!=caller {continue;}
+        let mut calls=0;let mut selected=0;
+        scan_mir(f.item().get().body,callee,0,&mut calls,&mut selected)?;
+        if selected!=1 || calls!=1 {return Err(String::from("not one closed packed direct call"));}
+        let caller=caller.to_bits();
+        println!("{{\"kind\":\"packed-closure\",\"caller\":\"{caller}\",\"calls\":{calls}}}");
+        return Ok(());
+    }
+    Err(String::from("packed caller missing"))
+}
+
 #[unconfined]
 fn callee(session: &Session,id: ItemId) -> Result<(),String> {
     let Some(item)=session.items().find(id) else {return Err(String::from("actual source callee absent"));};
@@ -113,8 +162,15 @@ fn caller(session: &Session,id: ItemId,target: ItemId) -> Result<(),String> {
                 let Some(loan)=solved.loan_at(p) else {return Err(String::from("no local loan at unique borrow"));};
                 let var=ranged.places().root(place);
                 let (mode,referent,life)=borrow_type(ranged.table(),ranged.declaration(v).ty)?;
-                if found.is_some() || var.index()!=0 || mode!=Access::Unique ||
-                   ranged.declaration(var).ty!=referent || !ranged.declaration(var).is_mutable {
+                let root_decl=ranged.declaration(var);
+                let where_=match root_decl.home { body::Home::OnStack=>"stack", body::Home::InLocal=>"local", body::Home::InFrame=>"frame" };
+                let rvar=var.index();let pty=ranged.places().ty(place)==referent;
+                let projection=ranged.places().split(place).is_some();
+                let mutable=root_decl.is_mutable;
+                let pinned=root_decl.is_pinned;
+                let same=root_decl.ty==referent;
+                println!("{{\"kind\":\"source-root-check\",\"root\":{rvar},\"home\":\"{where_}\",\"mutable\":{mutable},\"pinned\":{pinned},\"projected\":{projection},\"referent_type_matches\":{pty},\"root_type_matches\":{same}}}");
+                if found.is_some() || mode!=Access::Unique || !mutable || pinned || projection || !pty || !same || where_!="stack" {
                     return Err(String::from("not one mutable lexical source root"));
                 }
                 let fingerprint=ranged.table().head_at(referent);
@@ -215,6 +271,7 @@ fn run(args: &[String]) -> Result<(),String> {
     callee(&session,target)?;
     erased(mir,target,1)?;
     caller(&session,origin,target)?;
+    exact_packed_caller(mir,origin,target)?;
     Ok(())
 }
 
