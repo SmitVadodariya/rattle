@@ -1,0 +1,19 @@
+{
+  "Count.txt": "e19e5699ec0c1725f82db1a0927c6aa9b9eef74cdfb6ace0b9ef9f0811937429",
+  "Formatter.txt": "3c79ae66306ecd4cebd0e8266f1ff31a3afe3c71206e43aca686d7903d40c0f7",
+  "Options.txt": "781ccb02e908abd8b24a9f4f38948930b73ea6e3743082dadf15d3912e667ded",
+  "Placing.txt": "e8e6359b4fd9e3072965b487390e6449ca220e2a070ce20e901c01e1f793910a",
+  "Printer-Write-impl.txt": "cbbe17582e908c48396df97c8ca2d60590b075ebf15e7956bd73137d0c15a10e",
+  "Printer.txt": "26d3e06a0ff395cf415dbb7817656cad94747d085547e57c6c763f804231e9d5",
+  "count-get.txt": "62875e38c4df547f6631d8cce2af6f94cbc4fce40bcd02987c1422cef2d7a557",
+  "count-none.txt": "1e938dad75bbfc96ed5284589a940d7e8c5b8ab0c7dd32c3a4ccb05b75691ae9",
+  "formatter-is-plain.txt": "ab4c65f9ebb51221f457443f548aa81c97c3018997f84f02eab6758598759779",
+  "formatter-new.txt": "e1d27e2572be8f76e4287f2a32a68d45cb415d770dec72a33159ee542b43663f",
+  "formatter-pad-integral.txt": "a8c2e50df388206ac5ea2a6ba7c975e1abfd65639f9a63b9663f9987c79b709e",
+  "formatter-write-str.txt": "1f86d7bd603a9ded392d8fe07ab7e7c71087aaca4a1966581bfebcc46bfbad26",
+  "options-new.txt": "1b61ed35245ed7faf5af1ca0c85aebe461b42390c118f4f9b4c1230c0a6f6dc0",
+  "placing-new.txt": "a04234b13e91c5167d3f470a95eaf3ec26f4724949de06df4db47dc86e39b6ba",
+  "printer-close-hole.txt": "c6691233db111c4afef0bfaf0fd43b96a5be533f825a6d9ced1e83b57cbe1262",
+  "printer-new.txt": "100efdc675871536f1136e4277aee9315433a37a09580fdb4afd6288b3b550df",
+  "printer-write-str.txt": "b89b1cf9405ab44f35759547411ffc4596032a3b69d4925a6eda9698f1175b0e"
+}
