@@ -11,6 +11,8 @@ use std::cell::Cell;
 use std::marker::PhantomData;
 use std::ops::Range;
 use std::sync::atomic::Ordering::{Relaxed, Release};
+#[cfg(target_os="windows")]
+use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize};
 use std::sync::{Arc, Mutex};
 
@@ -270,7 +272,10 @@ impl Words {
             // if it isn't backed. The bounded Windows profile is whole-owned.
             (most, most, map(0, mapped(most)).unwrap_or_else(|| limit(Limit::Memory)))
         };
-        Self::from_initial(len,most,base,#[cfg(target_os="windows")] None)
+        #[cfg(target_os="windows")]
+        { Self::from_initial(len,most,base,None) }
+        #[cfg(not(target_os="windows"))]
+        { Self::from_initial(len,most,base) }
     }
 
     #[cfg(target_os="windows")]
