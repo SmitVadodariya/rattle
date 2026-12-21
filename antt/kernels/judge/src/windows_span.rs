@@ -1243,8 +1243,8 @@ impl NativeCodeArena {
     }
 
     fn read_observed_target(&self, token: &CodeTarget) -> Result<u64,SpanError> {
-        let gen=token.generation.upgrade().ok_or(SpanError::Retired)?;
-        if !Rc::ptr_eq(&gen,&self.generation) { return Err(SpanError::Retired) }
+        let active_generation=token.generation.upgrade().ok_or(SpanError::Retired)?;
+        if !Rc::ptr_eq(&active_generation,&self.generation) { return Err(SpanError::Retired) }
         if self.observed_target != Some(token.slot) || token.slot>=self.cursor {
             return Err(SpanError::UnboundRow);
         }
@@ -1265,13 +1265,13 @@ impl NativeCodeArena {
         let repaid=self.heap_end.checked_add(self.charged).ok_or(SpanError::Overflow)?;
         if repaid>heap.arena.capacity_cells() { return Err(SpanError::Bound) }
         let new_generation=Rc::new(());
-        let (cursor,charged,heap_end,gen,entry)=( &mut self.cursor,&mut self.charged,
+        let (cursor,charged,heap_end,active_generation,entry)=( &mut self.cursor,&mut self.charged,
             &mut self.heap_end,&mut self.generation,&mut self.observed_target);
         self.cells.with_range(0..initial,|raw| {
             let old=probes.map(|i|OldRestCell { address_before:std::ptr::from_ref(&raw[i]).addr(),
                 value_before:raw[i].get(), cell:&raw[i] });
             let mut phases=[[0;5];4];
-            *gen=new_generation;
+            *active_generation=new_generation;
             for phase in 0..2 {
                 phases[2*phase]=[0,*cursor as u64,*charged as u64,*heap_end as u64,u64::from(entry.is_none())];
                 for cell in &raw[(RESET_USUAL/8).min(*cursor)..*cursor] { cell.set(0); }
