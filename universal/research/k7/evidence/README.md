@@ -1,0 +1,11 @@
+# K7 — Resolve the original iterator's concrete Drop witnesses
+
+[Capture run](https://github.com/SmitVadodariya/rattle/actions/runs/50732398849/job/156549089816) · [artifact 17408951683](https://github.com/SmitVadodariya/rattle/actions/runs/50732398849/artifacts/17408951683) · [K6 source and observations](../../k6/evidence/README.md). Experimental only. No changes to the release branch.
+
+The capture used the authentic pinned Stage 5 Core MIR and the actual K6 client derived from hosted native AArch64 counter observations. It emitted the real implementation tables, generated glue, and caller MIR. The artifact is 277,945 bytes; its downloaded SHA-256 was `be3f1e13de64da99435001d611ace291491661e81730e4b12b647ec5a0442abe`. The client binary MIR hash was `3a6bea749111e3641acba4460087ddb593ca9211b6ebe4de779d65e67b6d7319`.
+
+The separately run [resolver](../resolve_evidence.py) follows concrete caller type arguments, method-table indices, and the generated array glue, rather than trusting a type or method name. [Machine-readable results](resolved.json). Run `python3 universal/research/k7/resolve_evidence.py PATH_TO_ORIGINAL_ZIP`. Four mutations of the evidence were rejected: a changed caller witness, a changed method table, a modified true predicate, and a wrong concrete caller argument.
+
+For the exact `IntoIter<u32,7>` caller, the `u32` Drop witness is 3713296701635248778; its `drops_nothing` method is 15874053545103134875. For the generated `[Slot<u32>;7]` array glue the element witness is 18245947947399123029; its `drops_nothing` method is 4249293567927217184. Both concrete predicate bodies return true. Consequently the original array glue takes its no-element-drop branch in this specialization. This does **not** erase the separate iterator/Window lifetime handling. An earlier K6 run tested the real client across early drop and exhaustion; this run grounds its previously unresolved method identities, not a new hardware execution.
+
+Open: no evidence yet of the complete original iterator executing on Wasm32. Its backend must preserve move-before-drop, Slot and Option tagging and payload, target widths and control flow. Other element types can require real element drops. Never extrapolate this particular fast path to them.
