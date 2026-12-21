@@ -20,7 +20,7 @@ cases.append(("malformed-header", b"fn broken( -> u8 {"))
 
 prefix = """from Prim.Native.String use String, ◌++◌
 from RattleReference.Names.Declarations use parse_items
-from RattleReference.Prelude use Text, accepted, refused
+from RattleReference.Prelude use Text, [], accepted, refused, ◌∷◌
 
 abbrev classify : Text → String
 classify source =
