@@ -55,6 +55,18 @@ jobs:
           cargo @base --lib raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal -- --exact --ignored --nocapture |
             Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-stable-term-pages.txt"
           if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-stable-term-pages.txt" -Pattern "native_words_stable_growth=true" -SimpleMatch -Quiet)) {throw "no native shared Words lifetime evidence"}
+      - name: Real aggregate OS pressure and recovery without changing the eligible Job cap
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Location antt
+          $base=@("test","--release","--locked","-p","antt-judge")
+          if ("${{ matrix.feature }}" -eq "preflight") {$base+=@("--features","win-budget-preflight")}
+          cargo @base --test windows_ordinary ordinary_aggregate_job_pressure_fails_closed_and_recovers -- --exact --ignored --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-aggregate-job.txt"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-aggregate-job.txt" -Pattern "ordinary_aggregate_job=true" -SimpleMatch -Quiet)) {throw "no real aggregate pressure proof"}
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
