@@ -1,0 +1,95 @@
+name: K24 real upstream borrowed object with explicit 64-byte alignment
+on:
+  push:
+    branches: ['universal/prelayout-hardware-k4']
+    paths:
+      - universal/research/k24/lower.py
+      - universal/research/k24/test_lower.py
+      - universal/research/k24/aligned.h
+      - universal/research/k24/alignment-check.c
+      - universal/research/k24/verify.mjs
+      - .github/workflows/k24-wasm-aligned-observer.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  aligned-borrow:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k13
+            universal/research/k14/evidence
+            universal/research/k17/evidence
+            universal/research/k21
+            universal/research/k22
+            universal/research/k24
+      - name: Download and authenticate compiler-native and interpreter outputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p k24-native k24-wasm-output
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17412934715/zip > k24.zip
+          printf '%s  %s\n' e554cbb425666147a6a21ff2769506385a2c82e763d966e1cd84e3f3df5d362c k24.zip | sha256sum -c
+          unzip -oq k24.zip -d k24-native
+          if ! command -v clang-18 || ! command -v wasm-ld-18 || ! command -v llvm-objdump-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18
+          fi
+      - name: Link real over-aligned observer and test physical alignment
+        run: |
+          set -euo pipefail
+          cd universal/research/k24
+          ar="$RUNNER_TEMP/k24-native"
+          out="$RUNNER_TEMP/k24-wasm-output"
+          python3 test_lower.py "$ar" "$out"
+          printf '%s  %s\n' \
+            62909e8af9c66e1d4b9344f76f0ad98a43b7ebf2b9843ae3f838ecd55ca792a2 ../k17/evidence/generated-stream.c \
+            4f3733cb610d184e20e28067745b3a86bbc1844cf0088758296dd94ac4b5a9bd ../k14/evidence/generated-stdout.c | sha256sum -c
+          for f in ../k17/evidence/generated-stream.c ../k14/evidence/generated-stdout.c ../k13/seam.c; do
+            sed -E '/^__attribute__\(\(export_name\(.*\)\)\)$/d' "$f" > "$out/$(basename "$f")"
+          done
+          c() { clang-18 --target=wasm32 -O2 -matomics -mbulk-memory -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
+          w() { wasm-ld-18 --entry=_start --export-memory --initial-memory=262144 --max-memory=262144 --stack-first -z stack-size=172032 --fatal-warnings "$@"; }
+          for f in observer reset alignment-check generated-stream generated-stdout seam geometry; do
+            c -c "$out/$f.c" -o "$out/$f.o"
+          done
+          c -c ../k21/wasi_exit.c -o "$out/exit.o"
+          w "$out/observer.o" "$out/reset.o" "$out/alignment-check.o" "$out/generated-stream.o" "$out/generated-stdout.o" "$out/seam.o" "$out/exit.o" -o "$out/observer.wasm"
+          wasm-ld-18 --no-entry --export-memory --fatal-warnings "$out/geometry.o" -o "$out/geometry.wasm"
+          cat >"$out/misaligned.c" <<'EOF'
+          typedef __UINT8_TYPE__ u8;
+          typedef __UINT32_TYPE__ u32;
+          extern u32 aligned_address(volatile u8 *);
+          u8 rattle_lowered_main(void) {
+            _Alignas(64) volatile u8 run[65];
+            return (u8)aligned_address(run+1u);
+          }
+          EOF
+          c -c "$out/misaligned.c" -o "$out/misaligned.o"
+          w "$out/misaligned.o" "$out/alignment-check.o" "$out/exit.o" -o "$out/misaligned.wasm"
+          # Keep the required 64B ABI assertion, weaken only the declaration.
+          sed 's/_Alignas(ALIGN) u8 count/_Alignas(32) u8 count/' "$out/geometry.c" > "$out/weakened-layout.c"
+          if c -c "$out/weakened-layout.c" -o "$out/weakened.o" 2>"$out/weakened-layout.log"; then exit 1; fi
+          grep -q 'explicit source over-alignment' "$out/weakened-layout.log"
+          llvm-objdump-18 -d "$out/observer.wasm" > "$out/observer.txt"
+          grep -q 'i32.store8' "$out/observer.txt"
+          grep -q 'i32.load8_u' "$out/observer.txt"
+          grep -q '<aligned_address>' "$out/observer.txt"
+          node --no-warnings verify.mjs "$ar" "$out"
+          sha256sum "$out"/{observer.wasm,misaligned.wasm,geometry.wasm}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k24-wasm-overalignment-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k24-wasm-output/
+          if-no-files-found: error
+          retention-days: 30
