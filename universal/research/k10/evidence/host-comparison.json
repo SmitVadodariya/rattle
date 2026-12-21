@@ -1,0 +1,51 @@
+{
+  "hosts": [
+    [
+      "Linux aarch64",
+      "v22.24.0"
+    ],
+    [
+      "Linux x86_64",
+      "v22.23.5"
+    ]
+  ],
+  "results": {
+    "real_input_sets": 37,
+    "owner_lifetimes": 296,
+    "executed_next_calls": 1332,
+    "some": 1295,
+    "none": 37,
+    "compared_output_words": 1184,
+    "imports": 0,
+    "source_array_replacements_after_move": 296,
+    "early_drop": 222,
+    "exhausted_drop": 74,
+    "nested_golden_rows": 49,
+    "aliased_outer_inner_rejected": 1,
+    "source_layout_mutations_rejected": 4,
+    "wrong_stride_differential_rejected": 1,
+    "forced_wrong_u32_drop_witness_traps": 1,
+    "wasm_sha256": "80d915928ff5053d7df7d79896ffad4a0228aa3b04cef92e35c4ce1e42b62f23"
+  },
+  "inputs": {
+    "observed.json": "3232a4e71888fdb3a7320e5bd286ab8bf7573eb2f96aa33237be55f6d8584b38",
+    "lifecycle-observed.json": "e968468e6e1c5a49bb2cb3dbb98c2ea72f016310b7fcc115b7e635d69e9f3e5d",
+    "original-iterator.wasm": "da7ef007aacb8d67dc4d718c23f4b4a158ab59434bfe1340b7a35f3db0b0ed28",
+    "lifecycle.wasm": "80d915928ff5053d7df7d79896ffad4a0228aa3b04cef92e35c4ce1e42b62f23"
+  },
+  "artifacts": [
+    {
+      "id": 17409881137,
+      "name": "k9-original-iterator-ubuntu-24.04-50733926871",
+      "zip_sha256": "sha256:86ecc3ba8b4dd18fd2586362324611797b03a7149125062ff37a241be6e1ed2d",
+      "bytes": 9573
+    },
+    {
+      "id": 17408723983,
+      "name": "k9-original-iterator-ubuntu-24.04-arm-50733926871",
+      "zip_sha256": "sha256:57db331bf741e524066050de120a188a7f08bdfc62d3711de0a8318c08f52c96",
+      "bytes": 9574
+    }
+  ],
+  "run_id": 50733926871
+}
