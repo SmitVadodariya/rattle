@@ -32,6 +32,7 @@ mod native;
 #[allow(unsafe_code)]
 mod raw;
 mod reads;
+mod room_bounds;
 mod run;
 mod shape;
 mod subst;
