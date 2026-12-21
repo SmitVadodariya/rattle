@@ -70,3 +70,46 @@ fn real_windows_startup_capacity_refusal_then_real_door_and_rest() {
     assert_eq!(fixture_backed_bytes(),baseline);
     println!("bounded_real_session=true backing_cap_refused=true actual_recovery=true original_full_rest=true same_owner_after_rest=true completed_replies_intact=true final_arc_returns_backing=true");
 }
+
+#[cfg(feature="win-budget-preflight")]
+#[test]
+#[ignore = "must run in its own disposable test process because Job membership is permanent"]
+fn actual_win32_job_limits_real_judge_admission_then_recovers() {
+    use crate::raw::fixture_alloc_error;
+    use crate::windows_budget::fixture_job::{Job,private_commit};
+
+    let ledger=fixture_backed_bytes();
+    assert_eq!(ledger,0,"expected standalone disposable test process");
+    let job=Job::new().expect("private anonymous native Job");
+    let prior=private_commit();
+    let small=(prior+(5<<20)+4095)&!4095;
+    job.cap(small).expect("set low actual Win32 process memory limit");
+    job.attach_current_process().expect("join disposable process to its own Job");
+
+    assert_eq!(fixture_alloc_error(),None);
+    let k=Kernel::open_windows_fixture();
+    assert!(k.0.is_none());
+    assert_eq!(fixture_backed_bytes(),ledger);
+    let refusal=fixture_alloc_error().expect("actual VirtualAlloc failure, not local ledger refusal");
+    assert_eq!(refusal,1455,"expected Win32 ERROR_COMMITMENT_LIMIT");
+    let mut no=k.connect();
+    let mut out=Vec::new();
+    assert!(no.exchange(&axiom(9,true),0,&mut out));
+    assert_eq!(out,UNAVAILABLE);
+    let big=small+(96<<20);
+    job.cap(big).expect("raise only the disposable Job limit");
+    let k=Kernel::open_windows_fixture();
+    let mut yes=k.connect();
+    let mut bytes=Vec::new();
+    assert!(yes.exchange(&axiom(9,true),0,&mut bytes));
+    assert_eq!(bytes.first(),Some(&0));
+    assert!(k.0.as_deref().expect("actual Session").g.standing(0,9).is_some());
+    assert_eq!(fixture_alloc_error(),None);
+    let ready_charge=fixture_backed_bytes();
+    let ready_commit=private_commit();
+    assert!(ready_charge>ledger && ready_commit>prior);
+    drop(k);
+    drop(yes);
+    assert_eq!(fixture_backed_bytes(),ledger);
+    println!("actual_win32_job=true prior_private_commit={prior} low_job_cap={small} refusal={refusal} recovered_job_cap={big} ready_private_commit={ready_commit} ready_raw_commit={ready_charge} final_raw_commit={ledger}");
+}

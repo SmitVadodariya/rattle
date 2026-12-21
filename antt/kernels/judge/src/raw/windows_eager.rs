@@ -88,6 +88,11 @@ pub(super) fn map(bytes:usize)->Option<*mut u8> {
     // allocation; no existing reservation is replaced.
     let p=unsafe{VirtualAlloc(null_mut(),charge,RESERVE|COMMIT,READ_WRITE)}.cast::<u8>();
     if p.is_null() {
+        #[cfg(all(test,feature="win-budget-preflight"))]
+        {
+            let error=std::io::Error::last_os_error().raw_os_error();
+            FIXTURE_ALLOC_ERROR.set(error);
+        }
         BACKED.fetch_sub(charge,Ordering::AcqRel);
         return None
     }
@@ -130,3 +135,11 @@ impl Drop for FixtureBallast {
         unsafe{unmap(self.0,self.1)}
     }
 }
+
+#[cfg(all(test,feature="win-budget-preflight"))]
+std::thread_local! {
+    static FIXTURE_ALLOC_ERROR: std::cell::Cell<Option<i32>> = const {std::cell::Cell::new(None)};
+}
+
+#[cfg(all(test,feature="win-budget-preflight"))]
+pub(crate) fn fixture_alloc_error() -> Option<i32> {FIXTURE_ALLOC_ERROR.take()}

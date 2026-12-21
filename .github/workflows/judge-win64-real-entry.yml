@@ -41,8 +41,10 @@ jobs:
             throw "startup and real rest receipts were not both present"
           }
           if ("${{ matrix.mode }}" -eq "checked-budget") {
+            $env:RATTLE_WINDOWS_WIRE_RECEIPT = "1"
             cargo @baseArgs --lib door::windows_original_wire::a_definition_is_admitted_at_its_type_alone -- --exact --nocapture |
               Tee-Object -FilePath "$env:RUNNER_TEMP/native-wire-full.txt"
+            Remove-Item Env:RATTLE_WINDOWS_WIRE_RECEIPT
             $rows = @([regex]::Matches((Get-Content "$env:RUNNER_TEMP/native-wire-full.txt" -Raw),
               'native_capacity_wire (?:true|false) [0-9a-f]+(?: [0-9a-f]*)?') | ForEach-Object { $_.Value })
             if ($rows.Count -ne 4) { throw "missing canonical Windows wire records" }
@@ -114,3 +116,43 @@ jobs:
           set -euo pipefail
           cmp windows/native.wire linux/linux.wire
           sha256sum windows/native.wire linux/linux.wire
+
+  native-full-protocol:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            universal/tools
+      - name: Run the genuine Win32 Job startup check and all original Door fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          python universal/tools/judge-win64-entry/overlay_windows_tests.py "$PWD"
+          Set-Location antt
+          $baseArgs = @("test", "--locked", "--release", "-p", "antt-judge", "--features", "win-budget-preflight", "--lib")
+          # A hard Windows Job is applied only to this single disposable test executable.
+          cargo @baseArgs door::windows_entry_probe::actual_win32_job_limits_real_judge_admission_then_recovers -- --exact --ignored --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/native-real-job.txt"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-real-job.txt" -Pattern 'actual_win32_job=true' -SimpleMatch -Quiet)) {
+            throw "missing real Windows Job admission receipt"
+          }
+          # Serial harness avoids unrelated per-test process budget contention;
+          # the original protocol fixtures still create concurrent Doors.
+          cargo @baseArgs door::windows_original_wire -- --test-threads=1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/native-complete-protocol.txt"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-complete-protocol.txt" -Pattern "test result: ok. 29 passed; 0 failed" -SimpleMatch -Quiet)) {
+            throw "not all original Windows protocol tests passed"
+          }
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-real-job-and-complete-protocol
+          path: |
+            ${{ runner.temp }}/native-real-job.txt
+            ${{ runner.temp }}/native-complete-protocol.txt
+          retention-days: 30

@@ -24,7 +24,9 @@ impl Kernel {
 }""")
 src=src.replace(old,"""        let kept=self.door.exchange(frame,floor,&mut answer);
         let hex=|v: &[u8]|v.iter().map(|b|format!("{b:02x}")).collect::<String>();
-        println!("native_capacity_wire {} {} {}",kept,hex(frame),hex(&answer));
+        if std::env::var_os("RATTLE_WINDOWS_WIRE_RECEIPT").is_some() {
+            println!("native_capacity_wire {} {} {}",kept,hex(frame),hex(&answer));
+        }
         if !kept { return Answer::NoFrame; }""")
 (root/"windows_original_wire.rs").write_text(src,encoding="utf-8")
 with door.open("a",encoding="utf-8") as f:

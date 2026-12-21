@@ -233,3 +233,57 @@ pub(crate) struct BackendUnavailable(#[allow(dead_code)] pub(crate) Result<Obser
 pub(crate) fn block_unported_startup() -> BackendUnavailable {
     BackendUnavailable(observe())
 }
+
+#[cfg(test)]
+pub(crate) mod fixture_job {
+    use super::*;
+
+    // Test only: an anonymous Job without kill-on-close. No other process or
+    // Job is changed; the test harness puts only its disposable process in it.
+    #[link(name="kernel32")]
+    unsafe extern "system" {
+        fn CreateJobObjectW(attrs:*mut c_void,name:*const u16)->Handle;
+        fn SetInformationJobObject(job:Handle,kind:i32,info:*const c_void,len:u32)->i32;
+        fn AssignProcessToJobObject(job:Handle,process:Handle)->i32;
+        fn CloseHandle(handle:Handle)->i32;
+    }
+    pub(crate) struct Job(Handle);
+    impl Job {
+        pub(crate) fn new() -> Result<Self,DiscoverError> {
+            // SAFETY: null attributes and name create an anonymous private handle.
+            let raw=unsafe{CreateJobObjectW(null_mut(),std::ptr::null())};
+            native_ok(i32::from(!raw.is_null()),"CreateJobObjectW")?;
+            Ok(Self(raw))
+        }
+        pub(crate) fn attach_current_process(&self) -> Result<(),DiscoverError> {
+            // SAFETY: keeps the Job handle alive and uses only this process pseudohandle.
+            native_ok(unsafe{AssignProcessToJobObject(self.0,GetCurrentProcess())},"AssignProcessToJobObject")
+        }
+        pub(crate) fn cap(&self, bytes:usize) -> Result<(),DiscoverError> {
+            assert!(bytes>0);
+            let mut info=ExtendedLimits::default();
+            info.basic.flags=PROCESS_MEMORY_LIMIT;
+            info.process_memory=bytes;
+            let len=size_of::<ExtendedLimits>() as u32;
+            // SAFETY: well-sized native structure supplied for this live Job.
+            native_ok(unsafe{SetInformationJobObject(self.0,EXTENDED_LIMITS,(&raw const info).cast(),len)},
+                "SetInformationJobObject")?;
+            let mut got=ExtendedLimits::default();
+            let mut written=0;
+            // SAFETY: only queries this explicit Job into an initialized record.
+            native_ok(unsafe{QueryInformationJobObject(self.0,EXTENDED_LIMITS,(&raw mut got).cast(),len,&mut written)},
+                "QueryInformationJobObject")?;
+            if written!=len || got.basic.flags & PROCESS_MEMORY_LIMIT==0 || got.process_memory!=bytes {
+                return Err(DiscoverError::InvalidJobLimits)
+            }
+            Ok(())
+        }
+    }
+    impl Drop for Job {
+        fn drop(&mut self) {
+            // SAFETY: this is the original uniquely-owned Job handle, closed once.
+            assert_ne!(unsafe{CloseHandle(self.0)},0);
+        }
+    }
+    pub(crate) fn private_commit()->usize {observe().expect("real Win32 process commit observation").private_commit}
+}
