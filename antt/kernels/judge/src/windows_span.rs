@@ -534,6 +534,7 @@ struct HeapReadiness {
 #[derive(Debug)]
 struct HeapRestPlan {
     phases: [Range<usize>;2],
+    row_caps: [u32;2],
     idle_after: usize,
 }
 
@@ -570,9 +571,10 @@ impl HeapReadiness {
     }
 
     fn rest_plan(&self, top: usize) -> Result<HeapRestPlan,SpanError> {
-        let (first, _) = Self::one_release(top, self.logical, self.idle)?;
+        let (first, idle_mid) = Self::one_release(top, self.logical, self.idle)?;
         let (second, idle_after) = Self::one_release(0, first.start, RESET_IDLE + 1)?;
-        Ok(HeapRestPlan { phases: [first,second], idle_after })
+        let cap = |idle| if idle > RESET_IDLE { 16 } else { 20 };
+        Ok(HeapRestPlan { phases: [first,second], row_caps: [cap(idle_mid),cap(idle_after)], idle_after })
     }
 }
 
@@ -618,6 +620,7 @@ struct RoutedRows {
     cells: Arena,
     stamps: Vec<Option<RowStamp>>,
     bits: u32,
+    most: u32,
     taken: usize,
 }
 impl RoutedRows {
@@ -626,7 +629,7 @@ impl RoutedRows {
         let rows = 1usize << bits;
         let mut cells = Arena::reserve(rows)?;
         cells.native_commit_through(rows)?;
-        Ok(Self { cells, stamps: vec![None; rows], bits, taken: 0 })
+        Ok(Self { cells, stamps: vec![None; rows], bits, most: bits, taken: 0 })
     }
 
     fn read(&self, slot: usize) -> Result<u64, SpanError> {
@@ -852,9 +855,10 @@ impl LowUseFar {
         // Fully prepared numerical storage; old logical first-size prefix
         // still grows 10 -> 12 -> 14 in the original occupancy order.
         near.bits = 10;
+        near.most = 10;
         let mut cells = Arena::reserve(far_capacity)?;
         cells.native_commit_through(FAR_SLOTS)?;
-        let far = RoutedRows { cells, stamps: vec![None; FAR_SLOTS], bits: 16, taken: 0 };
+        let far = RoutedRows { cells, stamps: vec![None; FAR_SLOTS], bits: 16, most: 16, taken: 0 };
         Ok(Self { near, far, kept: Vec::new(), deferred: None, held: 0, met: 0, born: 0 })
     }
 
@@ -881,6 +885,7 @@ impl LowUseFar {
                 *dest = src.map(|it| it.1);
             }
             self.near.bits = bits;
+            self.near.most = self.near.most.max(bits);
         }
         Ok(())
     }
@@ -1015,6 +1020,7 @@ impl LowUseFar {
         stamps.extend(grown.into_iter().map(|slot| slot.map(|row| row.1)));
         self.far.stamps = stamps;
         self.far.bits = bits;
+        self.far.most = self.far.most.max(bits);
         Ok(())
     }
 
@@ -1144,5 +1150,58 @@ impl LowUseFar {
             self.deferred = None;
         }
         Ok(tail)
+    }
+}
+
+struct FarRestPlan {
+    tail: [Range<usize>;2],
+    prefix_clear: [usize;2],
+    resulting_most: u32,
+}
+
+impl LowUseFar {
+    // Only the measured far-table component; does not clear near/heap, the
+    // kept-policy fields, hot, or the Hand. An entire original rest needs
+    // reviewed ownership of all of those at the same logical boundary.
+    fn rest_far_readable<R>(
+        &mut self, heap: &WideHeap, ledger: &HeapReadiness, probes: [usize;3],
+        observe: impl for<'r> FnOnce(FarRestPlan,&'r [Cell<u64>],[OldRestCell<'r>;3])->R,
+    ) -> Result<R,SpanError> {
+        heap.check_attempt_live()?;
+        if heap.pending.is_some() { return Err(SpanError::PendingRow) }
+        if (self.far.bits,self.far.most,self.far.taken)!=(17,17,40960)
+            || self.far.stamps.len()!=1<<17 || probes.iter().any(|&p|p>=1<<17)
+        { return Err(SpanError::TableLifecycle) }
+        let caps = ledger.rest_plan(heap.top)?.row_caps;
+        let most_mid = self.far.most.min(caps[0]);
+        let most_out = most_mid.min(caps[1]);
+        let first=10;
+        let plan=FarRestPlan{
+            tail: [1 << most_mid..1 << self.far.most, 1 << most_out..1 << most_mid],
+            prefix_clear: [1 << first,0],
+            resulting_most: most_out.max(first),
+        };
+        let far=&mut self.far;
+        let (bits, most, taken, stamps) = (&mut far.bits,&mut far.most,&mut far.taken,&mut far.stamps);
+        far.cells.with_range(0..1 << 17,|raw| {
+            let old = probes.map(|i| OldRestCell { address_before: std::ptr::from_ref(&raw[i]).addr(),
+                value_before: raw[i].get(), cell: &raw[i] });
+            for phase in 0..2 {
+                // Exact measured original order: tail release, most bound;
+                // then active prefix clear unless already FIRST/empty.
+                for cell in &raw[plan.tail[phase].clone()] { cell.set(0); }
+                *most = if phase==0 { most_mid } else { most_out };
+                let clear=plan.prefix_clear[phase];
+                if clear != 0 {
+                    for cell in &raw[..clear] { cell.set(0); }
+                    stamps.truncate(clear);
+                    stamps.fill(None);
+                }
+                *bits = first;
+                *taken = 0;
+                *most = (*most).max(first);
+            }
+            observe(plan,raw,old)
+        })
     }
 }
