@@ -1,0 +1,145 @@
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from native.List use get_elem?
+from RattleLanguage.Syntax use TypeDefinition, TypeId, default_repr, generic, usize, int, u32, maybe_uninit, named_term, array_term, type_term
+from RattleLanguage.Layout use layout_of, shape_of
+from RattleLanguage.Target use Target, bits32, little_endian, x86_64
+from RattleLanguage.Types use Concrete, Declarations, a_const, array_of, scalar, instance_of, to_args
+from std.Bool use true, false, cond
+from std.List use [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use refl, ◌≡◌
+
+abbrev slot_def : TypeDefinition
+slot_def = record { generics = record { parameter_count = 1; terms = [ (type_term (maybe_uninit (generic 0))) ] }; variants = [ [ (generic 1) ] ]; repr = default_repr; hides_niche = false }
+
+abbrev window_def : TypeDefinition
+window_def = record { generics = record { parameter_count = 2; terms = [ (named_term 13522817929328472137 [ 0 ]), (array_term 2 1) ] }; variants = [ [ usize, usize, (generic 3) ] ]; repr = default_repr; hides_niche = false }
+
+abbrev iterator_def : TypeDefinition
+iterator_def = record { generics = record { parameter_count = 2; terms = [ (named_term 1930693577956185761 [ 0, 1 ]) ] }; variants = [ [ (generic 2) ] ]; repr = default_repr; hides_niche = false }
+
+abbrev option_def : TypeDefinition
+option_def = record { generics = record { parameter_count = 1; terms = [] }; variants = [ [], [ (generic 0) ] ]; repr = default_repr; hides_niche = false }
+
+abbrev selected : TypeId → Option TypeDefinition
+selected id = (cond (eqb id 13522817929328472137) (some slot_def) (cond (eqb id 1930693577956185761) (some window_def) (cond (eqb id 16244485790740137073) (some iterator_def) (cond (eqb id 17723169604853152851) (some option_def) none))))
+
+abbrev wasm_geometry : Target
+wasm_geometry = record {
+  pointer_size = bits32; pointer_align = 4; int_max_align = 16;
+  are_powers = (2, 4, refl, refl); endianness = little_endian;
+  max_atomic_size = 4; has_fetch = λ _ _. false; page_size = 65536;
+  has_system_calls = false; has_mapping = false; has_threads = false; has_thread_locals = false;
+}
+abbrev program : Target → Declarations
+program t = record { target = t; limits = record { max_type_depth = 16 }; types = selected;
+  impls = λ _. none; any_trait = 0; thread_locals = λ _. none }
+abbrev sz : Target → Concrete → ℕ
+sz t c = elim (layout_of (program t) c) [ none ↦ 9999 | some l ↦ l.size ]
+abbrev al : Target → Concrete → ℕ
+al t c = elim (layout_of (program t) c) [ none ↦ 9999 | some l ↦ l.align ]
+abbrev off : Target → Concrete → ℕ → ℕ
+off t c i = elim (shape_of (program t) c) [
+  | none ↦ 9999
+  | some s ↦ elim (get_elem? s.variants 0) [
+    | none ↦ 9999
+    | some v ↦ elim (get_elem? v i) [ none ↦ 9999 | some field ↦ field.offset ]
+  ]
+]
+abbrev elem : Concrete
+elem = scalar (int u32)
+
+abbrev slot_ty : Concrete
+slot_ty = instance_of 13522817929328472137 (to_args [ elem ])
+
+abbrev window_ty : Concrete
+window_ty = instance_of 1930693577956185761 (to_args [ elem, a_const 7 ])
+
+abbrev iterator_ty : Concrete
+iterator_ty = instance_of 16244485790740137073 (to_args [ elem, a_const 7 ])
+
+abbrev option_ty : Concrete
+option_ty = instance_of 17723169604853152851 (to_args [ elem ])
+
+abbrev slots_ty : Concrete
+slots_ty = array_of slot_ty 7
+
+pub wasm_slot_size : sz wasm_geometry slot_ty ≡ 4
+wasm_slot_size = refl
+
+pub wasm_slot_alignment : al wasm_geometry slot_ty ≡ 4
+wasm_slot_alignment = refl
+
+pub wasm_slot_inner : off wasm_geometry slot_ty 0 ≡ 0
+wasm_slot_inner = refl
+
+pub wasm_slots_size : sz wasm_geometry slots_ty ≡ 28
+wasm_slots_size = refl
+
+pub wasm_slots_alignment : al wasm_geometry slots_ty ≡ 4
+wasm_slots_alignment = refl
+
+pub wasm_window_size : sz wasm_geometry window_ty ≡ 36
+wasm_window_size = refl
+
+pub wasm_window_align : al wasm_geometry window_ty ≡ 4
+wasm_window_align = refl
+
+pub wasm_start_offset : off wasm_geometry window_ty 0 ≡ 0
+wasm_start_offset = refl
+
+pub wasm_end_offset : off wasm_geometry window_ty 1 ≡ 4
+wasm_end_offset = refl
+
+pub wasm_items_offset : off wasm_geometry window_ty 2 ≡ 8
+wasm_items_offset = refl
+
+pub wasm_iterator_size : sz wasm_geometry iterator_ty ≡ 36
+wasm_iterator_size = refl
+
+pub wasm_iterator_align : al wasm_geometry iterator_ty ≡ 4
+wasm_iterator_align = refl
+
+pub wasm_window_offset : off wasm_geometry iterator_ty 0 ≡ 0
+wasm_window_offset = refl
+
+pub native_slot_size : sz x86_64 slot_ty ≡ 4
+native_slot_size = refl
+
+pub native_slot_alignment : al x86_64 slot_ty ≡ 4
+native_slot_alignment = refl
+
+pub native_slot_inner : off x86_64 slot_ty 0 ≡ 0
+native_slot_inner = refl
+
+pub native_slots_size : sz x86_64 slots_ty ≡ 28
+native_slots_size = refl
+
+pub native_slots_alignment : al x86_64 slots_ty ≡ 4
+native_slots_alignment = refl
+
+pub native_window_size : sz x86_64 window_ty ≡ 48
+native_window_size = refl
+
+pub native_window_align : al x86_64 window_ty ≡ 8
+native_window_align = refl
+
+pub native_start_offset : off x86_64 window_ty 0 ≡ 0
+native_start_offset = refl
+
+pub native_end_offset : off x86_64 window_ty 1 ≡ 8
+native_end_offset = refl
+
+pub native_items_offset : off x86_64 window_ty 2 ≡ 16
+native_items_offset = refl
+
+pub native_iterator_size : sz x86_64 iterator_ty ≡ 48
+native_iterator_size = refl
+
+pub native_iterator_align : al x86_64 iterator_ty ≡ 8
+native_iterator_align = refl
+
+pub native_window_offset : off x86_64 iterator_ty 0 ≡ 0
+native_window_offset = refl
+
