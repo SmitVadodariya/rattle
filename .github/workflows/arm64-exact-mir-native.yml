@@ -1,0 +1,45 @@
+name: Native ARM64 executes exact generated Rattle MIR code
+on:
+  push:
+    branches: [exp/arm64-exact-mir-native]
+    paths:
+      - '.github/workflows/arm64-exact-mir-native.yml'
+      - 'universal/ports/arm64/exact-mir-native/**'
+
+permissions:
+  contents: read
+
+jobs:
+  exact-mir:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    name: Lower real checked MIR and run AArch64 ELF
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/ports/arm64/exact-mir-native
+            universal/evidence/arm64-core-mir-recovery
+          persist-credentials: false
+      - name: Capture raw native result and exit status
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p exact-mir-native-evidence
+          export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+          tool=universal/ports/arm64/exact-mir-native/verify.py
+          printf '%s\n' "python3 $tool" > exact-mir-native-evidence/run.command
+          status=0
+          python3 "$tool" > exact-mir-native-evidence/run.stdout 2> exact-mir-native-evidence/run.stderr || status=$?
+          printf '%s\n' "$status" > exact-mir-native-evidence/run.status
+          cat exact-mir-native-evidence/run.stdout
+          cat exact-mir-native-evidence/run.stderr >&2
+          exit "$status"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: exact-mir-native-arm64
+          path: exact-mir-native-evidence/
+          if-no-files-found: error
+          retention-days: 7
