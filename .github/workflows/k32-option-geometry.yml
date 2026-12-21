@@ -1,0 +1,102 @@
+name: K32 nominal option u8 target geometry
+on:
+  push:
+    branches: [universal/wasm-k32-option-geometry]
+    paths: ['.github/workflows/k32-option-geometry.yml','universal/research/k32/emit.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  upstream-semantics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          path: ref
+          persist-credentials: false
+      - name: Restore immutable-toolchain build cache
+        id: clangcache
+        uses: actions/cache/restore@v4
+        with:
+          key: k5-antt-debug-3237c149-linux-amd64-v1
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/src
+            ref/antt/target/debug
+      - name: Instantiate source declarations and preserve queries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p receipt proof/src
+          for id in 17358819110 17361667165; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+          done
+          python3 universal/research/k5/emit.py "$RUNNER_TEMP/17358819110.zip" "$RUNNER_TEMP/17361667165.zip" > "$RUNNER_TEMP/k5-grounded.antt"
+          python3 universal/research/k32/emit.py "$RUNNER_TEMP/k5-grounded.antt" > proof/src/Lib.antt
+          test "$(grep -c '^pub .* : ' proof/src/Lib.antt)" -eq 24
+          cp proof/src/Lib.antt receipt/positive.antt
+          python3 - <<'PY'
+          import json, pathlib
+          root=pathlib.Path('ref').resolve()
+          mounts={k:str(root/s) for k,s in [('RattleLanguage','rattle/logic/semantics/language'),('native','antt/lib/native'),('std','antt/lib')]}
+          assert all((pathlib.Path(x)/'antt-project.json').is_file() for x in mounts.values())
+          pathlib.Path('proof/antt-project.json').write_text(json.dumps({'name':'KThirtyTwo','src':'src','mounts':mounts,'native-extensions':['nat','char','string']}))
+          PY
+      - name: Build upstream checker
+        env:
+          CARGO_INCREMENTAL: 0
+          CARGO_PROFILE_DEV_DEBUG: 0
+        run: |
+          cd ref/antt
+          cargo build --locked -j 4 -p antt
+          sha256sum target/debug/antt > ../../receipt/checker.sha256
+      - name: Save the built checker independently of proof outcome
+        if: steps.clangcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          key: k5-antt-debug-3237c149-linux-amd64-v1
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/src
+            ref/antt/target/debug
+      - name: Check bounded layout queries against the actual upstream semantics
+        run: |
+          set -eu
+          export ANTT_CACHE_DIR="$RUNNER_TEMP/k5-cache"
+          mkdir -p "$ANTT_CACHE_DIR"
+          bin="$GITHUB_WORKSPACE/ref/antt/target/debug/antt"
+          /usr/bin/time -v -o receipt/positive.time timeout --kill-after=15s 30m "$bin" check -j 1 --process-memory 3GiB --step-limit 400000000000 --memory-limit 256GiB proof/src/Lib.antt > receipt/positive.log 2>&1 || { tail -45 receipt/positive.log; exit 1; }
+          for check in field pointer tag; do
+            cp receipt/positive.antt proof/src/Lib.antt
+            case "$check" in
+              field) lhs='wasm_some_field : field_at wasm_geometry 1 0 ≡ some '; right=1; wrong=0;;
+              pointer) lhs='wasm_ptr_size : sz wasm_geometry ptr_ty ≡ '; right=4; wrong=8;;
+              tag) lhs='wasm_some_tag : tag_num wasm_geometry 1 ≡ some '; right=1; wrong=0;;
+            esac
+            grep -Fqx "pub $lhs$right" proof/src/Lib.antt
+            sed -i "s/^pub $lhs$right$/pub $lhs$wrong/" proof/src/Lib.antt
+            cmp -s receipt/positive.antt proof/src/Lib.antt && exit 1
+            cp proof/src/Lib.antt "receipt/negative-$check.antt"
+            set +e
+            timeout --kill-after=15s 10m "$bin" check -j 1 --process-memory 3GiB --step-limit 400000000000 --memory-limit 256GiB proof/src/Lib.antt > "receipt/negative-$check.log" 2>&1
+            rc=$?
+            set -e
+            test "$rc" = 1
+            grep -F "${lhs%% *}" "receipt/negative-$check.log"
+            printf 'rejected_%s\t%s\n' "$check" "$rc" >> receipt/result.tsv
+          done
+          printf 'positive_equalities\t24\nreal_wasm_runtime\tNOT_EXERCISED\nfull_compiler\tNOT_PROVEN\n' | tee -a receipt/result.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k32-option-geometry-${{ github.run_id }}
+          path: receipt/
+          retention-days: 30
