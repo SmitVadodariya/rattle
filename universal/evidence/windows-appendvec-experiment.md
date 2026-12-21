@@ -20,3 +20,13 @@ for passes and failures. A full native CLI build remains a separate gate.
 
 [VirtualAlloc](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc) ·
 [VirtualFree](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree)
+
+## Native acceptance
+[Run 50859602545](https://github.com/SmitVadodariya/rattle/actions/runs/50859602545)
+tested `1efcc32f61f66f56edc3d44a08578dea56281483` on Windows Server 2025
+x64/MSVC: **18/18** unit tests, **2/2** doctests. Ubuntu 24.04:
+**17/17** unit tests, **2/2** doctests. Exact original native observation:
+67,117,056 bytes reserved, 4,096-byte pages, both ranges started MEM_RESERVE.
+First range committed while the second stayed reserved. The second committed
+only when requested. Prior byte was still 0xA5, the newly committed byte was 0,
+and the final OS state after dropping the owner was MEM_FREE.
