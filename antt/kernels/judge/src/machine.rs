@@ -6,6 +6,7 @@
 use crate::code::{Lowered, MOST_SLOTS};
 use crate::globals::{ConId, Data, DefId, Globals, Record};
 use crate::hash::Map;
+use crate::heap_placement::{finish_fresh_metadata, used_limb_count, wide_limb_start};
 use crate::held::{Held, Span};
 use crate::limit::{Grown, filled};
 use crate::limit::{Limit, Meter, limit};
@@ -758,12 +759,12 @@ impl<'h> Machine<'h> {
         if len >= Header::MAX_PARTS {
             self.meter.too_wide()
         }
-        let at = self.top.checked_add(2).expect("wide limb offset");
+        let at = wide_limb_start(self.top).expect("wide limb offset");
         let end = extent_end(at, len).expect("wide limb extent");
         self.heap_room(end);
         let out = self.heap.range(at..end);
         out.iter().enumerate().for_each(|(k, w)| w.set(limb(k)));
-        let out = &out[..out.iter().rposition(|w| w.get() != 0).map_or(0, |k| k + 1)];
+        let out = &out[..used_limb_count(out.iter().map(Cell::get))];
         match out {
             [] => return Val::nat(0),
             [n] if n.get() <= Val::MAX_NAT => return Val::nat(n.get()),
@@ -807,8 +808,7 @@ impl<'h> Machine<'h> {
                 self.pass_on_rows(end);
             }
         }
-        (self.top..at - 1).for_each(|cell| self.word(cell).set(0));
-        self.word(at - 1).set(header.0);
+        finish_fresh_metadata(self.top, at, header.0, |cell, word| self.word(cell).set(word));
         self.top = end;
         new
     }
