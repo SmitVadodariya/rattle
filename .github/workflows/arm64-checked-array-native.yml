@@ -1,0 +1,44 @@
+name: Native AArch64 checked array projection from genuine MIR
+on:
+  push:
+    branches: [exp/arm64-checked-array-native]
+    paths:
+      - '.github/workflows/arm64-checked-array-native.yml'
+      - 'universal/ports/arm64/checked-array-native/**'
+permissions:
+  contents: read
+jobs:
+  checked-array:
+    name: Target AArch64 LP64 projection and exact native output
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/ports/arm64/checked-array-native
+          persist-credentials: false
+      - name: Preserve exact native result, independent ABI and admitted code
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+          archive=array-native-evidence
+          mkdir -p "$archive"
+          cmd=universal/ports/arm64/checked-array-native/verify.py
+          printf 'python3 %s\n' "$cmd" >"$archive/run.command"
+          rc=0
+          python3 "$cmd" >"$archive/run.stdout" 2>"$archive/run.stderr" || rc=$?
+          printf '%s\n' "$rc" >"$archive/run.status"
+          (cd "$archive" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS)
+          cat "$archive/run.stdout"
+          cat "$archive/run.stderr" >&2
+          exit "$rc"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: native-aarch64-checked-array
+          path: array-native-evidence/
+          if-no-files-found: error
+          retention-days: 7
