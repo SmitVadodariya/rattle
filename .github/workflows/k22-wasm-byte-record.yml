@@ -1,0 +1,68 @@
+name: K22 genuine cross-crate byte-record lowering
+on:
+  push:
+    branches: ['universal/prelayout-hardware-k4']
+    paths:
+      - universal/research/k22/lower.py
+      - universal/research/k22/test_lower.py
+      - universal/research/k22/abi.h
+      - universal/research/k22/verify.mjs
+      - .github/workflows/k22-wasm-byte-record.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  wasm-byte-record:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k21
+            universal/research/k22
+      - name: Download and authenticate unchanged native and interpreter witnesses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p k22-native k22-wasm-output
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17412503247/zip > k22.zip
+          printf '%s  %s\n' 0441c3f71bd5cd756c315919d055c53afa5557965137533730cb00172220acfe k22.zip | sha256sum -c
+          unzip -oq k22.zip -d k22-native
+          if ! command -v clang-18 || ! command -v wasm-ld-18 || ! command -v llvm-objdump-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18
+          fi
+      - name: Lower actual MIR and validate shared byte layouts, projections, and source mutation
+        run: |
+          set -euo pipefail
+          cd universal/research/k22
+          ar="$RUNNER_TEMP/k22-native"
+          out="$RUNNER_TEMP/k22-wasm-output"
+          python3 test_lower.py "$ar" "$out"
+          { printf '%s\n' 'typedef unsigned char u8;'; grep -E 'typedef struct .* geometry;|^_Static_assert.*geometry' "$out/original.c"; } > "$out/target-geometry.c"
+          cc -std=c11 -Wall -Wextra -Werror -fsyntax-only "$out/target-geometry.c"
+          c() { clang-18 --target=wasm32 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
+          c -c ../k21/wasi_exit.c -o "$out/exit.o"
+          for v in original mutant oob wrong-view uninitialized; do
+            c -c "$out/$v.c" -o "$out/$v.o"
+            wasm-ld-18 --entry=_start --export-memory --initial-memory=131072 --max-memory=131072 --fatal-warnings "$out/$v.o" "$out/exit.o" -o "$out/$v.wasm"
+            llvm-objdump-18 -d "$out/$v.wasm" > "$out/$v-disassembly.txt"
+          done
+          grep -q 'i32.store8' "$out/original-disassembly.txt"
+          grep -q 'i32.load8_u' "$out/original-disassembly.txt"
+          node --no-warnings verify.mjs "$ar" "$out"
+          sha256sum "$out"/{original.wasm,mutant.wasm,original.c,mutant.c}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k22-wasm-byte-record-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k22-wasm-output/
+          if-no-files-found: error
+          retention-days: 30
