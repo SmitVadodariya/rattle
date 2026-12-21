@@ -1,0 +1,284 @@
+-- Bounded deterministic driver for upstream denotation and plain-memory semantics.
+use RattleLanguage.Syntax as M
+use RattleLanguage.MemoryOp as P
+use RattleLanguage.Value as V
+use RattleIntegers.Integer as Z
+use RattleDenotation.Operations as O
+use RattleDenotation.Context as Ctx
+use RattleDenotation.Denotation as D
+use RattleDenotation.Expressions as Expr
+use RattleTrees.Tree as T
+use RattleMemory.Result as R
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌/◌, ◌%◌
+from Prim.Native.String use String, ◌++◌
+from RattleLanguage.Target use x86_64
+from RattleLanguage.Types use Declarations, scalar
+from RattleLanguage.MemoryOp use MemoryOp
+from RattleDenotation.Program use Program, enter, no_foreign_code
+from RattleReference.Encoding.BuiltIn use Definition, of_code
+from RattleMemory.Memory use Memory, MemoryChoice, perform_memory
+from RattleTrees.Node use Arity, Choice, fin, ω, ◌⊕◌
+from native.Bool use eqb, leb, ltb
+from native.List use get_elem?, get_or
+from native.Nat use zero-lt-suc
+from std.Bool use Bool, true, false, cond, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Option use Option, some, none
+
+record Receipt : Type 0 where
+  failures : List ℕ
+  skipped : List ℕ
+  definitions : List Definition
+
+abbrev main_branch : Receipt
+main_branch = BRANCH_PAYLOAD
+
+abbrev main_imports : Receipt
+main_imports = IMPORT_PAYLOAD
+
+abbrev func_at : List Definition → ℕ → Option M.Function
+func_at [] _ = none
+func_at (of_code id body ∷ rest) sought =
+    cond (eqb id sought) (some body) (func_at rest sought)
+func_at (_ ∷ rest) sought = func_at rest sought
+
+abbrev declarations : Declarations
+declarations = record {
+  target = x86_64;
+  limits = record {max_type_depth = 64};
+  types = λ _. none;
+  impls = λ _. none;
+  any_trait = 0;
+  thread_locals = λ _. none;
+}
+
+abbrev only : Receipt → Program
+only source = record {
+  declarations = declarations;
+  functions = func_at source.definitions;
+  statics = [];
+  system_calls = λ _. none;
+  foreign = no_foreign_code;
+}
+
+abbrev first_choice : (kind : Arity) → Choice kind
+first_choice (fin n) = (0, zero-lt-suc n)
+first_choice ω = 0
+
+abbrev memory_choice : ℕ → (operation : MemoryOp) → MemoryChoice operation
+memory_choice _ (P.load _ _ _) = tt
+memory_choice _ (P.store _ _ _ _) = tt
+memory_choice where_at (P.allocate_stack _ _) = where_at
+memory_choice _ (P.free_stack _ _) = tt
+memory_choice _ (P.free_thread_local _ _) = tt
+memory_choice _ (P.map_pages _) = none
+memory_choice _ (P.unmap_pages _ _) = tt
+memory_choice _ (P.expose _) = tt
+memory_choice _ (P.find_exposed _) = tt
+memory_choice _ (P.find_static _) = tt
+
+abbrev allowed : MemoryOp → Bool
+allowed (P.load _ size align) = leb size 128 && leb align 128
+allowed (P.store _ size align _) = leb size 128 && leb align 128
+allowed (P.allocate_stack size align) = leb size 128 && leb align 128
+allowed (P.free_stack _ size) = leb size 128
+allowed _ = false
+
+abbrev after_address : MemoryOp → ℕ → ℕ
+after_address (P.allocate_stack _ _) address = address + 4096
+after_address _ address = address
+
+record Tally : Type 0 where
+  calls : ℕ
+  allocations : ℕ
+  releases : ℕ
+  loads : ℕ
+  stores : ℕ
+
+abbrev up : MemoryOp → Tally → Tally
+up (P.allocate_stack _ _) c = record c {allocations = suc c.allocations}
+up (P.free_stack _ _) c = record c {releases = suc c.releases}
+up (P.load _ _ _) c = record c {loads = suc c.loads}
+up (P.store _ _ _ _) c = record c {stores = suc c.stores}
+up _ c = c
+
+abbrev still_live : Memory → ℕ
+still_live [] = 0
+still_live (item ∷ rest) = cond item.live 1 0 + still_live rest
+
+data Observation : Type 0 where
+  observed : V.Value → ℕ → Tally → Observation
+  stopped : String → Observation
+
+
+-- Keep one statement tree at a time, not a bind-composed function tree.
+data Piece : Type 0 where
+  value_piece : V.Value → Piece
+  flow_piece : D.Flow → Piece
+
+abbrev SmallTree : Type 0
+SmallTree = T.Tree (O.Op ⊕ O.Call) Piece
+
+abbrev value_tree : T.Tree (O.Op ⊕ O.Call) V.Value → SmallTree
+value_tree tree = T.◌>>=◌ tree λ value. T.pure (value_piece value)
+
+abbrev flow_tree : T.Tree (O.Op ⊕ O.Call) D.Flow → SmallTree
+flow_tree tree = T.◌>>=◌ tree λ flow. T.pure (flow_piece flow)
+
+data Work : Type 0 where
+  invoking : O.Invocation → Work
+  entering_body : Ctx.Context → List M.Ty → M.Body → Expr.Locals → Work
+  entering_statement : Ctx.Context → List M.Ty → M.Statement → Expr.Locals → Work
+  following : SmallTree → Work
+  with_flow : D.Flow → Work
+  with_value : V.Value → Work
+
+data Frame : Type 0 where
+  sequence : Ctx.Context → List M.Ty → M.Body → Frame
+  leave_block : Frame
+  allocated : Ctx.Context → List M.Ty → Expr.Locals → M.Local → M.Ty → M.Body → Frame
+  release : Ctx.Context → M.Ty → V.Value → Frame
+  released : D.Flow → Frame
+  ending_function : Ctx.Context → M.Ty → Frame
+  frame_reserved : Ctx.Context → M.Function → List V.Value → Frame
+  caller : (V.Value → SmallTree) → Frame
+
+abbrev primitive : M.Statement → Bool
+primitive (M.assign _ (M.operand _)) = true
+primitive (M.assign _ (M.load _)) = true
+primitive (M.store _ _) = true
+primitive (M.call _ (M.function _ []) _) = true
+primitive (M.exit _) = true
+primitive (M.return _) = true
+primitive _ = false
+
+abbrev drive : Program → ℕ → ℕ → Memory → Work → List Frame → Tally → Observation
+drive _ zero _ _ _ _ _ = stopped "fuel-exhausted"
+drive program (suc fuel) address memory work frames counts =
+    let next = λ w f. drive program fuel address memory w f counts in
+    elim work [
+      | invoking (O.call target args result) ↦ elim (program.functions target.id) [
+          | none ↦ next (following (value_tree (enter program (O.call target args result)))) frames
+          | some f ↦ elim (D.context_of program.declarations f target.generic_args) [
+              | none ↦ stopped "fault"
+              | some context ↦ cond (D.goes_on context f args result) (
+                  elim (D.check_result context f result) [
+                    | none ↦ stopped "fault"
+                    | some _ ↦ cond (Ctx.have_types context args f.parameters)
+                        (next (following (value_tree (D.prologue f (T.pure V.unit))))
+                            (frame_reserved context f args ∷ frames))
+                        (stopped "fault")
+                  ]) (stopped "aborted")
+            ]
+        ]
+      | entering_body context types M.skip locals ↦ next (with_flow (D.normally locals)) frames
+      | entering_body context types (M.seq first rest) locals ↦
+          next (entering_statement context types first locals) (sequence context types rest ∷ frames)
+      | entering_statement context types (M.with_storage target ty body) locals ↦
+          next (following (value_tree (D.run_action (Expr.begin_storage context ty))))
+            (allocated context types locals target ty body ∷ frames)
+      | entering_statement context types (M.block body) locals ↦
+          next (entering_body context types body locals) (leave_block ∷ frames)
+      | entering_statement context types (M.cond operand yes no) locals ↦
+          elim (Expr.read context locals operand) [
+            | some (V.bool holds) ↦
+                next (entering_body context types (cond holds yes no) locals) frames
+            | _ ↦ stopped "fault"
+          ]
+      | entering_statement context types statement locals ↦
+          cond (primitive statement)
+            (next (following (flow_tree (D.run_statement context types statement locals))) frames)
+            (stopped "unsupported-statement")
+      | with_flow flow ↦ elim frames [
+          | sequence context types rest ∷ later ↦ elim flow [
+              | D.normally locals ↦ next (entering_body context types rest locals) later
+              | _ ↦ next (with_flow flow) later
+            ]
+          | leave_block ∷ later ↦ next (with_flow (D.after_block flow)) later
+          | release context ty pointer ∷ later ↦
+              next (following (value_tree (D.run_action (Expr.end_storage context ty pointer))))
+                (released flow ∷ later)
+          | ending_function context ty ∷ later ↦ elim (D.returned_value context ty flow) [
+                | some value ↦ next (with_value value) later
+                | none ↦ stopped "fault"
+              ]
+          | _ ↦ stopped "unexpected-flow"
+        ]
+      | with_value value ↦ elim frames [
+          | [] ↦ observed value (still_live memory) counts
+          | caller continue ∷ later ↦ next (following (continue value)) later
+          | allocated context types locals target ty body ∷ later ↦
+              elim (D.write context types locals target value) [
+                | some inner ↦ next (entering_body context types body inner) (release context ty value ∷ later)
+                | none ↦ stopped "fault"
+              ]
+          | released flow ∷ later ↦ next (with_flow flow) later
+          | frame_reserved context f args ∷ later ↦
+              next (entering_body context (M.local_types f) f.body (get_elem? args))
+                (ending_function context f.result ∷ later)
+          | _ ↦ stopped "unexpected-value"
+        ]
+      | following tree ↦ elim (T.root tree) [
+          | T.ret (value_piece value) ↦ next (with_value value) frames
+          | T.ret (flow_piece flow) ↦ next (with_flow flow) frames
+          | T.fault ↦ stopped "fault"
+          | T.choose arity continue ↦ next (following (continue (first_choice arity))) frames
+          | T.op (inr invocation) continue ↦
+              drive program fuel address memory (invoking invocation) (caller continue ∷ frames)
+                (record counts {calls = suc counts.calls})
+          | T.op (inl (O.reserve _)) continue ↦ next (following (continue tt)) frames
+          | T.op (inl (O.abort _)) _ ↦ stopped "aborted"
+          | T.op (inl (O.on_world (O.plain operation))) continue ↦
+              cond (allowed operation) (
+                elim (perform_memory program.declarations.target operation (memory_choice address operation) memory) [
+                  | R.done (answer, after) ↦ drive program fuel (after_address operation address)
+                      after (following (continue answer)) frames (up operation counts)
+                  | R.undefined ↦ stopped "memory-undefined"
+                  | R.impossible ↦ stopped "invalid-address-choice"
+                ]) (stopped "unsupported-memory")
+          | T.op (inl _) _ ↦ stopped "unsupported-builtin"
+        ]
+    ]
+
+abbrev digit : ℕ → String
+digit n = get_or [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" ] (n % 10) "?"
+
+abbrev decimal : ℕ → ℕ → String
+decimal zero _ = "?"
+decimal (suc f) n =
+    cond (ltb n 10) (digit n) (decimal f (n / 10) ++ digit n)
+
+abbrev show : Observation → String
+show (observed (V.int M.u8 (Z.pos n)) live c) =
+    decimal 12 n ++ (":" ++ decimal 12 c.calls ++ (":" ++ decimal 12 c.allocations
+      ++ (":" ++ decimal 12 c.releases ++ (":" ++ decimal 12 c.loads
+      ++ (":" ++ decimal 12 c.stores ++ (":" ++ decimal 12 live))))))
+show (observed _ _ _) = "unexpected-value-type"
+show (stopped why) = why
+
+abbrev byte : ℕ → V.Value
+byte n = V.int M.u8 (Z.pos n)
+
+abbrev run : Receipt → ℕ → ℕ → List V.Value → String
+run receipt fuel id args =
+    let program = only receipt in
+    let invocation = O.call (record {id = id; generic_args = []}) args (scalar (M.int M.u8)) in
+    show (drive program fuel 65536 [] (invoking invocation) []
+      (record {calls = 0; allocations = 0; releases = 0; loads = 0; stores = 0}))
+
+-- Each exported case has an independent bounded reduction and receipt.
+pub branch_entry : String
+branch_entry = run main_branch 1024 18061 []
+pub import_entry : String
+import_entry = run main_imports 1024 18065 []
+pub choose_false : String
+choose_false = run main_branch 1024 18060 [ V.bool false, byte 7, byte 2 ]
+pub choose_true : String
+choose_true = run main_branch 1024 18060 [ V.bool true, byte 23, byte 251 ]
+pub pass_max : String
+pass_max = run main_imports 1024 18064 [ byte 255 ]
+pub absent_function : String
+absent_function = run main_branch 1024 0 []
+pub zero_fuel : String
+zero_fuel = run main_branch 0 18061 []

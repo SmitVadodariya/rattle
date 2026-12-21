@@ -23,7 +23,12 @@ chmod u+x "$tool"
 cd "$root/rattle"
 probe=reference/src/NativeExactCoreMirExecution.antt
 test ! -e "$probe"
-python3 "$here/prepare.py" "$root/universal/evidence/arm64-core-mir-recovery/core-mir-$arch.zip" "$here/runner.antt" "$out/portable" "$probe"
+case "${SEMANTIC_DRIVER:-whole-tree}" in
+    whole-tree) template="$here/runner.antt";;
+    structured) template="$here/flat-runner.antt";;
+    *) exit 2;;
+esac
+python3 "$here/prepare.py" "$root/universal/evidence/arm64-core-mir-recovery/core-mir-$arch.zip" "$template" "$out/portable" "$probe"
 printf '\npub mod NativeExactCoreMirExecution\n' >> reference/src/Lib.antt
 sha256sum "$probe" | sed "s|$probe|NativeExactCoreMirExecution.antt|" >"$out/portable/harness.sha256"
 cp "$here/expected.tsv" "$out/portable/expected.tsv"
