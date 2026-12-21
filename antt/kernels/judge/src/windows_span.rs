@@ -3,6 +3,7 @@
 //! This is not wired to Machine: existing Room assumes every potential window
 //! is already accessible. This owner grants only individually validated borrows.
 
+use crate::heap_placement::{finish_fresh_metadata, used_limb_count, wide_limb_start};
 use crate::room_bounds::{cell_range, extent_end};
 use crate::value::{Header, Kind, Tag, Val};
 use std::cell::Cell;
@@ -10,6 +11,7 @@ use std::ffi::c_void;
 use std::mem::{size_of,zeroed};
 use std::ops::Range;
 use std::ptr::{NonNull,null_mut};
+use std::rc::{Rc, Weak};
 
 const CELLS_PER_WINDOW:usize=1<<16;
 type Window=[Cell<u64>;CELLS_PER_WINDOW];
@@ -54,6 +56,8 @@ pub(crate) enum SpanError {
     Overflow,
     Bound,
     Publication,
+    WrongOwner,
+    Retired,
     Header,
     Uncommitted,
     Guard,
@@ -202,12 +206,11 @@ impl Arena {
         };
         Ok(f(part))
     }
-    /// Validated small-object gateway for canonical Big literal limbs only.
-    /// `initialized` must be supplied by the publisher; this layer does not
-    /// establish allocation identity or ownership of an arbitrary Val.
-    pub(crate) fn with_wide_limbs<T>(
+    // Called only from the opaque native capability gate below.
+    fn with_checked_big<T>(
         &self,
         v: Val,
+        expected: Header,
         initialized: Range<usize>,
         f: impl for<'a> FnOnce(Header, &'a [Cell<u64>]) -> T,
     ) -> Result<T, SpanError> {
@@ -224,7 +227,7 @@ impl Arena {
         // copy it before consulting or exposing any payload bytes.
         let header = self.with_range(first - 1..first, |w| Header(w[0].get()))?;
         let n = header.len();
-        if header.checked_kind() != Some(Kind::Big) || header.aux() != 0 || n == 0
+        if header.0 != expected.0 || header.checked_kind() != Some(Kind::Big) || header.aux() != 0 || n == 0
             || n >= Header::MAX_PARTS - 1
         {
             return Err(SpanError::Header);
@@ -254,3 +257,87 @@ impl Drop for Arena {
     }
 }
 
+
+/// A read-only view. Safe clients cannot overwrite a published header or limb.
+pub(crate) struct WideLimbs<'a>(&'a [Cell<u64>]);
+impl WideLimbs<'_> {
+    pub(crate) fn len(&self) -> usize { self.0.len() }
+    pub(crate) fn get(&self, at: usize) -> Option<u64> { self.0.get(at).map(Cell::get) }
+}
+
+/// No public fields or constructor. Weak identities keep their allocations
+/// distinct even if a new owner later reserves exactly the same native address.
+pub(crate) struct LiveWide {
+    owner: Weak<()>,
+    generation: Weak<()>,
+    start: usize,
+    end: usize,
+    value: Val,
+    header: Header,
+}
+
+/// A small canonical-Big-only native heap. The real Windows Judge does not
+/// create this store yet. There is no deduplication or general term interning.
+pub(crate) struct WideHeap {
+    arena: Arena,
+    owner: Rc<()>,
+    generation: Rc<()>,
+    top: usize,
+}
+impl WideHeap {
+    pub(crate) fn reserve(capacity: usize) -> Result<Self, SpanError> {
+        Ok(Self { arena: Arena::reserve(capacity)?, owner: Rc::new(()), generation: Rc::new(()), top: 0 })
+    }
+
+    pub(crate) fn publish_big(&mut self, limbs: &[u64]) -> Result<LiveWide, SpanError> {
+        let count = used_limb_count(limbs.iter().copied());
+        if limbs.len() >= Header::MAX_PARTS || count == 0 || count >= Header::MAX_PARTS - 1
+            || (count == 1 && limbs[0] <= Val::MAX_NAT)
+        {
+            return Err(SpanError::Header);
+        }
+        let at = wide_limb_start(self.top).ok_or(SpanError::Overflow)?;
+        let end = extent_end(at, count).ok_or(SpanError::Overflow)?;
+        let start = self.top;
+        cell_range(self.arena.capacity_cells(), start..end).map_err(|_| SpanError::Bound)?;
+        let value = Val::object(at, Tag::Lit, 0);
+        let header = Header::new(Kind::Big, count, 0);
+
+        self.arena.native_commit_through(end)?;
+        // Slots are checked together before any writes; no pending capability is
+        // produced on arithmetic, allocation, or native-readiness failure.
+        self.arena.with_range(start..end, |cells| {
+            cells[at-start..].iter().zip(limbs.iter()).for_each(|(cell, word)| cell.set(*word));
+            finish_fresh_metadata(start, at, header.0, |index, word| cells[index-start].set(word));
+        })?;
+        self.top = end;
+        Ok(LiveWide {
+            owner: Rc::downgrade(&self.owner),
+            generation: Rc::downgrade(&self.generation),
+            start, end, value, header,
+        })
+    }
+
+    pub(crate) fn with_live_wide<T>(
+        &self, live: &LiveWide, f: impl for<'a> FnOnce(WideLimbs<'a>) -> T,
+    ) -> Result<T, SpanError> {
+        let owner = live.owner.upgrade().ok_or(SpanError::Retired)?;
+        if !Rc::ptr_eq(&owner, &self.owner) {
+            return Err(SpanError::WrongOwner);
+        }
+        let generation = live.generation.upgrade().ok_or(SpanError::Retired)?;
+        if !Rc::ptr_eq(&generation, &self.generation) {
+            return Err(SpanError::Retired);
+        }
+        if live.end > self.top { return Err(SpanError::Publication) }
+        self.arena.with_checked_big(live.value,live.header,live.start..live.end,|_, cells| f(WideLimbs(cells)))
+    }
+
+    /// Logical bulk retirement (not OS decommit). All old handles are revoked
+    /// before positions can be reused, including when the address stays equal.
+    /// The exclusive borrow forbids an outstanding scoped native read.
+    pub(crate) fn retire_generation(&mut self) {
+        self.generation = Rc::new(());
+        self.top = 0;
+    }
+}
