@@ -1,0 +1,44 @@
+name: AnTT elaborator with stable Windows directory identity
+on:
+  push:
+    branches: [exp/win64-elab-native-identity-integrated]
+    paths: ['.github/workflows/windows-elab-native-identity-integrated.yml', 'antt/crates/antt-process-sys/**', 'antt/crates/antt-elab/**']
+permissions:
+  contents: read
+jobs:
+  elab:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Check the native file-identity-integrated crate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc -vV; cargo -V; printf '%s\n' 'cargo check --locked -p antt-elab'; } > evidence/run.txt
+          cp antt/crates/antt-elab/src/session/below.rs antt/crates/antt-elab/{Cargo.toml,src/interface_file.rs} evidence/
+          cp antt/crates/antt-process-sys/src/directory_identity.rs antt/Cargo.lock evidence/
+          (cd antt; cargo check --locked -p antt-elab) 2>&1 | tee evidence/actual-crate.log
+      - name: Retest the integrated safe OS-facing Windows helper
+        if: always() && runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          (cd antt; cargo test --release --locked -p antt-process-sys --no-default-features --features directory-identity -- --nocapture --test-threads=1) 2>&1 | tee evidence/native-directory-api.log
+      - name: Preserve inputs and results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-elab-identity-${{ matrix.os }}-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

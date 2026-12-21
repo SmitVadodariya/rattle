@@ -329,7 +329,16 @@ impl Lower {
         // (the system may let a process open only a few files, and the check needs some to read with)
         let mut room = 0..128;
         let folder = |b: &Below| {
-            let open = || (room.next()).and_then(|_| std::fs::File::open(b.dir.join(CARRIED)).ok());
+            let open = || {
+                room.next().and_then(|_| {
+                    let carried = b.dir.join(CARRIED);
+                    #[cfg(unix)]
+                    let result = std::fs::File::open(carried);
+                    #[cfg(windows)]
+                    let result = antt_process_sys::directory_identity::open_directory(&carried);
+                    result.ok()
+                })
+            };
             (b.archive.is_none() && b.is_a_steps()).then(open)
         };
         let folders = below.iter().map(folder).collect();
@@ -367,12 +376,22 @@ impl Lower {
     /// Whether each of `folders` is still the one at its path. A step replaces its folder by a rename ([`put_the_parts`]), and a new folder cannot take the inode of one that is held open, so
     /// one that was replaced and made again is seen. `unheld`: the answer for one that could not be held open.
     pub(crate) fn folders_have_stayed(&self, unheld: bool) -> bool {
+        #[cfg(unix)]
         use std::os::unix::fs::MetadataExt as _;
+        #[cfg(unix)]
         let number = |it: std::fs::Metadata| (it.dev(), it.ino());
         (self.all.iter().zip(&*self.folders)).all(|(b, folder)| {
+            #[cfg(unix)]
             let now = || std::fs::metadata(b.dir.join(CARRIED)).ok().map(number);
+            #[cfg(unix)]
             let stayed =
                 |open: &std::fs::File| (open.metadata()).is_ok_and(|it| Some(number(it)) == now());
+            #[cfg(windows)]
+            let stayed = |open: &std::fs::File| {
+                // Unknown/unsupported identity is not a cache hit.
+                antt_process_sys::directory_identity::stayed(open, &b.dir.join(CARRIED))
+                    .is_ok_and(|same| same)
+            };
             (folder.iter()).all(|it| it.as_ref().map_or(unheld, stayed))
         })
     }
