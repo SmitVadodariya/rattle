@@ -63,10 +63,10 @@ const calls=[],emitted=[];
 let plan=[];let checkReentry=false;
 const fake=new WebAssembly.Instance(module,{wasi_snapshot_preview1:{fd_write(fd,p,n,res){
  assert.equal(fd,1);assert.equal(n,1);assert.ok(plan.length,'unexpected write during buffering');
- const d=new DataView(fake.exports.memory.buffer), start=d.getUint32(p,true),len=d.getUint32(p+4,true);
- const b=Buffer.from(new Uint8Array(fake.exports.memory.buffer,start,len));
+ const d=new DataView(fake.memory.buffer), start=d.getUint32(p,true),len=d.getUint32(p+4,true);
+ const b=Buffer.from(new Uint8Array(fake.memory.buffer,start,len));
  calls.push(b.toString());
- if(checkReentry){assert.throws(()=>fake.exports.flush_real_stream(),WebAssembly.RuntimeError);checkReentry=false;}
+ if(checkReentry){assert.throws(()=>fake.flush_real_stream(),WebAssembly.RuntimeError);checkReentry=false;}
  const [status,count]=plan.shift();
  if(status===0){d.setUint32(res,count,true);emitted.push(b.subarray(0,count));}
  return status;
