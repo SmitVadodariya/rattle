@@ -1090,11 +1090,11 @@ impl<'h> Machine<'h> {
     /// What was pushed since `sp` was `from`.
     #[inline(always)]
     pub fn pushed(&self, from: usize) -> Run<'h> {
-        Run(&self.stack.all()[from..self.sp])
+        self.between(from, self.sp)
     }
 
     pub(crate) fn between(&self, from: usize, to: usize) -> Run<'h> {
-        Run(&self.stack.all()[from..to])
+        Run(self.stack.range(from..to))
     }
 
     /// An environment of these values, the outermost first. Whoever asks puts `sp` back.
