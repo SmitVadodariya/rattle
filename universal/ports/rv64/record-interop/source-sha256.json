@@ -1,0 +1,12 @@
+{
+  "app.rt": "803dee34dcac24b152188a740918357d4b697119ec0b20dfb53a449c1bc8adc7",
+  "records.rt": "7bb93df9212d176716f75b5dc9276f4f649c53147ee0f6e7486e449cf1d85a6e",
+  "records-mutant.rt": "ad46d2485e2c8683b1d998cd9af63ec6f384da4edcf58149fdce2e4ff0f362e1",
+  "original-app.c": "b3f001b3254df1a7f01258ce6481814c2112c66c0683687a3973c34698bd1089",
+  "original-producer.c": "5057a5835e332bba8800a5ff01ba3533e6dbb6d27b3f09cae970d6addde1aab1",
+  "mutant-producer.c": "c18ab3f648a5d66bbbc71c5a506d2101b0ad241e0b6a94e9e867be05fb578b62",
+  "interpreter-original-result.txt": "4d4d664ecb55ecf7ecb2f0c6f17ba5183e242b238a38da9d4241466066afadd2",
+  "interpreter-mutant-result.txt": "dfbec5b0ea0ad4955b5ebef51da68e8f0e64bcbc9e859ea495b4e5095c308e19",
+  "native-original.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "native-mutant.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+}
