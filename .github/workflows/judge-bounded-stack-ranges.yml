@@ -1,0 +1,115 @@
+name: Judge bounded stack reads and Windows guarded extent
+on:
+  push:
+    branches: [exp/win64-judge-bounded-stack-ranges]
+    paths:
+      - 'universal/tools/judge-bounded-stack/**'
+      - 'antt/kernels/judge/src/raw.rs'
+      - 'antt/kernels/judge/src/machine.rs'
+      - 'antt/kernels/judge/src/windows_span.rs'
+      - 'antt/kernels/judge/src/room_bounds.rs'
+      - '.github/workflows/judge-bounded-stack-ranges.yml'
+permissions: { contents: read }
+jobs:
+  windows-actual-stack-ranges:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/judge-bounded-stack/
+            /antt/kernels/judge/src/machine.rs
+            /antt/kernels/judge/src/windows_span.rs
+            /antt/kernels/judge/src/room_bounds.rs
+            /antt/kernels/judge/tests/door.rs
+      - name: Execute actual scoped stack callers and verify a real protected gap
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          python universal/tools/judge-bounded-stack/project.py "$env:RUNNER_TEMP/ranges"
+          Set-Location "$env:RUNNER_TEMP/ranges"
+          rustc --edition=2024 --test -O probe.rs -o ranges.exe
+          $env:RANGE_RECEIPT_OUTPUT = "$PWD/restored.bin"
+          .\ranges.exe --nocapture | Tee-Object receipt.txt
+          $before = (Get-FileHash fixture.bin -Algorithm SHA256).Hash
+          $after = (Get-FileHash restored.bin -Algorithm SHA256).Hash
+          if ($before -ne $after) { throw "Scoped caller did not restore the exact project fixture" }
+          "range_hash_input_and_output=$after" | Tee-Object -Append receipt.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-bounded-stack-exact-source-receipt
+          path: ${{ runner.temp }}/ranges/receipt.txt
+          retention-days: 30
+  linux-byte-and-pending-wire-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compare original and candidate wire bytes and verify original fault semantics
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          base=78c87806e77cd9bb873530ca2ede421967ef40e2
+          home="$RUNNER_TEMP/capacity-receipt"
+          mkdir -p "$home"
+          git worktree add --detach "$RUNNER_TEMP/base-capacity" "$base"
+          git worktree add --detach "$RUNNER_TEMP/candidate-capacity" HEAD
+          test "$(git rev-parse "$base:antt/kernels/judge/src/door.rs")" = "$(git rev-parse HEAD:antt/kernels/judge/src/door.rs)"
+          while read -r path; do
+            test -z "$(git show "HEAD:$path" | grep -F 'Run(&self.stack.all()[' || true)"
+          done < <(printf '%s\n' antt/kernels/judge/src/machine.rs)
+          for candidate in base candidate; do
+            work="$RUNNER_TEMP/$candidate-capacity"
+            python3 universal/tools/judge-room-capacity/record_linux_wire.py "$work"
+            (
+              cd "$work/antt"
+              cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+            ) 2>&1 | tee "$RUNNER_TEMP/$candidate-capacity.log"
+            grep '^native_capacity_wire' "$RUNNER_TEMP/$candidate-capacity.log" > "$home/$candidate.wire"
+            test "$(wc -l < "$home/$candidate.wire")" = 4
+            git -C "$work" restore -- antt/kernels/judge/tests/door.rs
+          done
+          cmp "$home/base.wire" "$home/candidate.wire"
+          sha256sum "$home/base.wire" "$home/candidate.wire" | tee "$home/wire-sha256.txt"
+          python3 "$root/universal/tools/judge-owner-lifecycle/overlay.py" "$RUNNER_TEMP/candidate-capacity" "$root/universal/tools/judge-owner-lifecycle/probe.rs"
+          (
+            cd "$RUNNER_TEMP/candidate-capacity/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$home/linux-failure-control.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$home/linux-failure-control.log"
+          grep -F 'different_public_door_accepted_next=true' "$home/linux-failure-control.log"
+          test -z "$(git -C "$root" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-bounded-stack-byte-parity-receipt
+          path: ${{ runner.temp }}/capacity-receipt/
+          retention-days: 30
+  linux-judge-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run original real Linux Judge suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd antt
+          cargo test --locked --release -p antt-judge -- --test-threads=4 2>&1 | tee "$RUNNER_TEMP/judge-regressions.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-bounded-stack-regressions-receipt
+          path: ${{ runner.temp }}/judge-regressions.txt
+          retention-days: 30
