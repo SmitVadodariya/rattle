@@ -24,6 +24,14 @@
 
 Do not confuse the reported bytes with Windows working set, private commit or aggregate usage. In the running candidate [startup planning](https://github.com/SmitVadodariya/rattle/blob/755c69f22d32bf734fa75b26e0af5a4d27de0871/antt/kernels/judge/src/windows_budget.rs#L247-L275), the largest evaluator heap is 524,288, 1,048,576, or 2,097,152 words according to usable commit. Independent kernels must share the same existing 256 MiB process-managed backing allowance, in addition to OS and job limits. A caller requesting 1 GiB for its frame cannot override those bounds.
 
+## What stopped each evaluation
+
+[Native geometry receipt, same 23/32 result](https://github.com/SmitVadodariya/rattle/actions/runs/50850324465/job/156945322172). This runner logged only the existing decision's scalar room counters plus the existing available-managed-bytes observation; it did not change allocation, arithmetic, cap, job configuration, fixtures or expected results. The original uninstrumented run above remains the acceptance authority.
+
+Every one of the 12 terminal Memory observations reached **current room = previous attempt = next attempt = maximum = 2,097,152 words**. At those exact observations the shared managed-backing counter still reported **219,611,136 bytes free** (three responses from the wide-object test) or **232,652,800 bytes free** (all nine other responses). The per-Hand ceiling stopped further growth; exhaustion of the aggregate 256 MiB ledger was **not** the observed limit. These counter values are not OS commit availability or permission to lift either limit.
+
+This narrows the engineering task: measure the evaluator's working arrays on these original workloads, then investigate a more compact representation or revised ownership plan with equivalent per-Hand and shared protections. The test does not establish that an optimization is possible, or how much a complete workload needs to finish. No resource guard was increased.
+
 ## Acceptance for any proposed repair
 
 Keep the process-wide backing cap, independent-kernel accounting, negative controls, Job pressure/retirement semantics, default startup, immutable fixture bytes, and original expected verdicts. Require the unchanged 32/32 semantic corpus from the same native MSVC build, in addition to existing Door and multi-session results and a passing control Linux run. A more compact working set or a separately reviewed checked-growth design could be studied; neither is implemented or demonstrated by these results. A larger host alone does not lift the cap in this candidate. The separate full proof runner and CLI blockers are unchanged. Nothing was merged to main.
