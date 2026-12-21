@@ -1,0 +1,63 @@
+name: Full Windows Judge Cargo baseline and original Door entry
+on:
+  push:
+    branches: [exp/win64-judge-real-entry]
+    paths:
+      - 'antt/**'
+      - 'universal/tools/judge-win64-entry/**'
+      - '.github/workflows/judge-win64-real-entry.yml'
+permissions: { contents: read }
+jobs:
+  native-full-attempt:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [default, checked-budget]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Build the complete original Judge and attempt its real Door integration test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $false
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          Set-Location antt
+          $argsList = @("test", "--locked", "--release", "-p", "antt-judge")
+          if ("${{ matrix.mode }}" -eq "checked-budget") { $argsList += @("--features", "win-budget-preflight") }
+          $argsList += @("--test", "antt_judge_door", "a_definition_is_admitted_at_its_type_alone", "--", "--exact", "--nocapture")
+          cargo @argsList 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/full-judge.txt"
+          $exitCode = $LASTEXITCODE
+          "actual_full_judge_cargo_exit=$exitCode mode=${{ matrix.mode }}" | Tee-Object -Append "$env:RUNNER_TEMP/full-judge.txt"
+          exit $exitCode
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-full-judge-${{ matrix.mode }}
+          path: ${{ runner.temp }}/full-judge.txt
+          retention-days: 30
+  pinned-linux-door:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run original complete Door suite without a native adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd antt
+          cargo test --locked --release -p antt-judge --test antt_judge_door -- --test-threads=4 2>&1 | tee "$RUNNER_TEMP/full-linux-door.txt"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-linux-full-door
+          path: ${{ runner.temp }}/full-linux-door.txt
+          retention-days: 30
