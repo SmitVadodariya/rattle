@@ -66,3 +66,18 @@ pub(crate) fn route_tables<T, E>(
         Err(_) => Ok(only(Err(near_slot))),
     }
 }
+
+#[inline(always)]
+pub(crate) fn grown_table_bits(bits: u32) -> u32 {
+    bits + if bits < 16 { 2 } else { 1 }
+}
+
+#[inline(always)]
+pub(crate) fn rehash_vacancy<E>(
+    bits: u32, h: u64, mut is_free: impl FnMut(usize) -> Result<bool, E>,
+) -> Result<usize, E> {
+    for slot in table_places(bits, h) {
+        if is_free(slot)? { return Ok(slot) }
+    }
+    Ok(1 << bits)
+}
