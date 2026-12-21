@@ -1,0 +1,41 @@
+name: Native downstream Windows build and ordinary upstream suites
+on:
+  push:
+    branches: [exp/win64-ordinary-consumers-1]
+    paths: ['.github/workflows/judge-ordinary-consumers.yml']
+permissions:
+  contents: read
+jobs:
+  upstream-suites:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: d4c99903d6b12c45713b2f4c38ca9700c7d24b02
+          sparse-checkout: antt
+      - name: Run pristine rule and session fixtures via ordinary native Kernel
+        working-directory: antt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo test --release --locked -p antt-judge --test antt_judge_rules_typed --test antt_judge_sessions -- --test-threads=1
+  native-command-line:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: d4c99903d6b12c45713b2f4c38ca9700c7d24b02
+          sparse-checkout: antt
+      - name: Build the two documented native AnTT command-line consumers
+        working-directory: antt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo build --release --locked --keep-going -p antt -p antt-core
+          Get-Item target/release/antt.exe,target/release/antt-core.exe | Select-Object Name,Length
