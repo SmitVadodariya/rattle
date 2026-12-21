@@ -418,6 +418,12 @@ impl Cells {
 }
 
 impl<'h> Room<'h> {
+    /// Logical capacity in cells. Reading this scalar does not create a memory borrow.
+    #[inline(always)]
+    pub(crate) fn len(self) -> usize {
+        self.mask + 1
+    }
+
     #[inline(always)]
     pub fn at(self, place: usize) -> &'h Cell<u64> {
         &self.window(place)[0]
@@ -426,7 +432,7 @@ impl<'h> Room<'h> {
     #[inline(always)]
     pub fn all(self) -> &'h [Cell<u64>] {
         // SAFETY: the mapping lives as long as the borrow, and all zeros is a value.
-        unsafe { std::slice::from_raw_parts(self.base, self.mask + 1) }
+        unsafe { std::slice::from_raw_parts(self.base, self.len()) }
     }
 
     #[inline(always)]
