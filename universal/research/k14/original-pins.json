@@ -1,0 +1,11 @@
+{
+  "original-io-decode": "bc398e06770486e80d471d0815be52188718f07f564b5dca77bccb1dffd8b04d",
+  "original-io-write": "508cbce700e884eb982b8d8ec66bc3ee87a530728162288bbf0365bfc9ea9749",
+  "original-linux-write": "b0a4f51e415274f9091bdaedb9264147894455f986c97c14bbb48b830bbd9e97",
+  "original-slice-as-ptr": "017cb4c0c2a73f4250176f2b94c131b9ade13d18c50f903dabf93cffd08314d9",
+  "original-slice-len": "235d52903c20a8f4bfbe87d88f3ad3a83c7de1a9433ebe78a58756aff8f5f302",
+  "original-slice-split-at": "c4e1752e47ab62232f4489123fe67ab4ad775389ae5ded31a9eee0cd4fcc3d96",
+  "original-start-for": "b05c957383b95e959e3836aada61c40fc587b1e5c7ddc814125ab6a1ffb03038",
+  "original-write-directly": "a7209ab68c389158154dd3134d422f07c7c305aed3cb238bfca463f2b55323a2",
+  "original-write-once": "b97ad603f7874d431d2e07ec50446459767b04d037cc6a99480d963773d10dc5"
+}
