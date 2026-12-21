@@ -1,0 +1,42 @@
+name: K4 pre-layout and native ARM64 counter replay
+on:
+  push:
+    branches: [universal/prelayout-hardware-k4]
+    paths: ['.github/workflows/prelayout-hardware-k4.yml', 'universal/research/k4/**']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  k4:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research/k4
+          persist-credentials: false
+      - name: Fetch immutable compiler evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir out
+          for id in 17358819110 17361667165 17358691187; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+          done
+      - name: Bind original generic Core type graph before lowering
+        run: python3 universal/research/k4/prelayout.py "$RUNNER_TEMP/17358819110.zip" "$RUNNER_TEMP/17361667165.zip" > out/prelayout.json
+      - name: Execute accepted original scalar body on this native ISA
+        run: python3 universal/research/k4/arm_measure.py "$RUNNER_TEMP/17358691187.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: k4-typed-witness-and-arm-counter-${{ github.run_id }}
+          path: |
+            out/*.json
+            out/*.csv
+            out/*.txt
+            out/driver.c
+            out/scalar.s
+          if-no-files-found: error
+          retention-days: 30
