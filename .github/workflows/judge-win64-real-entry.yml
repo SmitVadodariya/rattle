@@ -37,7 +37,7 @@ jobs:
           # This uses the complete tracked crate, not a projected replacement.
           cargo @baseArgs --lib door::windows_entry_probe -- --test-threads=1 --nocapture |
               Tee-Object -FilePath "$env:RUNNER_TEMP/full-judge.txt"
-          if (-not (Select-String "$env:RUNNER_TEMP/full-judge.txt" -SimpleMatch "test result: ok. 2 passed; 0 failed")) {
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/full-judge.txt" -Pattern "test result: ok. 2 passed; 0 failed" -SimpleMatch -Quiet)) {
             throw "startup and real rest receipts were not both present"
           }
           if ("${{ matrix.mode }}" -eq "checked-budget") {
@@ -49,12 +49,12 @@ jobs:
             [IO.File]::WriteAllText("$env:RUNNER_TEMP/native.wire",($rows -join "`n")+"`n",[Text.Encoding]::ASCII)
             cargo @baseArgs --lib door::windows_original_wire::a_limit_is_an_answer_and_the_door_goes_on -- --exact --nocapture |
               Tee-Object -FilePath "$env:RUNNER_TEMP/native-limit-retry.txt"
-            if (-not (Select-String "$env:RUNNER_TEMP/native-limit-retry.txt" -SimpleMatch "test result: ok. 1 passed; 0 failed")) {
+            if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-limit-retry.txt" -Pattern "test result: ok. 1 passed; 0 failed" -SimpleMatch -Quiet)) {
               throw "native original continued-Door limit test did not pass"
             }
             cargo @baseArgs --lib door::lifecycle_probe -- --test-threads=1 --nocapture |
               Tee-Object -FilePath "$env:RUNNER_TEMP/native-lifecycle.txt"
-            if (-not (Select-String "$env:RUNNER_TEMP/native-lifecycle.txt" -SimpleMatch "test result: ok. 2 passed; 0 failed")) {
+            if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-lifecycle.txt" -Pattern "test result: ok. 2 passed; 0 failed" -SimpleMatch -Quiet)) {
               throw "native pending failure and healthy owner controls did not both pass"
             }
           }
