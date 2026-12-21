@@ -46,9 +46,9 @@ jobs:
           ar="$RUNNER_TEMP/k22-native"
           out="$RUNNER_TEMP/k22-wasm-output"
           python3 test_lower.py "$ar" "$out"
-          { printf '%s\n' 'typedef unsigned char u8;'; grep -E 'typedef struct .* geometry;|^_Static_assert.*geometry' "$out/original.c"; } > "$out/target-geometry.c"
+          { printf '%s\n' 'typedef unsigned char u8;'; grep -E 'typedef struct .* geometry;|^_Static_assert.*\(geometry' "$out/original.c"; } > "$out/target-geometry.c"
           cc -std=c11 -Wall -Wextra -Werror -fsyntax-only "$out/target-geometry.c"
-          c() { clang-18 --target=wasm32 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
+          c() { clang-18 --target=wasm32 -O2 -mbulk-memory -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
           c -c ../k21/wasi_exit.c -o "$out/exit.o"
           for v in original mutant oob wrong-view uninitialized; do
             c -c "$out/$v.c" -o "$out/$v.o"
