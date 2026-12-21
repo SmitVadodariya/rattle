@@ -2,6 +2,11 @@ phase=exact-source-dispatch-and-raw-write
 dump() { $RUN_UNDER "$stage/wasmreader" "$1" "$stage/$2.mir" "$3" >"$receipt/$4.txt"; }
 dump decl std 'std::fmt::numbers::impl-Display-for-u32' u32-Display-impl
 dump entry std 'std::fmt::numbers::impl-Display-for-u32::fmt' u32-Display-fmt
+dump entry std 'std::fmt::numbers::impl-Display-for-u32::fmt_to' u32-Display-fmt_to
+dump entry std 'std::io::start_for' original-start-for
+dump entry core 'core::slice::impl-RefSlice-a-T::as_ptr' original-slice-as-ptr
+dump entry core 'core::slice::impl-RefSlice-a-T-3::len' original-slice-len
+dump entry core 'core::slice::impl-RefSlice-a-T::split_at' original-slice-split-at
 dump entry std 'std::fmt::integer::show' integer-show
 dump entry std 'std::fmt::printing::impl-Printer-2::display' Printer-display
 dump entry std 'std::io::shared_stream::write_directly' original-write-directly
