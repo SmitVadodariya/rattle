@@ -1,0 +1,47 @@
+name: K36 typed callee variation on WebAssembly
+on:
+  push:
+    branches: [universal/wasm-k36-typed-callee-variants]
+    paths:
+      - '.github/workflows/k36-typed-callee.yml'
+      - 'universal/research/k36/build.py'
+      - 'universal/research/k36/run.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - name: Assemble admitted typed operation packets
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v wat2wasm >/dev/null || { sudo apt-get -qq update && sudo apt-get install -y --no-install-recommends wabt; }
+          PYTHONDONTWRITEBYTECODE=1 python3 universal/research/k36/build.py k36-proof
+          for kind in original changed; do
+            wat2wasm --debug-names "k36-proof/$kind.wat" -o "k36-proof/$kind.wasm"
+            wasm-validate "k36-proof/$kind.wasm"
+            wasm-objdump -d "k36-proof/$kind.wasm" > "k36-proof/$kind.asm.txt"
+          done
+          node universal/research/k36/run.cjs k36-proof
+          uname -sm > k36-proof/host.txt
+          wat2wasm --version > k36-proof/wabt.txt
+          node --version > k36-proof/node.txt
+          (cd k36-proof; sha256sum -- *.wasm > outputs.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: k36-typed-callee-${{ matrix.host }}-${{ github.run_id }}
+          path: k36-proof
+          if-no-files-found: warn
+          retention-days: 30
