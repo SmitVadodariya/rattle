@@ -1,0 +1,45 @@
+name: Portable native lower-cache test harness
+on:
+  push:
+    branches: [exp/win64-elab-cache-test-portable]
+    paths: ['.github/workflows/windows-elab-portable-cache-test.yml', 'antt/crates/antt-elab/src/**']
+permissions:
+  contents: read
+jobs:
+  gate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Run actual lower-cache identity check
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc -vV; cargo -V; git ls-files --stage 'antt/crates/antt-elab/src/*'; } > evidence/run.txt
+          cp antt/crates/antt-elab/src/session/below.rs antt/crates/antt-elab/src/lib.rs evidence/
+          (cd antt; cargo test --locked -p antt-elab --lib lower_gate_refuses_a_replaced_carried_directory -- --nocapture --test-threads=1) 2>&1 | tee evidence/real-cache.log
+      - name: Run real directory and file symlink fixtures, with no privilege changes
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          (
+            cd antt
+            cargo test --locked -p antt-elab --lib a_project_that_is_reached_by_two_ways_is_one_project -- --nocapture --test-threads=1
+            cargo test --locked -p antt-elab --lib mounts_are_followed_from_where_a_linked_file_stands -- --nocapture --test-threads=1
+          ) 2>&1 | tee evidence/real-symlinks.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: antt-portable-cache-test-${{ matrix.os }}-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

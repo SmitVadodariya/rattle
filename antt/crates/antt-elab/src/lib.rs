@@ -149,3 +149,13 @@ fn parse_lexed(
     let cst = parse::parse(src, &toks, stack)?;
     Ok((toks, cst))
 }
+
+// Test fixtures need real symlinks. Their kind is declared by the fixture,
+// even if the target does not exist. Never copy a target or skip on failure.
+#[cfg(test)]
+mod test_links {
+    #[cfg(unix)]
+    pub(crate) use std::os::unix::fs::{symlink as directory, symlink as file};
+    #[cfg(windows)]
+    pub(crate) use std::os::windows::fs::{symlink_dir as directory, symlink_file as file};
+}
