@@ -1,0 +1,5 @@
+# Evidence-only recheck of Core-only frontend output
+
+The x86-64 frontend in [50855334144](https://github.com/SmitVadodariya/rattle/actions/runs/50855334144) actually ran the pinned upstream reference frontend, resolved Core and all four real-source fixtures, and completed with status 0. The wrapper subsequently exited 1 at its own assertion: it expected the first parsed list in bracket form, while AnTT prints the nonempty list with explicit cons (`∷`) here. The raw frontend receipt is not rewritten. An independent checker validated the original x86-64 ZIP including actual typed branch and imported-function MIR and both precise refusals. The native ARM64 result and byte comparison must not be called passed unless the corresponding raw operand and cross-check are verified.
+
+`check.py` independently checks platform, source commit, exact exit boundaries, all original parse and MIR cases, expected diagnostics, bound ranges, helper ID/call relationships, condition and literal inputs, and a byte comparison of all portable files. It does not rerun the frontend, reinterpret the results as executed code, or create any proof or compiler claim.
