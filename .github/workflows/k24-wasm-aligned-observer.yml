@@ -67,15 +67,15 @@ jobs:
           wasm-ld-18 --no-entry --export-memory --fatal-warnings "$out/geometry.o" -o "$out/geometry.wasm"
           cat >"$out/misaligned.c" <<'EOF'
           typedef __UINT8_TYPE__ u8;
-          typedef __UINT32_TYPE__ u32;
-          extern u32 aligned_address(volatile u8 *);
+          extern void source_reset(volatile u8 *);
           u8 rattle_lowered_main(void) {
             _Alignas(64) volatile u8 run[65];
-            return (u8)aligned_address(run+1u);
+            source_reset(run+1u);
+            return 0;
           }
           EOF
           c -c "$out/misaligned.c" -o "$out/misaligned.o"
-          w "$out/misaligned.o" "$out/alignment-check.o" "$out/exit.o" -o "$out/misaligned.wasm"
+          w "$out/misaligned.o" "$out/reset.o" "$out/alignment-check.o" "$out/exit.o" -o "$out/misaligned.wasm"
           # Keep the required 64B ABI assertion, weaken only the declaration.
           sed 's/_Alignas(ALIGN) u8 count/_Alignas(32) u8 count/' "$out/geometry.c" > "$out/weakened-layout.c"
           if c -c "$out/weakened-layout.c" -o "$out/weakened.o" 2>"$out/weakened-layout.log"; then exit 1; fi

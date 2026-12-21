@@ -33,11 +33,11 @@ def reset_body(blob,rec):
     need(b[1:]==['0:Return(Constant(Unit, 0))','total_statements=2'],'unsupported borrowed-record function body')
     v=re.fullmatch(r'0:Store\(Place \{ pointer: Copy\(0\), ty: Term\(0\), projections: \[Field\(0, (\d+)\)\] \}, Constant\(Int\(U8\), (\d+)\)\)',b[0])
     need(v and int(v[1])==0 and int(v[2])<=255,'not an in-range initialized field update')
-    return int(m[1]),'void source_reset(volatile u8 *only_field) { *only_field = '+str(int(v[2]))+'u; }\n'
+    return int(m[1]),'extern __UINT32_TYPE__ aligned_address(volatile u8 *);\nvoid source_reset(volatile u8 *only_field) { (void)aligned_address(only_field); *only_field = '+str(int(v[2]))+'u; }\n'
 
 
 def rewrite(blob,reset):
-    """Delete unused static-pointer assignment and unwrap one untargeted bare Block.
+    """Delete an unused static-pointer assignment (no original control is removed).
     Turn checked direct identity markers into the inherited typed Assign grammar.
     No value-producing logic, results, exits or memory operations are synthesized.
     """
@@ -58,20 +58,6 @@ def rewrite(blob,reset):
             need(pending is None,'unpaired direct marker')
         physical.append((d,s))
     need(calls==[ENTER,reset,reset,LEAVE],'missing actual standard/runtime/library binding')
-    start=next(i for i,v in enumerate(physical) if v==(0,'Block'))
-    end=next(i for i,v in enumerate(physical) if v==(0,'EndBlock'))
-    need(start<end and all(d>0 for d,_ in physical[start+1:end]),'bad outer record scope')
-    stack=[0]
-    for d,s in physical[start+1:end]:
-        if s=='Block':stack.append(d)
-        elif s=='EndBlock':
-            need(stack and stack[-1]==d,'crossed Block');stack.pop()
-        elif m:=re.fullmatch(r'Exit\((\d+)\)',s):
-            n=int(m[1]);need(n<len(stack) and stack[-1-n]!=0,'would remove an actual exit target')
-        else:
-            need(s!='Loop' and not s.startswith('Switch('),'unresolved exit family')
-    need(stack==[0],'unclosed nested Blocks')
-    physical=physical[:start]+[(d-1,s) for d,s in physical[start+1:end]]+physical[end+1:]
     changed=[];dropped=[]
     for d,s in physical:
         if m:=re.fullmatch(r'Assign\((\d+), StaticPointer\(ItemId \{ hash: (\d+) \}\)\)',s):
@@ -83,7 +69,7 @@ def rewrite(blob,reset):
             changed.append((d,s))
     need(len(dropped)==1,'changed original static provenance')
     return '\n'.join([head,ty,*[f'{d}:{s}' for d,s in changed],
-                      'total_statements='+str(int(lines[-1].split('=')[1])-1-len(dropped))])+'\n',dropped
+                      'total_statements='+str(int(lines[-1].split('=')[1])-len(dropped))])+'\n',dropped
 
 
 class Aligned(mod.Code):
@@ -121,7 +107,7 @@ class Aligned(mod.Code):
             self.counts['Construct']+=1
             return t,'(V){ .defined=1u, .bytes={(u8)'+a[0][1]+'.val} }'
         if m:=re.fullmatch(r'Intrinsic\(Addr, \[(Copy\(\d+\))\]\)',s):
-            need(all(f=='slot' for f,_,_ in self.frames),'only original straight-line lexical observation')
+            need(all(f in ('slot','block') for f,_,_ in self.frames),'only original straight-line lexical observation')
             t,x=self.op(m[1]);need(t.kind in PTR,'Addr requires a live record pointer')
             self.mark=True;self.counts['Addr']+=1
             return Ty('Usize'),f'num(aligned_address(borrow(regions, {x})))'
@@ -154,6 +140,83 @@ class Aligned(mod.Code):
              'address exposure outside alignment/equality tests')
         return super().rv(s)
 
+
+    def emit(self,name):
+        pending=None;count=0;returns=0
+        for line in self.lines:
+            if m:=re.fullmatch(r'DIRECT:(\d+)',line):
+                need(pending is None,'unpaired callee marker');pending=int(m[1]);continue
+            m=re.fullmatch(r'(\d+):(.*)',line);need(m,'malformed MIR line')
+            depth,s=int(m[1]),m[2]
+            if s in ('Then','Else','EndCond','EndBlock','EndLoop','EndStorage'):
+                need(self.frames and depth==len(self.frames)-1 and pending is None,'bad scope terminator')
+                f,label,state=self.frames[-1]
+                if s in ('Then','Else'):
+                    need(f=='cond' and state==('init' if s=='Then' else 'then'),'bad branch order')
+                    self.frames[-1]=(f,label,'then' if s=='Then' else 'else')
+                    if s=='Else':self.source.append('} else {')
+                    continue
+                need({'EndCond':'cond','EndBlock':'block','EndLoop':'loop','EndStorage':'slot'}[s]==f,'crossing control scopes')
+                self.frames.pop()
+                if f=='slot':self.source.append(f'regions[{label}].live=0u;')
+                elif f=='block':self.source.append(f'end{label}: ;')
+                elif f=='loop':self.source.append(f'goto top{label};')
+                elif f=='cond':
+                    need(state=='else','incomplete branch');self.source.append('}')
+                continue
+            need(depth==len(self.frames),'nonlexical branch depth')
+            count+=1
+            if pending is not None:
+                need(s.startswith('Call('),'callee marker not adjacent')
+            if m:=re.fullmatch(r'WithStorage\((\d+),(.+)\)',s):
+                # Aligned slots enter only unconditional Block/slot scopes.
+                need(all(f in ('slot','block') for f,_,_ in self.frames),'storage under active control is not proved')
+                i,t=m[1],self.ty(m[2]);need(t.size>0,'unsupported storage layout')
+                r=self.regions;self.regions+=1;need(r<8,'lexical allocation budget')
+                k={'record':2,'array':3,BYTE:1}[t.kind]
+                self.frames.append(('slot',r,None))
+                self.source.append(f'regions[{r}]=(Region){{.len={t.size}u,.layout={k}u,.live=1u}};')
+                self.put(i,Ty('NonNull'),f'ptr({r}u, 0u, {t.size}u, {k}u)')
+                self.counts['WithStorage']+=1
+            elif s in ('Block','Loop'):
+                f=self.fresh()
+                self.frames.append((s.lower(),f,None));self.counts[s]+=1
+                if s=='Loop':self.source.append(f'top{f}: if (budget--==0u) die();')
+            elif m:=re.fullmatch(r'Cond\((.*)\)',s):
+                t,x=self.op(m[1]);need(t==Ty('Bool'),'conditional needs bool')
+                self.frames.append(('cond',None,'init'));self.source.append(f'if ({x}.val) {{')
+                self.counts['Cond']+=1
+            elif m:=re.fullmatch(r'Exit\((\d+)\)',s):
+                exits=[(j,f,k) for j,(f,k,_) in enumerate(self.frames) if f in ('block','loop')][::-1]
+                ix=int(m[1]);need(ix<len(exits),'unbound structured exit')
+                j,f,k=exits[ix]
+                # An original forward Exit can leave one or more aligned scopes.
+                # Retire their private capabilities before the C goto, inner first.
+                need(f=='block','no looping jumps across borrowed lifetimes')
+                for kind, region, _ in reversed(self.frames[j+1:]):
+                    if kind=='slot':
+                        self.source.append(f'regions[{region}].live=0u;')
+                        self.counts['ExitRetiresScope']+=1
+                self.source.append('goto '+('end' if f=='block' else 'top')+f'{k};')
+                self.counts['Exit']+=1
+            elif m:=re.fullmatch(r'Assign\((\d+), (.+)\)',s):
+                t,x=self.rv(m[2]);self.put(m[1],t,x)
+            elif m:=re.fullmatch(r'Store\((Place \{.*\}), (.+)\)',s):
+                t,p,_=self.place(m[1]);st,x=self.op(m[2]);need(t==st,'typed store extent')
+                self.source.append(f'wr(regions, {p}, {x}, {t.size}u, {int(t.agg)}u);')
+                self.counts['Store']+=1
+            elif m:=re.fullmatch(r'Call\((\d+), Function\(ItemId \{ hash: (\d+) \}, \[\]\), \[\]\)',s):
+                i=int(m[2]);need(i==pending and i in self.symbols and i!=self.id,'unverified direct function binding')
+                cname,t=self.symbols[i];self.put(m[1],t,cname+'()');pending=None;self.counts['Call']+=1
+            elif m:=re.fullmatch(r'Return\((.*)\)',s):
+                t,x=self.op(m[1]);need(t==self.result and (t.agg or t==Ty(BYTE)),'pointer escape or incompatible return')
+                need(pending is None,'discarded live call');self.source.append(f'return {x};');returns+=1
+            else:
+                raise Unsupported('unsupported statement: '+s)
+        need(not self.frames and pending is None and returns>0 and count==self.n,'partial MIR, count, or fallthrough')
+        targets=set(re.findall(r'goto (end\d+);','\n'.join(self.source)))
+        self.source=[s for s in self.source if not re.fullmatch(r'end\d+: ;',s) or s.split(':')[0] in targets]
+        return f'static V {name}(void){{\n V v[{len(self.var)}]={{0}}; Region regions[8]={{0}}; unsigned budget __attribute__((unused))=1024u;\n (void)regions;\n'+'\n'.join(self.source)+'\n die();\n}\n'
 
 def make(root,out,decl=None,body=None,reset_mut=None):
     rec,alignment=layout(decl or (root/'layout.txt').read_text(),(root/'proved-lib.rt').read_text())
