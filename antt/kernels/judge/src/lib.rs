@@ -41,7 +41,7 @@ mod subst;
 mod term;
 mod text;
 mod value;
-#[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]
+#[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
 #[allow(unsafe_code)]
 mod windows_budget;
 #[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]

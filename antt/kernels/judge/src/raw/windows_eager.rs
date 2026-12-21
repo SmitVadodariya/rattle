@@ -17,6 +17,11 @@ const PRIVATE: u32 = 0x20000;
 
 // Actual committed backing managed by this module, process-wide. This is
 // intentionally not a replacement for a Job or an OS availability query.
+// Ordinary mode has a bounded process ceiling, not an eager commitment of
+// this amount. Test profiles remain separate and do not supply admission.
+#[cfg(not(test))]
+const BACKING_CEILING: usize = 256 << 20;
+#[cfg(test)]
 const BACKING_CEILING: usize = 64 << 20;
 // The logical sizing policy and process-wide raw ceiling coincide in the
 // normal bounded profile. Tests can separately model many minimum Sessions.
@@ -27,6 +32,10 @@ pub(super) fn address_space_policy()->usize {
     #[cfg(test)]
     if let Some(&(_,policy))=FIXTURE_PROFILE.get() {return policy}
     BACKING_CEILING
+}
+
+pub(super) fn available()->usize {
+    backing_ceiling().saturating_sub(BACKED.load(Ordering::Acquire))
 }
 
 fn backing_ceiling()->usize {

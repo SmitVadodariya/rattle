@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Read-only Win64 budget preflight. No observations from this module enable a Judge session.
+//! Read-only Win64 observations and conservative ordinary startup planning.
+//! An observation is never allocation authority. The real backing owner checks each allocation.
 //!
 //! GetNativeSystemInfo supplies geometry, not an allocation guarantee. A NULL
 //! Job query only reports the immediate job; ancestor charge restrictions are
@@ -225,13 +226,39 @@ fn observe() -> Result<Observation, DiscoverError> {
     })
 }
 
-#[derive(Debug)]
-pub(crate) struct BackendUnavailable(#[allow(dead_code)] pub(crate) Result<Observation, DiscoverError>);
+/// Workload geometry only. Actual backing allocation and ownership are
+/// checked by the allocator before the ordinary Session is published.
+pub(crate) struct StartupPlan {
+    pub(crate) terms: usize,
+    pub(crate) largest_heap: usize,
+}
 
-// No success variant: separate reviewed native memory/lifetime and frame-gate
-// work must change this API before any Judge or proof code can start on Windows.
-pub(crate) fn block_unported_startup() -> BackendUnavailable {
-    BackendUnavailable(observe())
+pub(crate) fn ordinary_startup(managed_available:usize) -> Option<StartupPlan> {
+    plan(&observe().ok()?,managed_available)
+}
+
+fn plan(obs:&Observation,managed_available:usize)->Option<StartupPlan> {
+    // Do not plan to spend the process's or the machine's last available commit.
+    // Local candidates still contend; the independent actual page ledger and
+    // VirtualAlloc enforce authority, even after a race or stricter ancestor.
+    const MIB:usize=1<<20;
+    const OS_MARGIN:usize=16*MIB;
+    const MIN_INITIAL:usize=22*MIB;
+    let mut observed=usize::try_from(obs.available_commit_hint).ok()?;
+    if let Some(job)=obs.immediate_job_at_observation {
+        for limit in [job.configured_process_commit,job.configured_job_commit].into_iter().flatten() {
+            // For a job-wide limit this is only an upper bound: siblings'
+            // charge is unknown and the OS, not this subtraction, governs it.
+            observed=observed.min(limit.saturating_sub(obs.private_commit));
+        }
+    }
+    let usable=observed.saturating_sub(OS_MARGIN).min(managed_available);
+    if usable<MIN_INITIAL {return None}
+    let largest_heap=if usable>=64*MIB {1<<21}
+        else if usable>=40*MIB {1<<20} else {1<<19};
+    // A reusable ordinary Session begins with lean committed Terms. No
+    // user flags select the larger acceptance-run variants.
+    Some(StartupPlan{terms:1<<20,largest_heap})
 }
 
 #[cfg(test)]

@@ -71,6 +71,9 @@ pub fn address_space() -> usize {
 #[cfg(target_os = "windows")]
 pub fn address_space() -> usize { windows_eager::address_space_policy() }
 
+#[cfg(target_os = "windows")]
+pub(crate) fn windows_managed_available() -> usize { windows_eager::available() }
+
 /// Whether the process may map less than 64 TiB.
 pub fn is_short() -> bool {
     (address_space() as u64) < 1 << 46

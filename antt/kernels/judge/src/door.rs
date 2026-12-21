@@ -36,6 +36,8 @@ struct Session {
     /// for the names of frames that get no hand
     spare: Mutex<Pen>,
     g: Arc<Globals>,
+    #[cfg(target_os = "windows")]
+    native_hand_max: Option<usize>,
 }
 
 /// What an exchange works with.
@@ -95,7 +97,27 @@ impl Session {
             hands: Mutex::default(),
             spare: Mutex::default(),
             g: Arc::new(g),
+            #[cfg(target_os = "windows")]
+            native_hand_max: None,
         }
+    }
+
+    #[cfg(target_os = "windows")]
+    fn begin_on_windows(plan: crate::windows_budget::StartupPlan) -> Option<Session> {
+        // Do not publish an available Session until it can really create both
+        // Globals and at least one thought-bearing Hand. If either allocation
+        // fails, ordinary ownership unwinds all earlier raw registrations.
+        let mut session=Self::begin_with_terms(plan.terms);
+        let first=Hand::with_max(&session.g,plan.largest_heap)?;
+        session.hands.get_mut().ok()?.push(Box::new(first));
+        session.native_hand_max=Some(plan.largest_heap);
+        Some(session)
+    }
+
+    fn new_hand(&self) -> Option<Hand> {
+        #[cfg(target_os = "windows")]
+        if let Some(max)=self.native_hand_max { return Hand::with_max(&self.g,max) }
+        Hand::new(&self.g)
     }
 }
 
@@ -103,11 +125,8 @@ impl Kernel {
     pub fn open() -> Kernel {
         #[cfg(target_os = "windows")]
         {
-            #[cfg(all(target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]
-            let _guard = crate::windows_budget::block_unported_startup();
-            // The normal public path may not issue Windows trusted verdicts.
-            // A test-only bounded owner below exercises actual wire semantics.
-            Kernel(None)
+            let plan=crate::windows_budget::ordinary_startup(crate::raw::windows_managed_available());
+            Kernel(plan.and_then(|plan|within(||Session::begin_on_windows(plan)).ok().flatten()).map(Arc::new))
         }
         #[cfg(not(target_os = "windows"))]
         {
@@ -165,7 +184,7 @@ impl Door {
                 let own = hands.iter().position(|hand| place(hand) == *last);
                 own.map(|at| hands.swap_remove(at)).or_else(|| hands.pop())
             };
-            let hand = || idle().or_else(|| Hand::new(&session.g).map(Box::new));
+            let hand = || idle().or_else(|| session.new_hand().map(Box::new));
             let Some(mut hand) = (!deep).then(hand).flatten() else {
                 let r = &mut Reader(frame);
                 let met = (r.uint()?, r.uint()?, told.len()).2;
@@ -266,12 +285,17 @@ fn past_faces(g: &Globals, mut ty: Tm) -> Tm {
 
 impl Hand {
     fn new(g: &Arc<Globals>) -> Option<Hand> {
+        Self::with_max(g,most_room())
+    }
+
+    fn with_max(g: &Arc<Globals>,most:usize) -> Option<Hand> {
         let room = LEAST;
+        if most<room { return None }
         let (limits, buf, own, declared) = Default::default();
         Some(Hand {
             m: Tied::new(g.clone(), room)?,
             room,
-            most: most_room(),
+            most,
             kept: 0,
             limits,
             buf,
