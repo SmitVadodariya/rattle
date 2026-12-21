@@ -1,0 +1,38 @@
+name: Original judge two-Pen owner handoff gate
+on:
+  push:
+    branches: [exp/win64-wordstore-native]
+    paths:
+      - 'universal/tools/judge-owned-pens/**'
+      - '.github/workflows/judge-owned-pens.yml'
+permissions: { contents: read }
+jobs:
+  same-door:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run same real wire sequence with and without owner retirement
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          work="$RUNNER_TEMP/isolated-owner-gate"
+          tree=e6ee4d536eba56f0057be1c18032d67782f55e04
+          test "$(git rev-parse HEAD:antt/kernels)" = "$tree"
+          git worktree add --detach "$work" HEAD
+          python3 universal/tools/judge-owned-pens/project.py "$work"
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --lib same_session_two_pens_move -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$RUNNER_TEMP/judge-owner-full.log"
+          grep -F 'test result: ok. 1 passed; 0 failed' "$RUNNER_TEMP/judge-owner-full.log"
+          grep 'gate=owner_swap' "$RUNNER_TEMP/judge-owner-full.log" > "$RUNNER_TEMP/judge-owner-receipt.txt"
+          test -z "$(git -C "$root" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: original-judge-owner-receipt
+          path: ${{ runner.temp }}/judge-owner-receipt.txt
+          retention-days: 30
