@@ -1,0 +1,35 @@
+name: Elab after Windows positioned-read split
+on:
+  push:
+    branches: [exp/win64-elab-interface-integration]
+    paths: ['.github/workflows/windows-elab-interface-integration.yml']
+permissions:
+  contents: read
+jobs:
+  crate-check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Check real AnTT elaborator crate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; rustc -vV; cargo -V; printf '%s\n' 'cargo check --locked -p antt-elab'; } > evidence/run.txt
+          (cd antt; cargo check --locked -p antt-elab) 2>&1 | tee evidence/cargo-check.log
+      - name: Preserve actual crate-check output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: antt-elab-recheck-${{ matrix.os }}-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
