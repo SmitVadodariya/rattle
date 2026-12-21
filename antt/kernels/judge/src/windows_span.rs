@@ -361,7 +361,7 @@ impl WideHeap {
         let value = Val::object(at, Tag::Lit, 0);
         let header = Header::new(Kind::Big, count, 0);
 
-        let hash = mix(limbs_mixed(limbs[..count].iter(), |w| *w), header.0);
+        let hash = mix(limbs_mixed(&limbs[..count], |w| *w), header.0);
         let row = hash & (!0_u64 << PLACE) | at as u64;
         let pending = Rc::new(PendingPublication {
             identity: Rc::new(()),
