@@ -22,7 +22,8 @@ jobs:
           path: ref
           persist-credentials: false
       - name: Restore immutable-toolchain build cache
-        uses: actions/cache@v4
+        id: clangcache
+        uses: actions/cache/restore@v4
         with:
           key: k5-antt-debug-3237c149-linux-amd64-v1
           path: |
@@ -56,6 +57,15 @@ jobs:
           cd ref/antt
           cargo build --locked -j 4 -p antt
           sha256sum target/debug/antt > ../../receipt/checker.sha256
+      - name: Save the built checker independently of proof outcome
+        if: steps.clangcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          key: k5-antt-debug-3237c149-linux-amd64-v1
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/src
+            ref/antt/target/debug
       - name: Check bounded layout queries against the actual upstream semantics
         run: |
           set -eu
