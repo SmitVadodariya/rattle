@@ -1,0 +1,44 @@
+name: Native AArch64 private-record and counted switch from Stage 5 P1
+on:
+  push:
+    branches: [exp/arm64-p1-record-loop-native]
+    paths:
+      - '.github/workflows/arm64-p1-record-loop-native.yml'
+      - 'universal/ports/arm64/p1-record-loop-native/**'
+permissions:
+  contents: read
+jobs:
+  record-loop:
+    name: Native generated AArch64 P1 executable checks
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/ports/arm64/p1-record-loop-native
+          persist-credentials: false
+      - name: Capture original and sensitivity native runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+          archive=p1-native-evidence
+          mkdir -p "$archive"
+          cmd=universal/ports/arm64/p1-record-loop-native/verify.py
+          printf 'python3 %s\n' "$cmd" >"$archive/run.command"
+          rc=0
+          python3 "$cmd" >"$archive/run.stdout" 2>"$archive/run.stderr" || rc=$?
+          printf '%s\n' "$rc" >"$archive/run.status"
+          (cd "$archive" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS)
+          cat "$archive/run.stdout"
+          cat "$archive/run.stderr" >&2
+          exit "$rc"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: native-aarch64-p1-private-record-loop
+          path: p1-native-evidence/
+          if-no-files-found: error
+          retention-days: 7
