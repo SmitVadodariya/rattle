@@ -89,7 +89,8 @@ fn actual_fresh_tail_mints_and_revokes_native_wide_capabilities(){
     assert_eq!(query(bases.0).unwrap().state,COMMIT,"logical retire does not decommit");
     let republished=a.publish_big(&with_zeros).unwrap();
     assert_eq!(republished.value.payload(),keep.value.payload(),"actual equal native offset reused");
-    assert_eq!(inspect(&a,&republished).unwrap(),words);
+    let recovered=inspect(&a,&republished).unwrap();
+    assert_eq!(recovered,words);
     assert_eq!(inspect(&a,&keep),Err(SpanError::Retired));
     assert_eq!(inspect(&a,&next),Err(SpanError::Retired));
     uncommit_page(&mut a,0);
@@ -98,7 +99,7 @@ fn actual_fresh_tail_mints_and_revokes_native_wide_capabilities(){
 
     drop(a);
     assert_eq!(query(bases.0).unwrap().state,FREE);
-    let mut bytes=words.iter().flat_map(|w|w.to_le_bytes()).collect::<Vec<_>>();
+    let mut bytes=recovered.iter().flat_map(|w|w.to_le_bytes()).collect::<Vec<_>>();
     bytes.truncate(f.len());assert_eq!(bytes,f);
     std::fs::write(std::env::var_os("PUBLICATION_OUTPUT").unwrap(),bytes).unwrap();
     println!("native_big_owner source_bytes={} canonical_limbs={} first_index={first} opaque_publish=true distinct_owner_reject_before_read=true dropped_owner_reject=true stale_at_reused_offset=true stale_reject_before_read=true changed_valid_header_rejected=true hole_rejected_at_cells={gap}..{end_gap} side_ranges_preserved=true failed_publication_state_unchanged=true released_owned_allocations=3",
