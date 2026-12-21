@@ -5,12 +5,19 @@ out=$1
 mkdir -p "$out"
 python3 "$base/k20/lift.py" "$base/k19/evidence" "$out"
 test "$(sha256sum "$base/k14/evidence/generated-stdout.c" | cut -d' ' -f1)" = 4f3733cb610d184e20e28067745b3a86bbc1844cf0088758296dd94ac4b5a9bd
-python3 - "$base/k13/seam.c" "$out/syscall.c" <<'PY'
-import pathlib,sys
-a=pathlib.Path(sys.argv[1]).read_text()
-needle='__attribute__((export_name("write_linux_stdout_boundary")))\n'
-assert a.count(needle)==1
-pathlib.Path(sys.argv[2]).write_text(a.replace(needle,''))
+python3 - "$base" "$out" <<'PY'
+from pathlib import Path
+import sys
+root,out = map(Path,sys.argv[1:])
+for src,dst,name in [
+    ('k13/seam.c','syscall.c','write_linux_stdout_boundary'),
+    ('k14/evidence/generated-stdout.c','writer.c','write_directly_from_original_mir'),
+]:
+    a=(root/src).read_text()
+    needle=f'__attribute__((export_name("{name}")))\n'
+    assert a.count(needle)==1
+    (out/dst).write_text(a.replace(needle,''))
+
 PY
 clang-18 --version > "$out/clang.txt"
 wasm-ld-18 --version > "$out/linker.txt"
@@ -19,7 +26,7 @@ w() { wasm-ld-18 --entry=_start --export-memory --initial-memory=262144 --max-me
 # Go via actual LLVM object files and the same linker, not delegates loaded by JS.
 clang-18 --target=wasm32 -matomics -mbulk-memory -c "$out/verified-core.s" -o "$out/core.o"
 c -c "$out/linked-main.c" -o "$out/main.o"
-c -c "$base/k14/evidence/generated-stdout.c" -o "$out/stdout.o"
+c -c "$out/writer.c" -o "$out/stdout.o"
 c -c "$out/syscall.c" -o "$out/syscall.o"
 c -c "$base/k20/link.c" -o "$out/start-original.o"
 c -DSOURCE_MUTANT=1 -c "$base/k20/link.c" -o "$out/start-mutant.o"
