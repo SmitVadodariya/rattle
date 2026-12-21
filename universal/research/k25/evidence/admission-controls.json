@@ -1,0 +1,18 @@
+{
+  "future-version": "unsupported wire/version",
+  "target-mismatch": "target ABI mismatch",
+  "duplicate-key": "duplicate JSON key",
+  "truncated-missing-trailer": "unexpected/missing record keys",
+  "unknown-operation": "unsupported rvalue tag",
+  "forged-numeric-address": "forged/different root address",
+  "wrong-store-width": "wrong store extent or pointer escape",
+  "nontyped-integer": "integer out of range",
+  "integrity-packet": "packet_sha256 integrity mismatch",
+  "integrity-packed_input": "packed_mir_sha256 integrity mismatch",
+  "integrity-rattle_source": "rattle_source_sha256 integrity mismatch",
+  "integrity-native_status": "native_status_digest integrity mismatch",
+  "integrity-interpreter_status": "interpreter_status_digest integrity mismatch",
+  "registry-target": "wrong compiler/upstream/target provenance",
+  "registry-compiler_sha256": "wrong compiler/upstream/target provenance",
+  "registry-upstream": "wrong compiler/upstream/target provenance"
+}

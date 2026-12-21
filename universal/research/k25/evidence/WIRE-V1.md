@@ -1,0 +1,12 @@
+# Typed MIR Wire v1: bounded and explicitly versioned
+
+Each record is one ASCII JSON object followed by LF. Exact key sets are enforced; duplicate keys, unknown tags and non-integer numeric shapes are invalid. A packet has:
+
+1. Header fields wire, version, target, pointer_bits, byte_order, function, item_id, result, locals, terms. The protocol is rattle.typed-mir v1 targeting wasm32-wasi-preview1, memory32/little-endian. Function IDs use canonical unsigned-decimal **strings** (never a lossy floating-point ID). Result is u8 and function is closed/nullary/foreign-free.
+2. Exactly the counted one-key term records, and then one-key local records, using the reserved scalar tokens u8, u32, unit, uword, nonnull and raw_pointer. No named/aggregate terms yet.
+3. Typed operations storage, end_storage, assign, store and return. Admitted rvalues are operand, address_of, load, addr and with_addr. Operand is either a copy of a bounded local or a typed bounded unsigned constant by bits. Place is a local plus width; only scalar u8 places and no projections are supported in v1.
+4. A one-key complete footer recording original typed statements, excluding the synthetic close markers. The byte budget is 64 KiB; at most 64 locals, 32 terms, 8 nested storage scopes and 256 actual statements. A genuinely unsupported export can write a partial prefix but must fail and cannot emit this footer or be used for compilation.
+
+Admission uses an immutable trusted producer registry and checks the original packed MIR, wire packet, source and reference receipt hashes before any emission. Type, initialization, live root and store/return rules are checked again for parsed operations. with_addr accepts only the same original in-scope root; numeric address constants and pointer escape are refused.
+
+To replay: decode original.mir.base64 / mutant.mir.base64 into binary names original.mir / mutant.mir in a working copy of this evidence folder; copy the pinned ../trusted-registry.json as provenance.json in that working copy. Run python3 ../test_v1.py INPUT_DIR OUT_DIR, then build the emitted C and K21's WASI exit entry using the pinned [workflow](../../../../.github/workflows/k25-wire-wasm.yml) flags, and run ../verify.mjs against the reference receipts. This replay needs no human-readable MIR dump. The exact native exporter can be rebuilt using [its separately pinned workflow](../../../../.github/workflows/k25-typed-mir-export.yml) with the immutable Stage 5 inputs.

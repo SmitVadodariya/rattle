@@ -1,0 +1,29 @@
+
+/home/runner/work/_temp/k25-wasm-output/original.wasm:	file format wasm
+
+Disassembly of section CODE:
+
+00000000 <CODE>:
+        # 2 functions in section.
+
+00000001 <rattle_lowered_main>:
+        .local i32
+       5: 23 80 80 80 80 00    	global.get	0
+       b: 41 10        	i32.const	16
+       d: 6b           	i32.sub 
+       e: 22 00        	local.tee	0
+      10: 41 00        	i32.const	0
+      12: 3a 00 0f     	i32.store8	15
+      15: 20 00        	local.get	0
+      17: 41 07        	i32.const	7
+      19: 3a 00 0f     	i32.store8	15
+      1c: 20 00        	local.get	0
+      1e: 2d 00 0f     	i32.load8_u	15
+      21: 0b           	end
+
+00000022 <_start>:
+
+      24: 10 81 80 80 80 00    	call	1
+      2a: 10 80 80 80 80 00    	call	0
+      30: 00           	unreachable
+      31: 0b           	end

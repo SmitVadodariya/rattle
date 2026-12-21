@@ -1,0 +1,12 @@
+{
+  "selector": "operations::main",
+  "item_id": "17422456465260797478",
+  "events": 13,
+  "provenance": {
+    "packet_sha256": "000a8d4163784c01be600c5b62ee1b6846b937753d3f3137b6f356bc39f84dbc",
+    "packed_mir_sha256": "042680fed893459f58dcfd7409affe3f1c567bcc0e3a2f25467dad48e5dd3ab7",
+    "rattle_source_sha256": "703343055991b2a5f08d37256cc247f7d7c7c26963b2e50af787a5b635347e91",
+    "native_status_digest": "1686d416d219177d07a9ea4d2d3e8db1b54682e103072e4d9cfc65ad6770707e",
+    "interpreter_status_digest": "81a23c0b3fd36e97fa18bc02717bbf57de6e77c2f457f67ead0d7e1da5e73e03"
+  }
+}
