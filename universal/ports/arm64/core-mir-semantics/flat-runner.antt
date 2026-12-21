@@ -193,7 +193,8 @@ drive program (suc fuel) address memory work frames counts =
       | with_flow flow ↦ elim frames [
           | sequence context types rest ∷ later ↦ elim flow [
               | D.normally locals ↦ next (entering_body context types rest locals) later
-              | _ ↦ next (with_flow flow) later
+              | D.exiting depth locals ↦ next (with_flow (D.exiting depth locals)) later
+              | D.returning value ↦ next (with_flow (D.returning value)) later
             ]
           | leave_block ∷ later ↦ next (with_flow (D.after_block flow)) later
           | release context ty pointer ∷ later ↦
