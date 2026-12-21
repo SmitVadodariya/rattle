@@ -1,0 +1,73 @@
+name: K26 structured aggregate and call identity into standalone WASI
+on:
+  push:
+    branches: ['universal/prelayout-hardware-k4']
+    paths:
+      - universal/research/k26/wire_v2.py
+      - universal/research/k26/test_v2.py
+      - universal/research/k26/trusted-registry.json
+      - universal/research/k26/verify.mjs
+      - .github/workflows/k26-wire-wasm.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  typed-aggregate:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k21
+            universal/research/k22
+            universal/research/k25
+            universal/research/k26
+      - name: Authenticate original binary producer, consumer, and target packets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p k26-native k26-wasm-output
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17414675724/zip > k26.zip
+          printf '%s  %s\n' a4a6c4bda25184b79c8c32dc0553d66aa50b9e7c8ec450742b801aec09051264 k26.zip | sha256sum -c
+          unzip -oq k26.zip -d k26-native
+          if ! command -v clang-18 || ! command -v wasm-ld-18 || ! command -v llvm-objdump-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18
+          fi
+      - name: Compile real two-crate call and checked aggregate directly from sealed wire
+        run: |
+          set -euo pipefail
+          cd universal/research/k26
+          ar="$RUNNER_TEMP/k26-native"
+          out="$RUNNER_TEMP/k26-wasm-output"
+          python3 test_v2.py "$ar" "$out"
+          c() { clang-18 --target=wasm32 -O2 -mbulk-memory -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
+          w() { wasm-ld-18 --entry=_start --export-memory --initial-memory=131072 --max-memory=131072 --fatal-warnings "$@"; }
+          c -c ../k21/wasi_exit.c -o "$out/exit.o"
+          for v in original mutant; do
+            c -c "$out/$v-app.c" -o "$out/$v-app.o"
+            c -c "$out/$v-producer.c" -o "$out/$v-producer.o"
+            w "$out/$v-app.o" "$out/$v-producer.o" "$out/exit.o" -o "$out/$v.wasm"
+            llvm-objdump-18 -d "$out/$v.wasm" > "$out/$v-disassembly.txt"
+            grep -q 'i32.store8' "$out/$v-disassembly.txt"
+            grep -q 'i32.load8_u' "$out/$v-disassembly.txt"
+            grep -E 'call.*<rooted_record_producer>' "$out/$v-disassembly.txt"
+          done
+          c -c "$out/oob-app.c" -o "$out/oob-app.o"
+          w "$out/oob-app.o" "$out/original-producer.o" "$out/exit.o" -o "$out/oob.wasm"
+          node --no-warnings verify.mjs "$ar" "$out"
+          sha256sum "$out"/{original.wasm,mutant.wasm,oob.wasm}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k26-wire-wasm-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k26-wasm-output/
+          if-no-files-found: error
+          retention-days: 30
