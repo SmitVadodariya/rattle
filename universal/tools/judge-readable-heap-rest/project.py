@@ -25,7 +25,7 @@ lim_at=limits.index("/// What unwinds when a limit")
 lim_end=limits.index("\n#[cold]",lim_at)
 assert "Memory = 7" in limits[lim_at:lim_end] and "const LASTS: u64 = 1 << 48;" in m
 arena=subprocess.check_output(["git","show","HEAD:antt/kernels/judge/src/windows_span.rs"])
-assert b"struct PendingId(" in arena and b"fn rest_readable_while_observing(" in arena
+assert b"struct PendingId(" in arena and b"fn rest_readable_while_observing<R>(" in arena
 assert "self.reset();\n        self.idle = IDLE + 1;\n        self.reset();" in m
 assert "let needed = 4 * self.top > self.committed;" in m
 assert "release(&self.heap.all()[words.min(self.committed)..self.committed]);" in m
