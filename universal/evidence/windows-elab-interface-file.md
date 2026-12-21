@@ -16,3 +16,12 @@ with warnings denied and tested on native Windows/MSVC and Ubuntu. Full
 workflow does not claim the blocked consumer builds.
 
 [Windows FileExt semantics](https://doc.rust-lang.org/std/os/windows/fs/trait.FileExt.html)
+
+## Standalone acceptance
+[Run 50861157694](https://github.com/SmitVadodariya/rattle/actions/runs/50861157694) on
+`b57fc9f29c548aac84b47c4397e7a9307cb058c6`: native Windows Server 2025 x64/MSVC
+and Ubuntu 24.04 both passed **2/2** optimized tests. The fixture recorded 131,072
+input bytes, 2,048 explicit offsets, and all 75,776 result bytes from eight
+threads. Both platforms compared bytes exactly. The additional control retained
+a real cursor at 5 across a successful offset-2 read and EOF at offset 7.
+Actual crate diagnostics are in [the independent integration run](https://github.com/SmitVadodariya/rattle/actions/runs/50861615228).
