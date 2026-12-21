@@ -36,6 +36,8 @@ struct Session {
     /// for the names of frames that get no hand
     spare: Mutex<Pen>,
     g: Arc<Globals>,
+    #[cfg(target_os = "windows")]
+    native_hand_max: Option<usize>,
 }
 
 /// What an exchange works with.
@@ -84,20 +86,77 @@ const ROOMY: usize = 1 << if usize::BITS == 64 { 32 } else { 28 };
 impl Session {
     fn begin() -> Session {
         // up to a quarter of the address space, in words of four bytes
-        let g = Globals::new(1 << (address_space() / 16).clamp(1 << 20, 1 << 31).ilog2());
+        Self::begin_with_terms(1 << (address_space() / 16).clamp(1 << 20, 1 << 31).ilog2())
+    }
+
+    fn begin_with_terms(words: usize) -> Session {
+        Self::begin_with_globals(Globals::new(words))
+    }
+
+    fn begin_with_globals(g:Globals)->Session {
         let rules = kan::start(&g, &mut Pen::default());
         assert!(g.rules.set(rules).is_ok());
         Session {
             hands: Mutex::default(),
             spare: Mutex::default(),
             g: Arc::new(g),
+            #[cfg(target_os = "windows")]
+            native_hand_max: None,
         }
+    }
+
+    #[cfg(target_os = "windows")]
+    fn begin_on_windows(plan: crate::windows_budget::StartupPlan) -> Option<Session> {
+        // Do not publish an available Session until it can really create both
+        // Globals and at least one thought-bearing Hand. If either allocation
+        // fails, ordinary ownership unwinds all earlier raw registrations.
+        let mut session=Self::begin_with_globals(Globals::new_growing_native(plan.terms));
+        let first=Hand::with_max(&session.g,plan.largest_heap)?;
+        session.hands.get_mut().ok()?.push(Box::new(first));
+        session.native_hand_max=Some(plan.largest_heap);
+        Some(session)
+    }
+
+    fn new_hand(&self) -> Option<Hand> {
+        #[cfg(target_os = "windows")]
+        if let Some(max)=self.native_hand_max { return Hand::with_max(&self.g,max) }
+        Hand::new(&self.g)
     }
 }
 
 impl Kernel {
     pub fn open() -> Kernel {
-        Kernel(within(Session::begin).ok().map(Arc::new))
+        #[cfg(target_os = "windows")]
+        {
+            let plan=crate::windows_budget::ordinary_startup(crate::raw::windows_managed_available());
+            Kernel(plan.and_then(|plan|within(||Session::begin_on_windows(plan)).ok().flatten()).map(Arc::new))
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            Kernel(within(Session::begin).ok().map(Arc::new))
+        }
+    }
+
+    #[cfg(all(test, target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
+    fn open_windows_fixture() -> Kernel {
+        // Same real initialization/refusal as Linux. Use its original minimum
+        // term geometry so two independent fixture Sessions fit the reviewed
+        // process-wide eager backing ceiling without fake memory credit.
+        Kernel(within(|| Session::begin_with_terms(1 << 20)).ok().map(Arc::new))
+    }
+
+    #[cfg(all(test, target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
+    fn open_windows_full_protocol_fixture() -> Kernel {
+        // Explicitly selected high-water experimental test only. The same real
+        // initialization in a disposable process; ordinary startup stays off.
+        crate::raw::fixture_large_profile();
+        Kernel(within(|| Session::begin_with_terms(1 << 24)).ok().map(Arc::new))
+    }
+
+    #[cfg(all(test, target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
+    fn open_windows_semantic_fixture() -> Kernel {
+        crate::raw::fixture_semantic_profile();
+        Kernel(within(|| Session::begin_with_terms(1 << 25)).ok().map(Arc::new))
     }
 
     pub fn connect(&self) -> Door {
@@ -128,7 +187,7 @@ impl Door {
                 let own = hands.iter().position(|hand| place(hand) == *last);
                 own.map(|at| hands.swap_remove(at)).or_else(|| hands.pop())
             };
-            let hand = || idle().or_else(|| Hand::new(&session.g).map(Box::new));
+            let hand = || idle().or_else(|| session.new_hand().map(Box::new));
             let Some(mut hand) = (!deep).then(hand).flatten() else {
                 let r = &mut Reader(frame);
                 let met = (r.uint()?, r.uint()?, told.len()).2;
@@ -229,12 +288,17 @@ fn past_faces(g: &Globals, mut ty: Tm) -> Tm {
 
 impl Hand {
     fn new(g: &Arc<Globals>) -> Option<Hand> {
+        Self::with_max(g,most_room())
+    }
+
+    fn with_max(g: &Arc<Globals>,most:usize) -> Option<Hand> {
         let room = LEAST;
+        if most<room { return None }
         let (limits, buf, own, declared) = Default::default();
         Some(Hand {
             m: Tied::new(g.clone(), room)?,
             room,
-            most: most_room(),
+            most,
             kept: 0,
             limits,
             buf,
@@ -361,6 +425,13 @@ impl Hand {
                 said
             });
             let last = std::mem::replace(&mut wider, (16 * self.room).min(self.most));
+            #[cfg(all(test,target_os="windows",target_arch="x86_64",target_env="msvc"))]
+            if matches!(&said,Err(Limit::Memory))
+                && std::env::var_os("RATTLE_WINDOWS_REPORT_RESO_LIMIT").is_some() {
+                let backing=crate::raw::fixture_backed_bytes();
+                println!("native_machine_memory_reality current_room={} attempted_room={last} next_room={wider} largest_room={} backed_bytes={backing}",
+                    self.room,self.most);
+            }
             match said {
                 Ok(said) => return Ok(if said? { Said::Yes } else { Said::Differ }),
                 Err(Limit::Memory) if wider > self.room && wider != last => {}
@@ -732,3 +803,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(all(test, target_os="windows", target_arch="x86_64", target_env="msvc"))]
+#[path="windows_entry_probe.rs"]
+mod windows_entry_probe;

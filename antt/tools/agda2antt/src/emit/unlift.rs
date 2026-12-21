@@ -722,9 +722,7 @@ fn cubical_builtin(q: &QName) -> bool {
 fn has_override(em: &Emitter<'_>, q: &QName) -> bool {
     em.overrides.as_ref().is_some_and(|dir| {
         em.names.get(q).is_some_and(|n| {
-            dir.join(em.names.found_in(&n.module))
-                .join(format!("{}.antt", n.local))
-                .is_file()
+            crate::portable_override::path(dir, em.names.found_in(&n.module), &n.local).is_file()
         })
     })
 }

@@ -277,8 +277,17 @@ pub struct Globals {
 impl Globals {
     /// With room for so many words of terms.
     pub fn new(words: usize) -> Globals {
+        Self::with_terms(Terms::new(words))
+    }
+
+    #[cfg(target_os="windows")]
+    pub(crate) fn new_growing_native(words:usize) -> Globals {
+        Self::with_terms(Terms::new_growing_native(words))
+    }
+
+    fn with_terms(terms:Terms)->Globals {
         Globals {
-            terms: Terms::new(words),
+            terms,
             items: Rows::new(MAX_ROWS),
             cons: Rows::new(MAX_CONS),
             standing: (0..3 << 9).map(|_| OnceLock::new()).collect(),

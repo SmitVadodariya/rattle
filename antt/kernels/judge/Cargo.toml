@@ -7,6 +7,10 @@ name = "antt-judge"
 edition.workspace = true
 publish.workspace = true
 
+[features]
+# Optional native Windows diagnostics. Ordinary x64/MSVC admission does not depend on this feature.
+win-budget-preflight = []
+
 [dependencies]
 # mmap, madvise and munmap, in src/raw.rs
 libc.workspace = true
