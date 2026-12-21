@@ -1,0 +1,146 @@
+name: Actual Windows Big-only high-use far growth parity
+on:
+  push:
+    branches: [exp/win64-judge-grow-far]
+    paths:
+      - 'universal/tools/judge-grow-far/**'
+      - 'antt/kernels/judge/src/windows_span.rs'
+      - '.github/workflows/judge-grow-far.yml'
+permissions: { contents: read }
+jobs:
+  windows-full-far:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/judge-grow-far/
+            /antt/kernels/judge/src/machine.rs
+            /antt/kernels/judge/src/limit.rs
+            /antt/kernels/judge/src/value.rs
+            /antt/kernels/judge/src/windows_span.rs
+            /antt/kernels/judge/src/heap_placement.rs
+            /antt/kernels/judge/src/heap_tables.rs
+            /antt/kernels/judge/src/room_bounds.rs
+            /antt/kernels/judge/tests/sessions.txt
+      - name: Execute native committed arena low-use and typed capacity failure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          python universal/tools/judge-grow-far/project.py "$env:RUNNER_TEMP/far-native"
+          Set-Location "$env:RUNNER_TEMP/far-native"
+          rustc --edition=2024 --cfg 'feature="win-budget-preflight"' --test -O probe.rs -o lowfar.exe
+          $env:NATIVE_FAR_OUTPUT = "$PWD"
+          .\lowfar.exe --nocapture --test-threads=1 | Tee-Object native-far.txt
+          if (-not (Select-String -Path native-far.txt -SimpleMatch "test result: ok. 4 passed; 0 failed")) { throw "native receipts missing" }
+          Get-FileHash *.bin -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-full-far-and-tail
+          path: |
+            ${{ runner.temp }}/far-native/native-far.txt
+            ${{ runner.temp }}/far-native/low-use-far.bin
+            ${{ runner.temp }}/far-native/low-use-tail.bin
+            ${{ runner.temp }}/far-native/growth-failure-far.bin
+            ${{ runner.temp }}/far-native/growth-failure-near.bin
+            ${{ runner.temp }}/far-native/growth-failure-state.bin
+            ${{ runner.temp }}/far-native/growth-success-far.bin
+            ${{ runner.temp }}/far-native/growth-success-state.bin
+            ${{ runner.temp }}/far-native/growth-success-tail.bin
+            ${{ runner.temp }}/far-native/growth-before-copy.bin
+          retention-days: 30
+  linux-live-far-retention:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Run actual Linux Machine retention and naturally refused growth
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          baseline=84ba557ee65f703a96af5fbd77847ef818957a39
+          test "$(git diff --name-only "$baseline" HEAD -- antt/kernels)" = antt/kernels/judge/src/windows_span.rs
+          work="$RUNNER_TEMP/far-probe"
+          export FAR_OUTPUT="$RUNNER_TEMP/far-receipt"
+          mkdir -p "$FAR_OUTPUT"
+          git worktree add --detach "$work" "$baseline"
+          python3 universal/tools/judge-far-retention-baseline/overlay.py "$work" | tee "$FAR_OUTPUT/input.txt"
+          python3 universal/tools/judge-low-far/export_tail.py "$work"
+          python3 universal/tools/judge-high-far/export_high.py "$work"
+          python3 universal/tools/judge-grow-far/export_grow.py "$work"
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --lib far_retention_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$FAR_OUTPUT/far.log"
+          grep -F 'test result: ok. 3 passed; 0 failed' "$FAR_OUTPUT/far.log"
+          grep -F 'actual_far_low_use ' "$FAR_OUTPUT/far.log"
+          grep -F 'actual_far_natural_memory_limit ' "$FAR_OUTPUT/far.log"
+          sha256sum "$FAR_OUTPUT"/*.bin | tee "$FAR_OUTPUT/table-digests.txt"
+          grep -F 535e8d739afcb67cb4184865a8c4947f92b8142913906bc4b0466ec74daa2a2d "$FAR_OUTPUT/table-digests.txt"
+          grep -F 852907acbce64d8727b6a43d10534c64ef4ed5057e7f40a6d830f08c42d99956 "$FAR_OUTPUT/table-digests.txt"
+          git -C "$work" restore -- antt/kernels/judge/src/machine.rs
+          python3 "$root/universal/tools/judge-room-capacity/record_linux_wire.py" "$root"
+          (
+            cd "$root/antt"
+            cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+          ) 2>&1 | tee "$RUNNER_TEMP/far-wire.log"
+          grep '^native_capacity_wire' "$RUNNER_TEMP/far-wire.log" > "$FAR_OUTPUT/unchanged.wire"
+          printf '48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd  %s/unchanged.wire\n' "$FAR_OUTPUT" | sha256sum -c -
+          git restore -- antt/kernels/judge/tests/door.rs
+          export CARGO_TARGET_DIR="$root/antt/target"
+          git worktree add --detach "$RUNNER_TEMP/lifecycle" HEAD
+          python3 universal/tools/judge-owner-lifecycle/overlay.py "$RUNNER_TEMP/lifecycle" universal/tools/judge-owner-lifecycle/probe.rs
+          (
+            cd "$RUNNER_TEMP/lifecycle/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$FAR_OUTPUT/linux-failure-control.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$FAR_OUTPUT/linux-failure-control.log"
+          grep -F 'different_public_door_accepted_next=true' "$FAR_OUTPUT/linux-failure-control.log"
+          test -z "$(git -C "$root" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-full-far-and-tail
+          path: ${{ runner.temp }}/far-receipt/
+          retention-days: 30
+  compare-far-and-tail-bytes:
+    needs: [windows-full-far, linux-live-far-retention]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: windows-full-far-and-tail
+          path: windows
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: linux-full-far-and-tail
+          path: linux
+      - name: Compare far and near tables, tail and exact typed failure state
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(wc -c < windows/low-use-far.bin)" = 524288
+          test "$(wc -c < windows/growth-failure-far.bin)" = 524288
+          test "$(wc -c < windows/low-use-tail.bin)" = 128
+          test "$(wc -c < windows/growth-failure-near.bin)" = 131072
+          test "$(wc -c < windows/growth-failure-state.bin)" = 160
+          test "$(wc -c < windows/growth-success-far.bin)" = 1048576
+          test "$(wc -c < windows/growth-before-copy.bin)" = 1048576
+          test "$(wc -c < windows/growth-success-state.bin)" = 152
+          test "$(wc -c < windows/growth-success-tail.bin)" = 128
+          for f in low-use-far.bin low-use-tail.bin growth-failure-far.bin growth-failure-near.bin growth-failure-state.bin growth-success-far.bin growth-success-tail.bin growth-success-state.bin growth-before-copy.bin; do
+            cmp "windows/$f" "linux/$f"
+            sha256sum "windows/$f" "linux/$f"
+          done
+          printf 'exact_grown_slots=131072 exact_before_copy_slots=131072 success_state_words=19 success_tail_words=16 previous_low_and_failure_parity=true\n'

@@ -727,7 +727,7 @@ impl RoutedWideTables {
     }
 }
 
-// This opt-in adapter implements only the measured minimum-Memory Big-only
+// This opt-in adapter implements only the measured Big-only
 // cohort geometry. It is not Machine, the adaptive policy or a retry state.
 const COHORT: usize = 1 << 13;
 const FAR_SLOTS: usize = 1 << 16;
@@ -749,12 +749,19 @@ pub(crate) struct LowUseFar {
 
 impl LowUseFar {
     fn minimum() -> Result<Self, SpanError> {
+        Self::with_far_capacity(FAR_SLOTS)
+    }
+
+    fn with_far_capacity(far_capacity: usize) -> Result<Self, SpanError> {
+        if ![FAR_SLOTS, 2 * FAR_SLOTS].contains(&far_capacity) { return Err(SpanError::TableLifecycle) }
         let mut near = RoutedRows::with_first_bits(14)?;
         // Fully prepared numerical storage; old logical first-size prefix
         // still grows 10 -> 12 -> 14 in the original occupancy order.
         near.bits = 10;
-        Ok(Self { near, far: RoutedRows::with_first_bits(16)?,
-            kept: Vec::new(), deferred: None, held: 0, met: 0, born: 0 })
+        let mut cells = Arena::reserve(far_capacity)?;
+        cells.native_commit_through(FAR_SLOTS)?;
+        let far = RoutedRows { cells, stamps: vec![None; FAR_SLOTS], bits: 16, taken: 0 };
+        Ok(Self { near, far, kept: Vec::new(), deferred: None, held: 0, met: 0, born: 0 })
     }
 
     fn insert_at_near(&mut self, heap: &WideHeap, id: &PendingId) -> Result<(), SpanError> {
@@ -857,17 +864,10 @@ impl LowUseFar {
         Ok(out)
     }
 
-    // The one observed high-use failure: the deferred value is a live
-    // current-cohort Big not already kept, so keeps marks its own heap word,
-    // appends its row once, and does not call nested far retention.
-    fn fail_pinned_high_use(&mut self, heap: &mut WideHeap, id: &PendingId) -> Result<[u64;16], SpanError> {
-        let next_bits = grown_table_bits(self.far.bits);
-        let requested = 1usize.checked_shl(next_bits).ok_or(SpanError::Overflow)?;
-        // Maximum/more-commit cases are not substituted with Memory or
-        // permitted into generation replacement by this experimental gate.
-        if requested <= self.far.cells.capacity_cells() || !self.kept.is_empty() {
-            return Err(SpanError::UnsupportedFarGrowth);
-        }
+    // Measured high-use keep: one live current-cohort Big, not already
+    // retained. No nested far retention can run for this restricted case.
+    fn retain_high_use_deferred(&mut self, heap: &mut WideHeap) -> Result<(), SpanError> {
+        if !self.kept.is_empty() { return Err(SpanError::UnsupportedFarGrowth) }
         let outer = self.deferred.as_ref().ok_or(SpanError::UnsupportedFarGrowth)?;
         let at = outer.value.payload().checked_sub(2).ok_or(SpanError::Overflow)?;
         if at != outer.start || outer.value.payload() < self.born {
@@ -885,10 +885,92 @@ impl LowUseFar {
             self.kept.push((row, outer));
             self.met = 0;
         })?;
-        // Corresponds to the original post-keep, post-met aggregate
-        // Table::clear capacity rejection. Far and near never start moving.
-        id.0.faulted.set(true);
-        Err(SpanError::CapacityLimit(Limit::Memory))
+        Ok(())
+    }
+
+    fn add_in_order(
+        slots: &mut [Option<FarOccurrence>], bits: u32, rows: impl Iterator<Item=FarOccurrence>,
+    ) -> Result<(), SpanError> {
+        for (row, stamp) in rows {
+            let at = rehash_vacancy(bits, row, |slot| Ok::<_,SpanError>(slots[slot].is_none()))?;
+            let Some(slot) = slots.get_mut(at) else { return Err(SpanError::UnboundRow) };
+            if row == 0 || slot.is_some() { return Err(SpanError::UnboundRow) }
+            *slot = Some((row, stamp));
+        }
+        Ok(())
+    }
+
+    fn install_high_far(&mut self, heap: &WideHeap, id: &PendingId, bits: u32) -> Result<(), SpanError> {
+        let requested = 1usize << bits;
+        let old = Self::snapshot(&self.far, heap, id)?;
+        if old.iter().flatten().any(|(_, s)| s.live_if_minted().is_none()) {
+            return Err(SpanError::UnboundRow);
+        }
+        let mut grown = vec![None; requested];
+        Self::add_in_order(&mut grown, bits, old.into_iter().flatten())?;
+        let mut stamps = Vec::new();
+        stamps.try_reserve_exact(requested).map_err(|_| SpanError::IndexStorage)?;
+        // Actual same-allocation growth, no slice survives the exclusive
+        // native call. Until readiness succeeds no grown metadata is exposed.
+        self.far.cells.native_commit_through(requested)?;
+        self.far.cells.with_range(0..requested, |words| {
+            for (cell, entry) in words.iter().zip(&grown) {
+                cell.set(entry.as_ref().map_or(0, |row| row.0));
+            }
+        })?;
+        stamps.extend(grown.into_iter().map(|slot| slot.map(|row| row.1)));
+        self.far.stamps = stamps;
+        self.far.bits = bits;
+        Ok(())
+    }
+
+    fn copy_after_high_grow(&mut self, heap: &WideHeap, id: &PendingId) -> Result<[u64;16], SpanError> {
+        let near = Self::snapshot(&self.near, heap, id)?;
+        let dense = near.into_iter().flatten().collect::<Vec<_>>();
+        if dense.len() != COHORT
+            || dense.iter().filter(|(_, s)| matches!(s, RowStamp::Provisional(p)
+                if Rc::ptr_eq(p, &id.0) && p.minted.get().is_none())).count() != 1
+        { return Err(SpanError::UnboundRow) }
+        let tail = self.near.cells.with_range(COHORT..COHORT+16, |cells|
+            std::array::from_fn(|n| cells[n].get()))?;
+        let bits = self.far.bits;
+        let mut grown = Self::snapshot(&self.far, heap, id)?;
+        Self::add_in_order(&mut grown, bits, dense.into_iter())?;
+
+        self.near.cells.with_range(0..LOW_NEAR_SLOTS, |near| {
+            self.far.cells.with_range(0..grown.len(), |far| {
+                for (cell, entry) in far.iter().zip(&grown) {
+                    cell.set(entry.as_ref().map_or(0, |r| r.0));
+                }
+                for cell in near { cell.set(0); }
+            })
+        })??;
+        for (stamp, row) in self.far.stamps.iter_mut().zip(grown) {
+            *stamp = row.map(|r| r.1);
+        }
+        self.near.stamps.fill(None);
+        self.near.taken = 0;
+        self.far.taken += COHORT;
+        self.born = id.0.end;
+        Ok(tail)
+    }
+
+    fn pass_pinned_high_use(&mut self, heap: &mut WideHeap, id: &PendingId) -> Result<[u64;16], SpanError> {
+        let next_bits = grown_table_bits(self.far.bits);
+        let requested = 1usize.checked_shl(next_bits).ok_or(SpanError::Overflow)?;
+        if next_bits != 17 { return Err(SpanError::UnsupportedFarGrowth) }
+        self.retain_high_use_deferred(heap)?;
+        let outcome = if requested > self.far.cells.capacity_cells() {
+            Err(SpanError::CapacityLimit(Limit::Memory))
+        } else {
+            // Original growth is installed *before* near preparation. A
+            // later native failure leaves that stage installed, not rolled
+            // back, and still cannot publish the candidate.
+            self.install_high_far(heap, id, next_bits).and_then(|()|
+                self.copy_after_high_grow(heap, id))
+        };
+        if outcome.is_err() { id.0.faulted.set(true) }
+        outcome
     }
 
     fn pass_pinned(&mut self, heap: &mut WideHeap, id: &PendingId) -> Result<[u64;16], SpanError> {
@@ -899,7 +981,7 @@ impl LowUseFar {
 
         let rebuild = self.far.taken == FAR_SLOTS / 2;
         if rebuild && self.met > self.far.taken / 256 {
-            return self.fail_pinned_high_use(heap, id);
+            return self.pass_pinned_high_use(heap, id);
         }
         let mut kept = self.kept.clone();
         if let Some(live) = &self.deferred {
