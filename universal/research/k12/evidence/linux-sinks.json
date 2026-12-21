@@ -1,0 +1,46 @@
+{
+  "interpreter": {
+    "badfd": {
+      "accepted_bytes_measurable": null,
+      "errno": 0,
+      "failure_layer": "guest-code"
+    },
+    "nospc": {
+      "accepted_bytes_measurable": null,
+      "errno": 28,
+      "failure_layer": "interpreter-cli-export"
+    },
+    "regular": {
+      "accepted_bytes_measurable": 8192,
+      "errno": 0,
+      "failure_layer": "guest-code"
+    },
+    "short-then-eagain": {
+      "accepted_bytes_measurable": 4096,
+      "errno": 11,
+      "failure_layer": "interpreter-cli-export"
+    }
+  },
+  "native": {
+    "badfd": {
+      "accepted_bytes_measurable": null,
+      "errno": 0,
+      "failure_layer": "guest-code"
+    },
+    "nospc": {
+      "accepted_bytes_measurable": null,
+      "errno": 28,
+      "failure_layer": "guest-code"
+    },
+    "regular": {
+      "accepted_bytes_measurable": 8192,
+      "errno": 0,
+      "failure_layer": "guest-code"
+    },
+    "short-then-eagain": {
+      "accepted_bytes_measurable": 4096,
+      "errno": 11,
+      "failure_layer": "guest-code"
+    }
+  }
+}

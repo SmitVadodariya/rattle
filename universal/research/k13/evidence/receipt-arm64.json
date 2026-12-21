@@ -1,0 +1,94 @@
+{
+  "mode": "WASI raw output adapter; data is genuine existing native 040 output, not Wasm-executed 040",
+  "original_lines": 65585,
+  "original_bytes": 704099,
+  "original_sha256": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+  "wasm_sha256": "d9ff4c5547f576157bb47f14fc0de349c59f9c9b7663a5c9c10d9cc99d677093",
+  "real_wasi_calls_stdout_chunks": 688,
+  "real_wasi_stderr_bytes": 12,
+  "real_wasi_dev_full": -28,
+  "real_wasi_read_only_fd": -9,
+  "instrumentation": [
+    {
+      "nativeReturn": 7,
+      "preview1Status": 0,
+      "count": 7,
+      "length": 7
+    },
+    {
+      "nativeReturn": 2,
+      "preview1Status": 0,
+      "count": 2,
+      "length": 7
+    },
+    {
+      "nativeReturn": 0,
+      "preview1Status": 0,
+      "count": 0,
+      "length": 7
+    },
+    {
+      "nativeReturn": 0,
+      "preview1Status": 0,
+      "count": 0,
+      "length": 0
+    },
+    {
+      "nativeReturn": -4,
+      "preview1Status": 27,
+      "count": null,
+      "length": 7
+    },
+    {
+      "nativeReturn": -5,
+      "preview1Status": 29,
+      "count": null,
+      "length": 7
+    },
+    {
+      "nativeReturn": -9,
+      "preview1Status": 8,
+      "count": null,
+      "length": 7
+    },
+    {
+      "nativeReturn": -11,
+      "preview1Status": 6,
+      "count": null,
+      "length": 7
+    },
+    {
+      "nativeReturn": -14,
+      "preview1Status": 21,
+      "count": null,
+      "length": 7
+    },
+    {
+      "nativeReturn": -22,
+      "preview1Status": 28,
+      "count": null,
+      "length": 7
+    },
+    {
+      "nativeReturn": -28,
+      "preview1Status": 51,
+      "count": null,
+      "length": 7
+    },
+    {
+      "nativeReturn": -32,
+      "preview1Status": 64,
+      "count": null,
+      "length": 7
+    }
+  ],
+  "trap_controls": [
+    "invalid host count",
+    "unset host count",
+    "unknown host errno"
+  ],
+  "no_call_controls": 5,
+  "running_host_arch": "arm64",
+  "v8": "12.4.254.21-node.57",
+  "node": "22.24.0"
+}

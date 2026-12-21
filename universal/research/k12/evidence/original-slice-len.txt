@@ -1,0 +1,5 @@
+entry=core::slice::impl-RefSlice-a-T-3::len	item=4235604310792349540	parameters=[Term(1)]	result=Usize	variables=[Usize, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 12759133523821173070 }, [0])]	type_parameter_count=1	entry=Start
+0:Assign(1, Extract(Copy(0), 0, 1))
+0:Return(Copy(1))
+total_statements=2

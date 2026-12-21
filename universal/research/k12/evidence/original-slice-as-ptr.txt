@@ -1,0 +1,6 @@
+entry=core::slice::impl-RefSlice-a-T::as_ptr	item=10896935089772091598	parameters=[Term(1)]	result=RawPointer	variables=[RawPointer, NonNull, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 12759133523821173070 }, [0]), Type(NonNull), Type(RawPointer)]	type_parameter_count=1	entry=Start
+0:Assign(2, Extract(Copy(0), 0, 0))
+0:Assign(1, Operand(Copy(2)))
+0:Return(Copy(1))
+total_statements=3

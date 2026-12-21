@@ -1,0 +1,15 @@
+entry=std::io::decode	item=16105679211462634247	parameters=[Isize]	result=Term(2)	variables=[Term(2), Bool, Term(1), Int(U16), Isize, Usize, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Usize), Named(ItemId { hash: 6443308395636350897 }, []), Named(ItemId { hash: 350953799906762811 }, [0, 1])]	type_parameter_count=0	entry=Start
+0:Assign(2, Binary(Lt, Isize, Copy(0), Constant(Isize, 0)))
+0:Cond(Copy(2))
+0:Then
+1:Assign(5, Unary(Neg, Isize, Copy(0)))
+1:Assign(4, Cast(Isize, Int(U16), Copy(5)))
+1:Assign(3, Construct(Term(1), 0, [Copy(4)]))
+1:Assign(1, Construct(Term(2), 1, [Copy(3)]))
+0:Else
+1:Assign(6, Cast(Isize, Usize, Copy(0)))
+1:Assign(1, Construct(Term(2), 0, [Copy(6)]))
+0:EndCond
+0:Return(Copy(1))
+total_statements=9

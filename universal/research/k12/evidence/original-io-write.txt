@@ -1,0 +1,11 @@
+entry=std::io::write	item=12040075422713705984	parameters=[Int(U32), Term(4)]	result=Term(2)	variables=[Term(2), Isize, Term(4), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Usize), Named(ItemId { hash: 6443308395636350897 }, []), Named(ItemId { hash: 350953799906762811 }, [0, 1]), Type(Int(U8)), Named(ItemId { hash: 12759133523821173070 }, [3])]	type_parameter_count=0	entry=Start
+0:Assign(7, Extract(Copy(1), 0, 1))
+0:Assign(5, Extract(Copy(1), 0, 0))
+0:Assign(4, Construct(Term(4), 0, [Copy(5), Copy(7)]))
+DIRECT:3540937205583893041
+0:Call(3, Function(ItemId { hash: 3540937205583893041 }, []), [Copy(0), Copy(4)])
+DIRECT:16105679211462634247
+0:Call(2, Function(ItemId { hash: 16105679211462634247 }, []), [Copy(3)])
+0:Return(Copy(2))
+total_statements=6

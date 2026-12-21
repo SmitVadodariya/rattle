@@ -1,0 +1,12 @@
+entry=std::io::start_for	item=7424667509831828105	parameters=[RawPointer, Usize]	result=RawPointer	variables=[RawPointer, Bool, RawPointer, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Int(U8))]	type_parameter_count=0	entry=Start
+0:Assign(3, Binary(Eq, Usize, Copy(1), Constant(Usize, 0)))
+0:Cond(Copy(3))
+0:Then
+1:Assign(4, Intrinsic(WithAddr, [Copy(0), Constant(Usize, 1)]))
+1:Return(Copy(4))
+0:Else
+0:EndCond
+0:Assign(2, Operand(Copy(0)))
+0:Return(Copy(2))
+total_statements=6

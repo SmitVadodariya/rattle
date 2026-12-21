@@ -1,0 +1,12 @@
+entry=std::os::linux::write	item=3540937205583893041	parameters=[Int(U32), Term(1)]	result=Isize	variables=[Isize, RawPointer, Usize, RawPointer, RawPointer, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Int(U8)), Named(ItemId { hash: 12759133523821173070 }, [0])]	type_parameter_count=0	entry=Start
+DIRECT:10896935089772091598
+0:Call(3, Function(ItemId { hash: 10896935089772091598 }, [Known(0)]), [Copy(1)])
+DIRECT:4235604310792349540
+0:Call(4, Function(ItemId { hash: 4235604310792349540 }, [Known(0)]), [Copy(1)])
+DIRECT:7424667509831828105
+0:Call(6, Function(ItemId { hash: 7424667509831828105 }, []), [Copy(3), Copy(4)])
+0:Assign(5, Operand(Copy(6)))
+0:Assign(2, Intrinsic(SystemCall(write), [Copy(0), Copy(5), Copy(4)]))
+0:Return(Copy(2))
+total_statements=6
