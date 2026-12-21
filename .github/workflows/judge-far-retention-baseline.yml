@@ -1,0 +1,51 @@
+name: Pinned Linux Judge measured far retention and real limit failure
+on:
+  push:
+    branches: [exp/linux-judge-far-retention-baseline]
+    paths:
+      - 'universal/tools/judge-far-retention-baseline/**'
+      - '.github/workflows/judge-far-retention-baseline.yml'
+permissions: { contents: read }
+jobs:
+  linux-live-far-retention:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Run actual Linux Machine retention and naturally refused growth
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          baseline=84ba557ee65f703a96af5fbd77847ef818957a39
+          test "$(git rev-parse "${baseline}:antt/kernels")" = "$(git rev-parse HEAD:antt/kernels)"
+          work="$RUNNER_TEMP/far-probe"
+          export FAR_OUTPUT="$RUNNER_TEMP/far-receipt"
+          mkdir -p "$FAR_OUTPUT"
+          git worktree add --detach "$work" "$baseline"
+          python3 universal/tools/judge-far-retention-baseline/overlay.py "$work" | tee "$FAR_OUTPUT/input.txt"
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --lib far_retention_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$FAR_OUTPUT/far.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$FAR_OUTPUT/far.log"
+          grep -F 'actual_far_low_use ' "$FAR_OUTPUT/far.log"
+          grep -F 'actual_far_natural_memory_limit ' "$FAR_OUTPUT/far.log"
+          sha256sum "$FAR_OUTPUT"/*.bin | tee "$FAR_OUTPUT/table-digests.txt"
+          git -C "$work" restore -- antt/kernels/judge/src/machine.rs
+          python3 "$root/universal/tools/judge-room-capacity/record_linux_wire.py" "$work"
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+          ) 2>&1 | tee "$RUNNER_TEMP/far-wire.log"
+          grep '^native_capacity_wire' "$RUNNER_TEMP/far-wire.log" > "$FAR_OUTPUT/unchanged.wire"
+          printf '48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd  %s/unchanged.wire\n' "$FAR_OUTPUT" | sha256sum -c -
+          test -z "$(git -C "$root" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-far-retention-live-receipts
+          path: ${{ runner.temp }}/far-receipt/
+          retention-days: 30
