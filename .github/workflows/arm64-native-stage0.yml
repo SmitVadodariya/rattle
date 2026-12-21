@@ -1,0 +1,58 @@
+name: Native ARM64 Stage 0 host
+on:
+  push:
+    branches: [exp/arm64-native-stage0]
+    paths: ['universal/ports/arm64/stage0/**', '.github/workflows/arm64-native-stage0.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+          - runner: ubuntu-24.04
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            antt
+            rattle
+            universal/ports/arm64/stage0
+          persist-credentials: false
+      - name: Build and run the real Stage 0 host CLI
+        run: bash universal/ports/arm64/stage0/run.sh "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: stage0-${{ matrix.arch }}
+          path: stage0-host-evidence/
+          if-no-files-found: error
+          retention-days: 7
+  parity:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          pattern: stage0-*
+          path: evidence
+      - name: Compare results from independently built native programs
+        run: |
+          set -euo pipefail
+          arm=evidence/stage0-aarch64
+          x64=evidence/stage0-x86_64
+          for f in listing.rt frontend.txt source.sha256; do
+            cmp "$arm/$f" "$x64/$f"
+          done
+          grep -Eq '^(Architecture|Machine):.*AArch64' "$arm/elf.txt"
+          grep -Eq '^(Architecture|Machine):.*X86-64' "$x64/elf.txt"
+          cat "$arm/host.txt" "$x64/host.txt" "$arm/frontend.txt"
+          sha256sum "$arm/listing.rt" "$x64/listing.rt"
