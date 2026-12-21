@@ -20,7 +20,7 @@ selected=full.split('abbrev off :')[0]
 require('eqb id '+formal['referent']+') (some option_def)' in selected,'nominal declaration not in K5')
 require('int, u32,' in selected,'syntax import shape')
 selected=selected.replace('int, u32,','int, u8, non_null, u32,')
-print(selected)
+print(selected.replace('from RattleLanguage.Layout use', 'from RattleLanguage.Options use ◌>>=◌\nfrom RattleLanguage.Layout use'.replace(chr(10), chr(10))))
 print('abbrev option_ty : Concrete\noption_ty = instance_of '+formal['referent']+' (to_args [ scalar (int u8) ])\n')
 print('''abbrev field_at : Target → ℕ → ℕ → Option ℕ
 field_at t variant i = do
