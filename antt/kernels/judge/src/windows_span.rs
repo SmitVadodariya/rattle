@@ -117,6 +117,10 @@ impl Arena {
         Ok(Self{base,logical,capacity,committed:0,page,_local:std::marker::PhantomData})
     }
 
+    pub(crate) fn capacity_cells(&self) -> usize {
+        self.logical
+    }
+
     pub(crate) fn native_commit_through(&mut self,exclusive_cell:usize)->Result<(),SpanError>{
         let target=round_up(exclusive_cell.checked_mul(WORD_BYTES).ok_or(SpanError::Overflow)?,self.page)?;
         if target>self.capacity{return Err(SpanError::Bound)}
