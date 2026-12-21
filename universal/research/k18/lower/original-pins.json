@@ -1,0 +1,14 @@
+{
+  "fmt-to-u32.txt": "4ec2e8e9d2c8f2b9bf12165e929d8886cf82f78e664512eeecf8c067416bdee0",
+  "from-utf8.txt": "d616b0bdc9e5f24258b459aaf5f8f40b1a63e38cf273ec41aecb2c8100818f5e",
+  "integer-show.txt": "69e19b760297bc33570502245d817b445c0ec66b0d904cee01b12de41e97272c",
+  "original040.txt": "2aed0f8b0acdd32754041a8c2b3ca41f7f02b237b82e5e6a222866c009eb52ea",
+  "printer-begin.txt": "0951cc084d6c904da36b1792cc17a2e0e060346c869c0091a024b45ffc2dfaf1",
+  "printer-display.txt": "8bb564f21c963e27931ab5fd968e37141a9f382900a848dec3d65182b2fbdd3f",
+  "printer-print.txt": "a920415f93da3594d28a4bc0dbdb22edfc7d7a80c3e73c209f8c0cc2f254efc7",
+  "radix-digit-bits.txt": "c01c21083b689a48439ec245eb26ff7fe76ba4c1c940e7863dbe599b037e6aaf",
+  "u32-Display-impl.txt": "da76842b11e68875c32659abca310472108caee9cca06d4b6e7bad0af67ea9f7",
+  "archive": "b60df440acc5b3911d4176b09c1068d7a0f6d359e5ce5284a988853d0ea2eedb",
+  "stream_generated": "62909e8af9c66e1d4b9344f76f0ad98a43b7ebf2b9843ae3f838ecd55ca792a2",
+  "decimal_generated": "a3f83f1b62420d387733bd8e0c0bda6bfc543f34302831cde76e4a42be1f43b6"
+}
