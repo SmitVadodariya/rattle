@@ -12,15 +12,15 @@ def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 def run(*cmd, **kw):
     return subprocess.run(list(map(str,cmd)),check=True,**kw)
 API="""typedef unsigned char byte;
-typedef struct { byte before, first, between, second, after; } Record;
+typedef struct { byte field_0, field_1, field_2, field_3, field_4; } Record;
 _Static_assert(sizeof(Record)==5 && _Alignof(Record)==1,"record layout");
-_Static_assert(__builtin_offsetof(Record, after)==4,"record field order");
+_Static_assert(__builtin_offsetof(Record, field_4)==4,"record field order");
 extern Record rooted_record_producer(void);
 """
 CALLER=API+"""
 #include <stdio.h>
 int main(void) { Record x=rooted_record_producer();
-  const unsigned char out[]={x.before,x.first,x.between,x.second,x.after};
+  const unsigned char out[]={x.field_0,x.field_1,x.field_2,x.field_3,x.field_4};
   return fwrite(out, 1, sizeof(out), stdout)==sizeof(out) ? 0 : 2;
 }
 """
