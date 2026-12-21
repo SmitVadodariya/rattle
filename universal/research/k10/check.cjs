@@ -34,10 +34,37 @@ function run(bytes){
  assert.deepEqual(words,p.words.map(Number));
  return {real_input_sets:p.sets.length,owner_lifetimes:lives,executed_next_calls:calls,some,none,compared_output_words:words.length,imports:0,source_array_replacements_after_move:lives,early_drop:early,exhausted_drop:empty};
 }
-const r=run(bytes);
+function nested(bytes,alias=false){
+ const x=p.nested;
+ const sha=a=>require('node:crypto').createHash('sha256').update(a).digest('hex');
+ assert.equal(sha(x.original_source),'710dbe4f7b13fa5c00193243ff2118a5b16d933024f6aff2fa1943dd6350006f');
+ const original=x.original_source.match(/let edges = \[([^\]]+)\]/)[1].split(',').map(x=>Number(x.trim().replace('u32','')));
+ assert.equal(original.length,7);
+ const scalarBytes=Buffer.from(x.scalar_wasm64,'base64');assert.equal(sha(scalarBytes),'43da0eaa0578aba2e361b23f2c15af719b4ecca16f7b722394152fedd8bdd7c7');
+ const {scalar}=new WebAssembly.Instance(new WebAssembly.Module(scalarBytes)).exports;
+ const {next,drop,memory,init}=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+ const mem=new Uint8Array(memory.buffer),d=new DataView(memory.buffer);
+ const outer=512,inner=alias?outer:576,src=256;
+ const create=at=>{const ret=init(src);mem.copyWithin(at,ret,ret+36);};
+ original.forEach((x,i)=>d.setUint32(src+i*4,x,true));
+ let a,b,w=[];create(outer);
+ for(let row=0;;row++){
+  assert.ok(row<9,'outer must terminate');
+  let out=next(outer);if(!d.getUint32(out,true))break;a=d.getUint32(out+4,true);
+  create(inner);
+  for(let col=0;;col++){
+   assert.ok(col<9,'inner must terminate');out=next(inner);if(!d.getUint32(out,true))break;
+   b=d.getUint32(out+4,true);w.push((scalar(a,b)>>>0).toString());
+  }
+  drop(inner);assert.equal(d.getUint32(outer,true),row+1,'inner clobbered outer ownership');
+ }
+ drop(outer);assert.deepEqual(w,x.x64_golden_first_49);return w.length;
+}
+
+const r=run(bytes);const n=nested(bytes);assert.throws(()=>nested(bytes,true));
 // Wrong element stride in actual encoded address calculation changes more than the appearance of the module.
 const needle=Buffer.from([0x20,0x0a,0x41,0x04,0x6c,0x6a]);
 const off=bytes.indexOf(needle);assert.ok(off>=0&&bytes.indexOf(needle,off+1)<0);
 const bad=Buffer.from(bytes);bad[off+3]=1;assert.throws(()=>run(bad));
 assert.throws(()=>run(Buffer.from(p.trap,"base64")),WebAssembly.RuntimeError);
-console.log(JSON.stringify({...r,source_layout_mutations_rejected:4,wrong_stride_differential_rejected:1,forced_wrong_u32_drop_witness_traps:1,wasm_sha256:p.wasm_sha256},null,2));
+console.log(JSON.stringify({...r,nested_golden_rows:n,aliased_outer_inner_rejected:1,source_layout_mutations_rejected:4,wrong_stride_differential_rejected:1,forced_wrong_u32_drop_witness_traps:1,wasm_sha256:p.wasm_sha256},null,2));
