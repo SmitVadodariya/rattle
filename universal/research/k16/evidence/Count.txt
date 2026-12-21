@@ -1,0 +1,1 @@
+definition=std::fmt::packed::Count	item=11919301504457869492	typed=Type(TypeDefinition { generics: Generics { parameter_count: 0, terms: [] }, variants: [[Usize]], repr: Repr { orders: [], discriminants: [], tag: None, align: 1, valid: None }, hides_niche: false })

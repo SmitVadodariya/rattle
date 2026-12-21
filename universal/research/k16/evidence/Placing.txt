@@ -1,0 +1,1 @@
+definition=std::fmt::packed::Placing	item=16212519263479814125	typed=Type(TypeDefinition { generics: Generics { parameter_count: 0, terms: [] }, variants: [[Int(U8)]], repr: Repr { orders: [], discriminants: [], tag: None, align: 1, valid: None }, hides_niche: false })

@@ -1,0 +1,1 @@
+definition=std::fmt::formatter::Formatter	item=10777256620273839399	typed=Type(TypeDefinition { generics: Generics { parameter_count: 1, terms: [Named(ItemId { hash: 6338383655237631951 }, [])] }, variants: [[NonNull, Term(1), Usize, Bool]], repr: Repr { orders: [], discriminants: [], tag: None, align: 1, valid: None }, hides_niche: false })

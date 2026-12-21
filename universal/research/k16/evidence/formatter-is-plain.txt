@@ -1,0 +1,72 @@
+entry=std::fmt::formatter::impl-Formatter-a-W::is_plain	item=8171173865382116848	parameters=[NonNull]	result=Bool	variables=[Bool, Term(2), Term(2), Term(3), Term(2), Term(2), Term(6), Term(6), NonNull, Term(2), Term(2), Term(8), Term(9), Bool, Bool, Bool, Usize, Bool, Bool, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Usize), Named(ItemId { hash: 17723169604853152851 }, [1]), Named(ItemId { hash: 6131031293254680128 }, [2, 2]), Named(ItemId { hash: 10777256620273839399 }, [0]), Named(ItemId { hash: 6338383655237631951 }, []), Named(ItemId { hash: 11919301504457869492 }, []), Named(ItemId { hash: 2424610293203997095 }, []), Named(ItemId { hash: 17723169604853152851 }, [7]), Named(ItemId { hash: 3305559096602154326 }, [2, 2, 8])]	type_parameter_count=1	entry=Start
+0:Assign(7, Load(Place { pointer: Copy(0), ty: Term(4), projections: [Field(0, 1), Field(0, 5)] }))
+DIRECT:15336785811431414196
+0:Call(5, Function(ItemId { hash: 15336785811431414196 }, []), [Copy(7)])
+0:Assign(8, Load(Place { pointer: Copy(0), ty: Term(4), projections: [Field(0, 1), Field(0, 6)] }))
+DIRECT:15336785811431414196
+0:Call(6, Function(ItemId { hash: 15336785811431414196 }, []), [Copy(8)])
+0:Assign(4, Construct(Term(3), 0, [Copy(5), Copy(6)]))
+0:Assign(2, Extract(Copy(4), 0, 0))
+0:Assign(3, Extract(Copy(4), 0, 1))
+0:Block
+1:Block
+2:WithStorage(9,Term(9))
+3:Assign(10, Operand(Copy(2)))
+3:Assign(11, Operand(Copy(3)))
+3:Assign(12, Load(Place { pointer: Copy(0), ty: Term(4), projections: [Field(0, 1), Field(0, 4)] }))
+3:Assign(13, Construct(Term(9), 0, [Copy(10), Copy(11), Copy(12)]))
+3:Store(Place { pointer: Copy(9), ty: Term(9), projections: [] }, Copy(13))
+3:Assign(23, VariantAt(Place { pointer: Copy(9), ty: Term(9), projections: [Field(0, 0)] }))
+3:Switch(Copy(23))
+3:Arm([0])
+3:Default
+4:Exit(0)
+3:EndSwitch
+3:Assign(23, VariantAt(Place { pointer: Copy(9), ty: Term(9), projections: [Field(0, 1)] }))
+3:Switch(Copy(23))
+3:Arm([0])
+3:Default
+4:Exit(0)
+3:EndSwitch
+3:Assign(23, VariantAt(Place { pointer: Copy(9), ty: Term(9), projections: [Field(0, 2)] }))
+3:Switch(Copy(23))
+3:Arm([0])
+3:Default
+4:Exit(0)
+3:EndSwitch
+2:EndStorage
+2:Exit(1)
+1:EndBlock
+1:Return(Constant(Bool, 0))
+0:EndBlock
+0:Block
+1:Block
+2:Assign(17, Load(Place { pointer: Copy(0), ty: Term(4), projections: [Field(0, 2)] }))
+2:Assign(14, Binary(Eq, Usize, Copy(17), Constant(Usize, 0)))
+2:Cond(Copy(14))
+2:Then
+2:Else
+3:Exit(0)
+2:EndCond
+2:Assign(18, Load(Place { pointer: Copy(0), ty: Term(4), projections: [Field(0, 1), Field(0, 2)] }))
+2:Assign(15, Unary(Not, Bool, Copy(18)))
+2:Cond(Copy(15))
+2:Then
+2:Else
+3:Exit(0)
+2:EndCond
+2:Assign(19, Load(Place { pointer: Copy(0), ty: Term(4), projections: [Field(0, 1), Field(0, 3)] }))
+2:Assign(16, Unary(Not, Bool, Copy(19)))
+2:Cond(Copy(16))
+2:Then
+2:Else
+3:Exit(0)
+2:EndCond
+2:Assign(1, Operand(Constant(Bool, 1)))
+2:Exit(1)
+1:EndBlock
+1:Assign(1, Operand(Constant(Bool, 0)))
+0:EndBlock
+0:Return(Copy(1))
+total_statements=44

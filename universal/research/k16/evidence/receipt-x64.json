@@ -1,0 +1,11 @@
+{
+  "arch": "x64",
+  "wasm_sha256": "15faae538c7e7387c7734e3826e7ce276c0caa6170fdcab10b04a282cd1a528e",
+  "actual_num_calls": 65585,
+  "observed_stdout_bytes": 704099,
+  "stdout_sha256": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+  "packed_option_cases": 2304,
+  "capacity_success_cases": 5,
+  "trapped_unsupported_or_invalid": 8,
+  "scope": "real standard library plain nonnegative Formatter/Printer fitting branch compiled from typed MIR; harness still owns input loop/literal/flush, not full unchanged 040"
+}

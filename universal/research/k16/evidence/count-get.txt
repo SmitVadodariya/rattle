@@ -1,0 +1,14 @@
+entry=std::fmt::packed::impl-Count::get	item=15336785811431414196	parameters=[Term(2)]	result=Term(1)	variables=[Term(1), Bool, Usize, Usize, Usize, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Usize), Named(ItemId { hash: 17723169604853152851 }, [0]), Named(ItemId { hash: 11919301504457869492 }, [])]	type_parameter_count=0	entry=Start
+0:Assign(3, Extract(Copy(0), 0, 0))
+0:Assign(2, Binary(Eq, Usize, Copy(3), Constant(Usize, 0)))
+0:Cond(Copy(2))
+0:Then
+1:Assign(1, Construct(Term(1), 0, []))
+0:Else
+1:Assign(5, Extract(Copy(0), 0, 0))
+1:Assign(4, Binary(Sub(Strict), Usize, Copy(5), Constant(Usize, 1)))
+1:Assign(1, Construct(Term(1), 1, [Copy(4)]))
+0:EndCond
+0:Return(Copy(1))
+total_statements=8

@@ -1,0 +1,12 @@
+entry=std::fmt::formatter::impl-Options::new	item=6063726239905781757	parameters=[]	result=Term(0)	variables=[Term(0), Term(1), Term(2), Term(2), Term(4), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 6338383655237631951 }, []), Named(ItemId { hash: 16212519263479814125 }, []), Named(ItemId { hash: 11919301504457869492 }, []), Named(ItemId { hash: 2424610293203997095 }, []), Named(ItemId { hash: 17723169604853152851 }, [3])]	type_parameter_count=0	entry=Start
+DIRECT:18160360812239415459
+0:Call(1, Function(ItemId { hash: 18160360812239415459 }, []), [])
+DIRECT:1239725972395775016
+0:Call(2, Function(ItemId { hash: 1239725972395775016 }, []), [])
+DIRECT:1239725972395775016
+0:Call(3, Function(ItemId { hash: 1239725972395775016 }, []), [])
+0:Assign(4, Construct(Term(4), 0, []))
+0:Assign(0, Construct(Term(0), 0, [Constant(Int(U32), 32), Copy(1), Constant(Bool, 0), Constant(Bool, 0), Copy(4), Copy(2), Copy(3)]))
+0:Return(Copy(0))
+total_statements=6

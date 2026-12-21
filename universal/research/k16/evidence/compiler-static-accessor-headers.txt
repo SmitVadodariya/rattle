@@ -1,0 +1,3 @@
+compiler/backend/codegen/optimizing/tests/corpus/src/statics.rt:27:    pub fn statics(&mut self) {
+compiler/backend/codegen/baseline/tests/programs/src/statics.rt:27:    pub fn statics(&mut self) {
+compiler/backend/link/prune/src/index.rt:121:    pub fn statics(&self) -> Vec<ItemId> {

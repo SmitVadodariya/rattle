@@ -1,0 +1,36 @@
+entry=std::fmt::printing::impl-Printer-2::close_hole	item=10634532670840051264	parameters=[NonNull, Term(2), Term(3)]	result=Unit	variables=[NonNull, Term(4), Term(2), Bool, Bool, NonNull, Bool, NonNull, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Unit), Named(ItemId { hash: 16622590252843349712 }, []), Named(ItemId { hash: 350953799906762811 }, [0, 1]), Named(ItemId { hash: 17991486991580700496 }, []), Named(ItemId { hash: 6338383655237631951 }, []), Named(ItemId { hash: 17468360283090852634 }, []), Impl(ItemId { hash: 11464213714380225541 }, [])]	type_parameter_count=0	entry=Start
+0:WithStorage(3,Term(2))
+1:Store(Place { pointer: Copy(3), ty: Term(2), projections: [] }, Copy(1))
+DIRECT:6063726239905781757
+1:Call(4, Function(ItemId { hash: 6063726239905781757 }, []), [])
+1:Store(Place { pointer: Copy(0), ty: Term(5), projections: [Field(0, 5)] }, Copy(4))
+1:Block
+2:Block
+3:Assign(8, AddressOf(Place { pointer: Copy(3), ty: Term(2), projections: [] }))
+DIRECT:12073185115459882699
+3:Call(6, Function(ItemId { hash: 12073185115459882699 }, [Known(0), Known(1)]), [Copy(8)])
+3:Cond(Copy(6))
+3:Then
+3:Else
+4:Exit(0)
+3:EndCond
+DIRECT:10779586141188566898
+3:Call(9, Function(ItemId { hash: 10779586141188566898 }, []), [Copy(2)])
+3:Assign(7, Unary(Not, Bool, Copy(9)))
+3:Cond(Copy(7))
+3:Then
+3:Else
+4:Exit(0)
+3:EndCond
+3:Assign(10, AddressOf(Place { pointer: Copy(0), ty: Term(5), projections: [] }))
+DIRECT:14921387437706735361
+3:Call(5, Function(ItemId { hash: 14921387437706735361 }, []), [Copy(10), Copy(2)])
+3:Exit(1)
+2:EndBlock
+2:Assign(5, Load(Place { pointer: Copy(3), ty: Term(2), projections: [] }))
+1:EndBlock
+1:Store(Place { pointer: Copy(0), ty: Term(5), projections: [Field(0, 6)] }, Copy(5))
+1:Return(Constant(Unit, 0))
+0:EndStorage
+total_statements=20
