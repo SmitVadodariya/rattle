@@ -1,0 +1,17 @@
+aarch64 exact ZIP 17819 5c960cfadc606f88dd926ca71681e0e5a5cc1713f09a4edf5bff4656596a8183
+aarch64 branch_entry 3 <no result> Maximum resident set size (kbytes): 5394308
+aarch64 import_entry 0 "19:1:2:2:2:2:0" Maximum resident set size (kbytes): 2229008
+aarch64 choose_false 3 <no result> Maximum resident set size (kbytes): 5400348
+aarch64 choose_true 3 <no result> Maximum resident set size (kbytes): 5400432
+aarch64 pass_max 0 "255:0:1:1:1:1:0" Maximum resident set size (kbytes): 234748
+aarch64 absent_function 0 "fault" Maximum resident set size (kbytes): 162500
+aarch64 zero_fuel 0 "fuel-exhausted" Maximum resident set size (kbytes): 167160
+x86_64 exact ZIP 17837 fc073ccf978be894dc68898093bc4a5760cf70b11c391dc8580bd285825b47c4
+x86_64 branch_entry 3 <no result> Maximum resident set size (kbytes): 5400500
+x86_64 import_entry 0 "19:1:2:2:2:2:0" Maximum resident set size (kbytes): 2237956
+x86_64 choose_false 3 <no result> Maximum resident set size (kbytes): 5401384
+x86_64 choose_true 3 <no result> Maximum resident set size (kbytes): 5401572
+x86_64 pass_max 0 "255:0:1:1:1:1:0" Maximum resident set size (kbytes): 231352
+x86_64 absent_function 0 "fault" Maximum resident set size (kbytes): 164464
+x86_64 zero_fuel 0 "fuel-exhausted" Maximum resident set size (kbytes): 169352
+

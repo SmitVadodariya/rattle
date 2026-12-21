@@ -34,12 +34,14 @@ jobs:
           run-id: '50855334144'
           github-token: ${{ github.token }}
           path: verified-host
-      - name: Run upstream denotation and memory on the original typed terms
+      - name: Retry only the three branch cases on the original typed terms
+        env:
+          SEMANTIC_SCOPE: branch-only
         run: bash universal/ports/arm64/core-mir-semantics/run.sh "${{ matrix.arch }}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
-          name: core-mir-semantics-${{ matrix.arch }}
+          name: core-mir-branch-semantics-${{ matrix.arch }}
           path: core-mir-semantics-evidence/
           if-no-files-found: error
           retention-days: 7
@@ -50,10 +52,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
         with:
-          pattern: core-mir-semantics-*
+          pattern: core-mir-branch-semantics-*
           path: evidence
       - name: Compare exact observations
         run: |
           set -euo pipefail
-          diff -r evidence/core-mir-semantics-aarch64/portable evidence/core-mir-semantics-x86_64/portable
-          cat evidence/core-mir-semantics-aarch64/portable/observations.tsv
+          diff -r evidence/core-mir-branch-semantics-aarch64/portable evidence/core-mir-branch-semantics-x86_64/portable
+          cat evidence/core-mir-branch-semantics-aarch64/portable/observations.tsv

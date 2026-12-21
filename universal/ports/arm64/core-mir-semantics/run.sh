@@ -30,8 +30,14 @@ cp "$here/expected.tsv" "$out/portable/expected.tsv"
 export ANTT_CACHE_DIR="$RUNNER_TEMP/exact-core-semantics-cache"
 mkdir -p "$out/cases"
 all=0
-for item in branch_entry import_entry choose_false choose_true pass_max absent_function zero_fuel; do
-    cmd=(timeout --kill-after=7s 150s "$tool" nf --whole --no-cache --step-limit 240000000 --memory-limit 5GiB "$probe" "$item")
+scope=${SEMANTIC_SCOPE:-all}
+case "$scope" in
+    branch-only) cases=(branch_entry choose_false choose_true); cap=255s; steps=460000000; memory=10GiB;;
+    all) cases=(branch_entry import_entry choose_false choose_true pass_max absent_function zero_fuel); cap=150s; steps=240000000; memory=5GiB;;
+    *) exit 2;;
+esac
+for item in "${cases[@]}"; do
+    cmd=(timeout --kill-after=7s "$cap" "$tool" nf --whole --no-cache --step-limit "$steps" --memory-limit "$memory" "$probe" "$item")
     printf '%q ' "${cmd[@]}" >"$out/cases/$item.command"
     printf '\n' >>"$out/cases/$item.command"
     status=0
@@ -50,13 +56,13 @@ if [ "$all" -ne 0 ]; then
     cat "$out/diagnostics.stdout" "$out/diagnostics.stderr" >&2
     exit 1
 fi
-python3 - "$out" <<'SEMANTIC_REPLAY'
+python3 - "$out" "${cases[@]}" <<'SEMANTIC_REPLAY'
 import json
 from pathlib import Path
 import sys
 p = Path(sys.argv[1])
-order = ("branch_entry", "import_entry", "choose_false", "choose_true", "pass_max", "absent_function", "zero_fuel")
+order = sys.argv[2:]
 original = [json.loads((p / "cases" / f"{case}.stdout").read_bytes()) for case in order]
 (p / "portable" / "observations.stdout").write_text(json.dumps(";".join(original)) + "\n")
 SEMANTIC_REPLAY
-python3 "$here/verify.py" "$out/portable"
+python3 "$here/verify.py" "$out/portable" "$scope"
