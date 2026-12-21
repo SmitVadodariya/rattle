@@ -209,7 +209,7 @@ impl Arena {
         &self,
         v: Val,
         initialized: Range<usize>,
-        f: impl for<'a> FnOnce(&'a [Cell<u64>]) -> T,
+        f: impl for<'a> FnOnce(Header, &'a [Cell<u64>]) -> T,
     ) -> Result<T, SpanError> {
         let ready = cell_range(self.logical, initialized).map_err(|_| SpanError::Publication)?;
         if v.0 & 31 != Tag::Lit as u64 {
@@ -241,7 +241,7 @@ impl Arena {
             {
                 return Err(SpanError::Header);
             }
-            Ok(f(limbs))
+            Ok(f(header, limbs))
         })?
     }
 }
