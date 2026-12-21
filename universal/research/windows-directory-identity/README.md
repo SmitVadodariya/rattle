@@ -19,3 +19,12 @@ A handle query failure or unsupported filesystem stays unknown/refused;
 timestamps and path normalization are not identity substitutes.
 
 Microsoft: [native file identity](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info).
+
+## Native directory identity acceptance
+[Run 50861518145](https://github.com/SmitVadodariya/rattle/actions/runs/50861518145) tested
+`3fd7c86ff8e24727d5031b690ac98d0453604f9a` on Windows Server 2025 x64/MSVC and
+Ubuntu 24.04 (**1/1** each). The same held file ID followed the renamed original,
+the replacement's identity differed even at the same path, and restoration
+matched the original. Missing paths and regular files were refused with the
+expected native errors. The test does not establish every filesystem's
+FileIdInfo support or migrate the production elaborator.
