@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Read-only Win64 budget preflight. No observations from this module enable a Judge session.
+//!
+//! GetNativeSystemInfo supplies geometry, not an allocation guarantee. A NULL
+//! Job query only reports the immediate job; ancestor charge restrictions are
+//! explicitly unknown. None never means "unlimited".
+
+use std::ffi::c_void;
+use std::mem::{size_of, zeroed};
+use std::ptr::null_mut;
+
+type Handle = *mut c_void;
+const EXTENDED_LIMITS: i32 = 9;
+const PROCESS_MEMORY_LIMIT: u32 = 0x0000_0100;
+const JOB_MEMORY_LIMIT: u32 = 0x0000_0200;
+const ARCH_X64: u16 = 9;
+
+#[repr(C)]
+struct SystemInfo {
+    architecture: u16,
+    reserved: u16,
+    page_size: u32,
+    min_user_address: usize,
+    max_user_address: usize,
+    active_processor_mask: usize,
+    processors: u32,
+    processor_type: u32,
+    allocation_granularity: u32,
+    processor_level: u16,
+    processor_revision: u16,
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct MemoryStatus {
+    len: u32,
+    load: u32,
+    total_physical: u64,
+    available_physical: u64,
+    reported_commit_limit: u64,
+    available_commit_hint: u64,
+    total_virtual: u64,
+    available_virtual: u64,
+    extended_virtual: u64,
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct ProcessMemory {
+    len: u32,
+    page_faults: u32,
+    peak_working_set: usize,
+    working_set: usize,
+    peak_paged_pool: usize,
+    paged_pool: usize,
+    peak_nonpaged_pool: usize,
+    nonpaged_pool: usize,
+    pagefile: usize,
+    peak_pagefile: usize,
+    private_commit: usize,
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct BasicLimits {
+    process_time_limit: i64,
+    job_time_limit: i64,
+    flags: u32,
+    min_working_set: usize,
+    max_working_set: usize,
+    max_processes: u32,
+    affinity: usize,
+    priority_class: u32,
+    scheduling_class: u32,
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct ExtendedLimits {
+    basic: BasicLimits,
+    io_counters: [u64; 6],
+    process_memory: usize,
+    job_memory: usize,
+    peak_process_memory: usize,
+    peak_job_memory: usize,
+}
+
+const _: () = {
+    assert!(size_of::<SystemInfo>() == 48);
+    assert!(size_of::<MemoryStatus>() == 64);
+    assert!(size_of::<ProcessMemory>() == 80);
+    assert!(size_of::<ExtendedLimits>() == 144);
+};
+
+#[link(name="kernel32")]
+unsafe extern "system" {
+    fn GetCurrentProcess() -> Handle;
+    fn GetLastError() -> u32;
+    fn GetNativeSystemInfo(info: *mut SystemInfo);
+    fn GlobalMemoryStatusEx(info: *mut MemoryStatus) -> i32;
+    fn K32GetProcessMemoryInfo(process: Handle, out: *mut ProcessMemory, len: u32) -> i32;
+    fn IsProcessInJob(process: Handle, job: Handle, out: *mut i32) -> i32;
+    fn QueryInformationJobObject(
+        job: Handle,
+        kind: i32,
+        out: *mut c_void,
+        len: u32,
+        actual: *mut u32,
+    ) -> i32;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct ImmediateJob {
+    // Absence means no explicit limit was reported at this level, not that
+    // ancestors (or a different charge control) permit unlimited commitment.
+    pub(crate) configured_process_commit: Option<usize>,
+    pub(crate) configured_job_commit: Option<usize>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Observation {
+    pub(crate) user_va_span: usize,
+    pub(crate) page_size: u32,
+    pub(crate) allocation_granularity: u32,
+    pub(crate) private_commit: usize,
+    pub(crate) reported_commit_limit: u64,
+    pub(crate) available_commit_hint: u64,
+    pub(crate) immediate_job_at_observation: Option<ImmediateJob>,
+    // Deliberately no "effective job limit", "available judge memory", or
+    // method to convert this observation to the Unix address_space() result.
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DiscoverError {
+    NativeCall(&'static str, u32),
+    Geometry,
+    InvalidJobLimits,
+}
+
+fn native_ok(code: i32, api: &'static str) -> Result<(), DiscoverError> {
+    if code != 0 {
+        return Ok(());
+    }
+    // SAFETY: reads the calling thread's error code immediately after the failed call.
+    Err(DiscoverError::NativeCall(api, unsafe { GetLastError() }))
+}
+
+fn observe() -> Result<Observation, DiscoverError> {
+    // SAFETY: SystemInfo is a repr(C) record entirely made of integer fields.
+    let mut sys: SystemInfo = unsafe { zeroed() };
+    // SAFETY: sys is a writable Win64 SYSTEM_INFO.
+    unsafe { GetNativeSystemInfo(&mut sys) };
+    let user_va_span = sys.max_user_address
+        .checked_sub(sys.min_user_address)
+        .and_then(|d| d.checked_add(1))
+        .filter(|&d| d >= sys.allocation_granularity as usize)
+        .ok_or(DiscoverError::Geometry)?;
+    if sys.architecture != ARCH_X64
+        || !sys.page_size.is_power_of_two()
+        || !sys.allocation_granularity.is_power_of_two()
+        || sys.allocation_granularity < sys.page_size
+    {
+        return Err(DiscoverError::Geometry);
+    }
+    let mut status = MemoryStatus {
+        len: size_of::<MemoryStatus>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: status is writable and carries the required native length.
+    native_ok(unsafe { GlobalMemoryStatusEx(&mut status) }, "GlobalMemoryStatusEx")?;
+    // SAFETY: this does not own or close an OS handle; it retrieves a process pseudohandle.
+    let proc = unsafe { GetCurrentProcess() };
+    let mut memory = ProcessMemory {
+        len: size_of::<ProcessMemory>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: the pseudohandle is valid and memory is a writable native record.
+    native_ok(
+        unsafe { K32GetProcessMemoryInfo(proc, &mut memory, size_of::<ProcessMemory>() as u32) },
+        "K32GetProcessMemoryInfo",
+    )?;
+    if memory.private_commit == 0 {
+        return Err(DiscoverError::Geometry);
+    }
+    let mut member = 0;
+    // SAFETY: NULL requests membership in any job. The BOOL output is writable.
+    native_ok(unsafe { IsProcessInJob(proc, null_mut(), &mut member) }, "IsProcessInJob")?;
+    let immediate_job_at_observation = if member != 0 {
+        let mut limits = ExtendedLimits::default();
+        let len = size_of::<ExtendedLimits>() as u32;
+        let mut written = 0;
+        // SAFETY: NULL queries only the immediate job; valid writable record/length.
+        native_ok(unsafe {
+            QueryInformationJobObject(
+                null_mut(), EXTENDED_LIMITS, (&raw mut limits).cast(), len, &mut written,
+            )
+        }, "QueryInformationJobObject")?;
+        if written != len {
+            return Err(DiscoverError::InvalidJobLimits);
+        }
+        let get = |flag, amount| {
+            if limits.basic.flags & flag == 0 {
+                Ok(None)
+            } else if amount != 0 {
+                Ok(Some(amount))
+            } else {
+                Err(DiscoverError::InvalidJobLimits)
+            }
+        };
+        Some(ImmediateJob {
+            configured_process_commit: get(PROCESS_MEMORY_LIMIT, limits.process_memory)?,
+            configured_job_commit: get(JOB_MEMORY_LIMIT, limits.job_memory)?,
+        })
+    } else {
+        None
+    };
+    Ok(Observation {
+        user_va_span,
+        page_size: sys.page_size,
+        allocation_granularity: sys.allocation_granularity,
+        private_commit: memory.private_commit,
+        reported_commit_limit: status.reported_commit_limit,
+        available_commit_hint: status.available_commit_hint,
+        immediate_job_at_observation,
+    })
+}
+
+#[derive(Debug)]
+pub(crate) struct BackendUnavailable(#[allow(dead_code)] pub(crate) Result<Observation, DiscoverError>);
+
+// No success variant: separate reviewed native memory/lifetime and frame-gate
+// work must change this API before any Judge or proof code can start on Windows.
+pub(crate) fn block_unported_startup() -> BackendUnavailable {
+    BackendUnavailable(observe())
+}
