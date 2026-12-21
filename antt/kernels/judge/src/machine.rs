@@ -11,6 +11,7 @@ use crate::limit::{Grown, filled};
 use crate::limit::{Limit, Meter, limit};
 use crate::raw::{Cells, Room, commit, prefetch, release};
 use crate::reads::{Read, Reads};
+use crate::room_bounds::extent_end;
 use crate::shape::Shapes;
 use crate::term::{Level, Levels, Pen, Terms, Tm};
 use crate::value::*;
@@ -598,7 +599,9 @@ impl<'h> Machine<'h> {
     #[inline(always)]
     pub fn parts(&self, v: Val) -> Run<'h> {
         let at = v.payload();
-        Run(&self.heap.all()[at..at + self.header(v).len()])
+        let len = self.header(v).len();
+        let end = extent_end(at, len).expect("heap parts extent");
+        Run(self.heap.range(at..end))
     }
 
     /// What a waiting value came to, which may wait in its turn; of a Π its domain; of a stuck value its type. `NONE` until it is set.
@@ -755,9 +758,10 @@ impl<'h> Machine<'h> {
         if len >= Header::MAX_PARTS {
             self.meter.too_wide()
         }
-        let at = self.top + 2;
-        self.heap_room(at + len);
-        let out = &self.heap.all()[at..at + len];
+        let at = self.top.checked_add(2).expect("wide limb offset");
+        let end = extent_end(at, len).expect("wide limb extent");
+        self.heap_room(end);
+        let out = self.heap.range(at..end);
         out.iter().enumerate().for_each(|(k, w)| w.set(limb(k)));
         let out = &out[..out.iter().rposition(|w| w.get() != 0).map_or(0, |k| k + 1)];
         match out {
@@ -777,13 +781,13 @@ impl<'h> Machine<'h> {
     #[inline(never)]
     fn commit(&mut self, header: Header, new: Val, h: u64, youngest: usize) -> Val {
         let at = new.payload();
-        let end = at + header.len();
+        let end = extent_end(at, header.len()).expect("committed parts extent");
         if header.len() >= Header::MAX_PARTS - 1 {
             self.meter.too_wide()
         }
         self.heap_room(end);
         self.meter.tick(header.len() as u64 / 8);
-        let parts = Run(&self.heap.all()[at..end]);
+        let parts = Run(self.heap.range(at..end));
         let first = self.first_over(youngest);
         if first.get() & !HASH == 0 {
             first.set(first.get() | h & BRIEF | at as u64);
