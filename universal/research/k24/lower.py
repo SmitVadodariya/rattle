@@ -173,7 +173,7 @@ class Aligned(mod.Code):
                 need(all(f in ('slot','block') for f,_,_ in self.frames),'storage under active control is not proved')
                 i,t=m[1],self.ty(m[2]);need(t.size>0,'unsupported storage layout')
                 r=self.regions;self.regions+=1;need(r<8,'lexical allocation budget')
-                k={'record':2,'array':3,BYTE:1}[t.kind]
+                k={'record':2,'array':3,BYTE.kind:1}[t.kind]
                 self.frames.append(('slot',r,None))
                 self.source.append(f'regions[{r}]=(Region){{.len={t.size}u,.layout={k}u,.live=1u}};')
                 self.put(i,Ty('NonNull'),f'ptr({r}u, 0u, {t.size}u, {k}u)')
@@ -209,7 +209,7 @@ class Aligned(mod.Code):
                 i=int(m[2]);need(i==pending and i in self.symbols and i!=self.id,'unverified direct function binding')
                 cname,t=self.symbols[i];self.put(m[1],t,cname+'()');pending=None;self.counts['Call']+=1
             elif m:=re.fullmatch(r'Return\((.*)\)',s):
-                t,x=self.op(m[1]);need(t==self.result and (t.agg or t==Ty(BYTE)),'pointer escape or incompatible return')
+                t,x=self.op(m[1]);need(t==self.result==BYTE,'pointer escape or incompatible return')
                 need(pending is None,'discarded live call');self.source.append(f'return {x};');returns+=1
             else:
                 raise Unsupported('unsupported statement: '+s)
