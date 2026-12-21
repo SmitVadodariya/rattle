@@ -14,18 +14,28 @@
 //! A program that links antt and runs its work by `antt_terms::with_large_stack` calls [`run`] in its
 //! place.
 //!
-//! Linux alone ([`resident`]): elsewhere nothing is watched.
-#![forbid(unsafe_code)]
+//! Linux uses RSS. Native Windows reads both real working set and private commit,
+//! and the watcher uses the greater reading. This sampled watcher is not a Job Object,
+//! a hard allocation cap, or a measure of every member of a Job hierarchy.
+#![deny(unsafe_code)]
 
+#[cfg(windows)]
+mod win32;
+
+#[cfg(not(windows))]
 use std::fs::File;
+#[cfg(not(windows))]
 use std::io::Read;
+#[cfg(not(windows))]
 use std::path::Path;
 #[cfg(test)]
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{Builder, JoinHandle, Thread};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(not(windows))]
+use std::time::Instant;
 
 /// The least that a watcher rests between two looks. What the process comes to hold past its limit
 /// is what it can touch in this time, or in as long as the system keeps the watcher from running.
@@ -60,6 +70,7 @@ impl Hold {
 
 /// The bytes of memory that this process holds resident, if the system says.
 /// It allocates nothing and takes no lock, so a host's `fork` on another thread cannot catch it holding one.
+#[cfg(not(windows))]
 pub fn resident() -> Option<u64> {
     let mut text = [0u8; 4096];
     let n = (std::fs::File::open("/proc/self/status")
@@ -71,6 +82,7 @@ pub fn resident() -> Option<u64> {
 
 /// How many bytes this process may still take: up to `limit`, and so that a tenth of all that it can have stays free. Under a limit on its address space (`ulimit -v`), a quarter of what
 /// one more thread's stack of 1 GiB would leave of that: a refusal there can fall on any thread, so most of that room is kept back.
+#[cfg(not(windows))]
 pub fn left(limit: u64) -> Option<u64> {
     let spared = default_limit().map_or(0, |most| most / 9);
     let free = free()?.saturating_sub(spared);
@@ -78,6 +90,7 @@ pub fn left(limit: u64) -> Option<u64> {
     Some(free.min(addresses).min(limit.saturating_sub(resident()?)))
 }
 
+#[cfg(not(windows))]
 fn address_space_left() -> Option<u64> {
     let limit = kib_after(
         &std::fs::read("/proc/self/limits").ok()?,
@@ -88,6 +101,7 @@ fn address_space_left() -> Option<u64> {
 }
 
 /// The number after the first `key` that begins a line of `text`: `/proc` gives these in KiB, a control group in bytes.
+#[cfg(not(windows))]
 fn kib_after(text: &[u8], key: &[u8]) -> Option<u64> {
     let line = text.split(|&b| b == b'\n').find(|l| l.starts_with(key))?;
     let digits = (line[key.len()..].iter()).skip_while(|b| b.is_ascii_whitespace());
@@ -106,6 +120,7 @@ fn kib_after(text: &[u8], key: &[u8]) -> Option<u64> {
 /// Nine tenths of what this process can have: of the machine's memory or, if that is less, of the
 /// least limit on a control group that it stands in (cgroup v2 or v1), which is how a container is
 /// held. `None` where the system does not say how much memory the machine has.
+#[cfg(not(windows))]
 pub fn default_limit() -> Option<u64> {
     let groups = groups();
     let limits = groups.iter().filter_map(Group::limit);
@@ -113,6 +128,7 @@ pub fn default_limit() -> Option<u64> {
 }
 
 /// How much more memory this process could have now: what the machine has available or, if that is less, what such a group has left.
+#[cfg(not(windows))]
 pub fn free() -> Option<u64> {
     let available = of_the_machine(b"MemAvailable:")?;
     Some(
@@ -123,21 +139,26 @@ pub fn free() -> Option<u64> {
 }
 
 /// What a control group gives up when memory is wanted, by its statistics `stat`.
+#[cfg(not(windows))]
 fn given_up(stat: &[u8], cached: &[&[u8]]) -> u64 {
     cached.iter().filter_map(|key| kib_after(stat, key)).sum()
 }
 
 /// Pages of files, and the kernel's caches of their names and places, as cgroup v2 names them.
+#[cfg(not(windows))]
 const CACHED_V2: &[&[u8]] = &[b"active_file ", b"inactive_file ", b"slab_reclaimable "];
 
+#[cfg(not(windows))]
 fn of_the_machine(key: &[u8]) -> Option<u64> {
     kib_after(&std::fs::read("/proc/meminfo").ok()?, key)?.checked_mul(1024)
 }
 
 /// How long it is taken as true which groups the process stands in, and what a group with room to spare would give up.
+#[cfg(not(windows))]
 const A_WHILE: Duration = Duration::from_secs(1);
 
 /// A control group, by its open files. To open one takes a lock that all processes of the machine share.
+#[cfg(not(windows))]
 struct Group {
     limit: File,
     used: Option<File>,
@@ -149,16 +170,19 @@ struct Group {
 }
 
 /// Reads `file` from its start into `text`, and says how many bytes came.
+#[cfg(not(windows))]
 fn said(file: &File, text: &mut [u8]) -> Option<usize> {
     std::os::unix::fs::FileExt::read_at(file, text, 0).ok()
 }
 
+#[cfg(not(windows))]
 fn number(file: &File) -> Option<u64> {
     let mut text = [0u8; 64];
     let n = said(file, &mut text)?;
     kib_after(&text[..n], b"")
 }
 
+#[cfg(not(windows))]
 impl Group {
     /// ("max", and v1's number near 2^63, limit nothing.)
     fn limit(&self) -> Option<u64> {
@@ -192,9 +216,11 @@ impl Group {
 }
 
 /// The groups that were found, the text that named them, when that was read, and how often it has been read since they were opened.
+#[cfg(not(windows))]
 type Found = (Arc<[Group]>, String, Instant, u32);
 
 /// The control groups that this process stands in. They are opened again if the process has moved, if one of them has gone, after sixty looks (a file may have come, or failed to open), and by a thread that finds `FOUND` held.
+#[cfg(not(windows))]
 fn groups() -> Arc<[Group]> {
     // (one for the process, since hosts call `left`, `free` and `default_limit`, which take no state)
     static FOUND: Mutex<Option<Found>> = Mutex::new(None);
@@ -206,6 +232,7 @@ fn groups() -> Arc<[Group]> {
     }
 }
 
+#[cfg(not(windows))]
 fn kept_or_opened(
     found: &mut Option<Found>,
     a_while: Duration,
@@ -228,6 +255,7 @@ fn kept_or_opened(
 }
 
 /// The groups that `named` names, a line for each hierarchy: `0::/a/b` (v2), `9:memory:/a/b` (v1). With each, every group above it.
+#[cfg(not(windows))]
 fn opened(named: &str, root: &Path) -> Arc<[Group]> {
     let mut groups = Vec::new();
     for line in named.lines() {
@@ -260,6 +288,32 @@ fn opened(named: &str, root: &Path) -> Arc<[Group]> {
     groups.into()
 }
 
+/// The native Windows resident working set. This is not private commit.
+#[cfg(windows)]
+pub fn resident() -> Option<u64> {
+    Some(win32::process()?.working_set)
+}
+
+/// Conservative sampled Windows headroom, not a grant or a Job hard-limit oracle.
+#[cfg(windows)]
+pub fn left(limit: u64) -> Option<u64> {
+    let memory = win32::system()?;
+    let charge = win32::process()?.charge();
+    Some(memory.left(limit, charge))
+}
+
+/// Ninety percent of the smaller physical-memory or OS-visible commit limit.
+#[cfg(windows)]
+pub fn default_limit() -> Option<u64> {
+    Some(win32::system()?.policy())
+}
+
+/// Smaller of immediately available physical and OS-visible commit/virtual space.
+#[cfg(windows)]
+pub fn free() -> Option<u64> {
+    Some(win32::system()?.free())
+}
+
 /// Tells the thread that waits in [`run`] that the work has ended, however it ended, and wakes it.
 /// (`JoinHandle::is_finished` would not do: it turns true only after this has been dropped, so the
 /// waiter, woken, would find it false and rest again.)
@@ -277,12 +331,19 @@ impl Drop for Wake {
 /// is to end the process. (If `over` returns, the work is waited for and nothing more is looked at.)
 ///
 /// Until then this thread allocates nothing and takes no lock, so a host's work may `fork`.
+/// On Windows admission fails if native telemetry cannot be read before the worker starts.
+/// Losing telemetry thereafter invokes `over(u64::MAX)` under the normal write hold;
+/// that sentinel is an unavailable measurement, not observed bytes.
 pub fn run<T: Send + 'static>(
     thread: Builder,
     limit: u64,
     over: impl FnOnce(u64),
     work: impl FnOnce(Hold) -> T + Send + 'static,
 ) -> std::io::Result<std::thread::Result<T>> {
+    #[cfg(windows)]
+    if win32::process().is_none() {
+        return Err(std::io::Error::other("Windows process memory telemetry unavailable"));
+    }
     let (ended, hold) = (Arc::new(AtomicBool::new(false)), Hold::default());
     let (wake, held_off) = (Wake(std::thread::current(), ended.clone()), hold.clone());
     let working: JoinHandle<T> = thread.spawn(move || {
@@ -290,8 +351,11 @@ pub fn run<T: Send + 'static>(
         work(hold)
     })?;
     while !ended.load(Ordering::Acquire) {
+        #[cfg(not(windows))]
         let held = resident().unwrap_or(0);
-        if held > limit {
+        #[cfg(windows)]
+        let held = win32::process().map_or(u64::MAX, |memory| memory.charge());
+        if held > limit || (cfg!(windows) && held == u64::MAX) {
             held_off.during(|| over(held));
             break;
         }
@@ -313,6 +377,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(windows))]
     fn a_number_is_read_after_its_key_at_the_start_of_a_line() {
         let text = b"Name:\tantt\nRssVmRSS: 7 kB\nVmRSS:\t   1234 kB\nVmRSS: 5 kB\n";
         assert_eq!(kib_after(text, b"VmRSS:"), Some(1234));
@@ -325,6 +390,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(windows))]
     fn a_group_gives_up_its_files_and_the_caches_of_them() {
         let stat = b"anon 1000\nfile 700\nshmem 400\ninactive_file 200\nactive_file 100\nslab_reclaimable 30\nslab_unreclaimable 4\nslab 34\n";
         assert_eq!(given_up(stat, CACHED_V2), 330);
@@ -332,6 +398,7 @@ mod tests {
 
     /// The files stay open while what they say is read anew, and the groups are found anew after a move or sixty looks.
     #[test]
+    #[cfg(not(windows))]
     fn groups_are_kept_open_and_read_again() {
         let root = std::env::temp_dir().join(format!("antt-meter-{}", std::process::id()));
         let put = |group: &str, [limit, used, cached]: [&str; 3]| {

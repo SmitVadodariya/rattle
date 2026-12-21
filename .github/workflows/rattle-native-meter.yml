@@ -1,0 +1,48 @@
+name: Windows native memory-meter evidence
+on:
+  push:
+    branches: [exp/win64-meter-native]
+    paths:
+      - '.github/workflows/rattle-native-meter.yml'
+      - 'antt/crates/antt-meter/**'
+permissions:
+  contents: read
+jobs:
+  meter:
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Isolated component tests, with unedited source and output evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/antt-meter
+          cp antt/crates/antt-meter/src/lib.rs antt/crates/antt-meter/src/win32.rs evidence/antt-meter/
+          cp antt/crates/antt-meter/Cargo.toml evidence/antt-meter/
+          {
+            git rev-parse HEAD
+            rustc -vV
+            cargo -V
+            uname -a
+            printf '%s\n' 'cargo test --release --locked -p antt-meter -- --nocapture --test-threads=1'
+          } >evidence/run.txt
+          (
+            cd antt
+            cargo test --release --locked -p antt-meter -- --nocapture --test-threads=1
+          ) 2>&1 | tee evidence/tests.log
+      - name: Preserve successful or failed test output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: antt-native-meter-${{ matrix.os }}-${{ github.run_id }}
+          path: evidence
+          if-no-files-found: error
+          retention-days: 30
