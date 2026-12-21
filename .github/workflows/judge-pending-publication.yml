@@ -46,12 +46,23 @@ jobs:
               let _ = heap.with_live_wide(pending, |_| ());
           }
           '@ | Add-Content probe.rs
-          $PSNativeCommandUseErrorActionPreference = $false
-          cmd /d /c "rustc --edition=2024 --emit=metadata --crate-type=lib probe.rs > pending-negative.txt 2>&1"
-          if ($LASTEXITCODE -eq 0) { throw "provisional type was permitted to open a live object" }
-          if (-not (Select-String -Path pending-negative.txt -SimpleMatch "error[E0308]")) { throw "wrong native compiler rejection" }
-          if (-not (Select-String -Path pending-negative.txt -SimpleMatch '&LiveWide')) { throw "did not check the live-only input" }
-          Get-Content pending-negative.txt
+          @'
+          import json
+          from pathlib import Path
+          import subprocess
+          run = subprocess.run(
+              ["rustc", "--edition=2024", "--cfg", 'feature="win-budget-preflight"',
+               "--emit=metadata", "--test", "--error-format=json", "probe.rs"],
+              text=True, encoding="utf-8", capture_output=True,
+          )
+          Path("pending-negative.txt").write_text(run.stderr, encoding="utf-8")
+          items = [json.loads(line) for line in run.stderr.splitlines() if line.startswith("{")]
+          errors = [item for item in items if item.get("level") == "error" and item.get("code")]
+          assert run.returncode and [item["code"]["code"] for item in errors] == ["E0308"], run.stderr
+          assert "&LiveWide" in errors[0]["rendered"] and "&PendingId" in errors[0]["rendered"], run.stderr
+          print(errors[0]["rendered"])
+          print("compile_negative_only_E0308=true")
+          '@ | python - | Tee-Object -Append receipt.txt
           "native_numeric_table_sha256=$sum" | Tee-Object -Append receipt.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
