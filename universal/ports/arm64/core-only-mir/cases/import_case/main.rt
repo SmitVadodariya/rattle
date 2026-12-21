@@ -1,0 +1,6 @@
+mod helper {
+    pub fn pass(input: u8) -> u8 { input }
+}
+
+use helper::pass;
+fn main() -> u8 { pass(19u8) }

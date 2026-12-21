@@ -1,0 +1,5 @@
+fn choose(flag: bool, yes: u8, no: u8) -> u8 {
+    if flag { yes } else { no }
+}
+
+fn main() -> u8 { choose(true, 7u8, 2u8) }

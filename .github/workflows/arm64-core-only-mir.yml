@@ -1,0 +1,68 @@
+name: Native ARM64 Core-only reference MIR
+on:
+  push:
+    branches: [exp/arm64-core-only-mir]
+    paths: ['universal/ports/arm64/core-only-mir/**', '.github/workflows/arm64-core-only-mir.yml']
+permissions:
+  contents: read
+jobs:
+  frontend:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+          - runner: ubuntu-24.04
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            antt
+            rattle
+            x86-model
+            universal/ports/arm64/core-only-mir
+          persist-credentials: false
+      - name: Build stock AnTT and exercise the bounded Core-only frontend
+        run: bash universal/ports/arm64/core-only-mir/run.sh "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: core-mir-${{ matrix.arch }}
+          path: core-mir-evidence/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: core-mir-work-${{ matrix.arch }}
+          path: core-mir-work.tgz
+          if-no-files-found: ignore
+          retention-days: 7
+  parity:
+    needs: frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          pattern: core-mir-aarch64
+          path: arm
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          pattern: core-mir-x86_64
+          path: x64
+      - name: Compare exact sources, parsed records and actual MIR
+        run: |
+          set -euo pipefail
+          cd "${GITHUB_WORKSPACE}"
+          test -s arm/host.txt
+          test -s x64/host.txt
+          grep -q 'host: aarch64-unknown-linux-gnu' arm/host.txt
+          grep -q 'host: x86_64-unknown-linux-gnu' x64/host.txt
+          diff -r arm/portable x64/portable
+          sha256sum arm/portable/mir/*
