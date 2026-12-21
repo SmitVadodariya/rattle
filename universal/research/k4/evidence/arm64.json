@@ -1,0 +1,13 @@
+{
+  "original": "scalar040::scalar",
+  "observations": 256,
+  "mismatches": 0,
+  "counter": "CNTVCT_EL0",
+  "counter_frequency_hz": 1000000000,
+  "distinct_deltas": 135,
+  "raw_csv_sha256": "c4bdab702fcea4b2d66be47547da5ab3c0a01c6d626f415f7972f43aee9e0b5d",
+  "machine": "aarch64",
+  "runner_arch": "ARM64",
+  "virtualization": "microsoft",
+  "scope": "native ISA on standard hosted runner; virtual counter measures elapsed ticks, not CPU performance; not bare metal, original entry/runtime, or a proof"
+}
