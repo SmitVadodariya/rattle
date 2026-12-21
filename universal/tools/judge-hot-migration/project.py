@@ -36,6 +36,6 @@ out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
 (out/"heap_tables.rs").write_bytes(route)
 (out/"windows_span.rs").write_bytes(arena)
 (out/"probe.rs").write_bytes(arena+b'\nmod value;\nmod room_bounds;\nmod heap_placement;\nmod heap_tables;\n#[cfg(test)]\nmod migration_test;\n')
-for n in ["migration_test.rs"]:
+for n in ["migration_test.rs", "real_fixture.rs"]:
     (out/n).write_bytes(Path(__file__).with_name(n).read_bytes())
 print(f"actual_wide_input_bytes={len(input)} actual_wide_sha256={hashlib.sha256(input).hexdigest()}")
