@@ -1,0 +1,187 @@
+{
+  "input": "256 genuine native ARM timer-derived results, 37 seven-element windows; last window overlaps by 3",
+  "data_sha256": "c4bdab702fcea4b2d66be47547da5ab3c0a01c6d626f415f7972f43aee9e0b5d",
+  "native_and_official_interpreter_observation_words": 1185,
+  "tested_lifetimes": 296,
+  "ended_with_unconsumed_elements": 222,
+  "already_exhausted_before_call": 37,
+  "source_u32_needs_drop": false,
+  "k5_derived_access_offsets_for_returned_values": [
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32
+  ],
+  "bytes_read_on_wasm": "not tested: these numbers are projected offsets, not a trace",
+  "original_typed_cleanup_graph": {
+    "core::mem::needs_drop": {
+      "item": "7281988228242725011",
+      "typed_statements": 3,
+      "direct_targets": [],
+      "unresolved_method_sites": [
+        "0:Call(1, Method(Known(1), ItemId { hash: 13506221361873095196 }, 1, []), [])"
+      ]
+    },
+    "core::ops::Drop::drops_nothing": {
+      "item": "100204262198853617",
+      "typed_statements": 2,
+      "direct_targets": [],
+      "unresolved_method_sites": []
+    },
+    "core::ops::impl-Drop-for-T::drop": {
+      "item": "3937903059159534672",
+      "typed_statements": 1,
+      "direct_targets": [],
+      "unresolved_method_sites": []
+    },
+    "core::ops::impl-Drop-for-T::drops_nothing": {
+      "item": "15874053545103134875",
+      "typed_statements": 2,
+      "direct_targets": [],
+      "unresolved_method_sites": []
+    },
+    "core::ops::impl-Drop-for-T-N::drop": {
+      "item": "8293809470383543647",
+      "typed_statements": 23,
+      "direct_targets": [],
+      "unresolved_method_sites": [
+        "0:Call(6, Method(Known(2), ItemId { hash: 13506221361873095196 }, 1, []), [])",
+        "3:Call(8, Method(Known(2), ItemId { hash: 13506221361873095196 }, 0, []), [Copy(14)])"
+      ]
+    },
+    "core::ops::impl-Drop-for-T-N::drops_nothing": {
+      "item": "14104727406053555234",
+      "typed_statements": 2,
+      "direct_targets": [],
+      "unresolved_method_sites": [
+        "0:Call(0, Method(Known(2), ItemId { hash: 13506221361873095196 }, 1, []), [])"
+      ]
+    },
+    "core::option::Option::impl-Drop::drop": {
+      "item": "7988871752271903412",
+      "typed_statements": 7,
+      "direct_targets": [],
+      "unresolved_method_sites": [
+        "1:Call(5, Method(Known(1), ItemId { hash: 13506221361873095196 }, 0, []), [Copy(1)])"
+      ]
+    },
+    "core::slot::impl-Drop-for-Slot-T::drops_nothing": {
+      "item": "4249293567927217184",
+      "typed_statements": 2,
+      "direct_targets": [],
+      "unresolved_method_sites": []
+    },
+    "core::slot::impl-Drop-for-Slot-T::drop": {
+      "item": "3784870066559188089",
+      "typed_statements": 1,
+      "direct_targets": [],
+      "unresolved_method_sites": []
+    },
+    "core::slot::impl-Slot-T-2::clear": {
+      "item": "15786133965309042018",
+      "typed_statements": 4,
+      "direct_targets": [],
+      "unresolved_method_sites": [
+        "0:Call(2, Method(Known(1), ItemId { hash: 13506221361873095196 }, 0, []), [Copy(3)])"
+      ]
+    },
+    "core::slot::impl-Slot-T-2::take_whole": {
+      "item": "8072197529895318436",
+      "typed_statements": 17,
+      "direct_targets": [],
+      "unresolved_method_sites": []
+    },
+    "core::slot::from_array": {
+      "item": "12401001413336440019",
+      "typed_statements": 2,
+      "direct_targets": [],
+      "unresolved_method_sites": []
+    },
+    "core::array::iter::Window::impl-Drop::drop": {
+      "item": "17924270456139803606",
+      "typed_statements": 3,
+      "direct_targets": [
+        {
+          "id": "8293809470383543647",
+          "name": "core::ops::impl-Drop-for-T-N::drop",
+          "body_in_capture": true
+        }
+      ],
+      "unresolved_method_sites": []
+    },
+    "core::array::iter::impl-IntoIterator-for-T-N::into_iter": {
+      "item": "13964988360723914664",
+      "typed_statements": 5,
+      "direct_targets": [
+        {
+          "id": "12401001413336440019",
+          "name": "core::slot::from_array",
+          "body_in_capture": true
+        }
+      ],
+      "unresolved_method_sites": []
+    },
+    "core::array::iter::impl-Iterator-for-IntoIter-T-N::next": {
+      "item": "3101176498261701519",
+      "typed_statements": 24,
+      "direct_targets": [
+        {
+          "id": "8072197529895318436",
+          "name": "core::slot::impl-Slot-T-2::take_whole",
+          "body_in_capture": true
+        }
+      ],
+      "unresolved_method_sites": []
+    },
+    "core::array::iter::impl-Drop-for-IntoIter-T-N::drop": {
+      "item": "8449337010140951690",
+      "typed_statements": 15,
+      "direct_targets": [
+        {
+          "id": "17078354789434516078",
+          "name": "core::array::iter::clear",
+          "body_in_capture": true
+        },
+        {
+          "id": "17924270456139803606",
+          "name": "core::array::iter::Window::impl-Drop::drop",
+          "body_in_capture": true
+        }
+      ],
+      "unresolved_method_sites": []
+    },
+    "core::array::iter::clear": {
+      "item": "17078354789434516078",
+      "typed_statements": 19,
+      "direct_targets": [
+        {
+          "id": "7281988228242725011",
+          "name": "core::mem::needs_drop",
+          "body_in_capture": true
+        },
+        {
+          "id": "15786133965309042018",
+          "name": "core::slot::impl-Slot-T-2::clear",
+          "body_in_capture": true
+        }
+      ],
+      "unresolved_method_sites": []
+    },
+    "core::array::traits::impl-IndexMut-usize-for-T-N::index_mut": {
+      "item": "12798104575793896330",
+      "typed_statements": 5,
+      "direct_targets": [
+        {
+          "id": "3201558439798278848",
+          "name": "core::slice::checked_index_mut",
+          "body_in_capture": false
+        }
+      ],
+      "unresolved_method_sites": []
+    }
+  },
+  "scope": "native/interpreter output and concrete source branch only; not a proof of nontrivial destruction, per-item memory safety, target runtime, or full 040"
+}
