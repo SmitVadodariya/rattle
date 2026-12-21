@@ -22,3 +22,27 @@ pub(crate) fn finish_fresh_metadata(
     (top..header_at).for_each(|cell| put(cell, 0));
     put(header_at, header);
 }
+
+#[inline(always)]
+pub(crate) fn mix(h: u64, w: u64) -> u64 {
+    (h.rotate_left(23) ^ w).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+}
+
+#[inline(always)]
+pub(crate) fn limbs_mixed<T>(limbs: &[T], word: impl Fn(&T) -> u64) -> u64 {
+    let (fours, rest) = limbs.as_chunks::<4>();
+    let lanes = (fours.iter()).fold([0; 4], |h, w| [0, 1, 2, 3].map(|k| mix(h[k], word(&w[k]))));
+    (lanes.into_iter().chain(rest.iter().map(word))).fold(0, mix)
+}
+
+#[inline(always)]
+pub(crate) fn matching_row_hint(row: u64, told: u64, h: u64) -> bool {
+    (row ^ h) & told == 0
+}
+
+#[inline(always)]
+pub(crate) fn matching_parts(
+    a: impl ExactSizeIterator<Item = u64>, b: impl ExactSizeIterator<Item = u64>,
+) -> bool {
+    a.len() == b.len() && a.eq(b)
+}
