@@ -1,0 +1,853 @@
+{
+  "beyond_depth": {
+    "12044742594686781623": {
+      "name": [
+        [
+          "core",
+          "core::str::impl-RefStr-a::len"
+        ]
+      ],
+      "parents": [
+        "14921387437706735361"
+      ]
+    },
+    "12321358361061947506": {
+      "name": [
+        [
+          "std",
+          "std::io::shared_stream::write_directly"
+        ]
+      ],
+      "parents": [
+        "5448059125796859676"
+      ]
+    },
+    "1239725972395775016": {
+      "name": [
+        [
+          "std",
+          "std::fmt::packed::impl-Count::none"
+        ]
+      ],
+      "parents": [
+        "6063726239905781757"
+      ]
+    },
+    "12453992959937290125": {
+      "name": [
+        [
+          "core",
+          "core::panicking::report"
+        ]
+      ],
+      "parents": [
+        "1175745909229959873"
+      ]
+    },
+    "12637118319752336246": {
+      "name": [
+        [
+          "core",
+          "core::num::unsigned::arithmetic::impl-usize::saturating_add"
+        ]
+      ],
+      "parents": [
+        "14921387437706735361"
+      ]
+    },
+    "12905700357538747065": {
+      "name": [
+        [
+          "std",
+          "std::fmt::printing::impl-Printer::pass_on_early"
+        ]
+      ],
+      "parents": [
+        "14921387437706735361"
+      ]
+    },
+    "13228502732361835568": {
+      "name": [
+        [
+          "core",
+          "core::array::impl-T-N::as_slice"
+        ]
+      ],
+      "parents": [
+        "5448059125796859676"
+      ]
+    },
+    "14152972820522366855": {
+      "name": [
+        [
+          "core",
+          "core::panicking::append_number"
+        ]
+      ],
+      "parents": [
+        "16750023077353751475"
+      ]
+    },
+    "14679128346020601345": {
+      "name": [
+        [
+          "core",
+          "core::slice::impl-MutSlice-a-T::get_mut"
+        ]
+      ],
+      "parents": [
+        "14921387437706735361"
+      ]
+    },
+    "15182829443276254569": {
+      "name": [
+        [
+          "std",
+          "std::sync::futex::yield_now"
+        ]
+      ],
+      "parents": [
+        "12588460994326917543"
+      ]
+    },
+    "17471925288836276211": {
+      "name": [
+        [
+          "std",
+          "std::io::shared_stream::impl-Stream::mark_held"
+        ]
+      ],
+      "parents": [
+        "12784054876638606443"
+      ]
+    },
+    "18160360812239415459": {
+      "name": [
+        [
+          "std",
+          "std::fmt::packed::impl-Placing::new"
+        ]
+      ],
+      "parents": [
+        "6063726239905781757"
+      ]
+    },
+    "18356127217129275394": {
+      "name": [
+        [
+          "core",
+          "core::process::abort"
+        ]
+      ],
+      "parents": [
+        "1175745909229959873"
+      ]
+    },
+    "2023292947270488175": {
+      "name": [
+        [
+          "std",
+          "std::sync::mutex::impl-Mutex-T::lock"
+        ]
+      ],
+      "parents": [
+        "12784054876638606443"
+      ]
+    },
+    "3501930553437838718": {
+      "name": [
+        [
+          "core",
+          "core::slice::edit::impl-MutSlice-a-T::copy_from_slice"
+        ]
+      ],
+      "parents": [
+        "14921387437706735361"
+      ]
+    },
+    "3825550655791247185": {
+      "name": [
+        [
+          "core",
+          "core::slice::index::impl-SliceIndex-a-T-for-RangeTo-usize::index"
+        ]
+      ],
+      "parents": [
+        "1184910020293229829"
+      ]
+    },
+    "4235604310792349540": {
+      "name": [
+        [
+          "core",
+          "core::slice::impl-RefSlice-a-T-3::len"
+        ]
+      ],
+      "parents": [
+        "10779586141188566898",
+        "14785004980187986185",
+        "1175745909229959873",
+        "5448059125796859676"
+      ]
+    },
+    "4381750642609499913": {
+      "name": [
+        [
+          "std",
+          "std::sync::mutex::at_once::impl-Mutex-T::try_guard"
+        ]
+      ],
+      "parents": [
+        "14277329169035274085"
+      ]
+    },
+    "4667275340901707615": {
+      "name": [
+        [
+          "core",
+          "core::array::impl-T-N::as_mut_slice"
+        ]
+      ],
+      "parents": [
+        "14921387437706735361"
+      ]
+    },
+    "6414841003819114500": {
+      "name": [
+        [
+          "core",
+          "core::panicking::bytes_of"
+        ]
+      ],
+      "parents": [
+        "16750023077353751475"
+      ]
+    },
+    "6711865952512193036": {
+      "name": [
+        [
+          "core",
+          "core::str::impl-RefStr-a::as_bytes"
+        ]
+      ],
+      "parents": [
+        "14921387437706735361",
+        "1175745909229959873"
+      ]
+    },
+    "6883577178126111980": {
+      "name": [
+        [
+          "core",
+          "core::sync::atomic::plain::impl-Atomic-u32::swap"
+        ]
+      ],
+      "parents": [
+        "12784054876638606443"
+      ]
+    },
+    "7721587479956848579": {
+      "name": [
+        [
+          "core",
+          "core::panicking::append"
+        ]
+      ],
+      "parents": [
+        "16750023077353751475",
+        "1175745909229959873"
+      ]
+    },
+    "8114751711446293590": {
+      "name": [
+        [
+          "os",
+          "os::lock::release"
+        ]
+      ],
+      "parents": [
+        "16898846068719680800"
+      ]
+    },
+    "8202017653995594425": {
+      "name": [
+        [
+          "core",
+          "core::num::unsigned::arithmetic::impl-usize::saturating_sub"
+        ]
+      ],
+      "parents": [
+        "5448059125796859676"
+      ]
+    },
+    "88727284822158001": {
+      "name": [
+        [
+          "core",
+          "core::slice::impl-RefSlice-a-T::split_at"
+        ]
+      ],
+      "parents": [
+        "16750023077353751475",
+        "14785004980187986185",
+        "1175745909229959873",
+        "5448059125796859676"
+      ]
+    },
+    "9364174149213385958": {
+      "name": [
+        [
+          "core",
+          "core::num::unsigned::arithmetic::impl-u64::saturating_sub"
+        ]
+      ],
+      "parents": [
+        "12784054876638606443"
+      ]
+    },
+    "9433180169525657562": {
+      "name": [
+        [
+          "core",
+          "core::option::impl-Option-T-3::ok_or"
+        ]
+      ],
+      "parents": [
+        "14277329169035274085"
+      ]
+    },
+    "9857523531983388324": {
+      "name": [
+        [
+          "std",
+          "std::io::shared_stream::impl-Stream-2::write_all"
+        ]
+      ],
+      "parents": [
+        "14921387437706735361",
+        "1184910020293229829"
+      ]
+    },
+    "9873928126497528819": {
+      "name": [
+        [
+          "std",
+          "std::sync::futex::wake_all"
+        ]
+      ],
+      "parents": [
+        "12784054876638606443"
+      ]
+    }
+  },
+  "entry_sites": 22,
+  "functions": {
+    "10173426188050805627": {
+      "depth": 1,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "e1d27e2572be8f76e4287f2a32a68d45cb415d770dec72a33159ee542b43663f",
+      "name": "std::fmt::formatter::impl-Formatter-a-W::new",
+      "stmt": 3
+    },
+    "10634532670840051264": {
+      "depth": 1,
+      "direct": [
+        "6063726239905781757",
+        "12073185115459882699",
+        "10779586141188566898",
+        "14921387437706735361"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "c6691233db111c4afef0bfaf0fd43b96a5be533f825a6d9ced1e83b57cbe1262",
+      "name": "std::fmt::printing::impl-Printer-2::close_hole",
+      "stmt": 20
+    },
+    "10677673008247519158": {
+      "depth": 1,
+      "direct": [
+        "5589149968923076498",
+        "2811030894051787409",
+        "14277329169035274085",
+        "1186260614076861580",
+        "6369946605945090475",
+        "5448059125796859676",
+        "16898846068719680800",
+        "12588460994326917543"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "1845ac606b140ab40baa8aafc9b50d0b6037c5e0dccf584d5e1115ba4c64e78c",
+      "name": "std::io::shared_stream::impl-Stream-2::stop_buffering",
+      "stmt": 44
+    },
+    "10779586141188566898": {
+      "depth": 2,
+      "direct": [
+        "4235604310792349540"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "516171a6bdaa0784eaa2d49d334bf5935c8219c1a9f9cf3737912309f3a5c0ac",
+      "name": "core::str::impl-RefStr-a::is_empty",
+      "stmt": 4
+    },
+    "11410342553431026427": {
+      "depth": 2,
+      "direct": [
+        "14044080659011876297"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "d3e1cb2072398fc13ceffd41df345541f9eeecb2bc2a5c2c65653937da373e5e",
+      "name": "core::option::impl-Option-T::unwrap",
+      "stmt": 12
+    },
+    "1175745909229959873": {
+      "depth": 2,
+      "direct": [
+        "6711865952512193036",
+        "7721587479956848579",
+        "4235604310792349540",
+        "88727284822158001",
+        "12453992959937290125",
+        "18356127217129275394"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [
+        "1:Assign(6, Intrinsic(Repeat(Term(5)), [Constant(Int(U8), 0)]))"
+      ],
+      "lib": "core",
+      "mir_sha256": "a5575b74adfaa0d6826dd75c72b0858eef65a826f2fa310b0c8ca9c5aac2ecb8",
+      "name": "core::panicking::abort_at",
+      "stmt": 124
+    },
+    "1184910020293229829": {
+      "depth": 2,
+      "direct": [
+        "12073185115459882699",
+        "3825550655791247185",
+        "9857523531983388324"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "a07c2301d02d10cd4afebd1b2ac8b910fc99cbace78373c94fb775eedc53ea86",
+      "name": "std::fmt::printing::impl-Printer::pass_on",
+      "stmt": 17
+    },
+    "1186260614076861580": {
+      "depth": 2,
+      "direct": [],
+      "dynamic_calls": [
+        "1:Call(5, Method(Known(2), ItemId { hash: 13506221361873095196 }, 0, []), [Copy(1)])",
+        "1:Call(5, Method(Known(3), ItemId { hash: 13506221361873095196 }, 0, []), [Copy(1)])"
+      ],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "1bb1c0ed45ba8d4b6e7c6a97489b482b5072fa046cc08ab46a94d298b987184d",
+      "name": "core::result::Result::impl-Drop::drop",
+      "stmt": 9
+    },
+    "12052271654397945508": {
+      "depth": 1,
+      "direct": [
+        "7988871752271903412",
+        "4109931409920939613",
+        "11410342553431026427"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "6d07ec0e279e286d4e17ccc5094fe98bafb23bd11842e425d312374172cff407",
+      "name": "core::option::edit::impl-Option-T::insert",
+      "stmt": 9
+    },
+    "12073185115459882699": {
+      "depth": 1,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "9425125737b222857b99e8a3000e7690d38a70b46b69762849d75c4908788c7b",
+      "name": "core::result::impl-Result-T-E::is_ok",
+      "stmt": 6
+    },
+    "1214687480949781502": {
+      "depth": 1,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "33372e73eb0b1b4dfb708049fc31475f3625be350d363aa75e44da6fac24b0e0",
+      "name": "std::io::shared_stream::impl-Stream-3::failure_text",
+      "stmt": 46
+    },
+    "12588460994326917543": {
+      "depth": 2,
+      "direct": [
+        "15182829443276254569"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "d7a37eab790d063fd859bb07c07cd2ce8290c4cca6a62d5d661242e46d44b863",
+      "name": "std::thread::yield_now",
+      "stmt": 2
+    },
+    "12784054876638606443": {
+      "depth": 2,
+      "direct": [
+        "2023292947270488175",
+        "6369946605945090475",
+        "9364174149213385958",
+        "17471925288836276211",
+        "6883577178126111980",
+        "9873928126497528819",
+        "16898846068719680800"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "9fe63151704c60a95d7cfe5fe64d90906122b56294dfe419003c9724d7015ef7",
+      "name": "std::io::shared_stream::impl-Stream::release",
+      "stmt": 24
+    },
+    "14044080659011876297": {
+      "depth": 1,
+      "direct": [
+        "3125962254411573107",
+        "16750023077353751475",
+        "14785004980187986185",
+        "1175745909229959873"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "bddcdb7d22c6d184a089e969b2040a427b7f6f673e6ef56fd6bf39d92b658df5",
+      "name": "core::panicking::abort",
+      "stmt": 15
+    },
+    "14277329169035274085": {
+      "depth": 2,
+      "direct": [
+        "4381750642609499913",
+        "9433180169525657562"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "11f57f04ea5385962e11c95290d3becd1d71bcc9c48cf5f9dcf6458701a68a99",
+      "name": "std::sync::mutex::at_once::impl-Mutex-T::try_lock",
+      "stmt": 4
+    },
+    "14691891135743831907": {
+      "depth": 0,
+      "direct": [
+        "12073185115459882699",
+        "10173426188050805627",
+        "10634532670840051264"
+      ],
+      "dynamic_calls": [
+        "2:Call(7, Method(Known(1), ItemId { hash: 9541179735176873320 }, 1, [Known(3), Known(9)]), [Copy(1), Copy(8)])"
+      ],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "8bb564f21c963e27931ab5fd968e37141a9f382900a848dec3d65182b2fbdd3f",
+      "name": "std::fmt::printing::impl-Printer-2::display",
+      "stmt": 14
+    },
+    "14785004980187986185": {
+      "depth": 2,
+      "direct": [
+        "4235604310792349540",
+        "88727284822158001"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "b63529e0a77de7ae5b080749c227d05c9fdb75627cadf25b6344d710d11501e7",
+      "name": "core::panicking::impl-LocationText::as_bytes",
+      "stmt": 32
+    },
+    "14921387437706735361": {
+      "depth": 2,
+      "direct": [
+        "12044742594686781623",
+        "12637118319752336246",
+        "4667275340901707615",
+        "14679128346020601345",
+        "6711865952512193036",
+        "3501930553437838718",
+        "12905700357538747065",
+        "12073185115459882699",
+        "9857523531983388324"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "b89b1cf9405ab44f35759547411ffc4596032a3b69d4925a6eda9698f1175b0e",
+      "name": "std::fmt::printing::impl-Write-for-Printer::write_str",
+      "stmt": 48
+    },
+    "16750023077353751475": {
+      "depth": 2,
+      "direct": [
+        "6414841003819114500",
+        "88727284822158001",
+        "7721587479956848579",
+        "14152972820522366855"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [
+        "1:Assign(5, Intrinsic(Repeat(Term(3)), [Constant(Int(U8), 0)]))"
+      ],
+      "lib": "core",
+      "mir_sha256": "0cbb1f8438e9470218d9d4a2a5c82c409a218fbba01fd6c66b9761e575c0873b",
+      "name": "core::panicking::impl-Location::text",
+      "stmt": 60
+    },
+    "16898846068719680800": {
+      "depth": 2,
+      "direct": [
+        "8114751711446293590"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "9223916318b5f60febd634c2e73d2b64413c6760b1f27984994d2795d77f9866",
+      "name": "std::sync::mutex::impl-Drop-for-MutexGuard-T::drop",
+      "stmt": 4
+    },
+    "17599237308019825074": {
+      "depth": 1,
+      "direct": [
+        "6063726239905781757"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [
+        "0:Assign(7, Intrinsic(Repeat(Term(9)), [Constant(Int(U8), 0)]))"
+      ],
+      "lib": "std",
+      "mir_sha256": "100efdc675871536f1136e4277aee9315433a37a09580fdb4afd6288b3b550df",
+      "name": "std::fmt::printing::impl-Printer::new",
+      "stmt": 11
+    },
+    "18098866507862808553": {
+      "depth": 0,
+      "direct": [
+        "9463513108317123506"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "46168872e356291cdde2e5de73e0e7bc34999ee6715c2439e9c6639b26ac6ac2",
+      "name": "std::rt::enter_main",
+      "stmt": 4
+    },
+    "2811030894051787409": {
+      "depth": 2,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [
+        "1:Assign(2, Intrinsic(AtomicLoad(SeqCst, Int(U32)), [Copy(3)]))",
+        "1:Assign(2, Intrinsic(AtomicLoad(AcquireRelease, Int(U32)), [Copy(3)]))"
+      ],
+      "lib": "core",
+      "mir_sha256": "2b7a740307a380fe3c4af200204680c6c297e7853018fb36be5118044c8ad8df",
+      "name": "core::sync::atomic::plain::impl-Atomic-u32::load",
+      "stmt": 6
+    },
+    "303709280598144252": {
+      "depth": 1,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "d96c80ebcb3a47f109133cdf23b3a34268193dfb1819960b8e9f3cc0be3767e0",
+      "name": "core::result::impl-Result-T-E::is_err",
+      "stmt": 6
+    },
+    "3125962254411573107": {
+      "depth": 2,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "5f874667a4cfebe12c8acf4ac3c76e80a9c770911497aa3cc196b51447becc46",
+      "name": "core::panicking::aborting_caller",
+      "stmt": 2
+    },
+    "3148418081449362541": {
+      "depth": 0,
+      "direct": [
+        "3269731077392064031",
+        "1214687480949781502",
+        "14044080659011876297",
+        "303709280598144252",
+        "9344354648608015996"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "a920415f93da3594d28a4bc0dbdb22edfc7d7a80c3e73c209f8c0cc2f254efc7",
+      "name": "std::fmt::printing::impl-Printer::print",
+      "stmt": 19
+    },
+    "3269731077392064031": {
+      "depth": 1,
+      "direct": [
+        "1184910020293229829",
+        "12784054876638606443"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "e02f91932643c2b0c5eed1036eb82fc59661950368a6c613654648ac580fdd06",
+      "name": "std::fmt::printing::impl-Printer::finish",
+      "stmt": 8
+    },
+    "4109931409920939613": {
+      "depth": 2,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "2514cc65271d8de54086a3526fee9687b8fdc32810c228269c7c7962ea5b713f",
+      "name": "core::option::impl-Option-T::as_mut",
+      "stmt": 12
+    },
+    "5448059125796859676": {
+      "depth": 2,
+      "direct": [
+        "13228502732361835568",
+        "88727284822158001",
+        "5589149968923076498",
+        "12321358361061947506",
+        "4235604310792349540",
+        "8202017653995594425"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "3a5dc80b4a45be484a0e5aa0f156d111efed7e605adf8b7155eb7126461aea45",
+      "name": "std::io::shared_stream::impl-Stream-2::write_pending",
+      "stmt": 49
+    },
+    "5589149968923076498": {
+      "depth": 2,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [
+        "1:Assign(4, Intrinsic(AtomicStore(SeqCst, Int(U32)), [Copy(3), Copy(1)]))",
+        "1:Assign(5, Intrinsic(AtomicStore(AcquireRelease, Int(U32)), [Copy(3), Copy(1)]))"
+      ],
+      "lib": "core",
+      "mir_sha256": "e602ff3f030691c2fdc3d6e62ecfc1208a322726dc33f0e5ee9fed5676f2ebb5",
+      "name": "core::sync::atomic::plain::impl-Atomic-u32::store",
+      "stmt": 6
+    },
+    "6063726239905781757": {
+      "depth": 2,
+      "direct": [
+        "18160360812239415459",
+        "1239725972395775016"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "1b61ed35245ed7faf5af1ca0c85aebe461b42390c118f4f9b4c1230c0a6f6dc0",
+      "name": "std::fmt::formatter::impl-Options::new",
+      "stmt": 6
+    },
+    "6369946605945090475": {
+      "depth": 2,
+      "direct": [],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "a452b67c903ab0d1a075d501b14a51934d64cf3d96f7611d0718263a25cb7c4b",
+      "name": "std::sync::mutex::impl-DerefMut-for-MutexGuard-T::deref_mut",
+      "stmt": 3
+    },
+    "6398986158624374419": {
+      "depth": 0,
+      "direct": [
+        "17599237308019825074",
+        "12052271654397945508",
+        "10634532670840051264"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "0951cc084d6c904da36b1792cc17a2e0e060346c869c0091a024b45ffc2dfaf1",
+      "name": "std::fmt::printing::output::impl-Arguments::begin",
+      "stmt": 11
+    },
+    "7110896757933255108": {
+      "depth": 0,
+      "direct": [
+        "10677673008247519158"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "4b0c89b8f6897095eafd1c92d47629a4572a697bcd317a13a8495b6ea9986c25",
+      "name": "std::rt::leave_main",
+      "stmt": 5
+    },
+    "7988871752271903412": {
+      "depth": 0,
+      "direct": [],
+      "dynamic_calls": [
+        "1:Call(5, Method(Known(1), ItemId { hash: 13506221361873095196 }, 0, []), [Copy(1)])"
+      ],
+      "intrinsics": [],
+      "lib": "core",
+      "mir_sha256": "c676ec80549b793dc6bfa6c2abe55613d0446d7432eda3e6e835701280c9ed31",
+      "name": "core::option::Option::impl-Drop::drop",
+      "stmt": 7
+    },
+    "9344354648608015996": {
+      "depth": 1,
+      "direct": [
+        "14044080659011876297"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "5713dce45a325d4714c718d38e19ac6e742628172b12e27e571963f1dccd52fd",
+      "name": "std::fmt::impl_failed",
+      "stmt": 7
+    },
+    "9463513108317123506": {
+      "depth": 1,
+      "direct": [
+        "5589149968923076498"
+      ],
+      "dynamic_calls": [],
+      "intrinsics": [],
+      "lib": "std",
+      "mir_sha256": "6123c72c554016f53d467397cce3273f1c8472d8db1c257a94d3979993886390",
+      "name": "std::io::shared_stream::impl-Stream-2::start_buffering",
+      "stmt": 4
+    }
+  },
+  "roots": [
+    "14691891135743831907",
+    "18098866507862808553",
+    "3148418081449362541",
+    "6398986158624374419",
+    "7110896757933255108",
+    "7988871752271903412"
+  ],
+  "scope": "direct calls to depth 2 from six actual original main std/output/drop roots; indirect calls unresolved, not execution",
+  "unresolved_or_budget": {}
+}
