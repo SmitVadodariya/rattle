@@ -1,0 +1,14 @@
+# Completed-frame two-Pen retirement experiment (not a Windows Judge)
+
+[Linux run 50729913410/job 156541192552](https://github.com/SmitVadodariya/rattle/actions/runs/50729913410/job/156541192552) passed on the original judge code with a test-only overlay in a disposable second worktree. [Source at the tested commit](https://github.com/SmitVadodariya/rattle/tree/82e194e01f74b0baf7be0a0fb9eb92a79b939a85/universal/tools/judge-owned-pens). The kernel Git tree before projection was `e6ee4d536eba56f0057be1c18032d67782f55e04`; all trusted sources in the primary checkout remained unchanged. The baseline fixture blob `2af57e02f958f4ac5d396ef3d0062132729ff4c0` supplies the actual wire-encoding methods and the original four verdict assertions from `a_definition_is_admitted_at_its_type_alone`. We inserted an observation at the **caller** boundary, after a completed exchange, not inside the proof rules or reset machinery.
+
+| Sequence | Machine unused | Loader unused | Shared taken or reserved | Old / intermediate / new local reservation, words |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1,003 | 1,022 | 4,096 | 268,435,456 / 0 / 524,288 |
+| 2, 3, 4 | 1,003 | 1,019 | 4,096 | 268,435,456 / 0 / 524,288 |
+
+The passing native Linux run exercised the original wire sequence both normally and with an entire idle hand retired after every frame. The *same Door* then handled the next request after retirement. The two successful replies and two distinct ill-typed requests rejected with `TypeMismatch` matched expectations; all four full reply byte strings matched the normal run. The credit counts above were obtained from the actual four requests, not injected or manually seeded. Old and new reservation words are project accounting, **not** committed memory bytes.
+
+The non-clonable test owner moves the entire machine Pen and loader Pen into an object bound to their original session. It doesn't copy them, subtract published entries, reset shared accounting, release mapped storage through a live reference, or allocate a replacement before the old owner is dropped. Only closed drafts are accepted. The replacement is checked for empty Pens before the two saved Pens move in. Subsequent tests should preserve these invariants.
+
+**Outstanding gates.** This was healthy inter-frame retirement under one caller, not a real/native Windows judge, a concurrent idle-pool policy, an actual refusal of a new Hand, or preservation of an answer during a failing in-frame cleanup. The `Err(self)` ownership form is deliberately distinct from proof that production retains/retries that object. The earlier [actual post-answer reset observation](https://github.com/SmitVadodariya/rattle/blob/557f642fbc6eef1b9487b50ba9ad5add2414252c/universal/evidence/windows-judge-owner-lifecycle.md) remains a separate result. No production verdict behavior or trusted APIs were modified.
