@@ -1,0 +1,42 @@
+{
+  "native": {
+    "id": 17462424268,
+    "file": "native-oracle.zip.b64",
+    "bytes": 9397,
+    "sha256": "sha256:831f745e52c78d8e1d365c3f47fc44af455e67a2e540bdb4fb416e8e0c4e6960",
+    "run": "https://github.com/SmitVadodariya/rattle/actions/runs/50861073126",
+    "head": "c6a9ad48bd914290222fcd6fee4711c1ed462679"
+  },
+  "wasm": [
+    {
+      "id": 17463693356,
+      "name": "k36-typed-callee-ubuntu-24.04-arm-50861279608",
+      "sha256": "sha256:c9209d6c692c061ef117034a3934cf0d59ba09350fc672e2a1d5bbf855f912db",
+      "bytes": 12515,
+      "members": 23,
+      "host": "Linux aarch64",
+      "tool": "1.0.34",
+      "node": "v22.24.0",
+      "baseline": "3c9be228d1d71c9c9c98c9fd075c95cdf6aa1159866523438815e729745e44b0",
+      "control": "8d48b54d83effe728e6520944bb16d2b18cabaea273db94f0f163df86a60feeb",
+      "file": "wasm-arm64.zip.b64",
+      "run": "https://github.com/SmitVadodariya/rattle/actions/runs/50861279608",
+      "head": "f1e4c9ad4ba63b37cb3220f7a6b08c49f9d665f3"
+    },
+    {
+      "id": 17462419302,
+      "name": "k36-typed-callee-ubuntu-24.04-50861279608",
+      "sha256": "sha256:a363fd7faa46e1487668c655e56c5d91bafafd8e315979cb9b60c9eb996cc5d2",
+      "bytes": 12514,
+      "members": 23,
+      "host": "Linux x86_64",
+      "tool": "1.0.34",
+      "node": "v22.23.5",
+      "baseline": "3c9be228d1d71c9c9c98c9fd075c95cdf6aa1159866523438815e729745e44b0",
+      "control": "8d48b54d83effe728e6520944bb16d2b18cabaea273db94f0f163df86a60feeb",
+      "file": "wasm-x64.zip.b64",
+      "run": "https://github.com/SmitVadodariya/rattle/actions/runs/50861279608",
+      "head": "f1e4c9ad4ba63b37cb3220f7a6b08c49f9d665f3"
+    }
+  ]
+}
