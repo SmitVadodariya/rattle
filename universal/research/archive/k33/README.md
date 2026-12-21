@@ -1,0 +1,8 @@
+# K33 · The real lending pair as typed packed operations
+
+[Accepted compiler run 50849574213](https://github.com/SmitVadodariya/rattle/actions/runs/50849574213). The reader rebuilt against the pinned Stage 5 libraries and read binary packed MIR from [K31](../k31/README.md). It does not parse pretty-printed MIR, reconstruct source by hand or replace references with invented target pointers.
+
+- `variants::lent`: the original formal is nominal `Option<u8>`; the caller opens private storage, stores the argument, takes its address, directly calls item `15483147634422997013` with local 3 and destination 4, reloads the original private storage and returns its value. Six MIR statements; the seventh stream marker ends the storage scope.
+- `variants::change`: the formal is erased `NonNull`, not a proof of ownership. Its three actual operations construct variant 1 with byte 1, store it through formal 0, and return unit.
+- Independent differential controls: separately recompiling the callee at byte 2 changes only the callee packet; recompiling the caller with two calls changes only the caller packet. Original functions and both source variants were read from three individually hashed, genuine MIR files. There are six complete function packets; run `python3 replay.py` here to verify them and all three packed inputs.
+- Actual artifact `17456749836`, 5146 bytes, SHA-256 `ce0d5810c04d5fa05a5e8132fb9854d2507402d25463f176639559c171729ef3`: [exact replay archive](packed-inventory.zip.b64). [Original reader](../../k33/read.rt). This is a typed inventory, not execution of borrowed Wasm, a generic serializer, or a compiler proof. The Rust-like source instrument is separate from production and all packets explicitly forbid target authorization.
