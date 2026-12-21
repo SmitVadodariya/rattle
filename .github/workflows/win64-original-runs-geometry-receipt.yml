@@ -1,0 +1,33 @@
+name: Native Windows semantic corpus geometry receipt
+on:
+  push:
+    branches: ['exp/win64-ordinary-consumers-1']
+    paths: ['.github/workflows/win64-original-runs-geometry-receipt.yml']
+permissions: {contents: read}
+jobs:
+  geometry:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 755c69f22d32bf734fa75b26e0af5a4d27de0871
+          sparse-checkout: antt
+          persist-credentials: false
+      - name: Observe the existing memory-limit branch, without changing any decision or allocation
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path('antt/kernels/judge/src/door.rs')
+          s = p.read_text(encoding='utf-8')
+          marker = '            match said {\n                Ok(said) => return Ok(if said? { Said::Yes } else { Said::Differ }),'
+          assert s.count(marker) == 1
+          observer = '''            #[cfg(target_os = "windows")]
+                      if matches!(&said,Err(Limit::Memory)) {
+                          eprintln!("GEOMETRY_ONLY room_words={} previous_try_words={} next_words={} maximum_words={} available_managed_bytes={}", self.room,last,wider,self.most,crate::raw::windows_managed_available());
+                      }
+          '''
+          p.write_text(s.replace(marker, observer + marker), encoding='utf-8')
+      - name: Test original assertions at unchanged caps on original corpus
+        working-directory: antt
+        run: cargo test --release --locked -p antt-judge --test antt_judge_runs -- --test-threads=1
