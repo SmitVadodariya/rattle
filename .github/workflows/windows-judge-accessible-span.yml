@@ -50,6 +50,8 @@ jobs:
             if ($status -eq 0 -or -not $out.Contains($cases[$name])) { throw "Expected specific compile failure for ${name}: $out" }
             ("checked_compile_refusal {0}: {1}" -f $name,$cases[$name]) | Tee-Object -Append receipt.txt
           }
+          # Both deliberate failing compiler invocations were matched above.
+          exit 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: native-judge-span-receipt
