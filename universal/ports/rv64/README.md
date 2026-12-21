@@ -19,6 +19,8 @@ On Linux riscv64, omit the QEMU argument for direct replay.
 
 ## What ran
 
+The [separate runtime-width gate](evidence/width-runtime/README.md) now verifies the two exact original Rust-dialect **normal paths** with real start and stop on physical RV64. The original **reachable panic path** still fails closed; the basic scalar build below intentionally keeps its broader runtime refusal.
+
 [Verified physical execution from this fork's exact checkout](evidence/integration/README.md) · [complete carried-back evidence index](evidence/README.md).
 
 - [Accepted total nine-argument source, mutation and physical proof](evidence/v4-total/README.md): a real direct call across separate RV64 object files. All eight argument registers and the full ninth 64-bit stack argument are observed; the callee receives the real unchanged values. Source and mutation return **73 / 91**; a wrong ninth-slot expectation traps. The original typed leaf and caller source plus native/interpreter results are in the same directory.

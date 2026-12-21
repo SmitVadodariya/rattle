@@ -1,0 +1,10 @@
+
+stage/observe-original.elf:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+000000000001013c <write_linux_stdout_boundary>:
+   1013c:	04000893          	li	a7,64
+   10140:	00000073          	ecall
+   10144:	8082                	ret

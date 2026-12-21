@@ -1,0 +1,149 @@
+{
+  "mutant": {
+    "admitted": true,
+    "branches": [
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2466604359787714382",
+        "taken": false
+      }
+    ],
+    "executed_edges": [
+      "18098866507862808553",
+      "2483081117579014608",
+      "7110896757933255108"
+    ],
+    "expected_exit": 91,
+    "static_file_path": "build/capsule/rv64-abi-mut.rt"
+  },
+  "original": {
+    "admitted": true,
+    "branches": [
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2466604359787714382",
+        "taken": true
+      }
+    ],
+    "executed_edges": [
+      "18098866507862808553",
+      "2483081117579014608",
+      "7110896757933255108"
+    ],
+    "expected_exit": 73,
+    "static_file_path": "build/capsule/rv64-abi-orig.rt"
+  },
+  "overflow": {
+    "admitted": false,
+    "branches": [
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": false
+      },
+      {
+        "function": "2483081117579014608",
+        "taken": true
+      }
+    ],
+    "executed_edges": [
+      "18098866507862808553",
+      "2483081117579014608",
+      "4175302284485605729"
+    ],
+    "panic": {
+      "file_id": "17347336592707379144",
+      "phase": "strict addition",
+      "position_bits": 38654705668,
+      "reason": 0,
+      "typed_panic_callee": "4175302284485605729"
+    },
+    "source_location": "build/capsule/width-overflow.rt:10:5",
+    "static_file_path": "build/capsule/width-overflow.rt"
+  }
+}

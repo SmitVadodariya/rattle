@@ -1,0 +1,26 @@
+{
+  "mutant": {
+    "sha256": "d6b7f55af163a050e9883c4cee1b0155f44e09f59d5df4ebcc923bfe7b2701ad",
+    "status": 91,
+    "stderr_bytes": 0,
+    "stdout_bytes": 0
+  },
+  "observe-mutant": {
+    "sha256": "3e3d784a9bbac4b80ddfd9389c940f8770806b7a97ee2c0b46397ce49ae52e58",
+    "status": 91,
+    "stderr_bytes": 0,
+    "stdout_bytes": 0
+  },
+  "observe-original": {
+    "sha256": "af32789ff30c365c3721424a520e796b4f95b2fdb49d45b75276a3b9adac3d0e",
+    "status": 73,
+    "stderr_bytes": 0,
+    "stdout_bytes": 0
+  },
+  "original": {
+    "sha256": "7df6fa22ca46526b62ac0e1da458ebb856e3d24fa40c2e9c00c379e01dc4d4a8",
+    "status": 73,
+    "stderr_bytes": 0,
+    "stdout_bytes": 0
+  }
+}

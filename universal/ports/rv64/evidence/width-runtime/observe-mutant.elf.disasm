@@ -1,0 +1,52 @@
+
+stage/observe-mutant.elf:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000011622 <rattle_lowered_main>:
+   11622:	1101                	addi	sp,sp,-32
+   11624:	ec06                	sd	ra,24(sp)
+   11626:	e822                	sd	s0,16(sp)
+   11628:	dd7ff0ef          	jal	113fe <rv64_stream_start>
+   1162c:	f5fff0ef          	jal	1158a <rv64_stream_state>
+   11630:	4785                	li	a5,1
+   11632:	17c2                	slli	a5,a5,0x30
+   11634:	06f51563          	bne	a0,a5,1169e <rattle_lowered_main+0x7c>
+   11638:	4785                	li	a5,1
+   1163a:	17ea                	slli	a5,a5,0x3a
+   1163c:	480d                	li	a6,3
+   1163e:	4705                	li	a4,1
+   11640:	4605                	li	a2,1
+   11642:	557d                	li	a0,-1
+   11644:	05678793          	addi	a5,a5,86
+   11648:	1862                	slli	a6,a6,0x38
+   1164a:	1766                	slli	a4,a4,0x39
+   1164c:	800006b7          	lui	a3,0x80000
+   11650:	1662                	slli	a2,a2,0x38
+   11652:	157e                	slli	a0,a0,0x3f
+   11654:	e03e                	sd	a5,0(sp)
+   11656:	58fd                	li	a7,-1
+   11658:	0ff00793          	li	a5,255
+   1165c:	07980813          	addi	a6,a6,121
+   11660:	07770713          	addi	a4,a4,119
+   11664:	0685                	addi	a3,a3,1 # ffffffff80000001 <__BSS_END__+0xffffffff7ffec411>
+   11666:	05360613          	addi	a2,a2,83
+   1166a:	08100593          	li	a1,129
+   1166e:	0505                	addi	a0,a0,1
+   11670:	f49ff0ef          	jal	115b8 <original_leaf>
+   11674:	fc500793          	li	a5,-59
+   11678:	17e6                	slli	a5,a5,0x39
+   1167a:	19978793          	addi	a5,a5,409
+   1167e:	02f50063          	beq	a0,a5,1169e <rattle_lowered_main+0x7c>
+   11682:	05b00513          	li	a0,91
+   11686:	e51ff0ef          	jal	114d6 <rv64_stream_leave>
+   1168a:	0ff57413          	zext.b	s0,a0
+   1168e:	efdff0ef          	jal	1158a <rv64_stream_state>
+   11692:	e511                	bnez	a0,1169e <rattle_lowered_main+0x7c>
+   11694:	60e2                	ld	ra,24(sp)
+   11696:	8522                	mv	a0,s0
+   11698:	6442                	ld	s0,16(sp)
+   1169a:	6105                	addi	sp,sp,32
+   1169c:	8082                	ret
+   1169e:	9002                	ebreak

@@ -1,0 +1,6 @@
+aborted: UserAbort
+  thread 0, in core::panicking::report at [5]: an abort
+  thread 0, in core::panicking::abort_at at [1, 49, 1, 7, 6]: a call
+  thread 0, in core::panicking::failed_operator_at at [1, 1, 12]: a call
+  thread 0, in width_mixed::add_lanes at [24, 1]: a call
+  thread 0, in width_mixed::main at [2, 1]: a call

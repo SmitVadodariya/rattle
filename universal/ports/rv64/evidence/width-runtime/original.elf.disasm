@@ -1,0 +1,43 @@
+
+stage/original.elf:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+00000000000115f4 <rattle_lowered_main>:
+   115f4:	1101                	addi	sp,sp,-32
+   115f6:	ec06                	sd	ra,24(sp)
+   115f8:	e07ff0ef          	jal	113fe <rv64_stream_start>
+   115fc:	4785                	li	a5,1
+   115fe:	17ea                	slli	a5,a5,0x3a
+   11600:	480d                	li	a6,3
+   11602:	4705                	li	a4,1
+   11604:	4605                	li	a2,1
+   11606:	557d                	li	a0,-1
+   11608:	05578793          	addi	a5,a5,85
+   1160c:	1862                	slli	a6,a6,0x38
+   1160e:	1766                	slli	a4,a4,0x39
+   11610:	800006b7          	lui	a3,0x80000
+   11614:	1662                	slli	a2,a2,0x38
+   11616:	157e                	slli	a0,a0,0x3f
+   11618:	e03e                	sd	a5,0(sp)
+   1161a:	58fd                	li	a7,-1
+   1161c:	0ff00793          	li	a5,255
+   11620:	07980813          	addi	a6,a6,121
+   11624:	07770713          	addi	a4,a4,119
+   11628:	0685                	addi	a3,a3,1 # ffffffff80000001 <__BSS_END__+0xffffffff7ffec451>
+   1162a:	05360613          	addi	a2,a2,83
+   1162e:	08100593          	li	a1,129
+   11632:	0505                	addi	a0,a0,1
+   11634:	f57ff0ef          	jal	1158a <original_leaf>
+   11638:	fc500793          	li	a5,-59
+   1163c:	17e6                	slli	a5,a5,0x39
+   1163e:	19978793          	addi	a5,a5,409
+   11642:	00f51b63          	bne	a0,a5,11658 <rattle_lowered_main+0x64>
+   11646:	04900513          	li	a0,73
+   1164a:	e8dff0ef          	jal	114d6 <rv64_stream_leave>
+   1164e:	60e2                	ld	ra,24(sp)
+   11650:	0ff57513          	zext.b	a0,a0
+   11654:	6105                	addi	sp,sp,32
+   11656:	8082                	ret
+   11658:	9002                	ebreak

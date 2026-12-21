@@ -1,0 +1,8 @@
+{
+  "foreign_static_item": "unauthorized static use",
+  "guarded_panic_now_reachable": "reachable original panic edge, not admitted",
+  "ordinary_alt_result_not_original": "independent verdict disagreement",
+  "partial_compiler_closure": "invalid record fields",
+  "unbound_real_enter": "outside closed-graph call",
+  "wrong_packed_static": "wrong File declaration"
+}

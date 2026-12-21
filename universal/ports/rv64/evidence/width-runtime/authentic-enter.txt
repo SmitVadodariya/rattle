@@ -1,0 +1,8 @@
+entry=std::rt::enter_main	item=18098866507862808553	parameters=[Unit]	result=Unit	variables=[NonNull, NonNull, Unit, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 2721710417307369412 }, [])]	type_parameter_count=0	entry=Start
+0:Assign(2, StaticPointer(ItemId { hash: 18296292993830805275 }))
+0:Assign(1, AddressOf(Place { pointer: Copy(2), ty: Term(0), projections: [] }))
+DIRECT:9463513108317123506
+0:Call(3, Function(ItemId { hash: 9463513108317123506 }, []), [Copy(1)])
+0:Return(Constant(Unit, 0))
+total_statements=4

@@ -1,0 +1,2 @@
+panicked at build/capsule/width-overflow.rt:10:5:
+attempt to add with overflow
