@@ -37,7 +37,7 @@ fn state(at:usize)->Mbi {
 fn map(at:usize,n:usize)->Option<*mut u8> {
     assert!(at != 0 && n != 0 && at % 4096 == 0 && n % 4096==0);
     let p=unsafe{VirtualAlloc(ptr::without_provenance_mut(at),n,COMMIT,4)};
-    if p.is_null(){return None}
+    if p.is_null(){LAST_ALLOC_ERROR.store(unsafe{win_limits::GetLastError()},Relaxed);return None}
     assert_eq!(p.addr(),at);
     Some(p.cast())
 }
@@ -55,7 +55,7 @@ fn owned(first:usize,most:usize)->Words {
 impl Drop for Words { fn drop(&mut self){
     assert_ne!(unsafe{VirtualFree(self.base.cast(),0,RELEASE)},0);
 }}
-fn main() {
+fn regular_run() {
     let bytes=include_bytes!("judge-source.bin");
     let input:Vec<u32>=bytes.chunks(4).map(|b|{let mut v=[0;4];v[..b.len()].copy_from_slice(b);u32::from_le_bytes(v)}).collect();
     let first=1<<19usize;
@@ -118,4 +118,91 @@ fn main() {
     drop(w);
     assert_eq!(state(base).state,FREE);
     println!("win64_words input_bytes={} independent_shards={} native_workers={} atomic_total={} first_logical_words={} final_logical_words={} final_committed_bytes={} reservation_bytes={} final_guard_words={} beyond_frontier=RESERVE after_drop=FREE",bytes.len(),n,n,n,first,end,mapped(end),mapped(most),1<<14);
+}
+
+static LAST_ALLOC_ERROR:AtomicU32=AtomicU32::new(0);
+// Win64 Job Object interface from the earlier native memory experiment. Only
+// the dedicated child joins. This is not a substitute for a production limit.
+mod win_limits {
+    use std::ffi::c_void;
+    use std::mem::{size_of,zeroed};
+    use std::ptr::{NonNull,null,null_mut};
+    type Handle=*mut c_void;
+    pub(super) const CAP:usize=64<<20;
+    const EXTENDED_LIMITS:i32=9;
+    const PROCESS_MEMORY:u32=0x100;
+    const JOB_MEMORY:u32=0x200;
+    #[repr(C)]
+    struct BasicLimits {
+        per_process_cpu:i64,per_job_cpu:i64,flags:u32,min_working_set:usize,
+        max_working_set:usize,max_processes:u32,affinity:usize,priority:u32,scheduling_class:u32,
+    }
+    #[repr(C)] struct ExtendedLimits{basic:BasicLimits,io:[u64;6],process:usize,job:usize,peak_process:usize,peak_job:usize}
+    const _:()=assert!(size_of::<ExtendedLimits>()==144);
+    #[link(name="kernel32")]
+    unsafe extern "system" {
+        fn GetCurrentProcess()->Handle;
+        pub(super) fn GetLastError()->u32;
+        fn CloseHandle(h:Handle)->i32;
+        fn CreateJobObjectW(at:*const c_void,name:*const u16)->Handle;
+        fn SetInformationJobObject(h:Handle,c:i32,p:*const c_void,n:u32)->i32;
+        fn QueryInformationJobObject(h:Handle,c:i32,p:*mut c_void,n:u32,out:*mut u32)->i32;
+        fn AssignProcessToJobObject(h:Handle,proc:Handle)->i32;
+        fn IsProcessInJob(proc:Handle,h:Handle,out:*mut i32)->i32;
+    }
+    struct Job(NonNull<c_void>);
+    impl Drop for Job {fn drop(&mut self){unsafe{CloseHandle(self.0.as_ptr());}}}
+    pub(super) fn run(f:impl FnOnce()) {
+        let h=Job(NonNull::new(unsafe{CreateJobObjectW(null(),null())}).expect("dedicated job"));
+        let n=size_of::<ExtendedLimits>() as u32;
+        let mut set:ExtendedLimits=unsafe{zeroed()};
+        set.basic.flags=PROCESS_MEMORY|JOB_MEMORY;set.process=CAP;set.job=CAP;
+        let mut get:ExtendedLimits=unsafe{zeroed()};let mut is_member=0;
+        unsafe{
+            assert_ne!(SetInformationJobObject(h.0.as_ptr(),EXTENDED_LIMITS,(&raw const set).cast(),n),0);
+            let p=GetCurrentProcess();assert_ne!(AssignProcessToJobObject(h.0.as_ptr(),p),0);
+            assert_ne!(IsProcessInJob(p,h.0.as_ptr(),&mut is_member),0);
+            assert_ne!(QueryInformationJobObject(h.0.as_ptr(),EXTENDED_LIMITS,(&raw mut get).cast(),n,null_mut()),0);
+        }
+        assert_eq!(is_member,1);
+        assert_eq!((get.basic.flags&(PROCESS_MEMORY|JOB_MEMORY),get.process,get.job),(PROCESS_MEMORY|JOB_MEMORY,CAP,CAP));
+        f();
+    }
+}
+
+fn constrained_run() {
+    let first=1usize<<19;
+    let most=1usize<<24;
+    let w=owned(first,most);
+    let base=w.base.addr();
+    let bytes=include_bytes!("judge-source.bin");
+    let input:Vec<u32>=bytes.chunks(4).map(|b|{let mut v=[0;4];v[..b.len()].copy_from_slice(b);u32::from_le_bytes(v)}).collect();
+    let mut c=w.chunk(true,input.len()+1).unwrap();
+    let at=unsafe{w.push(&mut c,&[input.len() as u32],&input)} as usize;
+    let held=w.get(at+1,input.len()); let held_ptr=held.as_ptr();
+    assert!(mapped(most)>win_limits::CAP);
+    assert!(!w.reach(most),"genuine Windows commit must refuse oversize growth despite logical room");
+    let e=LAST_ALLOC_ERROR.load(Relaxed);
+    assert!(matches!(e,8|1455|1816),"actual allocation error {e}");
+    assert_eq!(w.mask()+1,first);
+    assert_eq!(state(base+mapped(first)).state,RESERVE);
+    assert_eq!(state(base+mapped(most)-1).state,RESERVE);
+    assert_eq!(held,input);assert_eq!(w.word(at) as usize,input.len());
+    let recovery=1usize<<20;
+    assert!(w.reach(recovery));
+    assert_eq!(state(base+mapped(recovery)-1).state,COMMIT);
+    assert_eq!(state(base+mapped(recovery)).state,RESERVE);
+    assert_eq!(held.as_ptr(),held_ptr);assert_eq!(held,input);
+    drop(w);
+    assert_eq!(state(base).state,FREE);
+    println!("win64_quota process_cap={} membership_verified=true requested_committed_bytes={} win32_refusal={} preserved_source_bytes={} after_failure_logical_words={} bounded_retry_logical_words={} exact_source_intact=true after_drop=FREE",win_limits::CAP,mapped(most),e,bytes.len(),first,recovery);
+}
+fn main() {
+    if std::env::args().nth(1).as_deref()==Some("--bounded-job"){
+        win_limits::run(constrained_run);
+    } else {
+        let child=std::process::Command::new(std::env::current_exe().unwrap()).arg("--bounded-job").status().unwrap();
+        assert!(child.success(),"isolated real Job Object test failed: {child}");
+        regular_run();
+    }
 }
