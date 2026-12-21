@@ -11,3 +11,7 @@ Builds on the [K9 original next/take kernel](../../k9/evidence/README.md). This 
 Local V8 replay and pinned source inputs are reproducible via `python3 universal/research/k10/lower.py /tmp/rattle-k10` and `node universal/research/k10/check.cjs /tmp/rattle-k10/lifecycle.json`.
 
 **Remaining boundary:** integrating the private calling convention and storage lifetimes in the real original entry, moving statics to target-appropriate addresses, the real std formatting/display and printer Drop, and enter/leave/host output are still open. No replacing these calls by JS `println` to call the whole program complete. No universal destructor, concurrency/reentrant ABI, arbitrary array type, bare-metal RISC-V or full compiler proof is claimed.
+
+### Independent hosted replays, 21 December 2026
+
+[Actions run 50733926871](https://github.com/SmitVadodariya/rattle/actions/runs/50733926871) passed on both [native-hosted AArch64 running V8](https://github.com/SmitVadodariya/rattle/actions/runs/50733926871/job/156553866107) and [x86-64 running V8](https://github.com/SmitVadodariya/rattle/actions/runs/50733926871/job/156553866452). The actual target was Wasm on both, not direct machine code or attested bare metal. Downloaded both artifacts, independently matched both module byte streams and both observation JSON files byte-for-byte. [Rechecked counts and hashes](../../k10/evidence/host-comparison.json).
