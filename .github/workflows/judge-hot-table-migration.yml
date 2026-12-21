@@ -1,0 +1,169 @@
+name: Exact Machine hot-table migration with live native capabilities
+on:
+  push:
+    branches: [exp/win64-judge-hot-table-migration]
+    paths:
+      - 'universal/tools/judge-hot-migration/**'
+      - 'antt/kernels/judge/src/machine.rs'
+      - 'antt/kernels/judge/src/heap_tables.rs'
+      - 'antt/kernels/judge/src/windows_span.rs'
+      - '.github/workflows/judge-hot-table-migration.yml'
+permissions: { contents: read }
+jobs:
+  windows-real-hot-growth:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/judge-hot-migration/
+            /antt/kernels/judge/src/machine.rs
+            /antt/kernels/judge/src/value.rs
+            /antt/kernels/judge/src/windows_span.rs
+            /antt/kernels/judge/src/heap_placement.rs
+            /antt/kernels/judge/src/heap_tables.rs
+            /antt/kernels/judge/src/room_bounds.rs
+            /antt/kernels/judge/tests/door.rs
+      - name: Exercise real native hot growth and exclusive retirement
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          python universal/tools/judge-hot-migration/project.py "$env:RUNNER_TEMP/migration"
+          Set-Location "$env:RUNNER_TEMP/migration"
+          rustc --edition=2024 --cfg 'feature="win-budget-preflight"' --test -O probe.rs -o migration.exe
+          $env:NATIVE_MIGRATION_OUTPUT = "$PWD/windows-rows.bin"
+          .\migration.exe --nocapture | Tee-Object receipt.txt
+          $sum = (Get-FileHash windows-rows.bin -Algorithm SHA256).Hash
+          "native_numeric_table_sha256=$sum" | Tee-Object -Append receipt.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-hot-numeric-and-live-receipt
+          path: |
+            ${{ runner.temp }}/migration/receipt.txt
+            ${{ runner.temp }}/migration/windows-rows.bin
+          retention-days: 30
+
+  pinned-linux-original-table:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Execute original unmodified table algorithm on pinned Linux
+        shell: bash
+        run: |
+          set -euo pipefail
+          before=ee3f4b09ab6a203194b32143dd076e29834c57d7
+          stage="$RUNNER_TEMP/pinned-hot"
+          git worktree add --detach "$stage" "$before"
+          python3 universal/tools/judge-hot-migration/overlay_linux.py "$stage"
+          export LINUX_MIGRATION_OUTPUT="$RUNNER_TEMP/linux-rows.bin"
+          (
+            cd "$stage/antt"
+            cargo test --locked --release -p antt-judge --lib pinned_original_table_grow_exact_numeric_slots -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$RUNNER_TEMP/linux-hot.log"
+          grep -F 'test result: ok. 1 passed; 0 failed' "$RUNNER_TEMP/linux-hot.log"
+          sha256sum "$RUNNER_TEMP/linux-rows.bin"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-linux-hot-numeric-oracle
+          path: ${{ runner.temp }}/linux-rows.bin
+          retention-days: 30
+
+  compare-full-table-bytes:
+    needs: [windows-real-hot-growth, pinned-linux-original-table]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: windows-hot-numeric-and-live-receipt
+          path: windows
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: pinned-linux-hot-numeric-oracle
+          path: linux
+      - name: Compare all 4096 actual slots in their original destination order
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(wc -c < windows/windows-rows.bin)" = 32768
+          cmp windows/windows-rows.bin linux/linux-rows.bin
+          sha256sum windows/windows-rows.bin linux/linux-rows.bin
+          printf 'full_hot_table_exact_slots=4096 bytes=32768\n'
+
+  linux-byte-and-pending-wire-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compare original and candidate wire bytes and verify original fault semantics
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          base=ee3f4b09ab6a203194b32143dd076e29834c57d7
+          home="$RUNNER_TEMP/capacity-receipt"
+          mkdir -p "$home"
+          git worktree add --detach "$RUNNER_TEMP/base-capacity" "$base"
+          git worktree add --detach "$RUNNER_TEMP/candidate-capacity" HEAD
+          test "$(git rev-parse "$base:antt/kernels/judge/src/door.rs")" = "$(git rev-parse HEAD:antt/kernels/judge/src/door.rs)"
+          while read -r path; do
+            test -z "$(git show "HEAD:$path" | grep -F 'parts.same(Run(&self.heap.all()[' || true)"
+          done < <(printf '%s\n' antt/kernels/judge/src/machine.rs)
+          for candidate in base candidate; do
+            work="$RUNNER_TEMP/$candidate-capacity"
+            python3 universal/tools/judge-room-capacity/record_linux_wire.py "$work"
+            (
+              cd "$work/antt"
+              cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+            ) 2>&1 | tee "$RUNNER_TEMP/$candidate-capacity.log"
+            grep '^native_capacity_wire' "$RUNNER_TEMP/$candidate-capacity.log" > "$home/$candidate.wire"
+            test "$(wc -l < "$home/$candidate.wire")" = 4
+            git -C "$work" restore -- antt/kernels/judge/tests/door.rs
+          done
+          cmp "$home/base.wire" "$home/candidate.wire"
+          sha256sum "$home/base.wire" "$home/candidate.wire" | tee "$home/wire-sha256.txt"
+          python3 "$root/universal/tools/judge-owner-lifecycle/overlay.py" "$RUNNER_TEMP/candidate-capacity" "$root/universal/tools/judge-owner-lifecycle/probe.rs"
+          (
+            cd "$RUNNER_TEMP/candidate-capacity/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$home/linux-failure-control.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$home/linux-failure-control.log"
+          grep -F 'different_public_door_accepted_next=true' "$home/linux-failure-control.log"
+          test -z "$(git -C "$root" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-hot-table-migration-byte-parity-receipt
+          path: ${{ runner.temp }}/capacity-receipt/
+          retention-days: 30
+  linux-judge-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run original real Linux Judge suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd antt
+          cargo test --locked --release -p antt-judge -- --test-threads=4 2>&1 | tee "$RUNNER_TEMP/judge-regressions.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-hot-table-migration-regressions-receipt
+          path: ${{ runner.temp }}/judge-regressions.txt
+          retention-days: 30
