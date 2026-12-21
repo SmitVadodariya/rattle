@@ -50,7 +50,7 @@ jobs:
         run: |
           export K25="$RUNNER_TEMP/k25"
           cd pinned
-          timeout --kill-after=20s 30m bash "$K25/capture.sh"
+          timeout --kill-after=20s 30m bash "$K25/export-run.sh"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
