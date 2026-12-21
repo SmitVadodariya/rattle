@@ -21,3 +21,8 @@ pub(crate) fn cell_range(
         Ok(range)
     }
 }
+
+#[inline(always)]
+pub(crate) fn extent_end(first: usize, count: usize) -> Option<usize> {
+    first.checked_add(count)
+}
