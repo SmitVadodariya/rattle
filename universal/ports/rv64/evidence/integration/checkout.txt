@@ -1,0 +1,3 @@
+Original_repository=SmitVadodariya/rattle
+Original_candidate=9556cc6b5e1dc87ddc010de29d6c528e47c98fa6
+Isolated_evidence_workflow=4f0107a8d31bbda1bf899ed22c20ee5f3809d3d9

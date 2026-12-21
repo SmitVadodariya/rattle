@@ -1,0 +1,13 @@
+
+stage/mutant.elf:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000010120 <_start>:
+   10120:	00008197          	auipc	gp,0x8
+   10124:	73018193          	addi	gp,gp,1840 # 18850 <__global_pointer$>
+   10128:	120060ef          	jal	16248 <rv64_040_entry>
+   1012c:	05d00893          	li	a7,93
+   10130:	00000073          	ecall
+   10134:	9002                	ebreak

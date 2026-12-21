@@ -1,0 +1,12 @@
+{
+  "mutant": {
+    "bytes": 704159,
+    "lines": 65585,
+    "sha256": "2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec"
+  },
+  "original": {
+    "bytes": 704099,
+    "lines": 65585,
+    "sha256": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da"
+  }
+}

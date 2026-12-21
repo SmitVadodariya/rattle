@@ -19,6 +19,8 @@ On Linux riscv64, omit the QEMU argument for direct replay.
 
 ## What ran
 
+[Verified physical execution from this fork's exact checkout](evidence/integration/README.md) · [complete carried-back evidence index](evidence/README.md).
+
 - [Accepted total nine-argument source, mutation and physical proof](evidence/v4-total/README.md): a real direct call across separate RV64 object files. All eight argument registers and the full ninth 64-bit stack argument are observed; the callee receives the real unchanged values. Source and mutation return **73 / 91**; a wrong ninth-slot expectation traps. The original typed leaf and caller source plus native/interpreter results are in the same directory.
 - [Separate runtime-instrumented original](evidence/v4-original/README.md) remains deliberately rejected by the port. Its compiler-generated file-path relocation, strict-overflow abort reporting and actual shared stdout lifecycle are not implemented. The source has not been replaced to pass. The executable scope test checks the genuine original refusal and a rejection-only negative involving the unmatched real runtime edges.
 - Raw metadata records artifacts, ELF SHA, tool source digests, and the isolated board job. Hosted evidence is not a language/ABI generality proof. An experimental branch preserves all inputs for review; `main` and upstream are unchanged.

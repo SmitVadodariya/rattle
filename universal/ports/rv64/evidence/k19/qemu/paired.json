@@ -1,0 +1,29 @@
+{
+  "changed_lines": 65536,
+  "entry_abi": "Linux RV64 freestanding _start; direct write/exit syscalls",
+  "first_changed_line": 50,
+  "original": {
+    "elf_requires_loader": false,
+    "entry": 65824,
+    "lines": 65585,
+    "program_headers": 4,
+    "sha256": "af17ddbc95795aaf371a7bb35f406a750c14a0051067753fdd5535d82c52df80",
+    "stdout_bytes": 704099,
+    "stdout_sha256": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da"
+  },
+  "seed_mutant": {
+    "elf_requires_loader": false,
+    "entry": 65824,
+    "lines": 65585,
+    "program_headers": 4,
+    "sha256": "90561dbdce9eda10fcc43b3d0e53947e3727a2169961c4768e16aa4b5c992c9b",
+    "stdout_bytes": 704159,
+    "stdout_sha256": "2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec"
+  },
+  "source_lifetime_assertions": {
+    "iterator_construct": 8,
+    "iterator_drop": 8,
+    "iterator_next": 64,
+    "scalar_calls": 65585
+  }
+}

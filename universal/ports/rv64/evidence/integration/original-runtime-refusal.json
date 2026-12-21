@@ -1,0 +1,21 @@
+{
+  "original_runtime_portable": false,
+  "return_name": "closed-scalar gate refused command",
+  "original_root_sha256": "167c1340dd3f801016aabf9596d832541865a30fcc2ebab3ed8c72799cd4f5c6",
+  "static_file_id": "17347336592707379144",
+  "typed_edges": [
+    "18098866507862808553",
+    "2483081117579014608",
+    "7110896757933255108"
+  ],
+  "refusals": [
+    {
+      "case": "exact original leaf",
+      "reason": "incomplete parameter/local/body partition"
+    },
+    {
+      "case": "original runtime root (negative-only)",
+      "reason": "unbound or recursive ItemId"
+    }
+  ]
+}

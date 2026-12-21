@@ -1,0 +1,1 @@
+Both authenticated original mains and seed-only mutation reproduced; 4 source mutations rejected.

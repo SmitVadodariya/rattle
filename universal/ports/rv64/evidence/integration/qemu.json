@@ -1,0 +1,37 @@
+{
+  "mutant": {
+    "elf_flags": 5,
+    "elf_sha256": "d700ec1bbac96d0d8c5fd60c37d95ce86aa6f66aabb6abd8fea14a6083e22793",
+    "entry": 65768,
+    "status": 91,
+    "stdout": 0
+  },
+  "observe-mutant": {
+    "elf_flags": 5,
+    "elf_sha256": "2323b26b7e1a3393db5474cd3ec69abb25b8c385d2c9dc5922b5da7976dde336",
+    "entry": 65768,
+    "status": 91,
+    "stdout": 0
+  },
+  "observe-original": {
+    "elf_flags": 5,
+    "elf_sha256": "fec5cdfbedb4a40cbb4cfc7fbfa7cd3fcc3b5b64f280c6a539c92f87a664cd5e",
+    "entry": 65768,
+    "status": 73,
+    "stdout": 0
+  },
+  "original": {
+    "elf_flags": 5,
+    "elf_sha256": "a2aa5ea306245ab9cd3ac1452141d29b0ba1db701580bbc43415375810443c1f",
+    "entry": 65768,
+    "status": 73,
+    "stdout": 0
+  },
+  "wrong-stack": {
+    "elf_flags": 5,
+    "elf_sha256": "6cd2eba708b82402eeaf4db4b26a3e114a8b449463833f5bad3d8a25db518582",
+    "entry": 65768,
+    "status": -5,
+    "stdout": 0
+  }
+}

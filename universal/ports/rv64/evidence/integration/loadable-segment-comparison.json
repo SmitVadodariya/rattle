@@ -1,0 +1,77 @@
+{
+  "mutant": {
+    "fork_sha256": "d700ec1bbac96d0d8c5fd60c37d95ce86aa6f66aabb6abd8fea14a6083e22793",
+    "historical_sha256": "810f07b5a16380c81a4346ed82319ab9afe6d5aa14bbd548e5b2659402767d2c",
+    "loadable_segments": [
+      {
+        "align": 4096,
+        "filesz": 454,
+        "flags": 5,
+        "memsz": 454,
+        "sha256": "ad45d9607e3f9705503ba01ad8c06f40f42ba991f18bb821f224e10cda386df1",
+        "vaddr": "0x10000"
+      }
+    ],
+    "loadable_segments_identical": true
+  },
+  "observe-mutant": {
+    "fork_sha256": "2323b26b7e1a3393db5474cd3ec69abb25b8c385d2c9dc5922b5da7976dde336",
+    "historical_sha256": "eb178fdefa3286a994651784b9792f5740bf4ac8a364cb654c53111a4f4fdf10",
+    "loadable_segments": [
+      {
+        "align": 4096,
+        "filesz": 572,
+        "flags": 5,
+        "memsz": 572,
+        "sha256": "eaead0bc2acf0b457f616f6f6abe06cd3c56b6fbff75b6ae1e9fe69a9a6bb7eb",
+        "vaddr": "0x10000"
+      }
+    ],
+    "loadable_segments_identical": true
+  },
+  "observe-original": {
+    "fork_sha256": "fec5cdfbedb4a40cbb4cfc7fbfa7cd3fcc3b5b64f280c6a539c92f87a664cd5e",
+    "historical_sha256": "678345ca0d069916c12b90b5c3dc08796776fbdefec5c160541f541dcdb7fd0f",
+    "loadable_segments": [
+      {
+        "align": 4096,
+        "filesz": 568,
+        "flags": 5,
+        "memsz": 568,
+        "sha256": "f9319dce628cb0bfb38fb2f76359f12bc1d82ec9ad0f5d9a155059a7089936d6",
+        "vaddr": "0x10000"
+      }
+    ],
+    "loadable_segments_identical": true
+  },
+  "original": {
+    "fork_sha256": "a2aa5ea306245ab9cd3ac1452141d29b0ba1db701580bbc43415375810443c1f",
+    "historical_sha256": "cdbf5977b31b864735ac0b49ec390292451403cea1c91100507433e825bbdef8",
+    "loadable_segments": [
+      {
+        "align": 4096,
+        "filesz": 450,
+        "flags": 5,
+        "memsz": 450,
+        "sha256": "c998c43db002f2421d37001e5b3798d1eebe8ade6e842818d403e21038d44008",
+        "vaddr": "0x10000"
+      }
+    ],
+    "loadable_segments_identical": true
+  },
+  "wrong-stack": {
+    "fork_sha256": "6cd2eba708b82402eeaf4db4b26a3e114a8b449463833f5bad3d8a25db518582",
+    "historical_sha256": "8a2b61fbd0a6341760bdc6d7687b8d21da6db22f98f717fe8481e6ca2146f276",
+    "loadable_segments": [
+      {
+        "align": 4096,
+        "filesz": 572,
+        "flags": 5,
+        "memsz": 572,
+        "sha256": "26592b8fc161c35a31e6b5258265c12bee0f944a7422d1b8aebfd7db037f41eb",
+        "vaddr": "0x10000"
+      }
+    ],
+    "loadable_segments_identical": true
+  }
+}

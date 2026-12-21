@@ -1,0 +1,10 @@
+
+stage/mutant.elf:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000010138 <write_linux_stdout_boundary>:
+   10138:	04000893          	li	a7,64
+   1013c:	00000073          	ecall
+   10140:	8082                	ret
