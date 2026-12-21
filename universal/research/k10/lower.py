@@ -100,5 +100,5 @@ if __name__=='__main__':
  subprocess.run([sys.executable,str(ROOT.parent/'k9/lower.py'),str(out)],check=True)
  payload=json.loads((out/'input.json').read_text());module=extend(cap['core'],closures,k5,k8,w);fault=extend(cap['core'],closures,k5,k8,w,True)
  (out/'lifecycle.wasm').write_bytes(module)
- payload.update(wasm=base64.b64encode(module).decode(),wasm_sha256=sha(module),trap=base64.b64encode(fault).decode())
+ payload.update(nested=json.loads((ROOT/'evidence/original_edges.json').read_text()),wasm=base64.b64encode(module).decode(),wasm_sha256=sha(module),trap=base64.b64encode(fault).decode())
  (out/'lifecycle.json').write_text(json.dumps(payload))
