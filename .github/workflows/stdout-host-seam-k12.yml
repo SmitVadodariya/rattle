@@ -1,0 +1,62 @@
+name: K12 original Linux stdout and formatter dispatch
+on:
+  push:
+    branches: [universal/prelayout-hardware-k4]
+    paths: ['.github/workflows/stdout-host-seam-k12.yml','universal/research/k12/**']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  exact-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: pinned
+          ref: 9956ed0e130650c6f55972c27ff627444f58354b
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare exact source and device probes
+        run: |
+          set -eu
+          python3 universal/research/k6/prepare.py pinned universal/research/k6 "$RUNNER_TEMP/k6"
+          python3 universal/research/k11/prepare.py "$RUNNER_TEMP/k6"
+          python3 universal/research/k12/prepare.py universal/research/k12 "$RUNNER_TEMP/k6"
+          cp universal/research/k12/native.py "$RUNNER_TEMP/k6/native.py"
+          bash -n "$RUNNER_TEMP/k6/compile.sh"
+          test "$(wc -l < "$RUNNER_TEMP/k6/expected.txt")" -eq 1185
+      - name: Fetch exact independently hashed Stage 5 inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$2"; }
+          get 17356074679 stage5-accepted.zip
+          get 17355488934 stage5-core.zip
+          get 17356094017 stage5-bodies.zip
+          get 17357225773 native040.zip
+          get 17357985120 n2-core.zip
+          while IFS=$'\t' read -r shard aid size sum; do
+            [[ "$shard" =~ ^([1-9]|1[0-9]|20)$ && "$aid" =~ ^[0-9]+$ ]]
+            get "$aid" "wasm-shard-$shard.zip"
+          done < pinned/universal/tools/stage-five-wasm-shards.tsv
+      - name: Ensure the original cage is installed
+        run: command -v bwrap || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends bubblewrap; }
+      - name: Run actual original std over Linux sinks and capture typed dispatch
+        run: |
+          export K6="$RUNNER_TEMP/k6"
+          cd pinned
+          timeout --kill-after=20s 140m bash "$K6/compile.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k12-original-output-${{ github.run_id }}
+          path: ${{ runner.temp }}/k12-receipt/
+          retention-days: 30
