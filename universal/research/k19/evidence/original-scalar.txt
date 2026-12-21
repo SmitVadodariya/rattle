@@ -1,0 +1,8 @@
+entry=scalar040::scalar	item=18040728046047335837	parameters=[Int(U32), Int(U32)]	result=Int(U32)	variables=[Int(U32), Int(U32), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[]	type_parameter_count=0	entry=Start
+DIRECT:9782134879525959944
+0:Call(3, Function(ItemId { hash: 9782134879525959944 }, []), [Copy(0), Copy(1)])
+DIRECT:11887117572019382255
+0:Call(2, Function(ItemId { hash: 11887117572019382255 }, []), [Copy(3), Copy(1)])
+0:Return(Copy(2))
+total_statements=3

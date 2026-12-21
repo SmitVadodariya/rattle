@@ -1,0 +1,4 @@
+entry=std::fmt::printing::Printer::impl-Drop::drop	item=13036319160975291559	parameters=[NonNull]	result=Unit	variables=[NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[]	type_parameter_count=0	entry=Start
+0:Return(Constant(Unit, 0))
+total_statements=1

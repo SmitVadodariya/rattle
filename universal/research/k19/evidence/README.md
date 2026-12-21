@@ -1,0 +1,15 @@
+# K19 — Entire unchanged 040 source-derived closure on Wasm, with an actual source-mutation control
+
+[Native original/MIR and seed-only control](https://github.com/SmitVadodariya/rattle/actions/runs/50738979873/job/156569552908) · [dual-host WASI run 50739263722](https://github.com/SmitVadodariya/rattle/actions/runs/50739263722) · [x64 receipt](receipt-x64.json) · [arm64 receipt](receipt-arm64.json).
+
+**Both jobs executed the complete original 040 fixture's source-owned main through Wasm.** The typed [original main](original-main.txt) retains its edge-array loops, concrete iterator and Drop invocations, wrapping seed updates, printing, and original entry/exit callbacks. It was lowered mechanically, not reproduced in the host. Actual previously verified [K10 iterator and Drop](iterator.k10.wasm.base64) and [L2 scalar](scalar.l2.wasm.base64) modules are reused. The [host driver](../lower/verify.mjs) instantiates modules, invokes just the selected entry, copies 28-byte arguments, 36-byte iterator frames and 8-byte Option results between separate memories, and provides real WASI `fd_write`. It supplies **no numeric input, loops, formatting, literals or buffer policy**. Exact u32 wrapping bodies and the concrete Option<Printer> Drop witness are pinned; Printer's own Drop is genuinely a compiler-produced unit return.
+
+For the unmodified source both hosts matched the complete native x64 stdout, **65,585 lines / 704,099 bytes**; independent Download/byte comparison of the two complete jobs and the archived native witness agrees. Each execution had **8 original iterator constructors, 64 next calls and 8 iterator drops**. The source variant changes only the initial LCG seed **39→40**; the real compiler emitted exactly one different MIR constant. The native mutant and both Wasm mutations match exactly at **704,159 bytes**. The first 49 lines are unchanged; all **65,536** subsequent lines differ, with the first difference at line 50. This control would fail if the program or output were being replayed from a fixture. [Original source](original-main.rt) · [mutant source](mutant-main.rt) · [control receipt](mutation-receipt.json).
+
+| Exact product | SHA-256 |
+| --- | --- |
+| [Composed main Wasm](main.wasm.base64) | `6ffbfe08ab7a9535ff51b8a6c822fb47d8493eed2b66ffe6f60b6481be1ff8b8` |
+| Original stdout | `9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da` |
+| Seed-only mutant stdout | `2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec` |
+
+[Generated main lowering](generated-main.c) · [verified x64 job ZIP](https://github.com/SmitVadodariya/rattle/actions/runs/50739263722/artifacts/17412155188) · [verified arm64 job ZIP](https://github.com/SmitVadodariya/rattle/actions/runs/50739263722/artifacts/17412320147). Architecture labels refer to the V8 host (hosted ARM64, not bare-metal attestation or a native ARM64 Rattle executable). This is a **fixture-specific 040 milestone**, not a general Wasm Rattle compiler/platform release, portable runtime ABI, hardware proof or multi-thread support. No main/upstream change and no paid runner.

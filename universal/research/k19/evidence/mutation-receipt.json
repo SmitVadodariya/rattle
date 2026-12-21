@@ -1,0 +1,9 @@
+{
+  "original_stdout_sha": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+  "mutated_stdout_sha": "2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec",
+  "changed_lines": 65536,
+  "first_changed_line": 50,
+  "source_mutation_only": "LCG initial seed 39 to 40",
+  "stdout_lines": 65585,
+  "mutant_mir_sha": "f83f9d6f8579346813ec63b1ca299a43523d1c72821d53e4019ffa93fda22a6d"
+}

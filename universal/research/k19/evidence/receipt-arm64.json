@@ -1,0 +1,35 @@
+{
+  "wasm_sha": "6ffbfe08ab7a9535ff51b8a6c822fb47d8493eed2b66ffe6f60b6481be1ff8b8",
+  "k10_sha": "80d915928ff5053d7df7d79896ffad4a0228aa3b04cef92e35c4ce1e42b62f23",
+  "l2_scalar_sha": "43da0eaa0578aba2e361b23f2c15af719b4ecca16f7b722394152fedd8bdd7c7",
+  "original": {
+    "arch": "arm64",
+    "bytes": 704099,
+    "stdout_sha": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+    "counts": {
+      "into_iter": 8,
+      "next": 64,
+      "drop": 8
+    }
+  },
+  "mutant": {
+    "arch": "arm64",
+    "bytes": 704159,
+    "stdout_sha": "2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec",
+    "counts": {
+      "into_iter": 8,
+      "next": 64,
+      "drop": 8
+    }
+  },
+  "source_change": {
+    "original_stdout_sha": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+    "mutated_stdout_sha": "2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec",
+    "changed_lines": 65536,
+    "first_changed_line": 50,
+    "source_mutation_only": "LCG initial seed 39 to 40",
+    "stdout_lines": 65585,
+    "mutant_mir_sha": "f83f9d6f8579346813ec63b1ca299a43523d1c72821d53e4019ffa93fda22a6d"
+  },
+  "scope": "actual original main, iterators, Drop gates, arithmetic, exact literal/printing/lifecycle; host only ABI copying and WASI fd_write, not a general compiler"
+}
