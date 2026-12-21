@@ -57,9 +57,9 @@ for v in caller callee; do
   reject "mismatch-$v" packed-mismatch "$src" "$stage/variants.mir" 'official checked/packed bytes differ'
 done
 phase=reject-native-layout-as-wasm-authority
-reject wrong-target foreign-target "$src" "$receipt/variants.mir" 'no official layout authority for requested target'
-! grep -q 'native-evidence-only' "$receipt/wrong-target.jsonl.part"
 install -m 0444 "$receipt/variants.mir" "$stage/variants.mir"
+reject wrong-target foreign-target "$src" "$stage/variants.mir" 'no official layout authority for requested target'
+! grep -q 'native-evidence-only' "$receipt/wrong-target.jsonl.part"
 phase=analogous-overlap-refusal
 python3 - "$src" build/capsule/variants-conflict.rt <<'PY'
 from pathlib import Path
