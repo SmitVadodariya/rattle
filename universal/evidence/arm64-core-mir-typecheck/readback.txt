@@ -1,0 +1,8 @@
+x86_64 "true,true,false,false" 6090 7ef958067af0ab5615472b973b3fd9381b18c4a7d1c5e966cfff6e27be7dc0d6
+x86_64 | Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.37 | Maximum resident set size (kbytes): 167208
+x86_64 diagnostic bytes 187
+aarch64 "true,true,false,false" 6068 2984cfb7e92be2e778d4722ba010180868685a1cbd9561ef0deaf11cbd75da18
+aarch64 | Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.97 | Maximum resident set size (kbytes): 168664
+aarch64 diagnostic bytes 187
+Full portable parity: 8
+
