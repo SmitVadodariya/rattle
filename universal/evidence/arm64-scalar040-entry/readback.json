@@ -1,0 +1,54 @@
+{
+  "run": 50847844688,
+  "artifact": 17456953109,
+  "zip_sha256": "9913c16bb76218debf3fe158b176a4b1795c2a336a905d5532d11edecd0b4ba9",
+  "host": "Linux 7.0.0-1020-azure aarch64\naarch64-linux-gnu\n13.3.0\n6c8db0f83f96fd782d118e5f7ccff684cb217a6c\na1faec4ceb7df007bfaee005779f40930c5bf01f\n",
+  "members": {
+    "arm64/host.txt": "f79e933e506f5dbe7b239c45fc3cd1e974580c72698486c0916a0ee4a79c5c40",
+    "arm64/mutant.stdout": "2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec",
+    "arm64/original.stdout": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+    "arm64/paired.json": "a4f077f0dee84a4c8ebc6671c679100514f038e9737ecdb4add2b96b218d2dc4",
+    "entry-source-proof.txt": "4e8b1dbbeaa870b950c6e66d73f291fa568d245767f39819a87ad315c939e2f1",
+    "lifecycle.aarch64.S": "d6879a570adac223d40547ba16cce24ca5c503c700a622157f8e03f636161236",
+    "mutant.elf": "6a06cbfd9f91cc237d7d810197df81b596a6b404b991b940137eae3bc6270078",
+    "mutant.elf.info": "79ace9ac49c3cea6f083d1d99efbbf3af47232fba2812a59db746558cfbce6c4",
+    "mutant.elf.start": "e5e53453601592624b892e4f4b4e8e867fb1703204998657614f47ce0921cd97",
+    "mutant.elf.write": "de1c46a857162d6f06a25e6ea0091383c0fd5c664c16a38295ee01780fe20802",
+    "original.elf": "51e98f55eadba44c6da327b324932b036af495e24a78c2dc9cf68c7536fa2e9a",
+    "original.elf.info": "79ace9ac49c3cea6f083d1d99efbbf3af47232fba2812a59db746558cfbce6c4",
+    "original.elf.start": "1759ec29188ebf6dac36a216c32424de51abe9ff0398cdcad2db134924977b78",
+    "original.elf.write": "af10bc40264e682bab18956cbd2f535c338eb71f1abb749ef85cf6709b768874",
+    "scalar.aarch64.S": "37163ddc5070bffc2ab376e91f4eec4806688dbd54d52c2c5619c7f771e163d7",
+    "source-proof.txt": "b23cd69e291af7d02b6049cfeda2bce94bb4d3dc1ce2722ac3f99d2d2d74a9b8"
+  },
+  "paired": {
+    "changed_lines": 65536,
+    "entry_abi": "Linux AArch64 freestanding _start; direct write/exit syscalls",
+    "first_changed_line": 50,
+    "original": {
+      "elf_requires_loader": false,
+      "entry": 4194544,
+      "lines": 65585,
+      "program_headers": 3,
+      "sha256": "51e98f55eadba44c6da327b324932b036af495e24a78c2dc9cf68c7536fa2e9a",
+      "stdout_bytes": 704099,
+      "stdout_sha256": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da"
+    },
+    "seed_mutant": {
+      "elf_requires_loader": false,
+      "entry": 4194544,
+      "lines": 65585,
+      "program_headers": 3,
+      "sha256": "6a06cbfd9f91cc237d7d810197df81b596a6b404b991b940137eae3bc6270078",
+      "stdout_bytes": 704159,
+      "stdout_sha256": "2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec"
+    },
+    "source_lifetime_assertions": {
+      "iterator_construct": 8,
+      "iterator_drop": 8,
+      "iterator_next": 64,
+      "scalar_calls": 65585
+    }
+  },
+  "size": 706159
+}
