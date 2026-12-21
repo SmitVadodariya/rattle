@@ -1,0 +1,215 @@
+from RattleLanguage.Bytes use Bytes, from_list, to_list
+from RattleLanguage.Layout.Shapes use tag_of_variant, variant_of_tag
+from RattleLanguage.Value use Byte, Value, aggregate, byte, uninit, no_provenance, next_value, no_values
+from std.List use List
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from native.List use get_elem?
+from RattleLanguage.Syntax use TypeDefinition, TypeId, default_repr, generic, usize, int, u32, maybe_uninit, named_term, array_term, type_term
+from RattleLanguage.Layout use layout_of, shape_of
+from RattleLanguage.Target use Target, bits32, little_endian, x86_64
+from RattleLanguage.Types use Concrete, Declarations, a_const, array_of, scalar, instance_of, to_args
+from std.Bool use true, false, cond
+from std.List use [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use refl, ◌≡◌
+
+abbrev slot_def : TypeDefinition
+slot_def = record { generics = record { parameter_count = 1; terms = [ (type_term (maybe_uninit (generic 0))) ] }; variants = [ [ (generic 1) ] ]; repr = default_repr; hides_niche = false }
+
+abbrev window_def : TypeDefinition
+window_def = record { generics = record { parameter_count = 2; terms = [ (named_term 13522817929328472137 [ 0 ]), (array_term 2 1) ] }; variants = [ [ usize, usize, (generic 3) ] ]; repr = default_repr; hides_niche = false }
+
+abbrev iterator_def : TypeDefinition
+iterator_def = record { generics = record { parameter_count = 2; terms = [ (named_term 1930693577956185761 [ 0, 1 ]) ] }; variants = [ [ (generic 2) ] ]; repr = default_repr; hides_niche = false }
+
+abbrev option_def : TypeDefinition
+option_def = record { generics = record { parameter_count = 1; terms = [] }; variants = [ [], [ (generic 0) ] ]; repr = default_repr; hides_niche = false }
+
+abbrev selected : TypeId → Option TypeDefinition
+selected id = (cond (eqb id 13522817929328472137) (some slot_def) (cond (eqb id 1930693577956185761) (some window_def) (cond (eqb id 16244485790740137073) (some iterator_def) (cond (eqb id 17723169604853152851) (some option_def) none))))
+
+abbrev wasm_geometry : Target
+wasm_geometry = record {
+  pointer_size = bits32; pointer_align = 4; int_max_align = 16;
+  are_powers = (2, 4, refl, refl); endianness = little_endian;
+  max_atomic_size = 4; has_fetch = λ _ _. false; page_size = 65536;
+  has_system_calls = false; has_mapping = false; has_threads = false; has_thread_locals = false;
+}
+abbrev program : Target → Declarations
+program t = record { target = t; limits = record { max_type_depth = 16 }; types = selected;
+  impls = λ _. none; any_trait = 0; thread_locals = λ _. none }
+abbrev sz : Target → Concrete → ℕ
+sz t c = elim (layout_of (program t) c) [ none ↦ 9999 | some l ↦ l.size ]
+abbrev al : Target → Concrete → ℕ
+al t c = elim (layout_of (program t) c) [ none ↦ 9999 | some l ↦ l.align ]
+abbrev off : Target → Concrete → ℕ → ℕ
+off t c i = elim (shape_of (program t) c) [
+  | none ↦ 9999
+  | some s ↦ elim (get_elem? s.variants 0) [
+    | none ↦ 9999
+    | some v ↦ elim (get_elem? v i) [ none ↦ 9999 | some field ↦ field.offset ]
+  ]
+]
+abbrev elem : Concrete
+elem = scalar (int u32)
+
+abbrev slot_ty : Concrete
+slot_ty = instance_of 13522817929328472137 (to_args [ elem ])
+
+abbrev window_ty : Concrete
+window_ty = instance_of 1930693577956185761 (to_args [ elem, a_const 7 ])
+
+abbrev iterator_ty : Concrete
+iterator_ty = instance_of 16244485790740137073 (to_args [ elem, a_const 7 ])
+
+abbrev option_ty : Concrete
+option_ty = instance_of 17723169604853152851 (to_args [ elem ])
+
+abbrev slots_ty : Concrete
+slots_ty = array_of slot_ty 7
+
+
+abbrev tag_off : Target → ℕ
+tag_off t = elim (shape_of (program t) option_ty) [ none ↦ 9999 | some s ↦ s.tag.start ]
+abbrev tag_width : Target → ℕ
+tag_width t = elim (shape_of (program t) option_ty) [ none ↦ 9999 | some s ↦ s.tag.size ]
+abbrev payload_offset : Target → ℕ
+payload_offset t = elim (shape_of (program t) option_ty) [
+  | none ↦ 9999
+  | some s ↦ elim (get_elem? s.variants 1) [
+    | none ↦ 9999
+    | some v ↦ elim (get_elem? v 0) [ none ↦ 9999 | some f ↦ f.offset ]
+  ]
+]
+abbrev tag : Target → ℕ → Option ℕ
+tag t v = elim (shape_of (program t) option_ty) [ none ↦ none | some s ↦ tag_of_variant s v ]
+abbrev variant : Target → ℕ → Option ℕ
+variant t x = elim (shape_of (program t) option_ty) [ none ↦ none | some s ↦ variant_of_tag s x ]
+abbrev b : ℕ → Byte
+b x = byte x no_provenance
+abbrev decode : Target → Bytes → Option Value
+decode t raw = elim (layout_of (program t) option_ty) [ none ↦ none | some l ↦ l.decode raw ]
+abbrev encoded : Target → Value → List Byte
+encoded t val = elim (layout_of (program t) option_ty) [
+  | none ↦ []
+  | some l ↦ elim (l.encode 0 val) [ none ↦ [] | some bytes ↦ to_list 8 bytes ]
+]
+abbrev some_for : Target → Bytes → Option Value
+some_for t raw = elim (layout_of (program t) elem) [
+  | none ↦ none | some l ↦ elim (l.decode raw) [
+    | none ↦ none | some v ↦ some (aggregate option_ty 1 (next_value v no_values))
+  ]
+]
+abbrev encode_optional : Target → Option Value → List Byte
+encode_optional t none = []
+encode_optional t (some v) = encoded t v
+
+pub wasm_size : sz wasm_geometry option_ty ≡ 8
+wasm_size = refl
+
+pub wasm_alignment : al wasm_geometry option_ty ≡ 4
+wasm_alignment = refl
+
+pub wasm_tag_offset : tag_off wasm_geometry ≡ 0
+wasm_tag_offset = refl
+
+pub wasm_tag_width : tag_width wasm_geometry ≡ 8
+wasm_tag_width = refl
+
+pub wasm_payload : payload_offset wasm_geometry ≡ 4
+wasm_payload = refl
+
+pub wasm_none_tag : tag wasm_geometry 0 ≡ some 0
+wasm_none_tag = refl
+
+pub wasm_some_tag : tag wasm_geometry 1 ≡ some 1
+wasm_some_tag = refl
+
+pub wasm_invalid_256 : variant wasm_geometry 256 ≡ none
+wasm_invalid_256 = refl
+
+pub wasm_invalid_257 : variant wasm_geometry 257 ≡ none
+wasm_invalid_257 = refl
+
+pub wasm_actual_none_padding : encoded wasm_geometry (aggregate option_ty 0 no_values) ≡ [ (b 0), (b 0), (b 0), (b 0), uninit, uninit, uninit, uninit ]
+wasm_actual_none_padding = refl
+
+pub wasm_none_ignores_payload : decode wasm_geometry (from_list [ (b 0), (b 0), (b 0), (b 0), (b 219), (b 8), (b 145), (b 254) ]) ≡ some (aggregate option_ty 0 no_values)
+wasm_none_ignores_payload = refl
+
+pub wasm_rejects_wide_fake_some : decode wasm_geometry (from_list [ (b 1), (b 1), (b 0), (b 0), (b 219), (b 8), (b 145), (b 254) ]) ≡ none
+wasm_rejects_wide_fake_some = refl
+
+pub wasm_dec_sample_0 : decode wasm_geometry (from_list [ (b 1), (b 0), (b 0), (b 0), (b 0), (b 208), (b 97), (b 86) ]) ≡ some_for wasm_geometry (from_list [ (b 0), (b 208), (b 97), (b 86) ])
+wasm_dec_sample_0 = refl
+
+pub wasm_enc_sample_0 : encode_optional wasm_geometry (some_for wasm_geometry (from_list [ (b 0), (b 208), (b 97), (b 86) ])) ≡ [ (b 1), (b 0), (b 0), (b 0), (b 0), (b 208), (b 97), (b 86) ]
+wasm_enc_sample_0 = refl
+
+pub wasm_dec_sample_127 : decode wasm_geometry (from_list [ (b 1), (b 0), (b 0), (b 0), (b 64), (b 133), (b 48), (b 107) ]) ≡ some_for wasm_geometry (from_list [ (b 64), (b 133), (b 48), (b 107) ])
+wasm_dec_sample_127 = refl
+
+pub wasm_enc_sample_127 : encode_optional wasm_geometry (some_for wasm_geometry (from_list [ (b 64), (b 133), (b 48), (b 107) ])) ≡ [ (b 1), (b 0), (b 0), (b 0), (b 64), (b 133), (b 48), (b 107) ]
+wasm_enc_sample_127 = refl
+
+pub wasm_dec_sample_255 : decode wasm_geometry (from_list [ (b 1), (b 0), (b 0), (b 0), (b 128), (b 217), (b 187), (b 205) ]) ≡ some_for wasm_geometry (from_list [ (b 128), (b 217), (b 187), (b 205) ])
+wasm_dec_sample_255 = refl
+
+pub wasm_enc_sample_255 : encode_optional wasm_geometry (some_for wasm_geometry (from_list [ (b 128), (b 217), (b 187), (b 205) ])) ≡ [ (b 1), (b 0), (b 0), (b 0), (b 128), (b 217), (b 187), (b 205) ]
+wasm_enc_sample_255 = refl
+
+pub native_size : sz x86_64 option_ty ≡ 8
+native_size = refl
+
+pub native_alignment : al x86_64 option_ty ≡ 4
+native_alignment = refl
+
+pub native_tag_offset : tag_off x86_64 ≡ 0
+native_tag_offset = refl
+
+pub native_tag_width : tag_width x86_64 ≡ 4
+native_tag_width = refl
+
+pub native_payload : payload_offset x86_64 ≡ 4
+native_payload = refl
+
+pub native_none_tag : tag x86_64 0 ≡ some 0
+native_none_tag = refl
+
+pub native_some_tag : tag x86_64 1 ≡ some 1
+native_some_tag = refl
+
+pub native_invalid_256 : variant x86_64 256 ≡ none
+native_invalid_256 = refl
+
+pub native_invalid_257 : variant x86_64 257 ≡ none
+native_invalid_257 = refl
+
+pub native_actual_none_padding : encoded x86_64 (aggregate option_ty 0 no_values) ≡ [ (b 0), (b 0), (b 0), (b 0), uninit, uninit, uninit, uninit ]
+native_actual_none_padding = refl
+
+pub native_none_ignores_payload : decode x86_64 (from_list [ (b 0), (b 0), (b 0), (b 0), (b 219), (b 8), (b 145), (b 254) ]) ≡ some (aggregate option_ty 0 no_values)
+native_none_ignores_payload = refl
+
+pub native_rejects_wide_fake_some : decode x86_64 (from_list [ (b 1), (b 1), (b 0), (b 0), (b 219), (b 8), (b 145), (b 254) ]) ≡ none
+native_rejects_wide_fake_some = refl
+
+pub native_dec_sample_0 : decode x86_64 (from_list [ (b 1), (b 0), (b 0), (b 0), (b 0), (b 208), (b 97), (b 86) ]) ≡ some_for x86_64 (from_list [ (b 0), (b 208), (b 97), (b 86) ])
+native_dec_sample_0 = refl
+
+pub native_enc_sample_0 : encode_optional x86_64 (some_for x86_64 (from_list [ (b 0), (b 208), (b 97), (b 86) ])) ≡ [ (b 1), (b 0), (b 0), (b 0), (b 0), (b 208), (b 97), (b 86) ]
+native_enc_sample_0 = refl
+
+pub native_dec_sample_127 : decode x86_64 (from_list [ (b 1), (b 0), (b 0), (b 0), (b 64), (b 133), (b 48), (b 107) ]) ≡ some_for x86_64 (from_list [ (b 64), (b 133), (b 48), (b 107) ])
+native_dec_sample_127 = refl
+
+pub native_enc_sample_127 : encode_optional x86_64 (some_for x86_64 (from_list [ (b 64), (b 133), (b 48), (b 107) ])) ≡ [ (b 1), (b 0), (b 0), (b 0), (b 64), (b 133), (b 48), (b 107) ]
+native_enc_sample_127 = refl
+
+pub native_dec_sample_255 : decode x86_64 (from_list [ (b 1), (b 0), (b 0), (b 0), (b 128), (b 217), (b 187), (b 205) ]) ≡ some_for x86_64 (from_list [ (b 128), (b 217), (b 187), (b 205) ])
+native_dec_sample_255 = refl
+
+pub native_enc_sample_255 : encode_optional x86_64 (some_for x86_64 (from_list [ (b 128), (b 217), (b 187), (b 205) ])) ≡ [ (b 1), (b 0), (b 0), (b 0), (b 128), (b 217), (b 187), (b 205) ]
+native_enc_sample_255 = refl
+
