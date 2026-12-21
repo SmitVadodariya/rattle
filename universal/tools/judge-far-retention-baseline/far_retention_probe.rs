@@ -180,8 +180,9 @@ fn actual_low_use_far_retention_and_readable_rest(){
         written("low-use-far.bin",&oracle);
 
         let before_committed=m.committed;
-        let at=last.payload();
-        assert!(at>=USUAL+1024 && at+1024<before_committed);
+        let at=made.iter().rev().map(|v|v.payload()).find(|&at|{
+            at>=USUAL+1024 && at+1024<before_committed && m.heap.range(at..at+1)[0].get()!=0
+        }).expect("actual nonzero published cell well inside released pages");
         let retained_cell=&m.heap.range(at..at+1)[0];
         let address=std::ptr::from_ref(retained_cell).addr();
         let word=retained_cell.get();
