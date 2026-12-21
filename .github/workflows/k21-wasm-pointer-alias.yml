@@ -1,0 +1,65 @@
+name: K21 reusable Wasm lowering of raw-pointer aliases
+on:
+  push:
+    branches: ['universal/prelayout-hardware-k4']
+    paths:
+      - universal/research/k21/lower.py
+      - universal/research/k21/test_lower.py
+      - universal/research/k21/wasi_exit.c
+      - universal/research/k21/verify.mjs
+      - .github/workflows/k21-wasm-pointer-alias.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  wasm-alias:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k21
+      - name: Retrieve pinned native interpreter and typed-MIR evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p k21-wasm-output k21-capture
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17411543241/zip > native.zip
+          printf '%s  %s\n' 20d6811f7c1b2724922c79964a3b1431d4371f76480f14e9542c40db07dffdb4 native.zip | sha256sum -c
+          unzip -oq native.zip -d k21-capture
+          if ! command -v clang-18 || ! command -v wasm-ld-18 || ! command -v llvm-objdump-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18
+          fi
+      - name: Reject false provenance and link/execute both actual source programs
+        run: |
+          set -euo pipefail
+          cd universal/research/k21
+          ar="$RUNNER_TEMP/k21-capture"
+          out="$RUNNER_TEMP/k21-wasm-output"
+          python3 test_lower.py "$ar" "$out"
+          c() { clang-18 --target=wasm32 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
+          for v in original mutant; do
+            c -c "$out/$v-main.c" -o "$out/$v.o"
+            c -c wasi_exit.c -o "$out/exit-$v.o"
+            wasm-ld-18 --entry=_start --export-memory --initial-memory=131072 --max-memory=131072 --fatal-warnings "$out/$v.o" "$out/exit-$v.o" -o "$out/$v.wasm"
+            llvm-objdump-18 -d "$out/$v.wasm" > "$out/$v-disassembly.txt"
+            test "$(grep -c 'i32.store8' "$out/$v-disassembly.txt")" = 2
+            test "$(grep -c 'i32.load8_u' "$out/$v-disassembly.txt")" = 1
+          done
+          node --no-warnings verify.mjs "$ar" "$out"
+          sha256sum "$out"/{original.wasm,mutant.wasm,original-main.c,mutant-main.c}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k21-wasm-alias-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k21-wasm-output/
+          if-no-files-found: error
+          retention-days: 30
