@@ -3,10 +3,14 @@
 //! This is not wired to Machine: existing Room assumes every potential window
 //! is already accessible. This owner grants only individually validated borrows.
 
-use crate::heap_placement::{finish_fresh_metadata, used_limb_count, wide_limb_start};
+use crate::heap_placement::{
+    finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
+    wide_limb_start,
+};
 use crate::room_bounds::{cell_range, extent_end};
-use crate::value::{Header, Kind, Tag, Val};
+use crate::value::{Header, Kind, PLACE, Tag, Val};
 use std::cell::Cell;
+use std::collections::BTreeMap;
 use std::ffi::c_void;
 use std::mem::{size_of,zeroed};
 use std::ops::Range;
@@ -267,7 +271,9 @@ impl WideLimbs<'_> {
 
 /// No public fields or constructor. Weak identities keep their allocations
 /// distinct even if a new owner later reserves exactly the same native address.
+#[derive(Clone)]
 pub(crate) struct LiveWide {
+    identity: Rc<()>,
     owner: Weak<()>,
     generation: Weak<()>,
     start: usize,
@@ -276,20 +282,28 @@ pub(crate) struct LiveWide {
     header: Header,
 }
 
-/// A small canonical-Big-only native heap. The real Windows Judge does not
-/// create this store yet. There is no deduplication or general term interning.
+struct IndexedWide { row: u64, live: LiveWide }
+
+pub(crate) enum InternedWide {
+    Fresh(LiveWide),
+    Reused(LiveWide),
+}
+
+/// A small canonical-Big-only native heap. Its ordered hint buckets are not
+/// the trusted Machine's near/hot/far tables. Startup still refuses any native Judge.
 pub(crate) struct WideHeap {
     arena: Arena,
     owner: Rc<()>,
     generation: Rc<()>,
     top: usize,
+    index: BTreeMap<u64, Vec<IndexedWide>>,
 }
 impl WideHeap {
     pub(crate) fn reserve(capacity: usize) -> Result<Self, SpanError> {
-        Ok(Self { arena: Arena::reserve(capacity)?, owner: Rc::new(()), generation: Rc::new(()), top: 0 })
+        Ok(Self { arena: Arena::reserve(capacity)?, owner: Rc::new(()), generation: Rc::new(()), top: 0, index: BTreeMap::new() })
     }
 
-    pub(crate) fn publish_big(&mut self, limbs: &[u64]) -> Result<LiveWide, SpanError> {
+    fn publish_fresh_big(&mut self, limbs: &[u64]) -> Result<LiveWide, SpanError> {
         let count = used_limb_count(limbs.iter().copied());
         if limbs.len() >= Header::MAX_PARTS || count == 0 || count >= Header::MAX_PARTS - 1
             || (count == 1 && limbs[0] <= Val::MAX_NAT)
@@ -312,15 +326,14 @@ impl WideHeap {
         })?;
         self.top = end;
         Ok(LiveWide {
+            identity: Rc::new(()),
             owner: Rc::downgrade(&self.owner),
             generation: Rc::downgrade(&self.generation),
             start, end, value, header,
         })
     }
 
-    pub(crate) fn with_live_wide<T>(
-        &self, live: &LiveWide, f: impl for<'a> FnOnce(WideLimbs<'a>) -> T,
-    ) -> Result<T, SpanError> {
+    fn require_current(&self, live: &LiveWide) -> Result<(), SpanError> {
         let owner = live.owner.upgrade().ok_or(SpanError::Retired)?;
         if !Rc::ptr_eq(&owner, &self.owner) {
             return Err(SpanError::WrongOwner);
@@ -330,7 +343,60 @@ impl WideHeap {
             return Err(SpanError::Retired);
         }
         if live.end > self.top { return Err(SpanError::Publication) }
+        Ok(())
+    }
+
+    pub(crate) fn with_live_wide<T>(
+        &self, live: &LiveWide, f: impl for<'a> FnOnce(WideLimbs<'a>) -> T,
+    ) -> Result<T, SpanError> {
+        self.require_current(live)?;
         self.arena.with_checked_big(live.value,live.header,live.start..live.end,|_, cells| f(WideLimbs(cells)))
+    }
+
+    /// A row is just an offer, never authority to dereference an offset.
+    /// Reject inconsistent/foreign/retired entries before native header reads.
+    fn indexed_same(
+        &self, row: &IndexedWide, hash: u64, header: Header, parts: &[u64],
+    ) -> Result<bool, SpanError> {
+        self.require_current(&row.live)?;
+        let hash_mask = !0_u64 << PLACE;
+        let hint = !0_u64 << 51;
+        if (row.row & !hash_mask) as usize != row.live.value.payload() {
+            return Err(SpanError::Publication);
+        }
+        if !matching_row_hint(row.row, hint, hash) || row.live.header.0 != header.0 {
+            return Ok(false);
+        }
+        // The record header is only a quick check. Verify current native
+        // header equality and all limb pages before examining actual limb bits.
+        self.arena.with_checked_big(row.live.value,row.live.header,row.live.start..row.live.end,
+            |seen, cells| seen.0 == header.0 && matching_parts(cells.iter().map(Cell::get),parts.iter().copied()))
+    }
+
+    pub(crate) fn intern_big(&mut self, limbs: &[u64]) -> Result<InternedWide, SpanError> {
+        let n = used_limb_count(limbs.iter().copied());
+        if limbs.len() >= Header::MAX_PARTS || n == 0 || n >= Header::MAX_PARTS - 1
+            || (n == 1 && limbs[0] <= Val::MAX_NAT)
+        {
+            return Err(SpanError::Header);
+        }
+        let normalized = &limbs[..n];
+        let header = Header::new(Kind::Big, n, 0);
+        let hash = mix(limbs_mixed(normalized, |w| *w), header.0);
+        let hint = !0_u64 << 51;
+        let hash_mask = !0_u64 << PLACE;
+        let key = hash & hint;
+        if let Some(bucket) = self.index.get(&key) {
+            for row in bucket {
+                if self.indexed_same(row, hash, header, normalized)? {
+                    return Ok(InternedWide::Reused(row.live.clone()));
+                }
+            }
+        }
+        let live = self.publish_fresh_big(normalized)?;
+        let row = hash & hash_mask | live.value.payload() as u64;
+        self.index.entry(key).or_default().push(IndexedWide { row, live: live.clone() });
+        Ok(InternedWide::Fresh(live))
     }
 
     /// Logical bulk retirement (not OS decommit). All old handles are revoked
@@ -338,6 +404,7 @@ impl WideHeap {
     /// The exclusive borrow forbids an outstanding scoped native read.
     pub(crate) fn retire_generation(&mut self) {
         self.generation = Rc::new(());
+        self.index.clear();
         self.top = 0;
     }
 }
