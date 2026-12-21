@@ -41,6 +41,9 @@ mod value;
 #[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]
 #[allow(unsafe_code)]
 mod windows_budget;
+#[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]
+#[allow(unsafe_code, dead_code)]
+mod windows_span;
 
 pub use door::{Door, Kernel};
 pub use native::operations;
