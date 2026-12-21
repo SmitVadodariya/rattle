@@ -2,15 +2,18 @@
 Types/projections come from checked source/MIR declarations, not fixture outputs.
 Represent pointers only as live lexical region IDs plus checked byte positions.
 """
-from dataclasses import dataclass
 from pathlib import Path
 from collections import Counter
 import re
+import importlib.util
 from typing import NamedTuple
 import sys
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'k21'))
-from lower import split, need, Unsupported, PTR
+previous=Path(__file__).resolve().parents[1]/'k21'/'lower.py'
+spec=importlib.util.spec_from_file_location('k21_typed_mir',previous)
+module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module
+spec.loader.exec_module(module)
+split,need,Unsupported,PTR=module.split,module.need,module.Unsupported,module.PTR
 
 N_MAX=16
 BYTE="Int(U8)"
