@@ -1,0 +1,76 @@
+name: Experimental Windows Judge budget startup gate
+on:
+  push:
+    branches: [exp/win64-judge-budget-preflight]
+    paths:
+      - 'antt/kernels/judge/src/windows_budget.rs'
+      - 'antt/kernels/judge/src/door.rs'
+      - 'universal/tools/win64-judge-budget/**'
+      - '.github/workflows/windows-judge-budget-preflight.yml'
+permissions: { contents: read }
+jobs:
+  native-preflight:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/win64-judge-budget/
+            /antt/kernels/judge/src/door.rs
+            /antt/kernels/judge/src/limit.rs
+            /antt/kernels/judge/src/windows_budget.rs
+      - name: Execute actual native Job diagnostics and exact blocked-entry wire
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model,HypervisorPresent | Format-List
+          python universal/tools/win64-judge-budget/project.py "$env:RUNNER_TEMP/budget"
+          Set-Location "$env:RUNNER_TEMP/budget"
+          rustc --edition=2024 --cfg 'feature="win-budget-preflight"' -O verify.rs -o verify.exe
+          .\verify.exe | Tee-Object budget-receipt.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-judge-budget-receipt
+          path: ${{ runner.temp }}/budget/budget-receipt.txt
+          retention-days: 30
+  linux-protocol-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Original healthy/rejected frames and separately observed in-frame fault oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$PWD"
+          work="$RUNNER_TEMP/isolated-protocol"
+          mkdir -p "$RUNNER_TEMP/protocol-receipt"
+          git worktree add --detach "$work" HEAD
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+            cargo test --locked --release -p antt-judge --features win-budget-preflight --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+          ) 2>&1 | tee "$RUNNER_TEMP/protocol-receipt/ordinary.log"
+          test "$(grep -Fc 'test result: ok. 1 passed; 0 failed' "$RUNNER_TEMP/protocol-receipt/ordinary.log")" = 2
+          python3 "$src/universal/tools/judge-owner-lifecycle/overlay.py" "$work" "$src/universal/tools/judge-owner-lifecycle/probe.rs"
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$RUNNER_TEMP/protocol-receipt/failure-control.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$RUNNER_TEMP/protocol-receipt/failure-control.log"
+          grep -F 'different_public_door_accepted_next=true' "$RUNNER_TEMP/protocol-receipt/failure-control.log"
+          test -z "$(git -C "$src" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unchanged-linux-protocol-receipt
+          path: ${{ runner.temp }}/protocol-receipt/
+          retention-days: 30
