@@ -1,0 +1,16 @@
+aarch64 binary 852cfab4e1fea6c2e2a57ce21258fc01a771387179eda3b32a313b11dd0bcba3 peak_build_rss_kib 5165636
+HOST: ["Linux 7.0.0-1020-azure aarch64", "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)", "binary: rustc", "commit-hash: d453bdd8f092d099bc336f0bda4163f809ad18e0", "commit-date: 2026-08-14", "host: aarch64-unknown-linux-gnu", "release: 1.99.0-nightly", "LLVM version: 23.1.0", "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)", "7519245776094bbb1fed2370977ec7e333b882de", "MemTotal:       16324084 kB"]
+BUILD: ['Finished `release` profile [optimized] target(s) in 6m 22s', 'Elapsed (wall clock) time (h:mm:ss or m:ss): 6:22.36']
+LIST: ['Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.10', 'Maximum resident set size (kbytes): 208984']
+PARSER: "accept,accept,accept,reject,reject" ['Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.39', 'Maximum resident set size (kbytes): 262152']
+aarch64 zip 18673 3701e8e63cf9983ab97cef17f030bc89714f4ae9e8839490742f29afcb084b02
+x86_64 binary 36f1be6edec637b37033581ef6e7c42cb9ad3ac6552b7c392fbcd3a2b358fe5c peak_build_rss_kib 5285016
+HOST: ["Linux 7.0.0-1020-azure x86_64", "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)", "binary: rustc", "commit-hash: d453bdd8f092d099bc336f0bda4163f809ad18e0", "commit-date: 2026-08-14", "host: x86_64-unknown-linux-gnu", "release: 1.99.0-nightly", "LLVM version: 23.1.0", "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)", "7519245776094bbb1fed2370977ec7e333b882de", "MemTotal:       16367500 kB"]
+BUILD: ['Finished `release` profile [optimized] target(s) in 7m 18s', 'Elapsed (wall clock) time (h:mm:ss or m:ss): 7:18.76']
+LIST: ['Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.37', 'Maximum resident set size (kbytes): 209264']
+PARSER: "accept,accept,accept,reject,reject" ['Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.75', 'Maximum resident set size (kbytes): 280876']
+x86_64 zip 18699 1a39538724bf932c72de5b1ff89190ae3b9e20657f43ec2ea07302efefdb7c9e
+listing.rt 332271 2a5acb1debb093a7256479eb12e43102df1d85501e24e9b339b794a7b73a36c5
+frontend.txt 37 41ad50d13a8aabd3c1374e3e3f30d45dafaca2006b85f7fd78c5daaa59bb1c7f
+source.sha256 546 065ea7800fadaec75e6964cbb22a1387e238f0b691453649fc6914e2905659f9
+
