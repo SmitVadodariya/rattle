@@ -6,8 +6,9 @@ from lower import compile_program, Layout, Unsupported
 r,out=map(Path,sys.argv[1:])
 orig=(r/'original-main.txt').read_text()
 mut=(r/'mutant-main.txt').read_text()
-assert orig.count('Constant(Int(U64), 2)])')==1
-assert orig.replace('Constant(Int(U64), 2)])','Constant(Int(U64), 1)])')==mut
+call='Constant(Int(U64), 18446744073709551615), Constant(Int(U64), 2)])'
+assert orig.count(call)==1
+assert orig.replace(call,call.replace(', 2)])',', 1)])'))==mut
 for k in ['add','distance','sign','layout']:
  assert (r/f'original-{k}.txt').read_bytes()==(r/f'mutant-{k}.txt').read_bytes()
 assert (r/'wide.rt').read_bytes().replace(b'total: add(0xffff_ffff_ffff_ffff, 2),',b'total: add(0xffff_ffff_ffff_ffff, 1),')==(r/'wide-mutant.rt').read_bytes()
