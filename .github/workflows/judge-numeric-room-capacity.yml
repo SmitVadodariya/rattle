@@ -1,0 +1,109 @@
+name: Judge numeric Room capacity and native startup geometry
+on:
+  push:
+    branches: [exp/win64-judge-numeric-room-capacity]
+    paths:
+      - 'universal/tools/judge-room-capacity/**'
+      - 'antt/kernels/judge/src/raw.rs'
+      - 'antt/kernels/judge/src/machine.rs'
+      - 'antt/kernels/judge/src/windows_span.rs'
+      - '.github/workflows/judge-numeric-room-capacity.yml'
+permissions: { contents: read }
+jobs:
+  windows-six-arenas:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/judge-room-capacity/
+            /antt/kernels/judge/src/raw.rs
+            /antt/kernels/judge/src/machine.rs
+            /antt/kernels/judge/src/value.rs
+            /antt/kernels/judge/src/windows_span.rs
+      - name: Measure real native minimum Judge layout and prepared heap sentinel
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          python universal/tools/judge-room-capacity/project_native.py "$env:RUNNER_TEMP/capacity"
+          Set-Location "$env:RUNNER_TEMP/capacity"
+          rustc --edition=2024 --test -O native_capacity.rs -o capacity.exe
+          .\capacity.exe --nocapture | Tee-Object receipt.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-six-arenas-capacity-receipt
+          path: ${{ runner.temp }}/capacity/receipt.txt
+          retention-days: 30
+  linux-byte-and-pending-wire-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compare original and candidate wire bytes and verify original fault semantics
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          base=108c9f4c4c0364c65595b7fb2c58f6279c48d144
+          home="$RUNNER_TEMP/capacity-receipt"
+          mkdir -p "$home"
+          git worktree add --detach "$RUNNER_TEMP/base-capacity" "$base"
+          git worktree add --detach "$RUNNER_TEMP/candidate-capacity" HEAD
+          test "$(git rev-parse "$base:antt/kernels/judge/src/door.rs")" = "$(git rev-parse HEAD:antt/kernels/judge/src/door.rs)"
+          while read -r path; do
+            test -z "$(git show "HEAD:$path" | grep -F '.all().len()' || true)"
+          done < <(printf '%s\n' antt/kernels/judge/src/machine.rs)
+          for candidate in base candidate; do
+            work="$RUNNER_TEMP/$candidate-capacity"
+            python3 universal/tools/judge-room-capacity/record_linux_wire.py "$work"
+            (
+              cd "$work/antt"
+              cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+            ) 2>&1 | tee "$RUNNER_TEMP/$candidate-capacity.log"
+            grep '^native_capacity_wire' "$RUNNER_TEMP/$candidate-capacity.log" > "$home/$candidate.wire"
+            test "$(wc -l < "$home/$candidate.wire")" = 4
+            git -C "$work" restore -- antt/kernels/judge/tests/door.rs
+          done
+          cmp "$home/base.wire" "$home/candidate.wire"
+          sha256sum "$home/base.wire" "$home/candidate.wire" | tee "$home/wire-sha256.txt"
+          python3 "$root/universal/tools/judge-owner-lifecycle/overlay.py" "$RUNNER_TEMP/candidate-capacity" "$root/universal/tools/judge-owner-lifecycle/probe.rs"
+          (
+            cd "$RUNNER_TEMP/candidate-capacity/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$home/linux-failure-control.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$home/linux-failure-control.log"
+          grep -F 'different_public_door_accepted_next=true' "$home/linux-failure-control.log"
+          test -z "$(git -C "$root" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-byte-capacity-parity-receipt
+          path: ${{ runner.temp }}/capacity-receipt/
+          retention-days: 30
+  linux-judge-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run original real Linux Judge suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd antt
+          cargo test --locked --release -p antt-judge -- --test-threads=4 2>&1 | tee "$RUNNER_TEMP/judge-regressions.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-judge-regression-receipt
+          path: ${{ runner.temp }}/judge-regressions.txt
+          retention-days: 30
