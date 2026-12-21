@@ -11,6 +11,7 @@ publish.workspace = true
 default = ["process"]
 process = []
 directory-identity = []
+native-lifecycle = []
 
 # libc: the existing process calls. The file feature adds no dependency.
 [dependencies]

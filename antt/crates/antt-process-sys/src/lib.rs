@@ -10,6 +10,9 @@
 #[cfg(all(windows, feature = "directory-identity"))]
 pub mod directory_identity;
 
+#[cfg(all(windows, feature = "native-lifecycle"))]
+pub mod native_lifecycle;
+
 /// End this process NOW with `code`: no destructors, no atexit handlers, no flushing beyond what
 /// the caller did. For a thread that must end the whole process (the watcher of what the process holds).
 #[cfg(feature = "process")]

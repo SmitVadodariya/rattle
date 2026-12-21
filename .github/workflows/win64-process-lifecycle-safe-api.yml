@@ -1,0 +1,49 @@
+name: Windows optional lifecycle and directory APIs
+on:
+  push:
+    branches: [exp/win64-process-lifecycle-safe-api]
+    paths: ['.github/workflows/win64-process-lifecycle-safe-api.yml', 'antt/crates/antt-process-sys/**']
+permissions:
+  contents: read
+jobs:
+  seams:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Record inputs and platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/child
+          cp antt/crates/antt-process-sys/{Cargo.toml,src/lib.rs,src/directory_identity.rs,src/native_lifecycle.rs} evidence/
+          { git rev-parse HEAD; rustc -vV; cargo -V; uname -a; } > evidence/run.txt
+      - name: Native optional APIs only (not default process lifecycle)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export RATTLE_PROCESS_EVIDENCE_DIR="$(pwd -W)/evidence/child"
+          printf '%s\n' 'cargo test --release --locked -p antt-process-sys --no-default-features --features native-lifecycle,directory-identity -- --nocapture --test-threads=1' >> evidence/run.txt
+          (cd antt; cargo test --release --locked -p antt-process-sys --no-default-features --features native-lifecycle,directory-identity -- --nocapture --test-threads=1) 2>&1 | tee evidence/api.log
+      - name: Unchanged default Unix implementation
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'cargo check --locked -p antt-process-sys' >> evidence/run.txt
+          (cd antt; cargo check --locked -p antt-process-sys) 2>&1 | tee evidence/api.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: antt-optional-lifecycle-api-${{ matrix.os }}-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
