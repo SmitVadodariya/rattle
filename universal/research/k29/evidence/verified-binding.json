@@ -1,0 +1,132 @@
+{
+  "transport": "a4afb715366780547f241982df70fef8ace400949b9c2870cce8aa3d568a023d",
+  "observed": [
+    {
+      "kind": "checked-packed-binding",
+      "role": "caller",
+      "id": "1549270813374433682",
+      "exact_bytes": true
+    },
+    {
+      "kind": "checked-packed-binding",
+      "role": "callee",
+      "id": "15483147634422997013",
+      "exact_bytes": true
+    },
+    {
+      "kind": "source-formal",
+      "id": "15483147634422997013",
+      "mode": "unique",
+      "referent": "17723169604853152851",
+      "argument": "u8",
+      "lifetime": "declared:0",
+      "result": "unit"
+    },
+    {
+      "kind": "erased-parameters",
+      "id": "15483147634422997013",
+      "parameters": 1,
+      "type": "nonnull"
+    },
+    {
+      "kind": "source-root-check",
+      "root": 1,
+      "home": "stack",
+      "mutable": true,
+      "pinned": false,
+      "projected": false,
+      "referent_type_matches": true,
+      "root_type_matches": true
+    },
+    {
+      "kind": "source-loan",
+      "id": "1549270813374433682",
+      "point": 4,
+      "root": 1,
+      "destination": 3,
+      "loan": 0,
+      "mode": "unique",
+      "referent": "17723169604853152851",
+      "lifetime": "inferred"
+    },
+    {
+      "kind": "source-call",
+      "id": "1549270813374433682",
+      "callee": "15483147634422997013",
+      "point": 5,
+      "argument": 3,
+      "transfer": "move",
+      "loan": 0,
+      "origins": 1,
+      "lifetime_arguments": 1,
+      "loan_in_call_origin": true,
+      "loan_in_after_origin": true,
+      "given_to_caller_after": false,
+      "input_used_after": false
+    },
+    {
+      "kind": "source-solver",
+      "items": 1,
+      "loans": 1,
+      "path_dependent": false,
+      "lenient": false,
+      "complete": true
+    },
+    {
+      "kind": "packed-call",
+      "callee": "15483147634422997013",
+      "argument": 3,
+      "destination": 4,
+      "path": "root/0/2"
+    },
+    {
+      "kind": "packed-closure",
+      "caller": "1549270813374433682",
+      "calls": 1
+    },
+    {
+      "kind": "official-layout",
+      "authority": "rattle-x86_64-linux",
+      "referent": "17723169604853152851",
+      "term": 1,
+      "size": 2,
+      "align": 1,
+      "pointer_size": 8,
+      "pointer_align": 8,
+      "tag_at": 0,
+      "tag_bytes": 1,
+      "none": 0,
+      "some": 1,
+      "some_field_at": 1
+    },
+    {
+      "kind": "native-evidence-only",
+      "target": "x86_64-linux",
+      "target_borrow_authorized": false
+    }
+  ],
+  "hashes": {
+    "original-variants.rt": "933b9d6e37d0a22f54e34a9a0d6b4802faea5e14d924bfe899b6d4bc1ea9b3ee",
+    "variants.mir": "f6d0a6215687017126c1dead5900644087e6ce2ac4060d48eb9a8c76408ba7e9",
+    "variants.interface": "d39a110e836386b8601b32f84ccabacaa3a0158a813d531333276555cb40df6d",
+    "observe.mir": "cfbc80fd7a653ce4ed4f033e335fb75dc9e52fea52e1539a6800ca3d39725003",
+    "borrowmeta.mir": "cd51533b727dbfc26e9692472224784d230734a2bf013c623ecc2e017e05f24e",
+    "mismatch-callee.mir": "7c2e488728553c279e5d9c4eab112eba98694fc3177d644ff73945bc2943f908",
+    "mismatch-caller.mir": "1f61c580aea0ef950e5a54f957decb36c9c5d97922d5bb5f4d97b02495d254be",
+    "borrow-observer.rt": "f80a9bdd1cf750594222b0381f78e038a9bd66f773e489d75e86a13b911a0327",
+    "original.jsonl": "5788152c326f515be60e6a51d8e27f917716a05c697428b5bd1cd2925e37a4af",
+    "wrong-target.jsonl.part": "4bde5b40ab327d073d143237f39b9c15cecf229b20d2aca9bf13f19512045041",
+    "metadata.jsonl": "d6644e9bdfa6ea66da06c2b44758a751defd6c1a52f96912bb618d4c1b6bad4d"
+  },
+  "native_status": 27,
+  "rejected": [
+    "rewritten caller",
+    "rewritten callee",
+    "borrow overlap",
+    "wrong layout target"
+  ],
+  "pending": [
+    "same-pass compiler capability",
+    "official Wasm/RV64 layout authority"
+  ]
+}
