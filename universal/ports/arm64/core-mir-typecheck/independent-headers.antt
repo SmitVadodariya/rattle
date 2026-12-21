@@ -1,0 +1,82 @@
+-- Independent closed signatures for the two simple archived examples.
+use RattleLanguage.Syntax as M
+from Prim.Native.Nat use ℕ
+from Prim.Native.String use String, ◌++◌
+from RattleLanguage.Options use all
+from RattleLanguage.Target use x86_64
+from RattleLanguage.Types use Declarations
+from RattleTypeCheck.Headers use Headers, Signature
+from RattleTypeCheck.Items use function_ok
+from RattleReference.Encoding.BuiltIn use Definition, of_code
+from native.Bool use eqb
+from std.Bool use Bool, true, false
+from std.List use List, [], ◌∷◌
+from std.Option use some, none
+
+record Receipt : Type 0 where
+  failures : List ℕ
+  skipped : List ℕ
+  definitions : List Definition
+
+abbrev branch : Receipt
+branch = BRANCH_PAYLOAD
+
+abbrev imports : Receipt
+imports = IMPORT_PAYLOAD
+
+abbrev globals : Declarations
+globals = record {
+  target = x86_64;
+  limits = record {max_type_depth = 64};
+  types = λ _. none;
+  impls = λ _. none;
+  any_trait = 0;
+  thread_locals = λ _. none;
+}
+
+abbrev signature : List M.Ty → M.Ty → Signature
+signature args output =
+    record {
+      scope = record {generics = record {parameter_count = 0; terms = []}; kinds = []};
+      parameters = args;
+      result = output;
+    }
+
+abbrev headers_for : ℕ → ℕ → List M.Ty → M.Ty → Headers
+headers_for helper entry args helper_result = record {
+  functions = λ id. elim (eqb id helper) [
+    | true ↦ some (signature args helper_result)
+    | false ↦ elim (eqb id entry) [
+      | true ↦ some (signature [] (M.int M.u8))
+      | false ↦ none
+    ]
+  ];
+  traits = λ _. none;
+  type_kinds = λ _. [];
+  impl_kinds = λ _. [];
+  is_static = λ _. false;
+}
+
+abbrev check_def : Headers → Definition → Bool
+check_def headers (of_code id body) = function_ok globals headers id body
+check_def _ _ = false
+
+abbrev checked : Headers → Receipt → Bool
+checked headers verified = all (check_def headers) verified.definitions
+
+abbrev result : Bool → String
+result true = "true"
+result false = "false"
+
+abbrev branch_args : List M.Ty
+branch_args = [ M.bool, M.int M.u8, M.int M.u8 ]
+
+abbrev import_args : List M.Ty
+import_args = [ M.int M.u8 ]
+
+abbrev pub verdict : String
+verdict =
+    result (checked (headers_for 18060 18061 branch_args (M.int M.u8)) branch)
+    ++ ("," ++ result (checked (headers_for 18064 18065 import_args (M.int M.u8)) imports))
+    ++ ("," ++ result (checked (headers_for 18060 18061 branch_args M.bool) branch))
+    ++ ("," ++ result (checked (headers_for 18064 18065 import_args M.bool) imports))

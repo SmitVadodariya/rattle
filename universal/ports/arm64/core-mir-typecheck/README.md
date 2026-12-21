@@ -1,0 +1,7 @@
+# Separate upstream MIR type checker on exact native Core-only output
+
+This independent step reuses the two actual native AnTT binaries from run 50855334144 after checking their pinned binary SHA-256, target host and ELF machines. It also reuses the exact original (not regenerated) branch and imported-helper MIR terms from the pinned Git receipts. The verifier calls the upstream `RattleTypeCheck.Items.function_ok` with signatures written independently from the two tiny sources. It checks the positive functions and two negative controls whose header return types differ from the actual MIR. The control changes only the separate supplied header, not the original emitted MIR.
+
+Expected verdict order: branch with proper signatures, import with proper signatures, branch with a bad helper return signature, import with a bad helper return signature; expected true, true, false, false. Both native jobs save the raw input source and MIR, exact generated harness, expected outcome, command, platform, digest, original stdout/stderr and exit statuses. They use no compiler bootstrap or Core name re-run, and no Rattle Std, backend, machine code execution or full compiler proof. The target described by this MIR is deliberately the upstream x86_64 target; the checker runs on a real ARM64 host.
+
+No result is accepted without observed native receipts and an exact differential comparison. The archived native CLI inputs remain GitHub Actions artifacts.
