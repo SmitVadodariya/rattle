@@ -1,0 +1,32 @@
+{
+  "artifact_sha256": "4ccf869a5950bb246cbc6e1fbfd511e3f5a1ebd76edbc3718e3ba5723cb6b302",
+  "commit": "1c0ca8cf544fa2c72af5b9731ffe0b2c9891380c",
+  "members": 143,
+  "outputs": {
+    "original-baseline": {
+      "accepted": 1563,
+      "elf_sha256": "6ec2c0dd8e5fc064bc9d6942432e4ccf5da0b040ed45a8c9db53b3a6117f4035",
+      "max_rss_kib": 1384,
+      "observations": 4265,
+      "stdout_bytes": 46132,
+      "stdout_sha256": "d146cb5cf8fcdc9b672ce9dc8385f039436d5fcf82d85581be363afc29df1e52"
+    },
+    "original-lp64": {
+      "accepted": 1883,
+      "elf_sha256": "6ec2c0dd8e5fc064bc9d6942432e4ccf5da0b040ed45a8c9db53b3a6117f4035",
+      "max_rss_kib": 1384,
+      "observations": 5918,
+      "stdout_bytes": 64103,
+      "stdout_sha256": "4a7822d33b31fb878a825ad38e9b0d53be8390450e0b6a0ec2d4c8e0c214afdf"
+    },
+    "three-cell-lp64": {
+      "accepted": 807,
+      "elf_sha256": "06771b072617bedfc163c72fcd170ba2d6a1d93bcef51a70e3e1bd9a17de98bc",
+      "max_rss_kib": 1384,
+      "observations": 5918,
+      "stdout_bytes": 64678,
+      "stdout_sha256": "e03e165b40a81c593fa55b21cb77e5da45b06beeef65039f38b89116e888cad5"
+    }
+  },
+  "refused": 8
+}

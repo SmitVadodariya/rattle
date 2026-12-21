@@ -1,0 +1,17 @@
+# Exact Rattle checked u32 array projection, executed on native AArch64
+
+The existing Stage 5 compiler's **real seven-cell typed MIR** now emits and executes a Linux AArch64 target ELF. A native ARM64 GNU toolchain built the generated assembly, and the GitHub runner executed it directly. The independent geometry program measured LP64 `usize` and pointer size/alignment at 8/8 bytes, u32 at 4/4 bytes, and the concrete seven-cell array at 28 bytes with 4-byte alignment and stride. The real disassembly shows a 64-bit unsigned guard before array memory access, seven initializers, one bounds-dominated indexed load, and no calls from the projected function.
+
+| Native entry | Results | Accepted / sentinel |
+| --- | ---: | ---: |
+| Original Stage 5 input sequence | **4,265** byte-for-byte matches with the earlier x86-64 executable, the upstream interpreter, and an independent oracle | 1,563 / 2,702 |
+| Original seven-cell MIR, wider AArch64 LP64 inputs | **5,918** exact matches, including indices at or above 2³², 2⁶³ and 2⁶⁴−1 | 1,883 / 4,035 |
+| Three-cell typed-shape sensitivity control (not compiler output) | **5,918** exact matches with the independently narrowed output domain; 1,076 inputs now return the sentinel | 807 / 5,111 |
+
+All native execution commands exited **0**, with empty stderr and **1,384 KiB** measured peak RSS for each target test process, not compiler/proof memory. Eight admission controls rejected before emitting code, including inconsistent guard/length, invalid storage or index derivation, invalid sentinel, and wrong ABI shape. The emitter recognizes a parameterized checked slice of fixed u32 arrays from 1 to 32 cells; native code was exercised here for lengths seven and three only.
+
+- Provenance: [Stage 5 compiler reference job 156178666388](https://github.com/SmitVadodariya/rattle/actions/runs/50614676762/job/156178666388); see [sealed exact-source and typed/binary MIR reference slice](../../ports/arm64/checked-array-native/k2-retained-inputs.zip) and [provenance details](../../ports/arm64/checked-array-native/README.md). The Wasm result was not rerun or used as a native target result.
+- Native [CI run 50867518295/job 157005398291](https://github.com/SmitVadodariya/rattle/actions/runs/50867518295/job/157005398291) on `ubuntu-24.04-arm`, source [1c0ca8cf544fa2c72af5b9731ffe0b2c9891380c](https://github.com/SmitVadodariya/rattle/tree/1c0ca8cf544fa2c72af5b9731ffe0b2c9891380c/universal/ports/arm64/checked-array-native). The AArch64 environment is a hosted native VM, not bare-metal attestation.
+- [Unchanged original Actions ZIP](native-aarch64-checked-array.zip), [artifact 17466787746](https://github.com/SmitVadodariya/rattle/actions/runs/50867518295/artifacts/17466787746), 198,837 bytes, SHA-256 `4ccf869a5950bb246cbc6e1fbfd511e3f5a1ebd76edbc3718e3ba5723cb6b302`. It preserves the exact original source, binary/typed MIR, authentic x86-64/interpreter reference bytes, input vectors, expected and actual result bytes, refusal controls, ELF and disassembly, ABI, timing, metadata, commands, stdout, stderr, statuses and an all-files manifest. [Independent readback](readback.json) and [replay checker](check.py): `python3 check.py native-aarch64-checked-array.zip` verifies the archive and outputs without running it.
+
+**Limit:** Fixed local typed geometry and one guarded scalar projection only. Not a general ARM64 backend, arbitrary indexing/pointer escape, original full compiler bootstrap or formal proof. `main` is unchanged.
