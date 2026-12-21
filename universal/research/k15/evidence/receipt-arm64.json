@@ -1,0 +1,12 @@
+{
+  "composed_wasm_sha256": "db5ae05ba570dc0534b71a4530dd35f12209d09b8ff4ba91a27c6e69f85dc12b",
+  "real_wasi_composed_original_digit_calls": 65585,
+  "arch": "arm64",
+  "node": "22.24.0",
+  "wasm_sha256": "022079c39fd24e6afdbdf8122e12543fecb2a93818dac860d52ba382fe8a7727",
+  "original_040_decimal_values": 65585,
+  "format_result_sha": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+  "extended_full_width_cases": 2875,
+  "window_bounds_negative": 4,
+  "proof_scope": "original decimal digits from linked table; harness independently supplies numbers and joins lines, not original standalone 040 entry or Formatter"
+}

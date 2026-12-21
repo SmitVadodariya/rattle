@@ -1,0 +1,8 @@
+{
+  "source_sha": "fa5c393352423260cc972eebf9545c3534b1785460331b329d2bdfa470dd3571",
+  "data_sha": "bedfbc17dfedc3a783c817da8b2eec13baff8e36c4e6a61c346332973895315a",
+  "elf_offset": 12944,
+  "elf_vaddr": 12944,
+  "elf_segment_permission": "R",
+  "length": 200
+}
