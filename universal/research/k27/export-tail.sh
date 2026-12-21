@@ -26,7 +26,7 @@ status() {
   test ! -s "$receipt/$case-interpreter.stdout" && test ! -s "$receipt/$case-interpreter.stderr"
 }
 original=tests/programs/allowing/frugal/src/main.rt
-cmp "$original" <(git show "3237c1496bb7566637d2bacf51c67d8c984d4e56:rattle/$original")
+printf "%s  %s\n" d3c135fd4a227992083120d5d32a0135b7c48c92b9e444c215fe2256db945f30 "$original" | sha256sum -c
 python3 - "$original" build/capsule/frugal-mutant.rt <<'PY'
 from pathlib import Path
 import sys
@@ -50,7 +50,7 @@ done
 phase=unchanged-cross-crate-levels
 source=tests/programs/levels/inherits/src/lib.rt
 main=tests/programs/levels/app/src/main.rt
-for p in "$source" "$main"; do cmp "$p" <(git show "3237c1496bb7566637d2bacf51c67d8c984d4e56:rattle/$p"); done
+printf "%s  %s\n" e8c4af790d1322cd5ffc0edd4bbb20e95a3a5355591750d11913d42a0d1bc281 "$source" 450360dfea16968d0d2a8869be29e7be8611021db1a71a86709cc2e267b4fda5 "$main" | sha256sum -c
 install -m 0444 "$source" "$receipt/levels-inherits.rt"
 install -m 0444 "$main" "$receipt/levels-app.rt"
 for f in interface codegen-interface mir; do
