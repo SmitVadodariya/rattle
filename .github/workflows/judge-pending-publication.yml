@@ -1,0 +1,118 @@
+name: Windows Judge provisional publication boundary
+on:
+  push:
+    branches: [exp/win64-judge-pending-publication]
+    paths:
+      - 'universal/tools/judge-pending-publication/**'
+      - 'antt/kernels/judge/src/windows_span.rs'
+      - '.github/workflows/judge-pending-publication.yml'
+permissions: { contents: read }
+jobs:
+  windows-owner-types-and-hot-regression:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/judge-pending-publication/
+            /antt/kernels/judge/src/machine.rs
+            /antt/kernels/judge/src/value.rs
+            /antt/kernels/judge/src/windows_span.rs
+            /antt/kernels/judge/src/heap_placement.rs
+            /antt/kernels/judge/src/heap_tables.rs
+            /antt/kernels/judge/src/room_bounds.rs
+            /antt/kernels/judge/tests/door.rs
+      - name: Exercise the actual pending and live row native boundary
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          python universal/tools/judge-pending-publication/project.py "$env:RUNNER_TEMP/migration"
+          Set-Location "$env:RUNNER_TEMP/migration"
+          rustc --edition=2024 --cfg 'feature="win-budget-preflight"' --test -O probe.rs -o migration.exe
+          $env:NATIVE_MIGRATION_OUTPUT = "$PWD/windows-rows.bin"
+          .\migration.exe --nocapture | Tee-Object receipt.txt
+          if (-not (Select-String -Path receipt.txt -SimpleMatch "test result: ok. 3 passed; 0 failed")) { throw "native receipts missing" }
+          $sum = (Get-FileHash windows-rows.bin -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sum -ne "0d36dfa8108f02e5b36dadebac134b15f91ae43b2cdda6611fd585cfcc3e0679") { throw "hot native/Linux regression hash mismatch" }
+          @'
+          fn pending_is_not_live(heap: &WideHeap, pending: &PendingId) {
+              let _ = heap.with_live_wide(pending, |_| ());
+          }
+          '@ | Add-Content probe.rs
+          $PSNativeCommandUseErrorActionPreference = $false
+          cmd /d /c "rustc --edition=2024 --emit=metadata --crate-type=lib probe.rs > pending-negative.txt 2>&1"
+          if ($LASTEXITCODE -eq 0) { throw "provisional type was permitted to open a live object" }
+          if (-not (Select-String -Path pending-negative.txt -SimpleMatch "error[E0308]")) { throw "wrong native compiler rejection" }
+          if (-not (Select-String -Path pending-negative.txt -SimpleMatch '&LiveWide')) { throw "did not check the live-only input" }
+          Get-Content pending-negative.txt
+          "native_numeric_table_sha256=$sum" | Tee-Object -Append receipt.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-pending-and-hot-regression-receipt
+          path: |
+            ${{ runner.temp }}/migration/receipt.txt
+            ${{ runner.temp }}/migration/windows-rows.bin
+            ${{ runner.temp }}/migration/pending-negative.txt
+          retention-days: 30
+
+  linux-live-far-retention:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Run actual Linux Machine retention and naturally refused growth
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          baseline=84ba557ee65f703a96af5fbd77847ef818957a39
+          test "$(git diff --name-only "$baseline" HEAD -- antt/kernels)" = antt/kernels/judge/src/windows_span.rs
+          work="$RUNNER_TEMP/far-probe"
+          export FAR_OUTPUT="$RUNNER_TEMP/far-receipt"
+          mkdir -p "$FAR_OUTPUT"
+          git worktree add --detach "$work" "$baseline"
+          python3 universal/tools/judge-far-retention-baseline/overlay.py "$work" | tee "$FAR_OUTPUT/input.txt"
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --lib far_retention_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$FAR_OUTPUT/far.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$FAR_OUTPUT/far.log"
+          grep -F 'actual_far_low_use ' "$FAR_OUTPUT/far.log"
+          grep -F 'actual_far_natural_memory_limit ' "$FAR_OUTPUT/far.log"
+          sha256sum "$FAR_OUTPUT"/*.bin | tee "$FAR_OUTPUT/table-digests.txt"
+          grep -F 535e8d739afcb67cb4184865a8c4947f92b8142913906bc4b0466ec74daa2a2d "$FAR_OUTPUT/table-digests.txt"
+          grep -F 852907acbce64d8727b6a43d10534c64ef4ed5057e7f40a6d830f08c42d99956 "$FAR_OUTPUT/table-digests.txt"
+          git -C "$work" restore -- antt/kernels/judge/src/machine.rs
+          python3 "$root/universal/tools/judge-room-capacity/record_linux_wire.py" "$root"
+          (
+            cd "$root/antt"
+            cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+          ) 2>&1 | tee "$RUNNER_TEMP/far-wire.log"
+          grep '^native_capacity_wire' "$RUNNER_TEMP/far-wire.log" > "$FAR_OUTPUT/unchanged.wire"
+          printf '48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd  %s/unchanged.wire\n' "$FAR_OUTPUT" | sha256sum -c -
+          git restore -- antt/kernels/judge/tests/door.rs
+          export CARGO_TARGET_DIR="$root/antt/target"
+          git worktree add --detach "$RUNNER_TEMP/lifecycle" HEAD
+          python3 universal/tools/judge-owner-lifecycle/overlay.py "$RUNNER_TEMP/lifecycle" universal/tools/judge-owner-lifecycle/probe.rs
+          (
+            cd "$RUNNER_TEMP/lifecycle/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$FAR_OUTPUT/linux-failure-control.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$FAR_OUTPUT/linux-failure-control.log"
+          grep -F 'different_public_door_accepted_next=true' "$FAR_OUTPUT/linux-failure-control.log"
+          test -z "$(git -C "$root" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-far-retention-live-receipts
+          path: ${{ runner.temp }}/far-receipt/
+          retention-days: 30

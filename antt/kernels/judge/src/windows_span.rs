@@ -10,7 +10,7 @@ use crate::heap_placement::{
 use crate::heap_tables::{Tier, find_in_table, grown_table_bits, rehash_vacancy, route_tables};
 use crate::room_bounds::{cell_range, extent_end};
 use crate::value::{Header, Kind, PLACE, Tag, Val};
-use std::cell::Cell;
+use std::cell::{Cell, OnceCell};
 use std::collections::BTreeMap;
 use std::ffi::c_void;
 use std::mem::{size_of,zeroed};
@@ -61,6 +61,8 @@ pub(crate) enum SpanError {
     Overflow,
     Bound,
     Publication,
+    PendingRow,
+    IndexStorage,
     WrongOwner,
     Retired,
     UnboundRow,
@@ -287,6 +289,43 @@ pub(crate) struct LiveWide {
 
 struct IndexedWide { row: u64, live: LiveWide }
 
+// A single finalizer. Slot occurrences hold only copyable provenance; moving
+// or duplicating an occurrence cannot finish a publication.
+pub(crate) struct PendingId(Rc<PendingPublication>);
+struct PendingPublication {
+    identity: Rc<()>,
+    owner: Weak<()>,
+    generation: Weak<()>,
+    start: usize,
+    end: usize,
+    value: Val,
+    header: Header,
+    row: u64,
+    minted: OnceCell<LiveWide>,
+}
+#[derive(Clone)]
+enum RowStamp {
+    Live(LiveWide),
+    Provisional(Rc<PendingPublication>),
+}
+impl RowStamp {
+    fn live_if_minted(&self) -> Option<&LiveWide> {
+        match self {
+            Self::Live(live) => Some(live),
+            Self::Provisional(pending) => pending.minted.get(),
+        }
+    }
+
+    fn live_for_read(&self, heap: &WideHeap) -> Result<&LiveWide, SpanError> {
+        if let Self::Provisional(pending) = self {
+            // Also reject abandoned/faulted/retired/foreign provenance before
+            // the lookup can query the native heap header or payload.
+            heap.require_origin(&pending.owner, &pending.generation)?;
+        }
+        self.live_if_minted().ok_or(SpanError::PendingRow)
+    }
+}
+
 pub(crate) enum InternedWide {
     Fresh(LiveWide),
     Reused(LiveWide),
@@ -299,14 +338,16 @@ pub(crate) struct WideHeap {
     owner: Rc<()>,
     generation: Rc<()>,
     top: usize,
+    pending: Option<Rc<PendingPublication>>,
     index: BTreeMap<u64, Vec<IndexedWide>>,
 }
 impl WideHeap {
     pub(crate) fn reserve(capacity: usize) -> Result<Self, SpanError> {
-        Ok(Self { arena: Arena::reserve(capacity)?, owner: Rc::new(()), generation: Rc::new(()), top: 0, index: BTreeMap::new() })
+        Ok(Self { arena: Arena::reserve(capacity)?, owner: Rc::new(()), generation: Rc::new(()), top: 0, pending: None, index: BTreeMap::new() })
     }
 
-    fn publish_fresh_big(&mut self, limbs: &[u64]) -> Result<LiveWide, SpanError> {
+    fn prepare_big(&mut self, limbs: &[u64]) -> Result<PendingId, SpanError> {
+        if self.pending.is_some() { return Err(SpanError::PendingRow) }
         let count = used_limb_count(limbs.iter().copied());
         if limbs.len() >= Header::MAX_PARTS || count == 0 || count >= Header::MAX_PARTS - 1
             || (count == 1 && limbs[0] <= Val::MAX_NAT)
@@ -320,31 +361,70 @@ impl WideHeap {
         let value = Val::object(at, Tag::Lit, 0);
         let header = Header::new(Kind::Big, count, 0);
 
-        self.arena.native_commit_through(end)?;
-        // Slots are checked together before any writes; no pending capability is
-        // produced on arithmetic, allocation, or native-readiness failure.
-        self.arena.with_range(start..end, |cells| {
-            cells[at-start..].iter().zip(limbs.iter()).for_each(|(cell, word)| cell.set(*word));
-            finish_fresh_metadata(start, at, header.0, |index, word| cells[index-start].set(word));
-        })?;
-        self.top = end;
-        Ok(LiveWide {
+        let hash = mix(limbs_mixed(limbs[..count].iter(), |w| *w), header.0);
+        let row = hash & (!0_u64 << PLACE) | at as u64;
+        let pending = Rc::new(PendingPublication {
             identity: Rc::new(()),
             owner: Rc::downgrade(&self.owner),
             generation: Rc::downgrade(&self.generation),
-            start, end, value, header,
-        })
+            start, end, value, header, row, minted: OnceCell::new(),
+        });
+        self.arena.native_commit_through(end)?;
+        // Commit/readiness gates, then initialize the actual payload only.
+        // The old top and metadata are still unchanged, and there is no live ID.
+        self.arena.with_range(start..end, |cells| {
+            cells[at-start..].iter().zip(limbs.iter()).for_each(|(cell, word)| cell.set(*word));
+        })?;
+        self.pending = Some(pending.clone());
+        Ok(PendingId(pending))
     }
 
-    fn require_current(&self, live: &LiveWide) -> Result<(), SpanError> {
-        let owner = live.owner.upgrade().ok_or(SpanError::Retired)?;
+    fn require_origin(&self, owner: &Weak<()>, generation: &Weak<()>) -> Result<(), SpanError> {
+        let owner = owner.upgrade().ok_or(SpanError::Retired)?;
         if !Rc::ptr_eq(&owner, &self.owner) {
             return Err(SpanError::WrongOwner);
         }
-        let generation = live.generation.upgrade().ok_or(SpanError::Retired)?;
+        let generation = generation.upgrade().ok_or(SpanError::Retired)?;
         if !Rc::ptr_eq(&generation, &self.generation) {
             return Err(SpanError::Retired);
         }
+        Ok(())
+    }
+
+    fn require_pending(&self, id: &PendingId) -> Result<(), SpanError> {
+        let p = &id.0;
+        self.require_origin(&p.owner, &p.generation)?;
+        if !self.pending.as_ref().is_some_and(|held| Rc::ptr_eq(held, p))
+            || p.start != self.top || p.minted.get().is_some()
+        {
+            return Err(SpanError::Publication);
+        }
+        Ok(())
+    }
+
+    fn publish_prepared(&mut self, id: PendingId) -> Result<LiveWide, SpanError> {
+        self.require_pending(&id)?;
+        let PendingId(p) = id;
+        let at = p.value.payload();
+        self.arena.with_range(p.start..p.end, |cells| {
+            finish_fresh_metadata(p.start, at, p.header.0, |index, word| cells[index-p.start].set(word));
+        })?;
+        self.top = p.end;
+        let live = LiveWide {
+            identity: p.identity.clone(),
+            owner: p.owner.clone(),
+            generation: p.generation.clone(),
+            start: p.start, end: p.end, value: p.value, header: p.header,
+        };
+        // Empty before the stores; no independent finalizer, callback, thread
+        // or fallible allocation can interleave. One store resolves all slots.
+        assert!(p.minted.set(live.clone()).is_ok());
+        self.pending = None;
+        Ok(live)
+    }
+
+    fn require_current(&self, live: &LiveWide) -> Result<(), SpanError> {
+        self.require_origin(&live.owner, &live.generation)?;
         if live.end > self.top { return Err(SpanError::Publication) }
         Ok(())
     }
@@ -382,6 +462,7 @@ impl WideHeap {
     }
 
     pub(crate) fn intern_big(&mut self, limbs: &[u64]) -> Result<InternedWide, SpanError> {
+        if self.pending.is_some() { return Err(SpanError::PendingRow) }
         let n = used_limb_count(limbs.iter().copied());
         if limbs.len() >= Header::MAX_PARTS || n == 0 || n >= Header::MAX_PARTS - 1
             || (n == 1 && limbs[0] <= Val::MAX_NAT)
@@ -401,9 +482,12 @@ impl WideHeap {
                 }
             }
         }
-        let live = self.publish_fresh_big(normalized)?;
+        let pending = self.prepare_big(normalized)?;
+        self.index.entry(key).or_default().try_reserve(1).map_err(|_| SpanError::IndexStorage)?;
+        let live = self.publish_prepared(pending)?;
         let row = hash & hash_mask | live.value.payload() as u64;
-        self.index.entry(key).or_default().push(IndexedWide { row, live: live.clone() });
+        self.index.get_mut(&key).expect("prepared duplicate bucket")
+            .push(IndexedWide { row, live: live.clone() });
         Ok(InternedWide::Fresh(live))
     }
 
@@ -412,6 +496,7 @@ impl WideHeap {
     /// The exclusive borrow forbids an outstanding scoped native read.
     pub(crate) fn retire_generation(&mut self) {
         self.generation = Rc::new(());
+        self.pending = None;
         self.index.clear();
         self.top = 0;
     }
@@ -421,7 +506,7 @@ impl WideHeap {
 /// ownership. Every nonzero row has a same-slot capability stamp.
 struct RoutedRows {
     cells: Arena,
-    stamps: Vec<Option<LiveWide>>,
+    stamps: Vec<Option<RowStamp>>,
     bits: u32,
     taken: usize,
 }
@@ -439,17 +524,21 @@ impl RoutedRows {
     }
 
     fn puts_stamp(&mut self, slot: usize, hash: u64, live: &LiveWide) -> Result<(), SpanError> {
+        let row = hash & (!0_u64 << PLACE) | live.value.payload() as u64;
+        self.puts_row(slot, row, RowStamp::Live(live.clone()))
+    }
+
+    fn puts_row(&mut self, slot: usize, row: u64, stamp: RowStamp) -> Result<(), SpanError> {
         // The original cannot continue past its configured table geometry.
         // Full-window resize/clear remains unported in this native adapter.
         if slot >= self.stamps.len() || self.taken + 1 >= 1 << (self.bits - 1) {
             return Err(SpanError::TableLifecycle);
         }
-        if self.read(slot)? != 0 || self.stamps[slot].is_some() {
+        if row == 0 || self.read(slot)? != 0 || self.stamps[slot].is_some() {
             return Err(SpanError::UnboundRow);
         }
-        let row = hash & (!0_u64 << PLACE) | live.value.payload() as u64;
         self.cells.with_range(slot..slot+1, |p| p[0].set(row))?;
-        self.stamps[slot] = Some(live.clone());
+        self.stamps[slot] = Some(stamp);
         self.taken += 1;
         Ok(())
     }
@@ -483,7 +572,7 @@ impl RoutedRows {
             if i == slot {
                 ordered.push((pending_word,incoming.clone()));
             } else if r != 0 {
-                let live = self.stamps[i].as_ref().ok_or(SpanError::UnboundRow)?;
+                let live = self.stamps[i].as_ref().ok_or(SpanError::UnboundRow)?.live_for_read(heap)?;
                 // Validate actual generation, complete live object and raw
                 // hash/offset association before allocating the new table.
                 if row_for(live)? != r { return Err(SpanError::UnboundRow) }
@@ -507,7 +596,8 @@ impl RoutedRows {
         find_in_table(
             self.bits, h, |slot| self.read(slot),
             |slot, row| {
-                let live = self.stamps[slot].as_ref().ok_or(SpanError::UnboundRow)?;
+                let stamp = self.stamps[slot].as_ref().ok_or(SpanError::UnboundRow)?;
+                let live = stamp.live_for_read(heap)?;
                 let item = IndexedWide { row, live: live.clone() };
                 if heap.indexed_same_with_mask(&item, !0_u64 << PLACE, h, header, parts)? {
                     Ok(Some(item.live))
@@ -539,6 +629,31 @@ impl RoutedWideTables {
         match tier { Tier::Near=>&mut self.near, Tier::Hot=>&mut self.hot, Tier::Far=>&mut self.far }
     }
 
+    // The original table vacancy walk but *not* an object lookup. The caller
+    // chooses retention and migration order; this only transports one row.
+    fn stage_pending_near(&mut self, heap: &WideHeap, id: &PendingId) -> Result<usize, SpanError> {
+        heap.require_pending(id)?;
+        let row = id.0.row;
+        let slot = rehash_vacancy(self.near.bits, row, |at| self.near.read(at).map(|v| v == 0))?;
+        self.near.puts_row(slot, row, RowStamp::Provisional(id.0.clone()))?;
+        Ok(slot)
+    }
+
+    fn copy_pending_from_near(
+        &mut self, heap: &WideHeap, id: &PendingId, old_slot: usize,
+    ) -> Result<usize, SpanError> {
+        heap.require_pending(id)?;
+        match self.near.stamps.get(old_slot).and_then(Option::as_ref) {
+            Some(RowStamp::Provisional(p)) if Rc::ptr_eq(p, &id.0) => {},
+            _ => return Err(SpanError::UnboundRow),
+        }
+        let row = self.near.read(old_slot)?;
+        if row != id.0.row { return Err(SpanError::UnboundRow) }
+        let slot = rehash_vacancy(self.far.bits, row, |at| self.far.read(at).map(|v| v == 0))?;
+        self.far.puts_row(slot, row, RowStamp::Provisional(id.0.clone()))?;
+        Ok(slot)
+    }
+
     pub(crate) fn index_live(
         &mut self, heap: &WideHeap, tier: Tier, live: &LiveWide,
     ) -> Result<usize, SpanError> {
@@ -548,7 +663,8 @@ impl RoutedWideTables {
         match table.find(heap, h, live.header, &parts)? {
             Ok(known) => {
                 table.stamps.iter().position(|entry| {
-                    entry.as_ref().is_some_and(|v| Rc::ptr_eq(&v.identity,&known.identity))
+                    entry.as_ref().and_then(RowStamp::live_if_minted)
+                        .is_some_and(|v| Rc::ptr_eq(&v.identity,&known.identity))
                 }).ok_or(SpanError::UnboundRow)
             },
             Err(slot) => {
