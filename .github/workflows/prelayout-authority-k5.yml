@@ -1,0 +1,82 @@
+name: K5 upstream target-parametric layout
+on:
+  push:
+    branches: [universal/prelayout-hardware-k4]
+    paths: ['.github/workflows/prelayout-authority-k5.yml','universal/research/k5/emit.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  upstream-semantics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          path: ref
+          persist-credentials: false
+      - name: Restore immutable-toolchain build cache
+        uses: actions/cache@v4
+        with:
+          key: k5-antt-debug-3237c149-linux-amd64-v1
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/src
+            ref/antt/target/debug
+      - name: Instantiate source declarations and preserve queries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p receipt proof/src
+          for id in 17358819110 17361667165; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+          done
+          python3 universal/research/k5/emit.py "$RUNNER_TEMP/17358819110.zip" "$RUNNER_TEMP/17361667165.zip" > proof/src/Lib.antt
+          test "$(grep -c '^pub .* : ' proof/src/Lib.antt)" -eq 26
+          cp proof/src/Lib.antt receipt/positive.antt
+          python3 - <<'PY'
+          import json, pathlib
+          root=pathlib.Path('ref').resolve()
+          mounts={k:str(root/s) for k,s in [('RattleLanguage','rattle/logic/semantics/language'),('native','antt/lib/native'),('std','antt/lib')]}
+          assert all((pathlib.Path(x)/'antt-project.json').is_file() for x in mounts.values())
+          pathlib.Path('proof/antt-project.json').write_text(json.dumps({'name':'KFive','src':'src','mounts':mounts,'native-extensions':['nat','char','string']}))
+          PY
+      - name: Build upstream checker
+        env:
+          CARGO_INCREMENTAL: 0
+          CARGO_PROFILE_DEV_DEBUG: 0
+        run: |
+          cd ref/antt
+          cargo build --locked -j 4 -p antt
+          sha256sum target/debug/antt > ../../receipt/checker.sha256
+      - name: Check bounded layout queries against the actual upstream semantics
+        run: |
+          set -eu
+          export ANTT_CACHE_DIR="$RUNNER_TEMP/k5-cache"
+          mkdir -p "$ANTT_CACHE_DIR"
+          bin="$GITHUB_WORKSPACE/ref/antt/target/debug/antt"
+          /usr/bin/time -v -o receipt/positive.time timeout --kill-after=15s 30m "$bin" check -j 1 --process-memory 10GiB --step-limit 400000000000 --memory-limit 256GiB proof/src/Lib.antt > receipt/positive.log 2>&1 || { tail -45 receipt/positive.log; exit 1; }
+          grep -F 'pub wasm_end_offset : off wasm_geometry window_ty 1 ≡ 4' proof/src/Lib.antt
+          sed -i 's/pub wasm_end_offset : off wasm_geometry window_ty 1 ≡ 4/pub wasm_end_offset : off wasm_geometry window_ty 1 ≡ 8/' proof/src/Lib.antt
+          cmp -s receipt/positive.antt proof/src/Lib.antt && exit 1
+          cp proof/src/Lib.antt receipt/negative.antt
+          set +e
+          timeout --kill-after=15s 15m "$bin" check -j 1 --process-memory 10GiB --step-limit 400000000000 --memory-limit 256GiB proof/src/Lib.antt > receipt/negative.log 2>&1
+          rc=$?
+          set -e
+          test "$rc" -ge 1; test "$rc" -lt 124
+          grep -Ei 'wasm_end_offset|≡ 8|expected.*8' receipt/negative.log
+          printf 'positive_numerical_equalities\t26\nwrong_wasm_offset_exit\t%s\nnative_runtime\tNOT_EXERCISED\ncompiler_target_abi\tNOT_IMPLEMENTED\n' "$rc" | tee receipt/result.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k5-layout-authority-${{ github.run_id }}
+          path: receipt/
+          retention-days: 30
