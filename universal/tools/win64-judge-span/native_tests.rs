@@ -25,6 +25,10 @@ fn restore_a_test_hole(a:&mut Arena,offset:usize) {
     assert_eq!(unsafe{VirtualAlloc(p.cast(),a.page,COMMIT,READ_WRITE)},p.cast());
 }
 
+fn checked_original_room(a:&Arena)->Result<Room<'_>,SpanError>{
+    a.checked(cell_bytes(0,a.logical+CELLS_PER_WINDOW)?)?;
+    Ok(Room{base:a.base.as_ptr().cast(),mask:a.logical-1,of:PhantomData})
+}
 #[test]
 fn actual_native_windows_spans_reject_guard_gaps_then_original_room_round_trips(){
     assert!(matches!(Arena::reserve(0),Err(SpanError::Geometry)));
@@ -81,8 +85,7 @@ fn actual_native_windows_spans_reject_guard_gaps_then_original_room_round_trips(
     // The original eager-access Room grants copies and every possible Window.
     // A local proof for a single window is NOT enough to construct one. Only
     // this test validates the entire reservation before invoking original code.
-    a.checked(cell_bytes(0,logical+CELLS_PER_WINDOW).unwrap()).unwrap();
-    let room=Room{base:a.base.as_ptr().cast(),mask:logical-1,of:PhantomData};
+    let room=checked_original_room(&a).unwrap();
     let orig=room.from(tail);
     assert_eq!(orig.len(),CELLS_PER_WINDOW);
     assert_eq!(room.place(orig),tail);
