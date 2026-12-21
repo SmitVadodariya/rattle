@@ -1,0 +1,2 @@
+{'Construct': 1}
+{'WithStorage': 2, 'Call': 1, 'Store': 3, 'Field': 4, 'Load': 5, 'Add(Strict)': 1, 'AddressOf': 2, 'Block': 9, 'Loop': 1, 'Lt': 1, 'Cond': 4, 'Add(Wrapping)': 1, 'Element': 1, 'Cast': 2, 'Ne': 3, 'Exit': 7}

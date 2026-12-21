@@ -1,0 +1,5 @@
+entry=records::record	item=9050541498867708228	parameters=[]	result=Term(0)	variables=[Term(0), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 16799952813525644004 }, [])]	type_parameter_count=0	entry=Start
+0:Assign(0, Construct(Term(0), 0, [Constant(Int(U8), 0), Constant(Int(U8), 1), Constant(Int(U8), 2), Constant(Int(U8), 9), Constant(Int(U8), 4)]))
+0:Return(Copy(0))
+total_statements=2

@@ -1,0 +1,9 @@
+{
+  "bad-field": "field outside actual record",
+  "unadmitted-place": "unsupported projection: Unaligned",
+  "unbound-branch": "unbound structured exit",
+  "substituted-call": "unverified direct function binding",
+  "missing-repr-C": "explicit repr(C) byte-only source witness required",
+  "invented-layout": "not a closed, default-placement scalar record MIR declaration",
+  "mismatched-layout": "source and MIR field order/type inventory mismatch"
+}

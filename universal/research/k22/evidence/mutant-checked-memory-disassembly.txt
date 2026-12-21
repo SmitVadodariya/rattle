@@ -1,0 +1,59 @@
+      38: 3a 00 3c     	i32.store8	60
+      3f: 3a 00 3b     	i32.store8	59
+      46: 3a 00 3a     	i32.store8	58
+      4d: 3a 00 39     	i32.store8	57
+      54: 3a 00 38     	i32.store8	56
+      9b: 2d 00 3c     	i32.load8_u	60
+      9e: 3a 00 d0 02  	i32.store8	336
+      a6: 2d 00 3b     	i32.load8_u	59
+      a9: 3a 00 cf 02  	i32.store8	335
+      b1: 2d 00 3a     	i32.load8_u	58
+      b4: 3a 00 ce 02  	i32.store8	334
+      bc: 2d 00 39     	i32.load8_u	57
+      bf: 3a 00 cd 02  	i32.store8	333
+      c7: 2d 00 38     	i32.load8_u	56
+      ca: 3a 00 cc 02  	i32.store8	332
+      df: 2d 00 00     	i32.load8_u	0
+      e2: 3a 00 00     	i32.store8	0
+     127: 3a 00 14     	i32.store8	20
+     12e: 3a 00 13     	i32.store8	19
+     135: 3a 00 12     	i32.store8	18
+     13c: 3a 00 11     	i32.store8	17
+     143: 3a 00 10     	i32.store8	16
+     14a: 3a 00 0f     	i32.store8	15
+     18d: 2d 00 14     	i32.load8_u	20
+     190: 3a 00 a0 02  	i32.store8	288
+     198: 2d 00 13     	i32.load8_u	19
+     19b: 3a 00 9f 02  	i32.store8	287
+     1a3: 2d 00 12     	i32.load8_u	18
+     1a6: 3a 00 9e 02  	i32.store8	286
+     1ae: 2d 00 11     	i32.load8_u	17
+     1b1: 3a 00 9d 02  	i32.store8	285
+     1b9: 2d 00 10     	i32.load8_u	16
+     1bc: 3a 00 9c 02  	i32.store8	284
+     1c4: 2d 00 0f     	i32.load8_u	15
+     1c7: 3a 00 9b 02  	i32.store8	283
+     1ff: 3a 00 d0 02  	i32.store8	336
+     207: 3a 00 cf 02  	i32.store8	335
+     20f: 3a 00 ce 02  	i32.store8	334
+     217: 3a 00 cd 02  	i32.store8	333
+     21f: 3a 00 cc 02  	i32.store8	332
+     225: 2d 00 cf 02  	i32.load8_u	335
+     238: 3a 00 cd 02  	i32.store8	333
+     24c: 2d 00 d0 02  	i32.load8_u	336
+     254: 2d 00 cf 02  	i32.load8_u	335
+     25c: 2d 00 ce 02  	i32.load8_u	334
+     264: 2d 00 cd 02  	i32.load8_u	333
+     26c: 2d 00 cc 02  	i32.load8_u	332
+     282: 3a 00 a0 02  	i32.store8	288
+     28a: 3a 00 9f 02  	i32.store8	287
+     292: 3a 00 9e 02  	i32.store8	286
+     29a: 3a 00 9d 02  	i32.store8	285
+     2a2: 3a 00 9c 02  	i32.store8	284
+     2ae: 2d 00 a0 02  	i32.load8_u	288
+     2ba: 2d 00 9f 02  	i32.load8_u	287
+     2c5: 2d 00 9e 02  	i32.load8_u	286
+     2d0: 2d 00 9d 02  	i32.load8_u	285
+     2db: 2d 00 9c 02  	i32.load8_u	284
+     2e6: 2d 00 cf 02  	i32.load8_u	335
+     2ef: 2d 00 cd 02  	i32.load8_u	333
