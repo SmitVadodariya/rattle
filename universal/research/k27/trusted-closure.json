@@ -1,0 +1,207 @@
+{
+  "schema": "rattle.sealed-copy-call-closure",
+  "version": 3,
+  "target": "wasm32-wasi-preview1",
+  "pointer_bits": 32,
+  "byte_order": "little",
+  "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "compiler_archive_sha256": "296aadda92b9371d75bcb51f642f4d8d1b000f59680c35b117fb8852aeb4c497",
+  "exporter_binary_sha256": "a05b542bc6eaa58fef52878bfae0b019f4a794f87efa3415286e648da2c088a8",
+  "exporter_source_sha256": "727e83a298301983a10d421907e07cf5cffb180773771f9a02e3adeb24920e65",
+  "cases": {
+    "frugal-original": {
+      "artifacts": {
+        "frugal-original-main.jsonl": "ecdec99f209e3689ff2ae59b39ef2cef22e3d053e61a769368e5d7598f514b0f",
+        "frugal-original-half.jsonl": "4c289ecbadba0a61f31c578b913e613426f5b437a78f78b4947f8af78128140c",
+        "frugal-original.mir": "cca6b37b40ec2a5e76db248636158753b5bf0a8dd63d5e23e6aeba8055b88638",
+        "frugal-original.rt": "d3c135fd4a227992083120d5d32a0135b7c48c92b9e444c215fe2256db945f30",
+        "frugal-original-native.status": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+        "frugal-original-interpreter.status": "fc3a864f86b08d11daebdaa751296402eccde05a91279c997b057578eb75298c",
+        "export-v3.rt": "727e83a298301983a10d421907e07cf5cffb180773771f9a02e3adeb24920e65"
+      },
+      "closure": {
+        "root": "9092637590012669649",
+        "functions": [
+          {
+            "item_id": "2995422880066207725",
+            "symbol": "frugal::half",
+            "parameters": [
+              {
+                "mode": "copy_scalar",
+                "type": "u8"
+              }
+            ],
+            "result": "u8",
+            "calls": []
+          },
+          {
+            "item_id": "9092637590012669649",
+            "symbol": "frugal::main",
+            "parameters": [],
+            "result": "u8",
+            "calls": [
+              {
+                "callee": "2995422880066207725",
+                "args": [
+                  {
+                    "mode": "copy_scalar",
+                    "type": "u8"
+                  }
+                ],
+                "destination": 0,
+                "result": "u8"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "frugal-mutant": {
+      "artifacts": {
+        "frugal-mutant-main.jsonl": "a72e11283ffd5fc1b2fbfb05e4b227411a6d4912f572c9b2865eada90402c4db",
+        "frugal-mutant-half.jsonl": "4c289ecbadba0a61f31c578b913e613426f5b437a78f78b4947f8af78128140c",
+        "frugal-mutant.mir": "eea7800e7fc71e9dfe0f51fb344da63d3176b339ad2699cd89ecbf152a9f7a13",
+        "frugal-mutant.rt": "9776599098d5bf96938c11d2224e62652059be4fecc99c446c8ff7f39a110641",
+        "frugal-mutant-native.status": "673650f936cb3b0a2f93ce09d81be10748b1b203c19e8176b4eefc1964a0cf3a",
+        "frugal-mutant-interpreter.status": "84c3e135efc9a457ad8e40e5986d50d38e54ceb7856881e5c0d087348ec1c67a",
+        "export-v3.rt": "727e83a298301983a10d421907e07cf5cffb180773771f9a02e3adeb24920e65"
+      },
+      "closure": {
+        "root": "9092637590012669649",
+        "functions": [
+          {
+            "item_id": "2995422880066207725",
+            "symbol": "frugal::half",
+            "parameters": [
+              {
+                "mode": "copy_scalar",
+                "type": "u8"
+              }
+            ],
+            "result": "u8",
+            "calls": []
+          },
+          {
+            "item_id": "9092637590012669649",
+            "symbol": "frugal::main",
+            "parameters": [],
+            "result": "u8",
+            "calls": [
+              {
+                "callee": "2995422880066207725",
+                "args": [
+                  {
+                    "mode": "copy_scalar",
+                    "type": "u8"
+                  }
+                ],
+                "destination": 0,
+                "result": "u8"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "levels": {
+      "artifacts": {
+        "levels-main.jsonl": "da41003925efc68b5924f69bae7834bd5f6ccb71a452c683977e2013ddea65e7",
+        "levels-seven.jsonl": "1603787ac69a913e0548162dc1c357f90357e297e81b9313a68e26b52945ac1b",
+        "levels-keep.jsonl": "50164d0045a52c29f151e5bde2a17b9ad53fc85eb2d4f4278048c894b6276272",
+        "levels-same.jsonl": "cdeffbca88084f7e971956c10ecc3ee92548667a21d96930e01848c430bc4e62",
+        "levels-app.mir": "5df8ec0fac8984943ac488e6424f669f61ac8cc294baa4542c5c59f653812187",
+        "levels-inherits.mir": "84de33c33ce83831ffaddd798e69c00ec177825a5396d172eef0e13e05b9ff51",
+        "levels-app.rt": "450360dfea16968d0d2a8869be29e7be8611021db1a71a86709cc2e267b4fda5",
+        "levels-inherits.rt": "e8c4af790d1322cd5ffc0edd4bbb20e95a3a5355591750d11913d42a0d1bc281",
+        "levels-native.status": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+        "levels-interpreter.status": "14f01d37adbb46ba1208fb2cbeba189f7304221fbebe03050f3b7933ee786086",
+        "export-v3.rt": "727e83a298301983a10d421907e07cf5cffb180773771f9a02e3adeb24920e65"
+      },
+      "closure": {
+        "root": "12863191670135856992",
+        "functions": [
+          {
+            "item_id": "7466228658086595584",
+            "symbol": "inherits::seven",
+            "parameters": [],
+            "result": "u8",
+            "calls": []
+          },
+          {
+            "item_id": "4886855817118531417",
+            "symbol": "inherits::same",
+            "parameters": [
+              {
+                "mode": "copy_scalar",
+                "type": "u8"
+              }
+            ],
+            "result": "u8",
+            "calls": []
+          },
+          {
+            "item_id": "12784851134992457848",
+            "symbol": "inherits::keep",
+            "parameters": [
+              {
+                "mode": "copy_scalar",
+                "type": "u8"
+              }
+            ],
+            "result": "u8",
+            "calls": [
+              {
+                "callee": "4886855817118531417",
+                "args": [
+                  {
+                    "mode": "copy_scalar",
+                    "type": "u8"
+                  }
+                ],
+                "destination": 1,
+                "result": "u8"
+              }
+            ]
+          },
+          {
+            "item_id": "12863191670135856992",
+            "symbol": "level_app::main",
+            "parameters": [],
+            "result": "u8",
+            "calls": [
+              {
+                "callee": "7466228658086595584",
+                "args": [],
+                "destination": 2,
+                "result": "u8"
+              },
+              {
+                "callee": "4886855817118531417",
+                "args": [
+                  {
+                    "mode": "copy_scalar",
+                    "type": "u8"
+                  }
+                ],
+                "destination": 1,
+                "result": "u8"
+              },
+              {
+                "callee": "12784851134992457848",
+                "args": [
+                  {
+                    "mode": "copy_scalar",
+                    "type": "u8"
+                  }
+                ],
+                "destination": 0,
+                "result": "u8"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

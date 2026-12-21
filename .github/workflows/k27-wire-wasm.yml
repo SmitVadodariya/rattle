@@ -1,0 +1,71 @@
+name: K27 sealed typed call graph into standalone WASI
+on:
+  push:
+    branches: ['universal/prelayout-hardware-k4']
+    paths:
+      - universal/research/k27/wire_v3.py
+      - universal/research/k27/verify.py
+      - universal/research/k27/trusted-closure.json
+      - universal/research/k27/verify.mjs
+      - .github/workflows/k27-wire-wasm.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  typed-copy-closure:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k21
+            universal/research/k25
+            universal/research/k27
+      - name: Fetch and authenticate the real compiler/witness bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p k27-native k27-wasm-out
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17414973965/zip > k27.zip
+          printf '%s  %s\n' 44ecbf1236b8fc8f7cbb27f1bcca62ef64ecab84ccc2f9ba65bf2ada6610bfed k27.zip | sha256sum -c
+          unzip -oq k27.zip -d k27-native
+          if ! command -v clang-18 || ! command -v wasm-ld-18 || ! command -v llvm-objdump-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18
+          fi
+      - name: Verify sealed call graph and link separate real functions
+        run: |
+          set -euo pipefail
+          cd universal/research/k27
+          ar="$RUNNER_TEMP/k27-native"
+          out="$RUNNER_TEMP/k27-wasm-out"
+          python3 verify.py test "$ar" "$out" trusted-closure.json
+          c() { clang-18 --target=wasm32 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
+          w() { wasm-ld-18 --entry=_start --export-memory --initial-memory=131072 --max-memory=131072 --fatal-warnings "$@"; }
+          c -c ../k21/wasi_exit.c -o "$out/exit.o"
+          for v in frugal-original frugal-mutant levels; do
+            files=()
+            for f in "$out/$v-"*.c; do
+              c -c "$f" -o "${f%.c}.o"
+              files+=("${f%.c}.o")
+            done
+            w "${files[@]}" "$out/exit.o" -o "$out/$v.wasm"
+            llvm-objdump-18 -d "$out/$v.wasm" > "$out/$v-disassembly.txt"
+          done
+          node --no-warnings verify.mjs "$ar" "$out"
+          sha256sum "$out/"*.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k27-wire-wasm-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k27-wasm-out/
+          if-no-files-found: error
+          retention-days: 30
