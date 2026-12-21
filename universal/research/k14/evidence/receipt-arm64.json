@@ -1,0 +1,219 @@
+{
+  "arch": "arm64",
+  "node": "22.24.0",
+  "wasm_sha256": "b47a8fb909b4da2c5866bfa51654af4f3f4844ef0fcefb0139cdc86ec967080d",
+  "observed_real_040_bytes": 704099,
+  "observed_real_040_sha": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+  "observed_real_formatter_lines": 269,
+  "observed_real_formatter_sha": "c9f59a1cfd113a65b484131b6db3a76b744b35b540555c31e170c1440b5429ac",
+  "real_original_writes": {
+    "badfd": [
+      0,
+      0
+    ],
+    "nospc": [
+      28,
+      7
+    ]
+  },
+  "deterministic_host_schedules": [
+    {
+      "name": "empty",
+      "seen": [],
+      "result": [
+        0,
+        0
+      ],
+      "emitted": 0
+    },
+    {
+      "name": "complete",
+      "seen": [
+        [
+          0,
+          23
+        ]
+      ],
+      "result": [
+        0,
+        0
+      ],
+      "emitted": 23
+    },
+    {
+      "name": "continue-after-short-and-retry-same-slice-after-EINTR",
+      "seen": [
+        [
+          0,
+          23
+        ],
+        [
+          4,
+          19
+        ],
+        [
+          4,
+          19
+        ],
+        [
+          6,
+          17
+        ]
+      ],
+      "result": [
+        0,
+        0
+      ],
+      "emitted": 23
+    },
+    {
+      "name": "EINTR-before-progress-then-ok",
+      "seen": [
+        [
+          0,
+          23
+        ],
+        [
+          0,
+          23
+        ],
+        [
+          0,
+          23
+        ]
+      ],
+      "result": [
+        0,
+        0
+      ],
+      "emitted": 23
+    },
+    {
+      "name": "zero-progress-reports-Err-None",
+      "seen": [
+        [
+          0,
+          23
+        ]
+      ],
+      "result": [
+        65536,
+        23
+      ],
+      "emitted": 0
+    },
+    {
+      "name": "zero-after-short-retains-suffix",
+      "seen": [
+        [
+          0,
+          23
+        ],
+        [
+          4,
+          19
+        ]
+      ],
+      "result": [
+        65536,
+        19
+      ],
+      "emitted": 4
+    },
+    {
+      "name": "badfd-is-success-without-copy",
+      "seen": [
+        [
+          0,
+          23
+        ]
+      ],
+      "result": [
+        0,
+        0
+      ],
+      "emitted": 0
+    },
+    {
+      "name": "badfd-after-short-consumes-remainder",
+      "seen": [
+        [
+          0,
+          23
+        ],
+        [
+          5,
+          18
+        ]
+      ],
+      "result": [
+        0,
+        0
+      ],
+      "emitted": 5
+    },
+    {
+      "name": "nospc-after-short-keeps-suffix",
+      "seen": [
+        [
+          0,
+          23
+        ],
+        [
+          4,
+          19
+        ]
+      ],
+      "result": [
+        28,
+        19
+      ],
+      "emitted": 4
+    },
+    {
+      "name": "eagain-is-not-retried",
+      "seen": [
+        [
+          0,
+          23
+        ]
+      ],
+      "result": [
+        11,
+        23
+      ],
+      "emitted": 0
+    },
+    {
+      "name": "EIO-passed-not-retried",
+      "seen": [
+        [
+          0,
+          23
+        ]
+      ],
+      "result": [
+        5,
+        23
+      ],
+      "emitted": 0
+    },
+    {
+      "name": "pipe-passed-not-retried",
+      "seen": [
+        [
+          0,
+          23
+        ]
+      ],
+      "result": [
+        32,
+        23
+      ],
+      "emitted": 0
+    }
+  ],
+  "failed_guest_or_host_preconditions": 5,
+  "mutated_original_MIR_digests_rejected": 5,
+  "scope": "actual 9-function original byte-write MIR translated, not formatting generation or complete 040"
+}
