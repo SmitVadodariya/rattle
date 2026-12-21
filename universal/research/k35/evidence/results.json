@@ -1,0 +1,23 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "node": "v24.24.0",
+  "results": {
+    "exact": {
+      "native_exit": 27,
+      "interpreter": "returned 27",
+      "wasi_exit": 27,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    "wrong": {
+      "native_exit": 2,
+      "interpreter": "returned 2",
+      "wasi_exit": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    }
+  },
+  "wrong_expectation_diff_bytes": 1,
+  "pin_refusal": true
+}
