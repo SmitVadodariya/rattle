@@ -9,11 +9,11 @@ use RattleMemory.Result as R
 from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌/◌, ◌%◌
 from Prim.Native.String use String, ◌++◌
 from RattleLanguage.Target use x86_64
-from RattleLanguage.Types use Declarations, Concrete, scalar
+from RattleLanguage.Types use Declarations, scalar
 from RattleLanguage.MemoryOp use MemoryOp
 from RattleDenotation.Program use Program, enter, no_foreign_code
 from RattleReference.Encoding.BuiltIn use Definition, of_code
-from RattleMemory.Memory use Memory, Block, MemoryChoice, perform_memory
+from RattleMemory.Memory use Memory, MemoryChoice, perform_memory
 from RattleTrees.Node use Arity, Choice, fin, ω, ◌⊕◌
 from native.Bool use eqb, leb, ltb
 from native.List use get_or
@@ -163,12 +163,18 @@ run receipt fuel id args =
     show (drive program fuel 65536 [] t []
       (record {calls = 0; allocations = 0; releases = 0; loads = 0; stores = 0}))
 
-pub observations : String
-observations =
-    run main_branch 1024 18061 []
-    ++ (";" ++ run main_imports 1024 18065 [])
-    ++ (";" ++ run main_branch 1024 18060 [ V.bool false, byte 7, byte 2 ])
-    ++ (";" ++ run main_branch 1024 18060 [ V.bool true, byte 23, byte 251 ])
-    ++ (";" ++ run main_imports 1024 18064 [ byte 255 ])
-    ++ (";" ++ run main_branch 1024 0 [])
-    ++ (";" ++ run main_branch 0 18061 [])
+-- Each exported case has an independent bounded reduction and receipt.
+pub branch_entry : String
+branch_entry = run main_branch 1024 18061 []
+pub import_entry : String
+import_entry = run main_imports 1024 18065 []
+pub choose_false : String
+choose_false = run main_branch 1024 18060 [ V.bool false, byte 7, byte 2 ]
+pub choose_true : String
+choose_true = run main_branch 1024 18060 [ V.bool true, byte 23, byte 251 ]
+pub pass_max : String
+pass_max = run main_imports 1024 18064 [ byte 255 ]
+pub absent_function : String
+absent_function = run main_branch 1024 0 []
+pub zero_fuel : String
+zero_fuel = run main_branch 0 18061 []

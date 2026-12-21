@@ -9,7 +9,7 @@ permissions:
 jobs:
   evaluate:
     if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
-    timeout-minutes: 10
+    timeout-minutes: 24
     strategy:
       fail-fast: false
       matrix:

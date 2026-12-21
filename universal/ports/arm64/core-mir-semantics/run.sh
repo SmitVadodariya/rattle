@@ -28,16 +28,35 @@ printf '\npub mod NativeExactCoreMirExecution\n' >> reference/src/Lib.antt
 sha256sum "$probe" | sed "s|$probe|NativeExactCoreMirExecution.antt|" >"$out/portable/harness.sha256"
 cp "$here/expected.tsv" "$out/portable/expected.tsv"
 export ANTT_CACHE_DIR="$RUNNER_TEMP/exact-core-semantics-cache"
-cmd=(timeout --kill-after=5s 4m "$tool" nf --whole --no-cache --memory-limit 5GiB "$probe" observations)
-printf '%q ' "${cmd[@]}" >"$out/command.txt"
-printf '\n' >>"$out/command.txt"
-status=0
-/usr/bin/time -v -o "$out/semantics.time" "${cmd[@]}" >"$out/portable/observations.stdout" 2>"$out/observations.stderr" || status=$?
-printf '%s\n' "$status" >"$out/observations.status"
-if [ "$status" -ne 0 ]; then
-    cat "$out/observations.stderr" >&2
+mkdir -p "$out/cases"
+all=0
+for item in branch_entry import_entry choose_false choose_true pass_max absent_function zero_fuel; do
+    cmd=(timeout --kill-after=7s 150s "$tool" nf --whole --no-cache --step-limit 240000000 --memory-limit 5GiB "$probe" "$item")
+    printf '%q ' "${cmd[@]}" >"$out/cases/$item.command"
+    printf '\n' >>"$out/cases/$item.command"
+    status=0
+    /usr/bin/time -v -o "$out/cases/$item.time" "${cmd[@]}" >"$out/cases/$item.stdout" 2>"$out/cases/$item.stderr" || status=$?
+    printf '%s\n' "$status" >"$out/cases/$item.status"
+    printf '%s status=%s stdout=' "$item" "$status"
+    cat "$out/cases/$item.stdout"
+    if [ "$status" -ne 0 ]; then
+        cat "$out/cases/$item.stderr" >&2
+        all=1
+    fi
+done
+printf '%s\n' "$all" >"$out/observations.status"
+if [ "$all" -ne 0 ]; then
     timeout --kill-after=5s 1m "$tool" check --memory-limit 5GiB "$probe" >"$out/diagnostics.stdout" 2>"$out/diagnostics.stderr" || :
     cat "$out/diagnostics.stdout" "$out/diagnostics.stderr" >&2
-    exit "$status"
+    exit 1
 fi
+python3 - "$out" <<'SEMANTIC_REPLAY'
+import json
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+order = ("branch_entry", "import_entry", "choose_false", "choose_true", "pass_max", "absent_function", "zero_fuel")
+original = [json.loads((p / "cases" / f"{case}.stdout").read_bytes()) for case in order]
+(p / "portable" / "observations.stdout").write_text(json.dumps(";".join(original)) + "\n")
+SEMANTIC_REPLAY
 python3 "$here/verify.py" "$out/portable"
