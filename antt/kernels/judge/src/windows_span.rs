@@ -518,6 +518,100 @@ impl WideHeap {
     }
 }
 
+// Selected Machine heap accounting only. Keep it separate from actual
+// Win32 commit charge; nothing in a readable rest credit decommits a page.
+const RESET_AHEAD: usize = 1 << 17;
+const RESET_USUAL: usize = 1 << 17;
+const RESET_IDLE: usize = 1 << 25;
+
+#[derive(Debug)]
+struct HeapReadiness {
+    logical: usize,
+    idle: usize,
+    limit: usize,
+}
+
+#[derive(Debug)]
+struct HeapRestPlan {
+    phases: [Range<usize>;2],
+    idle_after: usize,
+}
+
+struct OldRestCell<'a> {
+    address_before: usize,
+    value_before: u64,
+    cell: &'a Cell<u64>,
+}
+
+impl HeapReadiness {
+    fn begin_for_explicit_limit(limit: usize) -> Result<Self, SpanError> {
+        if limit < RESET_AHEAD { return Err(SpanError::Bound) }
+        Ok(Self { logical: RESET_AHEAD, idle: 0, limit })
+    }
+
+    // Same logical preload frontier used by original Machine::more_room.
+    // Actual selected placements supply end; this neither covers task meter
+    // accounting nor claims those pages have been committed on Windows.
+    fn note_prepared(&mut self, end: usize) -> Result<(), SpanError> {
+        if end > self.limit { return Err(SpanError::Bound) }
+        if end > self.logical {
+            self.logical = end.checked_add((end / 2).clamp(RESET_AHEAD / 16, RESET_AHEAD))
+                .ok_or(SpanError::Overflow)?.min(self.limit);
+        }
+        Ok(())
+    }
+
+    fn one_release(top: usize, committed: usize, idle: usize) -> Result<(Range<usize>,usize),SpanError> {
+        if top > committed { return Err(SpanError::Bound) }
+        let needed = top.checked_mul(4).ok_or(SpanError::Overflow)? > committed;
+        let idle = if needed { 0 } else { idle.saturating_add(top) };
+        let words = if idle > RESET_IDLE { RESET_USUAL } else { RESET_IDLE };
+        Ok((words.min(committed)..committed, idle))
+    }
+
+    fn rest_plan(&self, top: usize) -> Result<HeapRestPlan,SpanError> {
+        let (first, _) = Self::one_release(top, self.logical, self.idle)?;
+        let (second, idle_after) = Self::one_release(0, first.start, RESET_IDLE + 1)?;
+        Ok(HeapRestPlan { phases: [first,second], idle_after })
+    }
+}
+
+impl WideHeap {
+    fn rest_readable_while_observing<R>(
+        &mut self, ledger: &mut HeapReadiness, probe: usize,
+        observe: impl for<'a> FnOnce(HeapRestPlan, &'a [Cell<u64>], OldRestCell<'a>) -> R,
+    ) -> Result<R, SpanError> {
+        self.check_attempt_live()?;
+        if self.pending.is_some() { return Err(SpanError::PendingRow) }
+        let plan = ledger.rest_plan(self.top)?;
+        let from = plan.phases[1].start;
+        let to = plan.phases[0].end;
+        if !(from..to).contains(&probe) { return Err(SpanError::Bound) }
+        let fresh_generation = Rc::new(());
+        let arena = &self.arena;
+        let (generation, index, top) = (&mut self.generation, &mut self.index, &mut self.top);
+        arena.with_range(from..to, |committed| {
+            // Important: this typed raw Cell is formed BEFORE the scrub and
+            // stays borrowed until observe reads it. Not a live object token.
+            let cell = &committed[probe-from];
+            let old = OldRestCell { address_before: std::ptr::from_ref(cell).addr(),
+                value_before: cell.get(), cell };
+            // No caller can open a live-object view through the exclusive
+            // owner phase. Revoke before the first write; the observer only
+            // receives these checked, local Cells, after the full scrub.
+            *generation = fresh_generation;
+            index.clear();
+            *top = 0;
+            for span in &plan.phases {
+                for w in &committed[span.start-from..span.end-from] { w.set(0); }
+            }
+            ledger.logical = from;
+            ledger.idle = plan.idle_after;
+            observe(plan, committed, old)
+        })
+    }
+}
+
 /// A measured Machine-shaped native row table. Numeric offsets are not
 /// ownership. Every nonzero row has a same-slot capability stamp.
 struct RoutedRows {
