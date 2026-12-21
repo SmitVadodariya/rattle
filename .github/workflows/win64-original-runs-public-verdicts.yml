@@ -1,0 +1,33 @@
+name: "Windows Judge: inspect ordinary public verdict classes"
+on:
+  push:
+    branches: ['exp/win64-ordinary-consumers-1']
+    paths: ['.github/workflows/win64-original-runs-public-verdicts.yml']
+permissions: {contents: read}
+jobs:
+  semantic:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 755c69f22d32bf734fa75b26e0af5a4d27de0871
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Print returned public limit tag without changing code under test or assertions
+        shell: python
+        run: |
+          from pathlib import Path
+          p = Path('antt/kernels/judge/tests/common/mod.rs')
+          s = p.read_text(encoding='utf-8')
+          before = '        answer[0]\n    };'
+          assert s.count(before) == 1
+          after = '''        if answer.first() == Some(&3) {
+                      eprintln!("OBSERVED_PUBLIC_LIMIT kind={} prefix={:?} requested_steps={} requested_bytes={}", answer[1], &answer[..answer.len().min(20)], steps, bytes);
+                  }
+                  answer[0]
+              };'''
+          p.write_text(s.replace(before, after), encoding='utf-8')
+      - name: Original assertions, with captured public classifications on every failing test
+        working-directory: antt
+        run: cargo test --release --locked -p antt-judge --test antt_judge_runs -- --test-threads=1
