@@ -1,0 +1,60 @@
+name: Rattle K20 standalone WASI 040
+on:
+  push:
+    branches: ['universal/prelayout-hardware-k4']
+    paths:
+      - universal/research/k20/lift.py
+      - universal/research/k20/link.c
+      - universal/research/k20/build.sh
+      - universal/research/k20/verify.mjs
+      - .github/workflows/rattle-k20-standalone-040.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  standalone:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k13
+            universal/research/k14/evidence
+            universal/research/k19/evidence
+            universal/research/k20
+      - name: Acquire pinned native original and separately compiled source mutant
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! command -v clang-18 || ! command -v wasm-ld-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18
+          fi
+          mkdir -p "$RUNNER_TEMP/k20"
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17357225773/zip > "$RUNNER_TEMP/old.zip"
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17411641232/zip > "$RUNNER_TEMP/new.zip"
+          (cd "$RUNNER_TEMP" && printf '%s  %s\n' 5863d0601d2fee19056e1b2b02a660d8402a5202e5f332ae65abb4f2e8087861 old.zip 64c000c9f52902fe7c10b4e0baed68e5e6759be5ee54940fde1b3ba0b2eb197f new.zip | sha256sum -c)
+          unzip -p "$RUNNER_TEMP/old.zip" observed.txt > "$RUNNER_TEMP/native-original.txt"
+          unzip -p "$RUNNER_TEMP/new.zip" mutant-native.txt > "$RUNNER_TEMP/native-mutant.txt"
+      - name: Link both WASI commands and exercise them without frame or numerical imports
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/k20"
+          bash universal/research/k20/build.sh "$out"
+          uname -sm > "$out/host.txt"
+          node --no-warnings universal/research/k20/verify.mjs "$RUNNER_TEMP/native-original.txt" "$RUNNER_TEMP/native-mutant.txt" "$out"
+          (cd "$out" && sha256sum original.wasm mutant.wasm *-stdout.txt verified-core.s linked-main.c > SHA256SUMS)
+          cat "$out/SHA256SUMS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k20-standalone-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k20/
+          if-no-files-found: error
+          retention-days: 30
