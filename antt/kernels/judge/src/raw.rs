@@ -68,8 +68,8 @@ pub fn address_space() -> usize {
     all.min(written)
 }
 
-// This is the bounded Windows fixture's own raw backing policy, not a
-// statement of the process or ancestor Job's available commit.
+// This geometry policy is not a statement of the process's available
+// commit or the effective limits of its native Job ancestors.
 #[cfg(target_os = "windows")]
 pub fn address_space() -> usize { windows_eager::address_space_policy() }
 

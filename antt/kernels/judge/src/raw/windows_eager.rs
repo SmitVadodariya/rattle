@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Bounded eager backing for original Room/Words lifetimes in the actual
-//! Win64 test path. This module never authorizes a Judge session.
+//! Checked eager backing for original Room lifetimes and stable native Words
+//! reservations. The backing owner alone does not authorize a Judge session.
 #[cfg(not(all(target_arch="x86_64", target_env="msvc")))]
 compile_error!("bounded Judge backing currently supports Windows x64 MSVC only");
 
