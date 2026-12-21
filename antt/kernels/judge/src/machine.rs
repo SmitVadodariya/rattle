@@ -6,7 +6,10 @@
 use crate::code::{Lowered, MOST_SLOTS};
 use crate::globals::{ConId, Data, DefId, Globals, Record};
 use crate::hash::Map;
-use crate::heap_placement::{finish_fresh_metadata, used_limb_count, wide_limb_start};
+use crate::heap_placement::{
+    finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
+    wide_limb_start,
+};
 use crate::held::{Held, Span};
 use crate::limit::{Grown, filled};
 use crate::limit::{Limit, Meter, limit};
@@ -312,18 +315,6 @@ impl Stack<'_> {
     pub(crate) fn get(self, env: Env, ix: u32) -> Val {
         Val(self.0.at(env.top.wrapping_sub(1 + ix as usize)).get())
     }
-}
-
-#[inline(always)]
-fn mix(h: u64, w: u64) -> u64 {
-    (h.rotate_left(23) ^ w).wrapping_mul(0x9E37_79B9_7F4A_7C15)
-}
-
-#[inline(always)]
-fn limbs_mixed(limbs: &[Cell<u64>]) -> u64 {
-    let (fours, rest) = limbs.as_chunks::<4>();
-    let lanes = (fours.iter()).fold([0; 4], |h, w| [0, 1, 2, 3].map(|k| mix(h[k], w[k].get())));
-    (lanes.into_iter().chain(rest.iter().map(Cell::get))).fold(0, mix)
 }
 
 /// Index and value of the initial terminal heap marker, without borrowing storage.
@@ -774,7 +765,7 @@ impl<'h> Machine<'h> {
             Header::new(Kind::Big, out.len(), 0),
             Val::object(at, Tag::Lit, 0),
         );
-        self.commit(header, new, mix(limbs_mixed(out), header.0), 0)
+        self.commit(header, new, mix(limbs_mixed(out, Cell::get), header.0), 0)
     }
 
     /// The object whose parts have just been written, unless its like is known. The first object that is made
@@ -823,9 +814,13 @@ impl<'h> Machine<'h> {
     #[inline(always)]
     fn is(&self, row: u64, told: u64, h: u64, header: Header, parts: Run) -> Option<usize> {
         let at = (row & !HASH) as usize;
-        let same = (row ^ h) & told == 0
+        let same = matching_row_hint(row, told, h)
             && self.word(at - 1).get() == header.0
-            && parts.same(Run(&self.heap.all()[at..at + parts.len()]));
+            && {
+                let end = extent_end(at, parts.len()).expect("known object extent");
+                let known = self.heap.range(at..end);
+                matching_parts(parts.0.iter().map(Cell::get), known.iter().map(Cell::get))
+            };
         (same && !cfg!(antt_plain_way)).then_some(at)
     }
 
@@ -959,7 +954,7 @@ impl<'h> Machine<'h> {
     fn hash(&self, v: Val) -> u64 {
         let (header, parts) = (self.header(v), self.parts(v));
         let h = match header.kind() {
-            Kind::Big => limbs_mixed(parts.0),
+            Kind::Big => limbs_mixed(parts.0, Cell::get),
             _ => parts.iter().fold(0, |h, p| mix(h, p.0)),
         };
         mix(h, header.0)
