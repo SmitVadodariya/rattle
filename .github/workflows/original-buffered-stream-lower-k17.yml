@@ -1,0 +1,74 @@
+name: K17 original Printer finish and line-buffering lifecycle lowering
+on:
+  push:
+    branches: [universal/prelayout-hardware-k4]
+    paths: ['.github/workflows/original-buffered-stream-lower-k17.yml','universal/research/k17/lower/**']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  wasi:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04,ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            universal/research/k13
+            universal/research/k14
+            universal/research/k15/evidence
+            universal/research/k16
+            universal/research/k17/lower
+          persist-credentials: false
+      - name: Get exact original native 040 bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/k17-lower-out"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17357225773/zip" > "$RUNNER_TEMP/native040.zip"
+          test "$(sha256sum "$RUNNER_TEMP/native040.zip" | cut -d' ' -f1)" = 5863d0601d2fee19056e1b2b02a660d8402a5202e5f332ae65abb4f2e8087861
+          unzip -p "$RUNNER_TEMP/native040.zip" observed.txt > "$RUNNER_TEMP/native-040-stdout.txt"
+          test "$(sha256sum "$RUNNER_TEMP/native-040-stdout.txt" | cut -d' ' -f1)" = 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da
+          test "$(wc -l < "$RUNNER_TEMP/native-040-stdout.txt")" -eq 65585
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17410314574/zip" >"$RUNNER_TEMP/k17-original.zip"
+          test "$(sha256sum "$RUNNER_TEMP/k17-original.zip" | cut -d' ' -f1)" = 34369d22613acdc34ce18d8bca28fac90122f07f9593b1209454958bf03a5aa3
+          unzip -p "$RUNNER_TEMP/k17-original.zip" native-lifecycle.json >"$RUNNER_TEMP/k17-native-lifecycle.json"
+          unzip -p "$RUNNER_TEMP/k17-original.zip" native-lifecycle-stdout.txt >"$RUNNER_TEMP/k17-native-fixture.txt"
+          unzip -p "$RUNNER_TEMP/k17-original.zip" interpreted-lifecycle-stdout.txt | cmp "$RUNNER_TEMP/k17-native-fixture.txt"
+      - name: Compile original Printer finish and actual buffered Stream into Wasm
+        run: |
+          set -euo pipefail
+          cd universal/research/k17/lower
+          out="$RUNNER_TEMP/k17-lower-out"
+          if ! command -v clang-18 || ! command -v wasm-ld-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18
+          fi
+          clang-18 --version | tee "$out/clang.txt"
+          wasm-ld-18 --version | tee "$out/linker.txt"
+          python3 lower.py "$RUNNER_TEMP/k17-original.zip" original-pins.json ../../k16/evidence/generated-formatter-batch.c "$out/generated-stream.c" | tee "$out/lower.txt"
+          c() { clang-18 --target=wasm32 -O2 -matomics -mbulk-memory -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib -c "$1" -o "$2"; }
+          w() { wasm-ld-18 --no-entry --export-memory --initial-memory=262144 --max-memory=262144 --stack-first -z stack-size=147456 "$@"; }
+          test "$(sha256sum ../../k15/evidence/generated-decimal.c | cut -d' ' -f1)" = a3f83f1b62420d387733bd8e0c0bda6bfc543f34302831cde76e4a42be1f43b6
+          test "$(sha256sum ../../k14/evidence/generated-stdout.c | cut -d' ' -f1)" = 4f3733cb610d184e20e28067745b3a86bbc1844cf0088758296dd94ac4b5a9bd
+          c "$out/generated-stream.c" "$RUNNER_TEMP/stream.o"
+          c ../../k15/evidence/generated-decimal.c "$RUNNER_TEMP/decimal.o"
+          c ../../k14/evidence/generated-stdout.c "$RUNNER_TEMP/stdout.o"
+          c ../../k13/seam.c "$RUNNER_TEMP/syscall.o"
+          w "$RUNNER_TEMP/stream.o" "$RUNNER_TEMP/decimal.o" "$RUNNER_TEMP/stdout.o" "$RUNNER_TEMP/syscall.o" -o "$out/stream.wasm"
+          uname -sm | tee "$out/host.txt"
+          node --no-warnings verify.mjs "$out/stream.wasm" "$RUNNER_TEMP/native-040-stdout.txt" "$RUNNER_TEMP/k17-native-lifecycle.json" "$out"
+          cmp "$RUNNER_TEMP/k17-native-fixture.txt" "$out/real-wasi-lifecycle.txt"
+          sha256sum "$out"/{stream.wasm,original-full-stream.txt,generated-stream.c,real-wasi-lifecycle.txt} | tee "$out/checksums.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k17-original-buffered-stream-lower-${{ matrix.runner }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k17-lower-out/
+          retention-days: 30
