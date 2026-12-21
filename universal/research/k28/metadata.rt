@@ -1,0 +1,4 @@
+// Negative-controls-only library: signature erasure is the only claim.
+pub fn shared<'a>(value: &'a u8) { let _ = value; }
+pub fn unique<'a>(value: &'a mut u8) { let _ = value; }
+pub fn static_unique(value: &'static mut u8) { let _ = value; }

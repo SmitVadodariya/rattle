@@ -1,0 +1,9 @@
+// Observation wrapper only; unchanged variants::lent/change own the mutation.
+fn main() -> u8 {
+    let a = variants::lent(Some(7u8));
+    let b = variants::lent(None);
+    match (a,b) {
+        (Some(1),Some(1)) => 27,
+        _ => 1,
+    }
+}
