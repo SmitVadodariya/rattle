@@ -6,6 +6,7 @@
 use crate::globals::Globals;
 use crate::limit::{Limit, Meter, limit, stack_address};
 use crate::machine::{Machine, Memory};
+use crate::room_bounds::{CellBounds, cell_range};
 use std::cell::Cell;
 use std::marker::PhantomData;
 use std::ops::Range;
@@ -433,6 +434,25 @@ impl<'h> Room<'h> {
     pub fn all(self) -> &'h [Cell<u64>] {
         // SAFETY: the mapping lives as long as the borrow, and all zeros is a value.
         unsafe { std::slice::from_raw_parts(self.base, self.len()) }
+    }
+
+    /// Borrow only this logical interval, without first constructing the complete slice.
+    #[inline(always)]
+    #[track_caller]
+    pub(crate) fn range(self, wanted: Range<usize>) -> &'h [Cell<u64>] {
+        let (from, to) = (wanted.start, wanted.end);
+        let wanted = match cell_range(self.len(), wanted) {
+            Ok(range) => range,
+            Err(CellBounds::Reversed) => panic!("slice index starts at {from} but ends at {to}"),
+            Err(CellBounds::End) => panic!(
+                "range end index {to} out of range for slice of length {}",
+                self.len()
+            ),
+        };
+        // SAFETY: current Room backing is entirely mapped and readable/writable for
+        // its lifetime. The scalar check proves offset and length lie in that mapping.
+        // This method alone is not a Windows readiness check.
+        unsafe { std::slice::from_raw_parts(self.base.add(wanted.start), wanted.len()) }
     }
 
     #[inline(always)]
