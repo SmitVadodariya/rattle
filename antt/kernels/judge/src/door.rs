@@ -84,7 +84,11 @@ const ROOMY: usize = 1 << if usize::BITS == 64 { 32 } else { 28 };
 impl Session {
     fn begin() -> Session {
         // up to a quarter of the address space, in words of four bytes
-        let g = Globals::new(1 << (address_space() / 16).clamp(1 << 20, 1 << 31).ilog2());
+        Self::begin_with_terms(1 << (address_space() / 16).clamp(1 << 20, 1 << 31).ilog2())
+    }
+
+    fn begin_with_terms(words: usize) -> Session {
+        let g = Globals::new(words);
         let rules = kan::start(&g, &mut Pen::default());
         assert!(g.rules.set(rules).is_ok());
         Session {
@@ -113,9 +117,10 @@ impl Kernel {
 
     #[cfg(all(test, target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
     fn open_windows_fixture() -> Kernel {
-        // Same real initialization and same structured refusal as original
-        // Linux startup, but only behind the private bounded test ABI.
-        Kernel(within(Session::begin).ok().map(Arc::new))
+        // Same real initialization/refusal as Linux. Use its original minimum
+        // term geometry so two independent fixture Sessions fit the reviewed
+        // process-wide eager backing ceiling without fake memory credit.
+        Kernel(within(|| Session::begin_with_terms(1 << 20)).ok().map(Arc::new))
     }
 
     pub fn connect(&self) -> Door {
