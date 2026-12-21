@@ -1,4 +1,4 @@
-name: Full Windows Judge Cargo baseline and original Door entry
+name: Bounded real Windows Judge Session and public startup refusal
 on:
   push:
     branches: [exp/win64-judge-real-entry]
@@ -8,7 +8,7 @@ on:
       - '.github/workflows/judge-win64-real-entry.yml'
 permissions: { contents: read }
 jobs:
-  native-full-attempt:
+  native-bounded-real-entry:
     runs-on: windows-2025
     timeout-minutes: 20
     strategy:
@@ -19,28 +19,55 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          sparse-checkout: antt
-      - name: Build the complete original Judge and attempt its real Door integration test
+          sparse-checkout: |
+            antt
+            universal/tools
+      - name: Compile the real Windows Judge and exercise its public refusal and bounded private test path
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $false
+          $PSNativeCommandUseErrorActionPreference = $true
           rustc -vV
           Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
           Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          python universal/tools/judge-win64-entry/overlay_windows_tests.py "$PWD"
           Set-Location antt
-          $argsList = @("test", "--locked", "--release", "-p", "antt-judge")
-          if ("${{ matrix.mode }}" -eq "checked-budget") { $argsList += @("--features", "win-budget-preflight") }
-          $argsList += @("--test", "antt_judge_door", "a_definition_is_admitted_at_its_type_alone", "--", "--exact", "--nocapture")
-          cargo @argsList 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/full-judge.txt"
-          $exitCode = $LASTEXITCODE
-          "actual_full_judge_cargo_exit=$exitCode mode=${{ matrix.mode }}" | Tee-Object -Append "$env:RUNNER_TEMP/full-judge.txt"
-          exit $exitCode
+          $baseArgs = @("test", "--locked", "--release", "-p", "antt-judge")
+          if ("${{ matrix.mode }}" -eq "checked-budget") { $baseArgs += @("--features", "win-budget-preflight") }
+          # This uses the complete tracked crate, not a projected replacement.
+          cargo @baseArgs --lib door::windows_entry_probe -- --test-threads=1 --nocapture |
+              Tee-Object -FilePath "$env:RUNNER_TEMP/full-judge.txt"
+          if (-not (Select-String "$env:RUNNER_TEMP/full-judge.txt" -SimpleMatch "test result: ok. 2 passed; 0 failed")) {
+            throw "startup and real rest receipts were not both present"
+          }
+          if ("${{ matrix.mode }}" -eq "checked-budget") {
+            cargo @baseArgs --lib door::windows_original_wire::a_definition_is_admitted_at_its_type_alone -- --exact --nocapture |
+              Tee-Object -FilePath "$env:RUNNER_TEMP/native-wire-full.txt"
+            $rows = @([regex]::Matches((Get-Content "$env:RUNNER_TEMP/native-wire-full.txt" -Raw),
+              'native_capacity_wire (?:true|false) [0-9a-f]+(?: [0-9a-f]*)?') | ForEach-Object { $_.Value })
+            if ($rows.Count -ne 4) { throw "missing canonical Windows wire records" }
+            [IO.File]::WriteAllText("$env:RUNNER_TEMP/native.wire",($rows -join "`n")+"`n",[Text.Encoding]::ASCII)
+            cargo @baseArgs --lib door::windows_original_wire::a_limit_is_an_answer_and_the_door_goes_on -- --exact --nocapture |
+              Tee-Object -FilePath "$env:RUNNER_TEMP/native-limit-retry.txt"
+            if (-not (Select-String "$env:RUNNER_TEMP/native-limit-retry.txt" -SimpleMatch "test result: ok. 1 passed; 0 failed")) {
+              throw "native original continued-Door limit test did not pass"
+            }
+            cargo @baseArgs --lib door::lifecycle_probe -- --test-threads=1 --nocapture |
+              Tee-Object -FilePath "$env:RUNNER_TEMP/native-lifecycle.txt"
+            if (-not (Select-String "$env:RUNNER_TEMP/native-lifecycle.txt" -SimpleMatch "test result: ok. 2 passed; 0 failed")) {
+              throw "native pending failure and healthy owner controls did not both pass"
+            }
+          }
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: native-full-judge-${{ matrix.mode }}
-          path: ${{ runner.temp }}/full-judge.txt
+          path: |
+            ${{ runner.temp }}/full-judge.txt
+            ${{ runner.temp }}/native-wire-full.txt
+            ${{ runner.temp }}/native.wire
+            ${{ runner.temp }}/native-limit-retry.txt
+            ${{ runner.temp }}/native-lifecycle.txt
           retention-days: 30
   pinned-linux-door:
     runs-on: ubuntu-24.04
@@ -49,15 +76,41 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Run original complete Door suite without a native adapter
+      - name: Run original complete Door suite and preserve canonical bytes
         shell: bash
         run: |
           set -euo pipefail
+          python3 universal/tools/judge-room-capacity/record_linux_wire.py "$PWD"
           cd antt
           cargo test --locked --release -p antt-judge --test antt_judge_door -- --test-threads=4 2>&1 | tee "$RUNNER_TEMP/full-linux-door.txt"
+          cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --exact --nocapture 2>&1 | tee "$RUNNER_TEMP/linux-wire.txt"
+          grep '^native_capacity_wire' "$RUNNER_TEMP/linux-wire.txt" > "$RUNNER_TEMP/linux.wire"
+          test "$(wc -l < "$RUNNER_TEMP/linux.wire")" = 4
+          printf '48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd  %s/linux.wire\n' "$RUNNER_TEMP" | sha256sum -c -
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pinned-linux-full-door
-          path: ${{ runner.temp }}/full-linux-door.txt
+          path: |
+            ${{ runner.temp }}/full-linux-door.txt
+            ${{ runner.temp }}/linux.wire
           retention-days: 30
+
+  compare-real-canonical-wire:
+    needs: [native-bounded-real-entry,pinned-linux-door]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-full-judge-checked-budget
+          path: windows
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: pinned-linux-full-door
+          path: linux
+      - name: Compare complete accepted and TypeMismatch frames including costs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmp windows/native.wire linux/linux.wire
+          sha256sum windows/native.wire linux/linux.wire

@@ -97,15 +97,25 @@ impl Session {
 
 impl Kernel {
     pub fn open() -> Kernel {
-        #[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]
+        #[cfg(target_os = "windows")]
         {
+            #[cfg(all(target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]
             let _guard = crate::windows_budget::block_unported_startup();
+            // The normal public path may not issue Windows trusted verdicts.
+            // A test-only bounded owner below exercises actual wire semantics.
             Kernel(None)
         }
-        #[cfg(not(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight")))]
+        #[cfg(not(target_os = "windows"))]
         {
             Kernel(within(Session::begin).ok().map(Arc::new))
         }
+    }
+
+    #[cfg(all(test, target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
+    fn open_windows_fixture() -> Kernel {
+        // Same real initialization and same structured refusal as original
+        // Linux startup, but only behind the private bounded test ABI.
+        Kernel(within(Session::begin).ok().map(Arc::new))
     }
 
     pub fn connect(&self) -> Door {
@@ -740,3 +750,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(all(test, target_os="windows", target_arch="x86_64", target_env="msvc"))]
+#[path="windows_entry_probe.rs"]
+mod windows_entry_probe;

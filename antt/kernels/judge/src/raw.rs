@@ -17,6 +17,11 @@ use std::sync::{Arc, Mutex};
 #[cfg(test)]
 mod tests;
 
+#[cfg(target_os = "windows")]
+mod windows_eager;
+#[cfg(all(test, target_os = "windows"))]
+pub(crate) use windows_eager::{fixture_ballast, fixture_backed_bytes};
+
 /// Miri has not these three: what the system may do is done here.
 #[cfg(miri)]
 mod libc {
@@ -45,6 +50,7 @@ mod libc {
 }
 
 /// The bytes that the process may map, or those that it may write if they are fewer.
+#[cfg(not(target_os = "windows"))]
 pub fn address_space() -> usize {
     let [all, written] = [libc::RLIMIT_AS, libc::RLIMIT_DATA].map(|resource| {
         let mut limit = libc::rlimit {
@@ -57,6 +63,11 @@ pub fn address_space() -> usize {
     });
     all.min(written)
 }
+
+// This is the bounded Windows fixture's own raw backing policy, not a
+// statement of the process or ancestor Job's available commit.
+#[cfg(target_os = "windows")]
+pub fn address_space() -> usize { windows_eager::BACKING_CEILING }
 
 /// Whether the process may map less than 64 TiB.
 pub fn is_short() -> bool {
@@ -77,7 +88,7 @@ mod os {
     pub const AHEAD: Option<i32> = Some(libc::MADV_POPULATE_WRITE);
 }
 
-#[cfg(not(all(target_os = "linux", not(antt_any_unix))))]
+#[cfg(all(not(target_os = "windows"),not(all(target_os = "linux", not(antt_any_unix)))))]
 mod os {
     pub const THERE: i32 = 0;
     pub const ZEROED: Option<i32> = None;
@@ -90,6 +101,7 @@ fn reserve<T>(len: usize) -> Option<*mut T> {
 }
 
 /// The same in bytes, at the address `at` and nowhere else, unless that is 0.
+#[cfg(not(target_os = "windows"))]
 fn map(at: usize, bytes: usize) -> Option<*mut u8> {
     let there = if at == 0 { 0 } else { os::THERE };
     let flags = libc::MAP_PRIVATE | libc::MAP_ANON | libc::MAP_NORESERVE | there;
@@ -113,9 +125,30 @@ fn map(at: usize, bytes: usize) -> Option<*mut u8> {
     (p != libc::MAP_FAILED).then_some(p.cast())
 }
 
+#[cfg(target_os = "windows")]
+fn map(at: usize, bytes: usize) -> Option<*mut u8> {
+    // An existing allocation is never extended by making an unrelated
+    // reservation. Bounded Words start fully backed on this platform.
+    if at != 0 { return None }
+    windows_eager::map(bytes)
+}
+
+#[cfg(not(target_os = "windows"))]
 fn page() -> usize {
     // SAFETY: it reads a number.
     unsafe { libc::sysconf(libc::_SC_PAGESIZE) as usize }
+}
+#[cfg(target_os = "windows")]
+fn page() -> usize { windows_eager::page() }
+
+/// Release one complete mapping only after its original owner/borrows end.
+unsafe fn unmap<T>(base: *mut T, bytes: usize) {
+    #[cfg(not(target_os = "windows"))]
+    // SAFETY: same exact owned mapping and caller preconditions as munmap.
+    unsafe { libc::munmap(base.cast(), bytes); }
+    #[cfg(target_os = "windows")]
+    // SAFETY: same exact owned mapping, original base and no held aliases.
+    unsafe { windows_eager::unmap(base.cast(), bytes); }
 }
 
 /// What threads write, on cache lines of its own.
@@ -214,12 +247,22 @@ impl Words {
     }
 
     fn begin(most: usize, short: bool) -> Words {
-        let first = (stack_address() >> 20) * 61;
-        let few = |k: usize| Some((FEW, most, map(roomy(first + k)?, mapped(FEW))?));
-        let fits = |k: u32| Some((most >> k, most >> k, map(0, mapped(most >> k))?));
-        let (len, most, base) = (short.then(|| (0..2048).find_map(few)).flatten())
-            .or_else(|| (2 * u32::from(short)..most.ilog2()).find_map(fits))
-            .unwrap_or_else(|| limit(Limit::Memory));
+        #[cfg(not(target_os = "windows"))]
+        let (len, most, base) = {
+            let first = (stack_address() >> 20) * 61;
+            let few = |k: usize| Some((FEW, most, map(roomy(first + k)?, mapped(FEW))?));
+            let fits = |k: u32| Some((most >> k, most >> k, map(0, mapped(most >> k))?));
+            (short.then(|| (0..2048).find_map(few)).flatten())
+                .or_else(|| (2 * u32::from(short)..most.ilog2()).find_map(fits))
+                .unwrap_or_else(|| limit(Limit::Memory))
+        };
+        #[cfg(target_os = "windows")]
+        let (len, most, base) = {
+            let _ = short;
+            // Do not shrink a requested Words arena or claim adjacent room
+            // if it isn't backed. The bounded Windows profile is whole-owned.
+            (most, most, map(0, mapped(most)).unwrap_or_else(|| limit(Limit::Memory)))
+        };
         let low = (len / 4).min(1 << 23);
         Words {
             base: base.cast(),
@@ -380,7 +423,7 @@ impl Words {
 impl Drop for Words {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
-        unsafe { libc::munmap(self.base.cast(), mapped(self.mask() + 1)) };
+        unsafe { unmap(self.base, mapped(self.mask() + 1)) };
     }
 }
 
@@ -483,6 +526,7 @@ fn pages(from: usize, to: usize) -> Range<usize> {
 
 /// Whether they were given back, of the memory to which `among` points. On Linux they then read as zero; elsewhere
 /// only if they were zero before.
+#[cfg(not(target_os = "windows"))]
 fn give_back<T>(among: *const T, pages: Range<usize>) -> bool {
     let (from, how) = (
         among.with_addr(pages.start).cast_mut().cast(),
@@ -492,7 +536,15 @@ fn give_back<T>(among: *const T, pages: Range<usize>) -> bool {
     pages.is_empty() || unsafe { libc::madvise(from, pages.len(), how) } == 0
 }
 
+#[cfg(target_os = "windows")]
+fn give_back<T>(_: *const T, _: Range<usize>) -> bool {
+    // No decommit on this path. Unpublished draft space remains owned and
+    // backed until whole-owner retirement.
+    false
+}
+
 /// Asks for the pages at once, which are about to be written. (An older system refuses, and nothing is lost.)
+#[cfg(not(target_os = "windows"))]
 pub fn commit(words: &[Cell<u64>]) {
     let all = words.as_ptr_range();
     let whole = pages(all.start.addr(), all.end.addr());
@@ -503,7 +555,14 @@ pub fn commit(words: &[Cell<u64>]) {
     }
 }
 
+#[cfg(target_os = "windows")]
+pub fn commit(_: &[Cell<u64>]) {
+    // The bounded allocation admitted only fully backed readable/writable
+    // memory. This original API is advice, not a new allocation authority.
+}
+
 /// Sets the words to zero, and gives their whole pages back.
+#[cfg(not(target_os = "windows"))]
 pub fn release(words: &[Cell<u64>]) {
     let all = words.as_ptr_range();
     let whole = pages(all.start.addr(), all.end.addr());
@@ -522,10 +581,16 @@ pub fn release(words: &[Cell<u64>]) {
         .for_each(|w| w.set(0));
 }
 
+#[cfg(target_os = "windows")]
+pub fn release(words: &[Cell<u64>]) {
+    // Typed same-thread Cell writes preserve the established live views.
+    for word in words { word.set(0); }
+}
+
 impl Drop for Cells {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
-        unsafe { libc::munmap(self.0.cast(), self.1 * 8 + size_of::<Window>()) };
+        unsafe { unmap(self.0, self.1 * 8 + size_of::<Window>()) };
     }
 }
 
@@ -559,7 +624,7 @@ impl<T: Atomic> std::ops::Deref for Table<T> {
 impl<T> Drop for Table<T> {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
-        unsafe { libc::munmap(self.0.cast(), self.1 * size_of::<T>()) };
+        unsafe { unmap(self.0, self.1 * size_of::<T>()) };
     }
 }
 
