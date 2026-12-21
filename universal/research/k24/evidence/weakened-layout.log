@@ -1,0 +1,13 @@
+/home/runner/work/_temp/k24-wasm-output/weakened-layout.c:6:16: error: static assertion failed due to requirement '_Alignof(Line) == 64U': explicit source over-alignment and object extent
+    6 | _Static_assert(_Alignof(Line)==ALIGN && sizeof(Line)==ALIGN,"explicit source over-alignment and object extent");
+      |                ^~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/_temp/k24-wasm-output/weakened-layout.c:6:30: note: expression evaluates to '32 == 64'
+    6 | _Static_assert(_Alignof(Line)==ALIGN && sizeof(Line)==ALIGN,"explicit source over-alignment and object extent");
+      |                ~~~~~~~~~~~~~~^~~~~~~
+/home/runner/work/_temp/k24-wasm-output/weakened-layout.c:11:16: error: static assertion failed due to requirement '_Alignof(Region) >= 64U': containing region preserves over-alignment
+   11 | _Static_assert(_Alignof(Region)>=ALIGN,"containing region preserves over-alignment");
+      |                ^~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/_temp/k24-wasm-output/weakened-layout.c:11:32: note: expression evaluates to '32 >= 64'
+   11 | _Static_assert(_Alignof(Region)>=ALIGN,"containing region preserves over-alignment");
+      |                ~~~~~~~~~~~~~~~~^~~~~~~
+2 errors generated.

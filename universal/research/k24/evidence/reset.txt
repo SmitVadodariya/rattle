@@ -1,0 +1,5 @@
+entry=proved::reset	item=11894360107162502924	parameters=[NonNull]	result=Unit	variables=[NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 15129120960987439299 }, [])]	type_parameter_count=0	entry=Start
+0:Store(Place { pointer: Copy(0), ty: Term(0), projections: [Field(0, 0)] }, Constant(Int(U8), 0))
+0:Return(Constant(Unit, 0))
+total_statements=2

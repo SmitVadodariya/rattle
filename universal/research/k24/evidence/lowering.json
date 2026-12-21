@@ -1,0 +1,40 @@
+{
+  "positive": {
+    "size": 64,
+    "alignment": 64,
+    "field_offset": 0,
+    "counts": {
+      "RealEnter": 1,
+      "Block": 15,
+      "WithStorage": 2,
+      "Construct": 2,
+      "Store": 2,
+      "AddressOf": 4,
+      "Addr": 2,
+      "AlignmentRemainder": 2,
+      "Ne": 6,
+      "Cond": 7,
+      "Exit": 14,
+      "AddressEquality": 1,
+      "ExitRetiresScope": 6,
+      "ResetCall": 2,
+      "Field": 4,
+      "Load": 4,
+      "RealLeave": 1
+    },
+    "unused_static_pointer": [
+      [
+        0,
+        12538755009259175264
+      ]
+    ]
+  },
+  "rejected": {
+    "weaker-alignment": "explicit source/MIR alignment disagree",
+    "non-power-of-two-alignment": "layout needs an exact supported explicit over-alignment",
+    "foreign-field": "not an in-range initialized field update",
+    "wrong-address-test": "address may only be tested modulo witnessed record alignment",
+    "observable-sticky-static": "an actual static address is used",
+    "wrong-target-call": "unapproved direct target"
+  }
+}

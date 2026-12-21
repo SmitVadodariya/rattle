@@ -1,0 +1,20 @@
+<aligned_address>:
+
+     345: 02 40        	block   	
+     347: 02 40        	block   	
+     349: 20 00        	local.get	0
+     34b: 45           	i32.eqz
+     34c: 0d 00        	br_if   	0                       # 0: down to label9
+     34e: 20 00        	local.get	0
+     350: 41 3f        	i32.const	63
+     352: 71           	i32.and 
+     353: 45           	i32.eqz
+     354: 0d 01        	br_if   	1                       # 1: down to label8
+     356: 0b           	end
+     357: 00           	unreachable
+     358: 00           	unreachable
+     359: 0b           	end
+     35a: 20 00        	local.get	0
+     35c: 0b           	end
+
+0000035d

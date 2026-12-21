@@ -1,0 +1,12 @@
+{
+  "arch": "arm64",
+  "engine": "12.4.254.21-node.57",
+  "observer_sha": "33ed2f72bc6fec177ca5f8ce4bce662b6cb5c05365483ce222273766858c5a8b",
+  "geometry": [
+    64,
+    64,
+    0
+  ],
+  "observer_exit": 0,
+  "misalignment": "trapped before access"
+}
