@@ -1,0 +1,127 @@
+name: Judge native opaque wide publication and unchanged Linux wire
+on:
+  push:
+    branches: [exp/win64-judge-wide-publication]
+    paths:
+      - 'universal/tools/judge-wide-publication/**'
+      - 'antt/kernels/judge/src/machine.rs'
+      - 'antt/kernels/judge/src/heap_placement.rs'
+      - 'antt/kernels/judge/src/windows_span.rs'
+      - '.github/workflows/judge-wide-publication.yml'
+permissions: { contents: read }
+jobs:
+  windows-native-opaque-publication:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/judge-wide-publication/
+            /antt/kernels/judge/src/machine.rs
+            /antt/kernels/judge/src/value.rs
+            /antt/kernels/judge/src/windows_span.rs
+            /antt/kernels/judge/src/heap_placement.rs
+            /antt/kernels/judge/src/room_bounds.rs
+            /antt/kernels/judge/tests/door.rs
+      - name: Verify native opaque wide publication and native page failures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          python universal/tools/judge-wide-publication/project.py "$env:RUNNER_TEMP/publication"
+          Set-Location "$env:RUNNER_TEMP/publication"
+          rustc --edition=2024 --cfg 'feature="win-budget-preflight"' --test -O probe.rs -o publication.exe
+          $env:PUBLICATION_OUTPUT = "$PWD/restored.bin"
+          .\publication.exe --nocapture | Tee-Object receipt.txt
+          $source = (Get-FileHash fixture.bin -Algorithm SHA256).Hash
+          $result = (Get-FileHash restored.bin -Algorithm SHA256).Hash
+          if ($source -ne $result) { throw "Native wide opening did not restore the pinned source" }
+          "input_and_restored_sha256=$result" | Tee-Object -Append receipt.txt
+      - name: Prove caller cannot forge a native live token
+        shell: pwsh
+        run: |
+          Set-Location "$env:RUNNER_TEMP/publication"
+          $ErrorActionPreference = "Continue"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $out = (rustc --edition=2024 --cfg 'feature="win-budget-preflight"' --emit=metadata --error-format short must_not_forge.rs 2>&1 | Out-String)
+          $status = $LASTEXITCODE
+          if ($status -eq 0 -or -not $out.Contains("E0451")) { throw "Expected actual privacy compile failure: $out" }
+          "native_big_compile_forgery_rejected=E0451" | Tee-Object -Append receipt.txt
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-opaque-wide-publication-receipt
+          path: ${{ runner.temp }}/publication/receipt.txt
+          retention-days: 30
+  linux-byte-and-pending-wire-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compare original and candidate wire bytes and verify original fault semantics
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          base=c70c957137a098c26fc0cf5d6f7e3c23cc177c42
+          home="$RUNNER_TEMP/capacity-receipt"
+          mkdir -p "$home"
+          git worktree add --detach "$RUNNER_TEMP/base-capacity" "$base"
+          git worktree add --detach "$RUNNER_TEMP/candidate-capacity" HEAD
+          test "$(git rev-parse "$base:antt/kernels/judge/src/door.rs")" = "$(git rev-parse HEAD:antt/kernels/judge/src/door.rs)"
+          while read -r path; do
+            test -z "$(git show "HEAD:$path" | grep -F 'Run(&self.heap.all()[at..end]' || true)"
+          done < <(printf '%s\n' antt/kernels/judge/src/machine.rs)
+          for candidate in base candidate; do
+            work="$RUNNER_TEMP/$candidate-capacity"
+            python3 universal/tools/judge-room-capacity/record_linux_wire.py "$work"
+            (
+              cd "$work/antt"
+              cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+            ) 2>&1 | tee "$RUNNER_TEMP/$candidate-capacity.log"
+            grep '^native_capacity_wire' "$RUNNER_TEMP/$candidate-capacity.log" > "$home/$candidate.wire"
+            test "$(wc -l < "$home/$candidate.wire")" = 4
+            git -C "$work" restore -- antt/kernels/judge/tests/door.rs
+          done
+          cmp "$home/base.wire" "$home/candidate.wire"
+          sha256sum "$home/base.wire" "$home/candidate.wire" | tee "$home/wire-sha256.txt"
+          python3 "$root/universal/tools/judge-owner-lifecycle/overlay.py" "$RUNNER_TEMP/candidate-capacity" "$root/universal/tools/judge-owner-lifecycle/probe.rs"
+          (
+            cd "$RUNNER_TEMP/candidate-capacity/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$home/linux-failure-control.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$home/linux-failure-control.log"
+          grep -F 'different_public_door_accepted_next=true' "$home/linux-failure-control.log"
+          test -z "$(git -C "$root" status --porcelain -- antt/kernels)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-wide-publication-byte-parity-receipt
+          path: ${{ runner.temp }}/capacity-receipt/
+          retention-days: 30
+  linux-judge-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run original real Linux Judge suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd antt
+          cargo test --locked --release -p antt-judge -- --test-threads=4 2>&1 | tee "$RUNNER_TEMP/judge-regressions.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-wide-publication-regressions-receipt
+          path: ${{ runner.temp }}/judge-regressions.txt
+          retention-days: 30
