@@ -1,0 +1,4 @@
+positive_numerical_equalities	36
+wrong_wasm_tag_width_exit	1
+native_runtime	NOT_EXERCISED
+compiler_target_abi	NOT_IMPLEMENTED
