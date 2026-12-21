@@ -1205,3 +1205,84 @@ impl LowUseFar {
         })
     }
 }
+
+// Storage-only binding for genuine original code bytes. No PC dispatch,
+// executable use, trusted Lowered state or production frame is accepted.
+struct NativeCodeArena {
+    cells: Arena,
+    cursor: usize,
+    charged: usize,
+    heap_end: usize,
+    generation: Rc<()>,
+    observed_target: Option<usize>,
+}
+struct CodeTarget {
+    generation: Weak<()>,
+    slot: usize,
+}
+impl NativeCodeArena {
+    fn load_observed(
+        capacity: usize, words: &[u64], charged: usize, heap_end: usize, target: usize,
+    ) -> Result<Self,SpanError> {
+        use crate::code::FIXED;
+        if words.len() <= RESET_USUAL/8 || words.len()>capacity || target >= words.len()
+            || words[..FIXED.len()] != FIXED || charged==0
+        { return Err(SpanError::TableLifecycle) }
+        let code=(words[target]>>32) as usize;
+        if code < FIXED.len() || code >= words.len() { return Err(SpanError::UnboundRow) }
+        let mut cells=Arena::reserve(capacity)?;
+        cells.native_commit_through(words.len())?;
+        cells.with_range(0..words.len(), |raw| raw.iter().zip(words).for_each(|(c,w)|c.set(*w)))?;
+        Ok(Self { cells, cursor: words.len(), charged, heap_end, generation: Rc::new(()),
+            observed_target: Some(target) })
+    }
+
+    fn observation_token(&self) -> Result<CodeTarget,SpanError> {
+        Ok(CodeTarget { slot: self.observed_target.ok_or(SpanError::UnboundRow)?,
+            generation: Rc::downgrade(&self.generation) })
+    }
+
+    fn read_observed_target(&self, token: &CodeTarget) -> Result<u64,SpanError> {
+        let gen=token.generation.upgrade().ok_or(SpanError::Retired)?;
+        if !Rc::ptr_eq(&gen,&self.generation) { return Err(SpanError::Retired) }
+        if self.observed_target != Some(token.slot) || token.slot>=self.cursor {
+            return Err(SpanError::UnboundRow);
+        }
+        self.cells.with_range(token.slot..token.slot+1,|raw| raw[0].get())
+    }
+
+    fn rest_code_readable<R>(&mut self, heap: &WideHeap, probes: [usize;3],
+        observe: impl for<'r>FnOnce([[u64;5];4], &'r [Cell<u64>], [OldRestCell<'r>;3])->R,
+    ) -> Result<R,SpanError> {
+        use crate::code::FIXED;
+        heap.check_attempt_live()?;
+        if heap.pending.is_some() { return Err(SpanError::PendingRow) }
+        // Only the measured inactive evaluator/cursor shape; the owner has no
+        // entry into a native Session and no actual executing code handles.
+        let initial=self.cursor;
+        if initial<=RESET_USUAL/8 || self.observed_target.is_none()
+            || probes.iter().any(|&i| i>=initial) { return Err(SpanError::TableLifecycle) }
+        let repaid=self.heap_end.checked_add(self.charged).ok_or(SpanError::Overflow)?;
+        if repaid>heap.arena.capacity_cells() { return Err(SpanError::Bound) }
+        let new_generation=Rc::new(());
+        let (cursor,charged,heap_end,gen,entry)=( &mut self.cursor,&mut self.charged,
+            &mut self.heap_end,&mut self.generation,&mut self.observed_target);
+        self.cells.with_range(0..initial,|raw| {
+            let old=probes.map(|i|OldRestCell { address_before:std::ptr::from_ref(&raw[i]).addr(),
+                value_before:raw[i].get(), cell:&raw[i] });
+            let mut phases=[[0;5];4];
+            *gen=new_generation;
+            for phase in 0..2 {
+                phases[2*phase]=[0,*cursor as u64,*charged as u64,*heap_end as u64,u64::from(entry.is_none())];
+                for cell in &raw[(RESET_USUAL/8).min(*cursor)..*cursor] { cell.set(0); }
+                *entry=None;
+                *heap_end+=std::mem::take(charged);
+                *cursor=0;
+                for (cell,value) in raw[..FIXED.len()].iter().zip(FIXED) { cell.set(value); }
+                *cursor=FIXED.len();
+                phases[2*phase+1]=[1,*cursor as u64,*charged as u64,*heap_end as u64,u64::from(entry.is_none())];
+            }
+            observe(phases,raw,old)
+        })
+    }
+}

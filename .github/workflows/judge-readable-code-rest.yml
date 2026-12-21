@@ -1,0 +1,153 @@
+name: Original code lowering and readable FIXED restore on Windows
+on:
+  push:
+    branches: [exp/win64-judge-readable-code-rest]
+    paths:
+      - 'universal/tools/judge-readable-code-rest/**'
+      - 'antt/kernels/judge/src/windows_span.rs'
+      - '.github/workflows/judge-readable-code-rest.yml'
+permissions: { contents: read }
+jobs:
+  linux-actual-lowering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Lower original closures and measure actual original code rest
+        shell: bash
+        run: |
+          set -euo pipefail
+          pinned=6a615082cabd2cc5857aa35d3cbaad8b61369daa
+          test "$(git diff --name-only "$pinned" HEAD -- antt/kernels)" = antt/kernels/judge/src/windows_span.rs
+          work="$RUNNER_TEMP/code-linux"
+          export CODE_OUTPUT="$RUNNER_TEMP/code-output"
+          mkdir -p "$CODE_OUTPUT"
+          git worktree add --detach "$work" "$pinned"
+          python3 universal/tools/judge-readable-code-rest/overlay.py "$work"
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --lib code_rest_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$CODE_OUTPUT/linux-code.txt"
+          grep -F 'test result: ok. 1 passed; 0 failed' "$CODE_OUTPUT/linux-code.txt"
+          grep -F 'original_code_rest actual_lowered_closures=' "$CODE_OUTPUT/linux-code.txt"
+          sha256sum "$CODE_OUTPUT"/*.bin
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-code-native-interchange-input
+          path: |
+            ${{ runner.temp }}/code-output/code-before.bin
+            ${{ runner.temp }}/code-output/code-input-meta.bin
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-original-code-receipts
+          path: ${{ runner.temp }}/code-output/
+          retention-days: 30
+
+  windows-storage-only:
+    needs: linux-actual-lowering
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/judge-readable-code-rest/
+            /antt/kernels/judge/src/machine.rs
+            /antt/kernels/judge/src/code.rs
+            /antt/kernels/judge/src/limit.rs
+            /antt/kernels/judge/src/value.rs
+            /antt/kernels/judge/src/windows_span.rs
+            /antt/kernels/judge/src/heap_placement.rs
+            /antt/kernels/judge/src/heap_tables.rs
+            /antt/kernels/judge/src/room_bounds.rs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: linux-code-native-interchange-input
+          path: ${{ runner.temp }}/original-code-input
+      - name: Exercise checked storage only on the actual compiled input
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Model,HypervisorPresent | Format-List
+          python universal/tools/judge-readable-code-rest/project.py "$env:RUNNER_TEMP/code-native"
+          $env:LINUX_CODE_INPUT = "$env:RUNNER_TEMP/original-code-input"
+          $env:NATIVE_CODE_OUTPUT = "$env:RUNNER_TEMP/code-native"
+          Set-Location "$env:RUNNER_TEMP/code-native"
+          rustc --edition=2024 --cfg 'feature="win-budget-preflight"' --test -O probe.rs -o code-rest.exe
+          .\code-rest.exe --nocapture | Tee-Object native-code.txt
+          if (-not (Select-String -Path native-code.txt -SimpleMatch "test result: ok. 1 passed; 0 failed")) { throw "native receipt missing" }
+          Get-FileHash *.bin -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-code-storage-receipts
+          path: |
+            ${{ runner.temp }}/code-native/native-code.txt
+            ${{ runner.temp }}/code-native/code-before.bin
+            ${{ runner.temp }}/code-native/code-after.bin
+            ${{ runner.temp }}/code-native/code-state.bin
+          retention-days: 30
+
+  compare-code-bytes:
+    needs: [windows-storage-only,linux-actual-lowering]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: windows-code-storage-receipts
+          path: windows
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: linux-original-code-receipts
+          path: linux
+      - name: Compare full code arena before and after and exact phase fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(wc -c < windows/code-state.bin)" = 256
+          test "$(wc -c < windows/code-before.bin)" -gt 131072
+          for f in code-before.bin code-after.bin code-state.bin; do
+            cmp "windows/$f" "linux/$f"
+            sha256sum "windows/$f" "linux/$f"
+          done
+          printf 'exact_original_lowered_code_bytes_before_after=true exact_measured_state_words=32 native_execution=false\n'
+
+  linux-wire-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify unchanged original wire and pending cleanup controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          python3 universal/tools/judge-room-capacity/record_linux_wire.py "$root"
+          (
+            cd antt
+            cargo test --locked --release -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --nocapture
+          ) 2>&1 | tee "$RUNNER_TEMP/code-wire.log"
+          grep '^native_capacity_wire' "$RUNNER_TEMP/code-wire.log" > "$RUNNER_TEMP/code.wire"
+          printf '48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd  %s/code.wire\n' "$RUNNER_TEMP" | sha256sum -c -
+          git restore -- antt/kernels/judge/tests/door.rs
+          work="$RUNNER_TEMP/lifecycle"
+          git worktree add --detach "$work" HEAD
+          export CARGO_TARGET_DIR="$root/antt/target"
+          python3 universal/tools/judge-owner-lifecycle/overlay.py "$work" universal/tools/judge-owner-lifecycle/probe.rs
+          (
+            cd "$work/antt"
+            cargo test --locked --release -p antt-judge --lib lifecycle_probe -- --nocapture --test-threads=1
+          ) 2>&1 | tee "$RUNNER_TEMP/code-lifecycle.log"
+          grep -F 'test result: ok. 2 passed; 0 failed' "$RUNNER_TEMP/code-lifecycle.log"
+          grep -F 'different_public_door_accepted_next=true' "$RUNNER_TEMP/code-lifecycle.log"
