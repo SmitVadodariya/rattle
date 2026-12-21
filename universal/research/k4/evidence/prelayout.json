@@ -1,0 +1,133 @@
+{
+  "format": "rattle-prelayout-evidence/v1",
+  "stage5_compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "core_dump_sha256": "2a11021a79c5da533b63838a9ad1573e0ce08afd96eac4ac9752ef2b4ef76533",
+  "wrapper_dump_sha256": "9fb0c908b1a9412a0dbb2b0a1e3464d10871888f032d8eac382d3c64f557fd81",
+  "evidence": "read-only extraction from published typed MIR projections before native specialization; not a hook inside the specializer",
+  "original_item": "3101176498261701519",
+  "generic_arguments": [
+    "u32",
+    {
+      "const": 7
+    }
+  ],
+  "iterator": {
+    "type": "core::array::iter::IntoIter",
+    "id": "16244485790740137073",
+    "variants": [
+      [
+        {
+          "type": "core::array::iter::Window",
+          "id": "1930693577956185761",
+          "variants": [
+            [
+              "Usize",
+              "Usize",
+              {
+                "array": {
+                  "type": "core::slot::Slot",
+                  "id": "13522817929328472137",
+                  "variants": [
+                    [
+                      {
+                        "maybe_uninit": "u32"
+                      }
+                    ]
+                  ]
+                },
+                "length": 7
+              }
+            ]
+          ]
+        }
+      ]
+    ]
+  },
+  "result": {
+    "type": "core::option::Option",
+    "id": "17723169604853152851",
+    "variants": [
+      [],
+      [
+        "u32"
+      ]
+    ]
+  },
+  "root_memory_uses": [
+    {
+      "operation": "Load",
+      "logical_path": [
+        {
+          "variant": 0,
+          "field": 0
+        },
+        {
+          "variant": 0,
+          "field": 0
+        }
+      ],
+      "value": "Usize"
+    },
+    {
+      "operation": "Load",
+      "logical_path": [
+        {
+          "variant": 0,
+          "field": 0
+        },
+        {
+          "variant": 0,
+          "field": 1
+        }
+      ],
+      "value": "Usize"
+    },
+    {
+      "operation": "Store",
+      "logical_path": [
+        {
+          "variant": 0,
+          "field": 0
+        },
+        {
+          "variant": 0,
+          "field": 0
+        }
+      ],
+      "value": "Usize"
+    },
+    {
+      "operation": "AddressOf",
+      "logical_path": [
+        {
+          "variant": 0,
+          "field": 0
+        },
+        {
+          "variant": 0,
+          "field": 2
+        },
+        {
+          "index_local": 10
+        }
+      ],
+      "value": {
+        "type": "core::slot::Slot",
+        "id": "13522817929328472137",
+        "variants": [
+          [
+            {
+              "maybe_uninit": "u32"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "take_whole_item": "8072197529895318436",
+  "proof_context": "source-contract references only; not a proof of a target implementation",
+  "byte_offsets": null,
+  "target_abi": null,
+  "ownership_execution": "not verified on non-x86",
+  "semantic_rejection_controls": 4
+}
