@@ -1,0 +1,145 @@
+{
+  "archive_sha256": "298a219e1e931079fbb9eb93b0d690071832a2efc0d3e4bc91db9e54be52bd0b",
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "status": 27,
+  "hashes": {
+    "original-variants.rt": "933b9d6e37d0a22f54e34a9a0d6b4802faea5e14d924bfe899b6d4bc1ea9b3ee",
+    "variants.interface": "d39a110e836386b8601b32f84ccabacaa3a0158a813d531333276555cb40df6d",
+    "variants.mir": "f6d0a6215687017126c1dead5900644087e6ce2ac4060d48eb9a8c76408ba7e9",
+    "observe.mir": "cfbc80fd7a653ce4ed4f033e335fb75dc9e52fea52e1539a6800ca3d39725003",
+    "borrowmeta.mir": "cd51533b727dbfc26e9692472224784d230734a2bf013c623ecc2e017e05f24e",
+    "borrow-observer.rt": "279986acb1f673f91b9f24e6a7934c8f3297b0b5d0e14c276383ff55c0f1f24f",
+    "metadata.rt": "333725ab91564fbc5339e9c79d892fd76f027a1b128d38fca4f13c21ffbbb894",
+    "observe-native.rt": "8914aea50f165e0b71d473d69a12eb301b6f3defa7e7cb91122b100603f1b871",
+    "negative-overlap.rt": "fc02b3f6e3fb8b9f5c7f8dea6cc1cdf81481545f1ed76416099241b1b0d9aa19",
+    "original.jsonl": "191256ac64d696c7f0dfb0922e6670719be0e868356e9c2d820b85e190bf02bf",
+    "metadata.jsonl": "d6644e9bdfa6ea66da06c2b44758a751defd6c1a52f96912bb618d4c1b6bad4d",
+    "conflict.jsonl": "1d6681e4e5d6ff3c1a3ba7ff52724e760918f2aa12f020f88cb0c5fbcaaf8bc6"
+  },
+  "original": [
+    {
+      "kind": "source-formal",
+      "id": "15483147634422997013",
+      "mode": "unique",
+      "referent": "17723169604853152851",
+      "argument": "u8",
+      "lifetime": "declared:0",
+      "result": "unit"
+    },
+    {
+      "kind": "erased-parameters",
+      "id": "15483147634422997013",
+      "parameters": 1,
+      "type": "nonnull"
+    },
+    {
+      "kind": "source-root-check",
+      "root": 1,
+      "home": "stack",
+      "mutable": true,
+      "pinned": false,
+      "projected": false,
+      "referent_type_matches": true,
+      "root_type_matches": true
+    },
+    {
+      "kind": "source-loan",
+      "id": "1549270813374433682",
+      "point": 4,
+      "root": 1,
+      "destination": 3,
+      "loan": 0,
+      "mode": "unique",
+      "referent": "17723169604853152851",
+      "lifetime": "inferred"
+    },
+    {
+      "kind": "source-call",
+      "id": "1549270813374433682",
+      "callee": "15483147634422997013",
+      "point": 5,
+      "argument": 3,
+      "transfer": "move",
+      "loan": 0,
+      "origins": 1,
+      "lifetime_arguments": 1,
+      "loan_in_call_origin": true,
+      "loan_in_after_origin": true,
+      "given_to_caller_after": false,
+      "input_used_after": false
+    },
+    {
+      "kind": "source-solver",
+      "items": 1,
+      "loans": 1,
+      "path_dependent": false,
+      "lenient": false,
+      "complete": true
+    },
+    {
+      "kind": "packed-call",
+      "callee": "15483147634422997013",
+      "argument": 3,
+      "destination": 4
+    },
+    {
+      "kind": "packed-closure",
+      "caller": "1549270813374433682",
+      "calls": 1
+    }
+  ],
+  "metadata": [
+    {
+      "kind": "ambiguity-control",
+      "name": "shared",
+      "id": "7156164363930643572",
+      "mode": "shared",
+      "referent": "u8",
+      "lifetime": "declared:0"
+    },
+    {
+      "kind": "erased-parameters",
+      "id": "7156164363930643572",
+      "parameters": 1,
+      "type": "nonnull"
+    },
+    {
+      "kind": "ambiguity-control",
+      "name": "unique",
+      "id": "17891762253360749682",
+      "mode": "unique",
+      "referent": "u8",
+      "lifetime": "declared:0"
+    },
+    {
+      "kind": "erased-parameters",
+      "id": "17891762253360749682",
+      "parameters": 1,
+      "type": "nonnull"
+    },
+    {
+      "kind": "ambiguity-control",
+      "name": "static_unique",
+      "id": "12569668502378676863",
+      "mode": "unique",
+      "referent": "u8",
+      "lifetime": "static"
+    },
+    {
+      "kind": "erased-parameters",
+      "id": "12569668502378676863",
+      "parameters": 1,
+      "type": "nonnull"
+    },
+    {
+      "kind": "metadata-control",
+      "complete": true
+    }
+  ],
+  "conflict": [
+    {
+      "kind": "refusal",
+      "diagnostic": "overlap-with-live-shared-loan"
+    }
+  ]
+}
