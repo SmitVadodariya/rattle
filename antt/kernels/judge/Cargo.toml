@@ -7,6 +7,10 @@ name = "antt-judge"
 edition.workspace = true
 publish.workspace = true
 
+[features]
+# Experimental Windows diagnostics only. The trusted judge stays unavailable on Windows.
+win-budget-preflight = []
+
 [dependencies]
 # mmap, madvise and munmap, in src/raw.rs
 libc.workspace = true
