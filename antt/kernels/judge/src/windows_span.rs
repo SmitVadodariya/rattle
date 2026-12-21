@@ -8,6 +8,7 @@ use crate::heap_placement::{
     wide_limb_start,
 };
 use crate::heap_tables::{Tier, find_in_table, grown_table_bits, rehash_vacancy, route_tables};
+use crate::limit::Limit;
 use crate::room_bounds::{cell_range, extent_end};
 use crate::value::{Header, Kind, PLACE, Tag, Val};
 use std::cell::{Cell, OnceCell};
@@ -63,6 +64,8 @@ pub(crate) enum SpanError {
     Publication,
     PendingRow,
     UnsupportedFarGrowth,
+    CapacityLimit(Limit),
+    AttemptFaulted,
     IndexStorage,
     WrongOwner,
     Retired,
@@ -303,6 +306,7 @@ struct PendingPublication {
     header: Header,
     row: u64,
     minted: OnceCell<LiveWide>,
+    faulted: Cell<bool>,
 }
 #[derive(Clone)]
 enum RowStamp {
@@ -322,6 +326,7 @@ impl RowStamp {
             // Also reject abandoned/faulted/retired/foreign provenance before
             // the lookup can query the native heap header or payload.
             heap.require_origin(&pending.owner, &pending.generation)?;
+            if pending.faulted.get() { return Err(SpanError::AttemptFaulted) }
         }
         self.live_if_minted().ok_or(SpanError::PendingRow)
     }
@@ -348,6 +353,7 @@ impl WideHeap {
     }
 
     fn prepare_big(&mut self, limbs: &[u64]) -> Result<PendingId, SpanError> {
+        self.check_attempt_live()?;
         if self.pending.is_some() { return Err(SpanError::PendingRow) }
         let count = used_limb_count(limbs.iter().copied());
         if limbs.len() >= Header::MAX_PARTS || count == 0 || count >= Header::MAX_PARTS - 1
@@ -368,7 +374,7 @@ impl WideHeap {
             identity: Rc::new(()),
             owner: Rc::downgrade(&self.owner),
             generation: Rc::downgrade(&self.generation),
-            start, end, value, header, row, minted: OnceCell::new(),
+            start, end, value, header, row, minted: OnceCell::new(), faulted: Cell::new(false),
         });
         self.arena.native_commit_through(end)?;
         // Commit/readiness gates, then initialize the actual payload only.
@@ -392,6 +398,13 @@ impl WideHeap {
         Ok(())
     }
 
+    fn check_attempt_live(&self) -> Result<(), SpanError> {
+        if self.pending.as_ref().is_some_and(|p| p.faulted.get()) {
+            return Err(SpanError::AttemptFaulted);
+        }
+        Ok(())
+    }
+
     fn require_pending(&self, id: &PendingId) -> Result<(), SpanError> {
         let p = &id.0;
         self.require_origin(&p.owner, &p.generation)?;
@@ -400,7 +413,7 @@ impl WideHeap {
         {
             return Err(SpanError::Publication);
         }
-        Ok(())
+        self.check_attempt_live()
     }
 
     fn publish_prepared(&mut self, id: PendingId) -> Result<LiveWide, SpanError> {
@@ -434,6 +447,7 @@ impl WideHeap {
         &self, live: &LiveWide, f: impl for<'a> FnOnce(WideLimbs<'a>) -> T,
     ) -> Result<T, SpanError> {
         self.require_current(live)?;
+        self.check_attempt_live()?;
         self.arena.with_checked_big(live.value,live.header,live.start..live.end,|_, cells| f(WideLimbs(cells)))
     }
 
@@ -463,6 +477,7 @@ impl WideHeap {
     }
 
     pub(crate) fn intern_big(&mut self, limbs: &[u64]) -> Result<InternedWide, SpanError> {
+        self.check_attempt_live()?;
         if self.pending.is_some() { return Err(SpanError::PendingRow) }
         let n = used_limb_count(limbs.iter().copied());
         if limbs.len() >= Header::MAX_PARTS || n == 0 || n >= Header::MAX_PARTS - 1
@@ -598,6 +613,7 @@ impl RoutedRows {
     fn find(
         &self, heap: &WideHeap, h: u64, header: Header, parts: &[u64],
     ) -> Result<Result<LiveWide, usize>, SpanError> {
+        heap.check_attempt_live()?;
         find_in_table(
             self.bits, h, |slot| self.read(slot),
             |slot, row| {
@@ -716,13 +732,15 @@ impl RoutedWideTables {
 const COHORT: usize = 1 << 13;
 const FAR_SLOTS: usize = 1 << 16;
 const LOW_NEAR_SLOTS: usize = 1 << 14;
+// Pinned original Machine::first_over/LASTS, only for the canonical Big gate.
+const BIG_LASTS: u64 = 1 << 48;
 
 type FarOccurrence = (u64, RowStamp);
 
 pub(crate) struct LowUseFar {
     near: RoutedRows,
     far: RoutedRows,
-    kept: Vec<LiveWide>,
+    kept: Vec<(u64, LiveWide)>,
     deferred: Option<LiveWide>,
     held: usize,
     met: usize,
@@ -786,8 +804,9 @@ impl LowUseFar {
         // inserting a new old row or incrementing held, as original lasts does.
         if live.value.payload() >= self.born { return Err(SpanError::TableLifecycle) }
         Self::check_hit(heap, &self.far, live)?;
-        if !self.kept.iter().any(|k| Rc::ptr_eq(&k.identity, &live.identity)) {
-            self.kept.push(live.clone());
+        if !self.kept.iter().any(|(_, k)| Rc::ptr_eq(&k.identity, &live.identity)) {
+            let h = heap.with_live_wide(live, |w| mix(limbs_mixed(w.0, Cell::get), live.header.0))?;
+            self.kept.push((h & (!0_u64 << PLACE) | live.value.payload() as u64, live.clone()));
         }
         Ok(())
     }
@@ -838,7 +857,41 @@ impl LowUseFar {
         Ok(out)
     }
 
-    fn pass_pinned(&mut self, heap: &WideHeap, id: &PendingId) -> Result<[u64;16], SpanError> {
+    // The one observed high-use failure: the deferred value is a live
+    // current-cohort Big not already kept, so keeps marks its own heap word,
+    // appends its row once, and does not call nested far retention.
+    fn fail_pinned_high_use(&mut self, heap: &mut WideHeap, id: &PendingId) -> Result<[u64;16], SpanError> {
+        let next_bits = grown_table_bits(self.far.bits);
+        let requested = 1usize.checked_shl(next_bits).ok_or(SpanError::Overflow)?;
+        // Maximum/more-commit cases are not substituted with Memory or
+        // permitted into generation replacement by this experimental gate.
+        if requested <= self.far.cells.capacity_cells() || !self.kept.is_empty() {
+            return Err(SpanError::UnsupportedFarGrowth);
+        }
+        let outer = self.deferred.as_ref().ok_or(SpanError::UnsupportedFarGrowth)?;
+        let at = outer.value.payload().checked_sub(2).ok_or(SpanError::Overflow)?;
+        if at != outer.start || outer.value.payload() < self.born {
+            return Err(SpanError::UnsupportedFarGrowth);
+        }
+        let h = heap.with_live_wide(outer, |w| mix(limbs_mixed(w.0, Cell::get), outer.header.0))?;
+        let row = h & (!0_u64 << PLACE) | outer.value.payload() as u64;
+        if row == 0 { return Err(SpanError::UnboundRow) }
+        self.kept.try_reserve(1).map_err(|_| SpanError::IndexStorage)?;
+        let prior = heap.arena.with_range(at..at+1, |slot| slot[0].get())?;
+        if prior & BIG_LASTS != 0 { return Err(SpanError::UnsupportedFarGrowth) }
+        heap.arena.with_range(at..at+1, |slot| {
+            let outer = self.deferred.take().expect("checked deferred Big");
+            slot[0].set(prior | BIG_LASTS);
+            self.kept.push((row, outer));
+            self.met = 0;
+        })?;
+        // Corresponds to the original post-keep, post-met aggregate
+        // Table::clear capacity rejection. Far and near never start moving.
+        id.0.faulted.set(true);
+        Err(SpanError::CapacityLimit(Limit::Memory))
+    }
+
+    fn pass_pinned(&mut self, heap: &mut WideHeap, id: &PendingId) -> Result<[u64;16], SpanError> {
         heap.require_pending(id)?;
         if self.near.bits != 14 || self.near.taken != COHORT || self.held != 0 || self.far.taken > FAR_SLOTS / 2
             || self.far.taken % COHORT != 0
@@ -846,15 +899,14 @@ impl LowUseFar {
 
         let rebuild = self.far.taken == FAR_SLOTS / 2;
         if rebuild && self.met > self.far.taken / 256 {
-            // No native adaptive grow, no capacity/owner changes, no view
-            // invalidation, no publication. This is not Linux failure parity.
-            return Err(SpanError::UnsupportedFarGrowth);
+            return self.fail_pinned_high_use(heap, id);
         }
         let mut kept = self.kept.clone();
         if let Some(live) = &self.deferred {
             if !rebuild { return Err(SpanError::TableLifecycle) }
-            if !kept.iter().any(|v| Rc::ptr_eq(&v.identity, &live.identity)) {
-                kept.push(live.clone());
+            if !kept.iter().any(|(_, v)| Rc::ptr_eq(&v.identity, &live.identity)) {
+                let h = heap.with_live_wide(live, |w| mix(limbs_mixed(w.0, Cell::get), live.header.0))?;
+                kept.push((h & (!0_u64 << PLACE) | live.value.payload() as u64, live.clone()));
             }
         }
         if rebuild && (kept.is_empty() || kept.len() > (FAR_SLOTS - (2 << 14)) / 4) {
@@ -883,9 +935,12 @@ impl LowUseFar {
             Ok(())
         };
         if rebuild {
-            for v in &kept {
+            for (row, v) in &kept {
                 let h = heap.with_live_wide(v, |w| mix(limbs_mixed(w.0, Cell::get), v.header.0))?;
-                insert(h & (!0_u64 << PLACE) | v.value.payload() as u64, RowStamp::Live(v.clone()))?;
+                if *row != (h & (!0_u64 << PLACE) | v.value.payload() as u64) {
+                    return Err(SpanError::UnboundRow);
+                }
+                insert(*row, RowStamp::Live(v.clone()))?;
             }
         }
         for (row, stamp) in dense { insert(row, stamp)?; }
