@@ -1,0 +1,59 @@
+name: Native hosts evaluate exact Rattle MIR semantics
+on:
+  push:
+    branches: [exp/arm64-core-mir-semantics]
+    paths: ['.github/workflows/arm64-core-mir-semantics.yml','universal/ports/arm64/core-mir-semantics/**']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+          - runner: ubuntu-24.04
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            antt
+            rattle
+            universal/evidence/arm64-core-mir-recovery
+            universal/ports/arm64/core-mir-semantics
+          persist-credentials: false
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: core-mir-host-${{ matrix.arch }}
+          run-id: '50855334144'
+          github-token: ${{ github.token }}
+          path: verified-host
+      - name: Run upstream denotation and memory on the original typed terms
+        run: bash universal/ports/arm64/core-mir-semantics/run.sh "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: core-mir-semantics-${{ matrix.arch }}
+          path: core-mir-semantics-evidence/
+          if-no-files-found: error
+          retention-days: 7
+  parity:
+    needs: evaluate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          pattern: core-mir-semantics-*
+          path: evidence
+      - name: Compare exact observations
+        run: |
+          set -euo pipefail
+          diff -r evidence/core-mir-semantics-aarch64/portable evidence/core-mir-semantics-x86_64/portable
+          cat evidence/core-mir-semantics-aarch64/portable/observations.tsv

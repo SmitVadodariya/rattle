@@ -1,0 +1,174 @@
+-- Bounded deterministic driver for upstream denotation and plain-memory semantics.
+use RattleLanguage.Syntax as M
+use RattleLanguage.MemoryOp as P
+use RattleLanguage.Value as V
+use RattleIntegers.Integer as Z
+use RattleDenotation.Operations as O
+use RattleTrees.Tree as T
+use RattleMemory.Result as R
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌/◌, ◌%◌
+from Prim.Native.String use String, ◌++◌
+from RattleLanguage.Target use x86_64
+from RattleLanguage.Types use Declarations, Concrete, scalar
+from RattleLanguage.MemoryOp use MemoryOp
+from RattleDenotation.Program use Program, enter, no_foreign_code
+from RattleReference.Encoding.BuiltIn use Definition, of_code
+from RattleMemory.Memory use Memory, Block, MemoryChoice, perform_memory
+from RattleTrees.Node use Arity, Choice, fin, ω, ◌⊕◌
+from native.Bool use eqb, leb, ltb
+from native.List use get_or
+from native.Nat use zero-lt-suc
+from std.Bool use Bool, true, false, cond, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Option use Option, some, none
+
+record Receipt : Type 0 where
+  failures : List ℕ
+  skipped : List ℕ
+  definitions : List Definition
+
+abbrev main_branch : Receipt
+main_branch = BRANCH_PAYLOAD
+
+abbrev main_imports : Receipt
+main_imports = IMPORT_PAYLOAD
+
+abbrev func_at : List Definition → ℕ → Option M.Function
+func_at [] _ = none
+func_at (of_code id body ∷ rest) sought =
+    cond (eqb id sought) (some body) (func_at rest sought)
+func_at (_ ∷ rest) sought = func_at rest sought
+
+abbrev declarations : Declarations
+declarations = record {
+  target = x86_64;
+  limits = record {max_type_depth = 64};
+  types = λ _. none;
+  impls = λ _. none;
+  any_trait = 0;
+  thread_locals = λ _. none;
+}
+
+abbrev only : Receipt → Program
+only source = record {
+  declarations = declarations;
+  functions = func_at source.definitions;
+  statics = [];
+  system_calls = λ _. none;
+  foreign = no_foreign_code;
+}
+
+abbrev first_choice : (kind : Arity) → Choice kind
+first_choice (fin n) = (0, zero-lt-suc n)
+first_choice ω = 0
+
+abbrev memory_choice : ℕ → (operation : MemoryOp) → MemoryChoice operation
+memory_choice _ (P.load _ _ _) = tt
+memory_choice _ (P.store _ _ _ _) = tt
+memory_choice where_at (P.allocate_stack _ _) = where_at
+memory_choice _ (P.free_stack _ _) = tt
+memory_choice _ (P.free_thread_local _ _) = tt
+memory_choice _ (P.map_pages _) = none
+memory_choice _ (P.unmap_pages _ _) = tt
+memory_choice _ (P.expose _) = tt
+memory_choice _ (P.find_exposed _) = tt
+memory_choice _ (P.find_static _) = tt
+
+abbrev allowed : MemoryOp → Bool
+allowed (P.load _ size align) = leb size 128 && leb align 128
+allowed (P.store _ size align _) = leb size 128 && leb align 128
+allowed (P.allocate_stack size align) = leb size 128 && leb align 128
+allowed (P.free_stack _ size) = leb size 128
+allowed _ = false
+
+abbrev after_address : MemoryOp → ℕ → ℕ
+after_address (P.allocate_stack _ _) address = address + 4096
+after_address _ address = address
+
+record Tally : Type 0 where
+  calls : ℕ
+  allocations : ℕ
+  releases : ℕ
+  loads : ℕ
+  stores : ℕ
+
+abbrev up : MemoryOp → Tally → Tally
+up (P.allocate_stack _ _) c = record c {allocations = suc c.allocations}
+up (P.free_stack _ _) c = record c {releases = suc c.releases}
+up (P.load _ _ _) c = record c {loads = suc c.loads}
+up (P.store _ _ _ _) c = record c {stores = suc c.stores}
+up _ c = c
+
+abbrev still_live : Memory → ℕ
+still_live [] = 0
+still_live (item ∷ rest) = cond item.live 1 0 + still_live rest
+
+data Observation : Type 0 where
+  observed : V.Value → ℕ → Tally → Observation
+  stopped : String → Observation
+
+abbrev TreeValue : Type 0
+TreeValue = T.Tree (O.Op ⊕ O.Call) V.Value
+
+abbrev drive : Program → ℕ → ℕ → Memory → TreeValue → List (V.Value → TreeValue) → Tally → Observation
+drive _ zero _ _ _ _ _ = stopped "fuel-exhausted"
+drive program (suc fuel) address memory tree callers counts =
+    elim (T.root tree) [
+      | T.ret value ↦ elim callers [
+          | [] ↦ observed value (still_live memory) counts
+          | next ∷ later ↦ drive program fuel address memory (next value) later counts
+        ]
+      | T.fault ↦ stopped "fault"
+      | T.choose arity next ↦ drive program fuel address memory (next (first_choice arity)) callers counts
+      | T.op (inr invocation) next ↦
+          drive program fuel address memory (enter program invocation) (next ∷ callers)
+            (record counts {calls = suc counts.calls})
+      | T.op (inl (O.reserve _)) next ↦ drive program fuel address memory (next tt) callers counts
+      | T.op (inl (O.abort _)) _ ↦ stopped "aborted"
+      | T.op (inl (O.on_world (O.plain operation))) next ↦
+          cond (allowed operation) (
+            elim (perform_memory program.declarations.target operation (memory_choice address operation) memory) [
+              | R.done answer ↦ drive program fuel (after_address operation address)
+                  answer.1 (next answer.0) callers (up operation counts)
+              | R.undefined ↦ stopped "memory-undefined"
+              | R.impossible ↦ stopped "invalid-address-choice"
+            ]) (stopped "unsupported-memory")
+      | T.op (inl _) _ ↦ stopped "unsupported-builtin"
+    ]
+
+abbrev digit : ℕ → String
+digit n = get_or [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" ] (n % 10) "?"
+
+abbrev decimal : ℕ → ℕ → String
+decimal zero _ = "?"
+decimal (suc f) n =
+    cond (ltb n 10) (digit n) (decimal f (n / 10) ++ digit n)
+
+abbrev show : Observation → String
+show (observed (V.int M.u8 (Z.pos n)) live c) =
+    decimal 12 n ++ (":" ++ decimal 12 c.calls ++ (":" ++ decimal 12 c.allocations
+      ++ (":" ++ decimal 12 c.releases ++ (":" ++ decimal 12 c.loads
+      ++ (":" ++ decimal 12 c.stores ++ (":" ++ decimal 12 live))))))
+show (observed _ _ _) = "unexpected-value-type"
+show (stopped why) = why
+
+abbrev byte : ℕ → V.Value
+byte n = V.int M.u8 (Z.pos n)
+
+abbrev run : Receipt → ℕ → ℕ → List V.Value → String
+run receipt fuel id args =
+    let program = only receipt in
+    let t = enter program (O.call (record {id = id; generic_args = []}) args (scalar (M.int M.u8))) in
+    show (drive program fuel 65536 [] t []
+      (record {calls = 0; allocations = 0; releases = 0; loads = 0; stores = 0}))
+
+abbrev pub observations : String
+observations =
+    run main_branch 1024 18061 []
+    ++ (";" ++ run main_imports 1024 18065 [])
+    ++ (";" ++ run main_branch 1024 18060 [ V.bool false, byte 7, byte 2 ])
+    ++ (";" ++ run main_branch 1024 18060 [ V.bool true, byte 23, byte 251 ])
+    ++ (";" ++ run main_imports 1024 18064 [ byte 255 ])
+    ++ (";" ++ run main_branch 1024 0 [])
+    ++ (";" ++ run main_branch 0 18061 [])
