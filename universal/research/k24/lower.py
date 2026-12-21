@@ -125,11 +125,11 @@ class Aligned(mod.Code):
             h=int(m[1]);t,x=self.op(m[2])
             if h==self.reset:
                 need(t.kind in PTR,'call requires aligned borrowed lexical object')
-                self.code.append(f'source_reset(borrow(regions, {x}));');self.counts['ResetCall']+=1
+                self.source.append(f'source_reset(borrow(regions, {x}));');self.counts['ResetCall']+=1
                 return Ty('Unit'),'num(0u)'
             if h==ENTER:
                 need(t==Ty('Unit') and m[2]=='Constant(Unit, 0)','wrong std entry ABI')
-                self.code.append('start_real_stdout();');self.counts['RealEnter']+=1
+                self.source.append('start_real_stdout();');self.counts['RealEnter']+=1
                 return Ty('Unit'),'num(0u)'
             if h==LEAVE:
                 need(t==BYTE,'wrong std leave ABI')
