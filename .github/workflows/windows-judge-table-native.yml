@@ -1,0 +1,44 @@
+name: Native Win64 judge atomic table seam
+on:
+  push:
+    branches: [exp/win64-wordstore-native]
+    paths:
+      - 'universal/tools/win64-judge-table/**'
+      - '.github/workflows/windows-judge-table-native.yml'
+permissions: { contents: read }
+jobs:
+  original-rows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/win64-judge-table/
+            /antt/kernels/judge/src/raw.rs
+            /antt/kernels/judge/src/term.rs
+            /antt/kernels/judge/tests/door.rs
+      - name: Capture native environment and pinned source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_Processor | Select-Object Name,Architecture,NumberOfLogicalProcessors | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model,HypervisorPresent | Format-List
+          python universal/tools/win64-judge-table/build.py "$env:RUNNER_TEMP/rows"
+          Set-Location "$env:RUNNER_TEMP/rows"
+          rustc --edition=2024 -O probe.rs -o probe.exe
+          .\probe.exe restored.bin | Tee-Object receipt.txt
+          $a = (Get-FileHash door-fixture.bin -Algorithm SHA256).Hash
+          $b = (Get-FileHash restored.bin -Algorithm SHA256).Hash
+          if ($a -ne $b) { throw "Restored file mismatch" }
+          "input_and_restored_sha256=$a" | Tee-Object -Append receipt.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-judge-table-receipt
+          path: ${{ runner.temp }}/rows/receipt.txt
+          retention-days: 30
