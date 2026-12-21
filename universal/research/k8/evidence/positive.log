@@ -1,0 +1,3 @@
+proof/src/Lib.antt:12:19: warning: `true` is brought in here and nothing in this file uses it: take it off the `use` line
+proof/src/Lib.antt: note: 1 note(s) or warning(s) in 1 imported module(s) aren't shown. `antt report proof/src/Lib.antt` lists them
+proof/src/Lib.antt: 62 declaration(s) admitted, 0 rejected, 0 with holes; nothing from the cache (64 imported module(s) elaborated); native code enabled (nat, char, string: "native-extensions" in the project file): it answered in the checks of 878 of the kernel item(s) this session admitted; each task was allowed 400000000000 steps (--step-limit; the default is 50000000) and 256GiB of values (--memory-limit; the default is 8GiB)
