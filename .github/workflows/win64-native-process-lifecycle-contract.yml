@@ -1,0 +1,38 @@
+name: Native process lifecycle contract evidence
+on:
+  push:
+    branches: [exp/win64-process-lifecycle-contract]
+    paths:
+      - '.github/workflows/win64-native-process-lifecycle-contract.yml'
+      - 'universal/research/win64-process-lifecycle/**'
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: universal/research/win64-process-lifecycle
+      - name: Build and run disposable native child controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/child
+          { git rev-parse HEAD; rustc -vV; uname -a; printf '%s\n' 'rustc --edition 2024 --test -D warnings -C opt-level=2 evidence/probe.rs -o evidence/lifecycle.exe'; } > evidence/run.txt
+          cp universal/research/win64-process-lifecycle/probe.rs evidence/
+          rustc --edition 2024 --test -D warnings -C opt-level=2 evidence/probe.rs -o evidence/lifecycle.exe 2>&1 | tee evidence/build.log
+          RATTLE_PROCESS_EVIDENCE_DIR=evidence/child ./evidence/lifecycle.exe --nocapture --test-threads=1 2>&1 | tee evidence/tests.log
+      - name: Retain raw test outputs, source and actual command
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: win64-process-lifecycle-${{ github.run_id }}
+          path: |
+            evidence/**
+            !evidence/lifecycle.exe
+            !evidence/**/*.pdb
+          if-no-files-found: error
+          retention-days: 30
