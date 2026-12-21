@@ -1,0 +1,32 @@
+{
+ "snapshot_utc": "2026-12-21T16:58:56.591259+00:00",
+ "repos": {
+  "rattle": {
+   "runs": 312,
+   "artifacts": 439,
+   "outcomes": {
+    "in_progress": 2,
+    "success": 207,
+    "failure": 102,
+    "cancelled": 1
+   },
+   "with_artifacts": 249
+  },
+  "rattle-rv64-native-check": {
+   "runs": 42,
+   "artifacts": 44,
+   "outcomes": {
+    "success": 25,
+    "failure": 17
+   },
+   "with_artifacts": 27
+  }
+ },
+ "local_archive_objects": 149,
+ "source_zip_copies": 155,
+ "member_entries": 3813,
+ "provider_hash_matches": 138,
+ "local_matched_runs": 96,
+ "artifact_bytes": 3834027037,
+ "expired": 0
+}
