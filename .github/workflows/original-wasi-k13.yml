@@ -1,0 +1,55 @@
+name: K13 explicit WASI stdout boundary
+on:
+  push:
+    branches: [universal/prelayout-hardware-k4]
+    paths: ['.github/workflows/original-wasi-k13.yml','universal/research/k13/**']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  wasi:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04,ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research/k13
+          persist-credentials: false
+      - name: Get exact original native 040 bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/k13-out"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17357225773/zip" > "$RUNNER_TEMP/native040.zip"
+          test "$(sha256sum "$RUNNER_TEMP/native040.zip" | cut -d' ' -f1)" = 5863d0601d2fee19056e1b2b02a660d8402a5202e5f332ae65abb4f2e8087861
+          unzip -p "$RUNNER_TEMP/native040.zip" observed.txt > "$RUNNER_TEMP/native-040-stdout.txt"
+          test "$(sha256sum "$RUNNER_TEMP/native-040-stdout.txt" | cut -d' ' -f1)" = 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da
+          test "$(wc -l < "$RUNNER_TEMP/native-040-stdout.txt")" -eq 65585
+      - name: Compile and verify explicitly host-bound WASM module
+        run: |
+          set -euo pipefail
+          cd universal/research/k13
+          out="$RUNNER_TEMP/k13-out"
+          if ! command -v clang-18 || ! command -v wasm-ld-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18
+          fi
+          clang-18 --version | tee "$out/clang.txt"
+          wasm-ld-18 --version | tee "$out/linker.txt"
+          clang-18 --target=wasm32 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib -c seam.c -o "$RUNNER_TEMP/k13.o"
+          wasm-ld-18 --no-entry --export-memory --initial-memory=262144 --max-memory=262144 --stack-first "$RUNNER_TEMP/k13.o" -o "$out/stdout-seam.wasm"
+          uname -sm | tee "$out/host.txt"
+          node --no-warnings verify.mjs "$out/stdout-seam.wasm" "$out" "$RUNNER_TEMP/native-040-stdout.txt"
+          sha256sum "$out"/{stdout-seam.wasm,preview1-stdout.txt,preview1-stderr.bin} | tee "$out/checksums.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k13-wasi-seam-${{ matrix.runner }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k13-out/
+          retention-days: 30
