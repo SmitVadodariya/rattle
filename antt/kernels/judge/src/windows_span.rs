@@ -7,6 +7,7 @@ use crate::heap_placement::{
     finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
     wide_limb_start,
 };
+use crate::heap_tables::{Tier, find_in_table, route_tables};
 use crate::room_bounds::{cell_range, extent_end};
 use crate::value::{Header, Kind, PLACE, Tag, Val};
 use std::cell::Cell;
@@ -62,6 +63,8 @@ pub(crate) enum SpanError {
     Publication,
     WrongOwner,
     Retired,
+    UnboundRow,
+    TableLifecycle,
     Header,
     Uncommitted,
     Guard,
@@ -358,9 +361,14 @@ impl WideHeap {
     fn indexed_same(
         &self, row: &IndexedWide, hash: u64, header: Header, parts: &[u64],
     ) -> Result<bool, SpanError> {
+        self.indexed_same_with_mask(row, !0_u64 << 51, hash, header, parts)
+    }
+
+    fn indexed_same_with_mask(
+        &self, row: &IndexedWide, hint: u64, hash: u64, header: Header, parts: &[u64],
+    ) -> Result<bool, SpanError> {
         self.require_current(&row.live)?;
         let hash_mask = !0_u64 << PLACE;
-        let hint = !0_u64 << 51;
         if (row.row & !hash_mask) as usize != row.live.value.payload() {
             return Err(SpanError::Publication);
         }
@@ -406,5 +414,123 @@ impl WideHeap {
         self.generation = Rc::new(());
         self.index.clear();
         self.top = 0;
+    }
+}
+
+/// A measured Machine-shaped native row table. Numeric offsets are not
+/// ownership. Every nonzero row has a same-slot capability stamp.
+struct RoutedRows {
+    cells: Arena,
+    stamps: Vec<Option<LiveWide>>,
+    bits: u32,
+    taken: usize,
+}
+impl RoutedRows {
+    fn with_first_bits(bits: u32) -> Result<Self, SpanError> {
+        if !(10..=16).contains(&bits) { return Err(SpanError::TableLifecycle) }
+        let rows = 1usize << bits;
+        let mut cells = Arena::reserve(rows)?;
+        cells.native_commit_through(rows)?;
+        Ok(Self { cells, stamps: vec![None; rows], bits, taken: 0 })
+    }
+
+    fn read(&self, slot: usize) -> Result<u64, SpanError> {
+        self.cells.with_range(slot..slot+1, |p| p[0].get())
+    }
+
+    fn puts_stamp(&mut self, slot: usize, hash: u64, live: &LiveWide) -> Result<(), SpanError> {
+        // The original cannot continue past its configured table geometry.
+        // Full-window resize/clear remains unported in this native adapter.
+        if slot >= self.stamps.len() || self.taken + 1 >= 1 << (self.bits - 1) {
+            return Err(SpanError::TableLifecycle);
+        }
+        if self.read(slot)? != 0 || self.stamps[slot].is_some() {
+            return Err(SpanError::UnboundRow);
+        }
+        let row = hash & (!0_u64 << PLACE) | live.value.payload() as u64;
+        self.cells.with_range(slot..slot+1, |p| p[0].set(row))?;
+        self.stamps[slot] = Some(live.clone());
+        self.taken += 1;
+        Ok(())
+    }
+
+    fn find(
+        &self, heap: &WideHeap, h: u64, header: Header, parts: &[u64],
+    ) -> Result<Result<LiveWide, usize>, SpanError> {
+        find_in_table(
+            self.bits, h, |slot| self.read(slot),
+            |slot, row| {
+                let live = self.stamps[slot].as_ref().ok_or(SpanError::UnboundRow)?;
+                let item = IndexedWide { row, live: live.clone() };
+                if heap.indexed_same_with_mask(&item, !0_u64 << PLACE, h, header, parts)? {
+                    Ok(Some(item.live))
+                } else {
+                    Ok(None)
+                }
+            },
+        )
+    }
+}
+
+/// Adapter for the original routing policy, not a native Machine. This
+/// supports current committed slots and promotion below a resize threshold.
+pub(crate) struct RoutedWideTables {
+    near: RoutedRows,
+    hot: RoutedRows,
+    far: RoutedRows,
+    met: usize,
+}
+impl RoutedWideTables {
+    pub(crate) fn first_size() -> Result<Self, SpanError> {
+        let make = || RoutedRows::with_first_bits(10);
+        Ok(Self { near: make()?, hot: make()?, far: make()?, met: 0 })
+    }
+    fn rows(&self, tier: Tier) -> &RoutedRows {
+        match tier { Tier::Near=>&self.near, Tier::Hot=>&self.hot, Tier::Far=>&self.far }
+    }
+    fn rows_mut(&mut self, tier: Tier) -> &mut RoutedRows {
+        match tier { Tier::Near=>&mut self.near, Tier::Hot=>&mut self.hot, Tier::Far=>&mut self.far }
+    }
+
+    pub(crate) fn index_live(
+        &mut self, heap: &WideHeap, tier: Tier, live: &LiveWide,
+    ) -> Result<usize, SpanError> {
+        let h = heap.with_live_wide(live, |w| mix(limbs_mixed(w.0, Cell::get), live.header.0))?;
+        let parts = heap.with_live_wide(live, |w| w.0.iter().map(Cell::get).collect::<Vec<_>>())?;
+        let table = self.rows_mut(tier);
+        match table.find(heap, h, live.header, &parts)? {
+            Ok(known) => {
+                table.stamps.iter().position(|entry| {
+                    entry.as_ref().is_some_and(|v| Rc::ptr_eq(&v.identity,&known.identity))
+                }).ok_or(SpanError::UnboundRow)
+            },
+            Err(slot) => {
+                table.puts_stamp(slot,h,live)?;
+                Ok(slot)
+            }
+        }
+    }
+
+    pub(crate) fn lookup(
+        &mut self, heap: &WideHeap, first: u64, youngest: usize, born: usize,
+        parts: &[u64], mut visit: impl FnMut(Tier),
+    ) -> Result<Result<LiveWide, usize>, SpanError> {
+        let n=used_limb_count(parts.iter().copied());
+        if n == 0 || n >= Header::MAX_PARTS - 1
+            || (n == 1 && parts[0] <= Val::MAX_NAT) {
+            return Err(SpanError::Header);
+        }
+        let parts = &parts[..n];
+        let header = Header::new(Kind::Big,n,0);
+        let h = mix(limbs_mixed(parts,|w|*w),header.0);
+        let decision = route_tables(first,youngest,born,h,|tier| {
+            visit(tier);
+            self.rows(tier).find(heap,h,header,parts)
+        })?;
+        if let (Ok(live), Some(slot)) = (&decision.result,decision.promote_hot) {
+            self.hot.puts_stamp(slot,h,live)?;
+            self.met += 1;
+        }
+        Ok(decision.result)
     }
 }
