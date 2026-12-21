@@ -3,13 +3,20 @@
 
 //! The reservation under an [`AppendVec`](crate::AppendVec): `cap` bytes of address space
 //! mapped `PROT_NONE` — committed nowhere, charged against no overcommit limit in any Linux
-//! mode or on macOS — and made readable-writable in chunks, by the writer, as the written
+//! mode or on macOS (or Win32 reserved/no access on Windows) — and made readable-writable in chunks, by the writer, as the written
 //! prefix approaches the writable frontier. A too-small
 //! address-space limit (`ulimit -v`) shows HERE, at reservation, as an error the caller reports
 //! and exits on; nothing faults later on that account.
 
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicUsize, Ordering};
+
+#[cfg(windows)]
+#[path = "reserve_win32.rs"]
+mod win32;
+
+#[cfg(all(windows, miri))]
+compile_error!("The Win32 reservation backend is not a Miri model.");
 
 /// How much of the reservation is made writable at a time: large enough that the system call
 /// is rare (one per 64 MiB written), small enough that commit charge tracks use.
@@ -21,6 +28,7 @@ const CHUNK: usize = 64 << 20;
 /// reservation is mapped accessible at once and [`Region::ensure_writable`] only moves the
 /// frontier. `false` in every other build, where its two uses fold away — and harmless were it
 /// ever true of one.
+#[cfg(not(windows))]
 const MIRI: bool = cfg!(miri);
 
 /// Why a reservation failed.
@@ -58,7 +66,7 @@ impl std::fmt::Display for ReserveError {
                     f,
                     " of address space: {}{}",
                     std::io::Error::from_raw_os_error(errno),
-                    if errno == libc::ENOMEM {
+                    if !cfg!(windows) && errno == libc::ENOMEM {
                         " — an address-space limit such as ulimit -v is the usual cause"
                     } else {
                         ""
@@ -92,6 +100,7 @@ impl std::error::Error for ReserveError {}
 /// The process's address-space limit (`RLIMIT_AS`, what `ulimit -v` sets), in bytes, if it
 /// has a finite one: what every reservation here counts against. For a caller sizing its
 /// reservations to fit (antt's default arena under a limit).
+#[cfg(not(windows))]
 pub fn address_space_limit() -> Option<usize> {
     let mut rl = libc::rlimit {
         rlim_cur: 0,
@@ -104,6 +113,13 @@ pub fn address_space_limit() -> Option<usize> {
         return None;
     }
     usize::try_from(rl.rlim_cur).ok()
+}
+
+/// Windows has no finite POSIX RLIMIT_AS field; Job commit limits are not
+/// address-space limits. Virtual reservations and commits still require the OS.
+#[cfg(windows)]
+pub fn address_space_limit() -> Option<usize> {
+    None
 }
 
 /// One anonymous private mapping: `len` bytes (whole pages) from `start`, of which the first
@@ -125,7 +141,7 @@ impl Region {
         let page = page_size();
         assert!(
             align <= page,
-            "alignment {align} above the page size {page}: mmap cannot guarantee it"
+            "alignment {align} above the page size {page}: the reservation cannot guarantee it"
         );
         // ensure_writable advances the frontier by whole CHUNKs and mprotect wants page-aligned
         // addresses (it returns EINVAL otherwise — every later push would be refused, no UB)
@@ -142,6 +158,7 @@ impl Region {
         if len > isize::MAX as usize {
             return Err(ReserveError::TooLarge);
         }
+        #[cfg(not(windows))]
         let access = if MIRI {
             libc::PROT_READ | libc::PROT_WRITE
         } else {
@@ -151,6 +168,7 @@ impl Region {
         // access rights, so touching it before ensure_writable faults (which is the point) —
         // except under Miri, where it is accessible at once (see MIRI). It aliases nothing. The
         // arguments are valid for mmap(2).
+        #[cfg(not(windows))]
         let p = unsafe {
             libc::mmap(
                 std::ptr::null_mut(),
@@ -161,13 +179,17 @@ impl Region {
                 0,
             )
         };
+        #[cfg(not(windows))]
         if p == libc::MAP_FAILED {
             return Err(ReserveError::Refused {
                 bytes: len,
                 errno: errno(),
             });
         }
+        #[cfg(not(windows))]
         let start = NonNull::new(p.cast::<u8>()).expect("mmap returned null without MAP_FAILED");
+        #[cfg(windows)]
+        let start = win32::reserve(len)?;
         Ok(Region {
             start,
             len,
@@ -196,6 +218,7 @@ impl Region {
         );
         // advance by whole chunks, never past the reservation
         let want = upto.div_ceil(CHUNK).saturating_mul(CHUNK).min(self.len);
+        #[cfg(not(windows))]
         if !MIRI {
             // SAFETY: [start + have, start + want) lies inside this mapping (want <= len), is
             // page-aligned at both ends (have and want are multiples of CHUNK or equal len, all
@@ -212,6 +235,12 @@ impl Region {
                 return Err(errno());
             }
         }
+        // Windows activates only new pages and verifies the exact return address
+        // before advancing the frontier that the writer may publish.
+        #[cfg(windows)]
+        // SAFETY: self owns exactly the reserve's range, only this writer can advance
+        // it, and [have, want) lies inside it with both ends aligned to native pages.
+        unsafe { win32::commit(self.start, have, want) }?;
         self.writable.store(want, Ordering::Relaxed);
         Ok(())
     }
@@ -222,17 +251,30 @@ impl Drop for Region {
         // SAFETY: start/len are exactly the mapping reserve made; it is unmapped once, here,
         // when the last owner (the AppendVec, dropped after every Reader and the Writer, which
         // hold Arcs to it) goes.
+        #[cfg(not(windows))]
         let r = unsafe { libc::munmap(self.start.as_ptr().cast(), self.len) };
+        #[cfg(not(windows))]
         debug_assert_eq!(r, 0, "munmap failed: errno {}", errno());
+        #[cfg(windows)]
+        // SAFETY: this exact reservation is owned by self and is released once,
+        // only after the last reader/writer owner has dropped.
+        unsafe { win32::release(self.start) };
     }
 }
 
+#[cfg(not(windows))]
 fn page_size() -> usize {
     // SAFETY: sysconf has no preconditions.
     let p = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
     usize::try_from(p).ok().filter(|&p| p > 0).unwrap_or(4096)
 }
 
+#[cfg(windows)]
+fn page_size() -> usize {
+    win32::page_size()
+}
+
+#[cfg(not(windows))]
 fn errno() -> i32 {
     std::io::Error::last_os_error().raw_os_error().unwrap_or(0)
 }
