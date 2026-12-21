@@ -1,0 +1,12 @@
+2026-12-21T17:12:57.9192511Z Traceback (most recent call last):
+2026-12-21T17:12:57.9193046Z   File "/home/runner/work/rattle/rattle/universal/ports/arm64/core-only-mir/splice.py", line 8, in <module>
+2026-12-21T17:12:57.9193475Z     data = source.read_bytes()
+2026-12-21T17:12:57.9193728Z            ^^^^^^^^^^^^^^^^^^^
+2026-12-21T17:12:57.9194011Z   File "/usr/lib/python3.12/pathlib.py", line 1021, in read_bytes
+2026-12-21T17:12:57.9195045Z     with self.open(mode='rb') as f:
+2026-12-21T17:12:57.9195332Z          ^^^^^^^^^^^^^^^^^^^^
+2026-12-21T17:12:57.9195570Z   File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+2026-12-21T17:12:57.9206076Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-21T17:12:57.9206487Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-21T17:12:57.9206922Z FileNotFoundError: [Errno 2] No such file or directory: 'reference/stage0/stage0.sh'
+2026-12-21T17:12:57.9308577Z ##[error]Process completed with exit code 1.
