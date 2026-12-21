@@ -1,0 +1,9 @@
+x86_64 exact ZIP 11840 c9a327ccbebf3aa117d0a19245407b03dba4d96f522f06686b7cf60a9ad149f3
+x86_64 branch_entry ['Elapsed (wall clock) time (h:mm:ss or m:ss): 1:39.84', 'Maximum resident set size (kbytes): 10641608']
+x86_64 choose_false ['Elapsed (wall clock) time (h:mm:ss or m:ss): 1:43.17', 'Maximum resident set size (kbytes): 10697772']
+x86_64 choose_true ['Elapsed (wall clock) time (h:mm:ss or m:ss): 1:44.74', 'Maximum resident set size (kbytes): 10696828']
+aarch64 exact ZIP 11820 ee3a5d3050dffc5dacab7af3ba8da99c7b5f757f9fe1eedc928e7d87b3937c41
+aarch64 branch_entry ['Elapsed (wall clock) time (h:mm:ss or m:ss): 1:43.04', 'Maximum resident set size (kbytes): 10689524']
+aarch64 choose_false ['Elapsed (wall clock) time (h:mm:ss or m:ss): 1:40.57', 'Maximum resident set size (kbytes): 10691260']
+aarch64 choose_true ['Elapsed (wall clock) time (h:mm:ss or m:ss): 1:43.22', 'Maximum resident set size (kbytes): 10693384']
+
