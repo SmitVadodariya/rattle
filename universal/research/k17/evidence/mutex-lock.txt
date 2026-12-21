@@ -1,0 +1,12 @@
+entry=std::sync::mutex::impl-Mutex-T::lock	item=2023292947270488175	parameters=[NonNull]	result=Term(1)	variables=[Term(1), RawPointer, RawPointer, Unit, NonNull, RawPointer, RawPointer, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 11584940831286965854 }, [0]), Named(ItemId { hash: 12248625150344664038 }, []), Named(ItemId { hash: 4420099036875021789 }, [0, 2]), Named(ItemId { hash: 16895265777347366266 }, []), Named(ItemId { hash: 14821062312985447547 }, [4]), Named(ItemId { hash: 14821062312985447547 }, [0])]	type_parameter_count=1	entry=Start
+0:Assign(3, AddressOf(Place { pointer: Copy(0), ty: Term(3), projections: [Field(0, 0)] }))
+0:Assign(2, Operand(Copy(3)))
+DIRECT:9089136217467002673
+0:Call(4, Function(ItemId { hash: 9089136217467002673 }, []), [Copy(2)])
+0:Assign(7, AddressOf(Place { pointer: Copy(0), ty: Term(3), projections: [Field(0, 1)] }))
+0:Assign(6, Operand(Copy(7)))
+0:Assign(5, AddressOf(Place { pointer: Copy(6), ty: Term(0), projections: [] }))
+0:Assign(1, Construct(Term(1), 0, [Copy(2), Copy(5)]))
+0:Return(Copy(1))
+total_statements=8

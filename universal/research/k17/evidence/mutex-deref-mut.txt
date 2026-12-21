@@ -1,0 +1,6 @@
+entry=std::sync::mutex::impl-DerefMut-for-MutexGuard-T::deref_mut	item=6369946605945090475	parameters=[NonNull]	result=NonNull	variables=[NonNull, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 11584940831286965854 }, [0])]	type_parameter_count=1	entry=Start
+0:Assign(2, Load(Place { pointer: Copy(0), ty: Term(1), projections: [Field(0, 1)] }))
+0:Assign(1, AddressOf(Place { pointer: Copy(2), ty: Term(0), projections: [] }))
+0:Return(Copy(1))
+total_statements=3

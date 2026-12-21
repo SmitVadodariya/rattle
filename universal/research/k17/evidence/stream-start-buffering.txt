@@ -1,0 +1,8 @@
+entry=std::io::shared_stream::impl-Stream-2::start_buffering	item=9463513108317123506	parameters=[NonNull]	result=Unit	variables=[NonNull, Term(0), Unit, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 290571992615018878 }, []), Named(ItemId { hash: 2721710417307369412 }, []), Type(Int(U32)), Named(ItemId { hash: 11007794841556484086 }, [2])]	type_parameter_count=0	entry=Start
+0:Assign(1, AddressOf(Place { pointer: Copy(0), ty: Term(1), projections: [Field(0, 3)] }))
+0:Assign(2, Construct(Term(0), 1, []))
+DIRECT:5589149968923076498
+0:Call(3, Function(ItemId { hash: 5589149968923076498 }, []), [Copy(1), Constant(Int(U32), 1), Copy(2)])
+0:Return(Constant(Unit, 0))
+total_statements=4

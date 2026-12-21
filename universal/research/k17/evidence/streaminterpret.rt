@@ -1,0 +1,19 @@
+#![dialect(Rust)]
+use std::io::Write;
+fn checkpoint(n:u8) { eprintln!("step {}",n); }
+fn main() {
+    print!("alpha");
+    checkpoint(1);
+    println!("+beta");
+    checkpoint(2);
+    print!("gamma");
+    checkpoint(3);
+    std::io::stdout().flush().unwrap();
+    checkpoint(4);
+    std::io::stdout().write_all(&[b'P'; 1000]).unwrap();
+    checkpoint(5);
+    std::io::stdout().write_all(&[b'Q'; 29]).unwrap();
+    checkpoint(6);
+    print!("tail");
+    checkpoint(7);
+}

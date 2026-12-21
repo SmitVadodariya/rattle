@@ -1,0 +1,1 @@
+definition=std::sync::mutex::MutexGuard	item=11584940831286965854	typed=Type(TypeDefinition { generics: Generics { parameter_count: 1, terms: [] }, variants: [[RawPointer, NonNull]], repr: Repr { orders: [], discriminants: [], tag: None, align: 1, valid: None }, hides_niche: false })

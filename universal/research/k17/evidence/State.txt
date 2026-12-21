@@ -1,0 +1,1 @@
+definition=std::io::shared_stream::State	item=11633048557894063129	typed=Type(TypeDefinition { generics: Generics { parameter_count: 0, terms: [Type(Int(U8)), Const(1024), Array(0, 1)] }, variants: [[Int(U64), Term(2), Usize, Usize]], repr: Repr { orders: [[1, 0, 2, 3]], discriminants: [], tag: None, align: 1, valid: None }, hides_niche: false })

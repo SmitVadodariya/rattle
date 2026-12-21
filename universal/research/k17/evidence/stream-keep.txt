@@ -1,0 +1,71 @@
+entry=std::io::shared_stream::impl-Stream-2::keep	item=10633816997505012058	parameters=[NonNull, NonNull, Term(5)]	result=Term(3)	variables=[Term(3), Usize, Bool, Usize, Term(3), Bool, Usize, Usize, Usize, Term(3), NonNull, Unit, Unit, Term(2), Term(3), Usize, Usize, Term(7), Term(8), Term(7), NonNull, Term(7), Term(7), Term(10), Usize, Term(7), Term(7), Term(5), Unit, Term(13), Term(13), NonNull, Term(14), Unit, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Type(Unit), Named(ItemId { hash: 6443308395636350897 }, []), Named(ItemId { hash: 17723169604853152851 }, [1]), Named(ItemId { hash: 350953799906762811 }, [0, 2]), Type(Int(U8)), Named(ItemId { hash: 12759133523821173070 }, [4]), Named(ItemId { hash: 11633048557894063129 }, []), Named(ItemId { hash: 13068910171434477845 }, [4]), Named(ItemId { hash: 17723169604853152851 }, [7]), Type(Usize), Named(ItemId { hash: 10203551555615786962 }, [9]), Const(1024), Array(4, 11), Named(ItemId { hash: 11580072160094164706 }, []), Named(ItemId { hash: 290571992615018878 }, []), Named(ItemId { hash: 2721710417307369412 }, []), Type(Int(U32)), Named(ItemId { hash: 11007794841556484086 }, [16]), Impl(ItemId { hash: 16892282491615456754 }, [4])]	type_parameter_count=0	entry=Start
+DIRECT:4235604310792349540
+0:Call(6, Function(ItemId { hash: 4235604310792349540 }, [Known(4)]), [Copy(2)])
+0:Assign(5, Binary(Eq, Usize, Copy(6), Constant(Usize, 0)))
+0:Cond(Copy(5))
+0:Then
+1:Assign(7, Construct(Term(3), 0, [Constant(Unit, 0)]))
+1:Return(Copy(7))
+0:Else
+0:EndCond
+0:Assign(10, Load(Place { pointer: Copy(1), ty: Term(6), projections: [Field(0, 3)] }))
+DIRECT:4235604310792349540
+0:Call(11, Function(ItemId { hash: 4235604310792349540 }, [Known(4)]), [Copy(2)])
+DIRECT:12637118319752336246
+0:Call(9, Function(ItemId { hash: 12637118319752336246 }, []), [Copy(10), Copy(11)])
+0:Assign(8, Binary(Gt, Usize, Copy(9), Constant(Usize, 1024)))
+0:Cond(Copy(8))
+0:Then
+1:Assign(13, AddressOf(Place { pointer: Copy(1), ty: Term(6), projections: [] }))
+DIRECT:5448059125796859676
+1:Call(12, Function(ItemId { hash: 5448059125796859676 }, []), [Copy(0), Copy(13)])
+1:Assign(40, VariantOf(Copy(12)))
+1:Switch(Copy(40))
+1:Arm([0])
+2:Assign(14, Extract(Copy(12), 0, 0))
+2:Assign(15, Operand(Copy(14)))
+1:Arm([1])
+2:Assign(16, Extract(Copy(12), 1, 0))
+2:Assign(17, Construct(Term(3), 1, [Copy(16)]))
+2:Return(Copy(17))
+1:Default
+2:Unreachable
+1:EndSwitch
+0:Else
+0:EndCond
+0:Assign(18, Load(Place { pointer: Copy(1), ty: Term(6), projections: [Field(0, 3)] }))
+DIRECT:4235604310792349540
+0:Call(19, Function(ItemId { hash: 4235604310792349540 }, [Known(4)]), [Copy(2)])
+DIRECT:12637118319752336246
+0:Call(4, Function(ItemId { hash: 12637118319752336246 }, []), [Copy(18), Copy(19)])
+0:Assign(23, AddressOf(Place { pointer: Copy(1), ty: Term(6), projections: [Field(0, 1)] }))
+DIRECT:4667275340901707615
+0:Call(22, Function(ItemId { hash: 4667275340901707615 }, [Known(4), Known(11)]), [Copy(23)])
+0:Assign(27, Load(Place { pointer: Copy(1), ty: Term(6), projections: [Field(0, 3)] }))
+0:Assign(26, Construct(Term(10), 0, [Copy(27), Copy(4)]))
+0:Assign(39, Extract(Copy(22), 0, 1))
+0:Assign(37, Extract(Copy(22), 0, 0))
+0:Assign(25, Construct(Term(7), 0, [Copy(37), Copy(39)]))
+DIRECT:14679128346020601345
+0:Call(21, Function(ItemId { hash: 14679128346020601345 }, [Known(4), Known(10), Known(18)]), [Copy(25), Copy(26)])
+0:Assign(32, Construct(Term(13), 0, []))
+DIRECT:11410342553431026427
+0:Call(20, Function(ItemId { hash: 11410342553431026427 }, [Known(7)]), [Copy(21), Copy(32)])
+0:Assign(39, Extract(Copy(2), 0, 1))
+0:Assign(37, Extract(Copy(2), 0, 0))
+0:Assign(30, Construct(Term(5), 0, [Copy(37), Copy(39)]))
+0:Assign(39, Extract(Copy(20), 0, 1))
+0:Assign(37, Extract(Copy(20), 0, 0))
+0:Assign(29, Construct(Term(7), 0, [Copy(37), Copy(39)]))
+0:Assign(33, Construct(Term(13), 0, []))
+DIRECT:3501930553437838718
+0:Call(31, Function(ItemId { hash: 3501930553437838718 }, [Known(4)]), [Copy(29), Copy(30), Copy(33)])
+0:Store(Place { pointer: Copy(1), ty: Term(6), projections: [Field(0, 3)] }, Copy(4))
+0:Assign(34, AddressOf(Place { pointer: Copy(0), ty: Term(15), projections: [Field(0, 4)] }))
+0:Assign(35, Construct(Term(14), 1, []))
+DIRECT:5589149968923076498
+0:Call(36, Function(ItemId { hash: 5589149968923076498 }, []), [Copy(34), Constant(Int(U32), 1), Copy(35)])
+0:Assign(3, Construct(Term(3), 0, [Constant(Unit, 0)]))
+0:Return(Copy(3))
+total_statements=47

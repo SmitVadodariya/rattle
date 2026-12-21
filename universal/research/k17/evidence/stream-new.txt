@@ -1,0 +1,15 @@
+entry=std::io::shared_stream::impl-Stream::new	item=17134835982429122402	parameters=[Int(U32)]	result=Term(0)	variables=[Term(0), Term(3), Term(1), Term(6), Term(8), Term(8), Term(8), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 2721710417307369412 }, []), Named(ItemId { hash: 11633048557894063129 }, []), Named(ItemId { hash: 12248625150344664038 }, []), Named(ItemId { hash: 4420099036875021789 }, [1, 2]), Type(Int(U8)), Const(1024), Array(4, 5), Type(Int(U32)), Named(ItemId { hash: 11007794841556484086 }, [7])]	type_parameter_count=0	entry=Start
+0:Assign(4, Intrinsic(Repeat(Term(6)), [Constant(Int(U8), 0)]))
+0:Assign(3, Construct(Term(1), 0, [Constant(Int(U64), 0), Copy(4), Constant(Usize, 0), Constant(Usize, 0)]))
+DIRECT:8549296969416958850
+0:Call(2, Function(ItemId { hash: 8549296969416958850 }, [Known(1)]), [Copy(3)])
+DIRECT:14013019574261338225
+0:Call(5, Function(ItemId { hash: 14013019574261338225 }, []), [])
+DIRECT:14013019574261338225
+0:Call(6, Function(ItemId { hash: 14013019574261338225 }, []), [])
+DIRECT:14013019574261338225
+0:Call(7, Function(ItemId { hash: 14013019574261338225 }, []), [])
+0:Assign(1, Construct(Term(0), 0, [Copy(0), Copy(2), Copy(5), Copy(6), Copy(7)]))
+0:Return(Copy(1))
+total_statements=8

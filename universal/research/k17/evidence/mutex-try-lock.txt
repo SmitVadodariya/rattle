@@ -1,0 +1,9 @@
+entry=std::sync::mutex::at_once::impl-Mutex-T::try_lock	item=14277329169035274085	parameters=[NonNull]	result=Term(3)	variables=[Term(3), Term(4), Term(2), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 11584940831286965854 }, [0]), Named(ItemId { hash: 8566442262093743426 }, []), Named(ItemId { hash: 350953799906762811 }, [1, 2]), Named(ItemId { hash: 17723169604853152851 }, [1]), Impl(ItemId { hash: 3713296701635248778 }, [2])]	type_parameter_count=1	entry=Start
+DIRECT:4381750642609499913
+0:Call(2, Function(ItemId { hash: 4381750642609499913 }, [Known(0)]), [Copy(0)])
+0:Assign(3, Construct(Term(2), 0, []))
+DIRECT:9433180169525657562
+0:Call(1, Function(ItemId { hash: 9433180169525657562 }, [Known(1), Known(2), Known(5)]), [Copy(2), Copy(3)])
+0:Return(Copy(1))
+total_statements=4

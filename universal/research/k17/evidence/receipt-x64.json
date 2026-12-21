@@ -1,0 +1,86 @@
+{
+  "arch": "x64",
+  "wasm_sha256": "949789a073691b8d03b52af4101aca803b872d505a1ee245e6082342fe14359d",
+  "captured_native_deltas": [
+    0,
+    11,
+    0,
+    5,
+    0,
+    1000,
+    0,
+    33
+  ],
+  "observed_state_phases": [
+    [
+      1,
+      0,
+      5,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      5,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1000,
+      1
+    ],
+    [
+      1,
+      0,
+      29,
+      1
+    ],
+    [
+      1,
+      0,
+      33,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "calls_under_fault_injection": [
+    "abc",
+    "bc",
+    "bc",
+    "bc",
+    "pending",
+    "pending"
+  ],
+  "bytes_written_under_fault_injection": "abc",
+  "original_040_lines": 65585,
+  "original_040_bytes": 704099,
+  "stdout_sha256": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+  "meaningful_controls": [
+    "short+EAGAIN retains suffix",
+    "retry EINTR and continue",
+    "zero pending retained",
+    "ENOSPC during real WASI flush retains pending",
+    "final flush preserves the actual original status even on ENOSPC",
+    "reject reentrant WASI callback and calls after exit",
+    "5 dirty original bodies refused"
+  ],
+  "scope": "actual original buffered Stream and Printer finish through WASI, unshared exclusive-instance guard; source numeric entry still external"
+}
