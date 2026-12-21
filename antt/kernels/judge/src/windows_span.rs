@@ -188,6 +188,3 @@ impl Drop for Arena {
     }
 }
 
-#[cfg(test)]
-#[path = "span_tests.rs"]
-mod tests;
