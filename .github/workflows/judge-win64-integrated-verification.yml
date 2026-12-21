@@ -1,0 +1,77 @@
+name: Original Windows Judge semantic and session integration
+on:
+  push:
+    branches: [exp/win64-judge-real-entry]
+    paths:
+      - '.github/workflows/judge-win64-integrated-verification.yml'
+      - 'universal/tools/judge-win64-integrated/**'
+permissions: { contents: read }
+jobs:
+  native-original-semantics:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            universal/tools/judge-win64-integrated
+      - name: Verify both ordinary non-test Windows library feature modes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Copy-Item universal/tools/judge-win64-integrated/public_guard.rs antt/kernels/judge/tests/windows_public_guard.rs
+          Set-Location antt
+          cargo test --release --locked -p antt-judge --test windows_public_guard -- --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/public-linked-default.txt"
+          cargo test --release --locked -p antt-judge --features win-budget-preflight --test windows_public_guard -- --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/public-linked-preflight.txt"
+      - name: Execute original hosted sessions and semantic checks against the actual private native kernel
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $false
+          python universal/tools/judge-win64-integrated/overlay.py "$PWD"
+          if ($LASTEXITCODE -ne 0) {throw "failed original-source digest checks"}
+          Set-Location antt
+          $failed = @()
+          foreach ($name in @("rules_typed","runs","sessions","cheap::sessions_and_doors_in_turn_use_nothing_up")) {
+            $receipt = $name.Replace("::","-")
+            cargo test --release --locked -p antt-judge --lib "door::windows_extended_$name" -- --test-threads=1 |
+              Tee-Object -FilePath "$env:RUNNER_TEMP/native-$receipt.txt"
+            if ($LASTEXITCODE -ne 0) {$failed += $name}
+            if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-$receipt.txt" -Pattern 'test result:' -SimpleMatch -Quiet)) {
+              $failed += "$name missing test results"
+            }
+          }
+          if ($failed.Count -ne 0) {throw "test failures: $($failed -join ', ')"}
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-original-judge-integration
+          path: |
+            ${{ runner.temp }}/public-linked-*.txt
+            ${{ runner.temp }}/native-*.txt
+          retention-days: 30
+  pinned-linux-original-semantics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run unmodified original Linux tests with identical acceptance assertions
+        shell: bash
+        run: |
+          set -eo pipefail
+          cd antt
+          cargo test --release --locked -p antt-judge --test antt_judge_rules_typed --test antt_judge_runs --test antt_judge_sessions -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/pinned-linux-semantics.txt"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-linux-original-judge-integration
+          path: ${{ runner.temp }}/pinned-linux-semantics.txt
+          retention-days: 30
