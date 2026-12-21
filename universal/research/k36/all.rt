@@ -1,0 +1,16 @@
+// Exhaustive test driver. The unchanged caller invokes the separately recompiled Some(2) leaf.
+fn main() -> u8 {
+    match variants::lent(None) {
+        Some(2) => {},
+        _ => return 1,
+    }
+    let mut i = 0u16;
+    while i < 256u16 {
+        match variants::lent(Some(i as u8)) {
+            Some(2) => {},
+            _ => return 2,
+        }
+        i += 1u16;
+    }
+    if i == 256u16 { 27 } else { 3 }
+}

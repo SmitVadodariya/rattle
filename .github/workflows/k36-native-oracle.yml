@@ -1,0 +1,57 @@
+name: K36 independent full-domain native and interpreter oracle for the second callee
+on:
+  push:
+    branches: [universal/wasm-k36-typed-callee-variants]
+    paths: ['.github/workflows/k36-native-oracle.yml','universal/research/k36/oracle-tail.sh','universal/research/k36/prepare.py','universal/research/k36/all.rt']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  full-domain-oracle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: pinned
+          ref: 9956ed0e130650c6f55972c27ff627444f58354b
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the original pinned native compiler and official MIR interpreter
+        run: |
+          python3 universal/research/k36/prepare.py pinned "$RUNNER_TEMP/k36" universal/research/k36/oracle-tail.sh
+          bash -n "$RUNNER_TEMP/k36/run.sh"
+      - name: Fetch exact independently hashed Stage 5 inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$2"; }
+          get 17356074679 stage5-accepted.zip
+          get 17355488934 stage5-core.zip
+          get 17356094017 stage5-bodies.zip
+          get 17357225773 native040.zip
+          get 17357985120 n2-core.zip
+          while IFS=$'\t' read -r shard aid size sum; do
+            [[ "$shard" =~ ^([1-9]|1[0-9]|20)$ && "$aid" =~ ^[0-9]+$ ]]
+            get "$aid" "wasm-shard-$shard.zip"
+          done < pinned/universal/tools/stage-five-wasm-shards.tsv
+      - name: Ensure the original cage is installed
+        run: command -v bwrap || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends bubblewrap; }
+      - name: Check None and all 256 byte values on x86-64 and the official interpreter
+        run: |
+          export K36="$GITHUB_WORKSPACE/universal/research/k36"
+          cd pinned
+          timeout --kill-after=20s 35m bash "$RUNNER_TEMP/k36/run.sh"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: k36-oracle-${{ github.run_id }}
+          path: ${{ runner.temp }}/k36-oracle/
+          retention-days: 30
