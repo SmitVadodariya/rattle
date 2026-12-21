@@ -18,22 +18,40 @@ const PRIVATE: u32 = 0x20000;
 // Actual committed backing managed by this module, process-wide. This is
 // intentionally not a replacement for a Job or an OS availability query.
 const BACKING_CEILING: usize = 64 << 20;
+// The logical sizing policy and process-wide raw ceiling coincide in the
+// normal bounded profile. Tests can separately model many minimum Sessions.
 #[cfg(test)]
-static FULL_PROTOCOL_CEILING: OnceLock<usize> = OnceLock::new();
+static FIXTURE_PROFILE: OnceLock<(usize,usize)> = OnceLock::new();
 
-pub(super) fn backing_ceiling()->usize {
+pub(super) fn address_space_policy()->usize {
     #[cfg(test)]
-    if let Some(&ceiling)=FULL_PROTOCOL_CEILING.get() {return ceiling}
+    if let Some(&(_,policy))=FIXTURE_PROFILE.get() {return policy}
+    BACKING_CEILING
+}
+
+fn backing_ceiling()->usize {
+    #[cfg(test)]
+    if let Some(&(ceiling,_))=FIXTURE_PROFILE.get() {return ceiling}
     BACKING_CEILING
 }
 
 #[cfg(test)]
-pub(crate) fn fixture_large_profile() {
-    let ceiling=FULL_PROTOCOL_CEILING.get_or_init(|| {
-        assert_eq!(BACKED.load(Ordering::Acquire),0,"large protocol tests must use a disposable process");
-        256 << 20
+fn fixture_set_profile(ceil:usize,policy:usize) {
+    let selected=FIXTURE_PROFILE.get_or_init(|| {
+        assert_eq!(BACKED.load(Ordering::Acquire),0,"test profile requires a disposable process");
+        (ceil,policy)
     });
-    assert_eq!(*ceiling,256<<20);
+    assert_eq!(*selected,(ceil,policy));
+}
+
+#[cfg(test)]
+pub(crate) fn fixture_large_profile() {fixture_set_profile(256<<20,256<<20);}
+
+#[cfg(test)]
+pub(crate) fn fixture_multi_session_profile() {
+    // Known test maximum, selected only for a process dedicated to the original
+    // 200-session fixture. Each actual Session/Hand retains the normal minimum.
+    fixture_set_profile(5<<30,BACKING_CEILING);
 }
 static BACKED: AtomicUsize = AtomicUsize::new(0);
 static PAGE: OnceLock<usize> = OnceLock::new();

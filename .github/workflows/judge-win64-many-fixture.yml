@@ -1,0 +1,50 @@
+name: Native Windows Judge 200 original minimum sessions
+on:
+  push:
+    branches: [exp/win64-judge-real-entry]
+    paths:
+      - '.github/workflows/judge-win64-many-fixture.yml'
+      - 'universal/tools/judge-win64-many-fixture/**'
+permissions: { contents: read }
+jobs:
+  windows-original-concurrent-sessions:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            universal/tools/judge-win64-many-fixture
+      - name: Execute original 200 simultaneous live Sessions with actual MSVC/native VM and measured cleanup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Get-CimInstance Win32_OperatingSystem | Select-Object Version,FreeVirtualMemory,TotalVirtualMemorySize,FreePhysicalMemory | Format-List
+          python universal/tools/judge-win64-many-fixture/overlay.py "$PWD"
+          Set-Location antt
+          cargo test --locked --release -p antt-judge --lib door::windows_many_sessions_fixture::many_sessions_are_open_at_once -- --exact --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/native-many-sessions.txt"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-many-sessions.txt" -Pattern "actual_native_sessions=200 accepted_original_frames=200" -SimpleMatch -Quiet)) {
+            throw "missing affirmative actual process live-set receipt"
+          }
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-original-many-sessions
+          path: ${{ runner.temp }}/native-many-sessions.txt
+          retention-days: 30
+  pinned-linux-original-cheap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Both original cheap tests on Linux
+        shell: bash
+        run: |
+          cd antt
+          cargo test --locked --release -p antt-judge --test antt_judge_cheap -- --test-threads=1
