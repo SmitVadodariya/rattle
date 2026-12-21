@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Black-box tests of the ordinary non-test native Windows Judge.
 #![cfg(all(target_os="windows",target_arch="x86_64",target_env="msvc"))]
+#![allow(unsafe_code)] // Narrow standalone Win32 test harness; not the ordinary Judge.
 use antt_judge::Kernel;
 use std::{ffi::c_void,mem::size_of,ptr::null_mut};
 type Handle=*mut c_void;
