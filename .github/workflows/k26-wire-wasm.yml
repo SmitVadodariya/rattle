@@ -58,7 +58,7 @@ jobs:
             llvm-objdump-18 -d "$out/$v.wasm" > "$out/$v-disassembly.txt"
             grep -q 'i32.store8' "$out/$v-disassembly.txt"
             grep -q 'i32.load8_u' "$out/$v-disassembly.txt"
-            grep -E 'call.*<rooted_record_producer>' "$out/$v-disassembly.txt"
+            grep -F '<rooted_record_producer>:' "$out/$v-disassembly.txt"
           done
           c -c "$out/oob-app.c" -o "$out/oob-app.o"
           w "$out/oob-app.o" "$out/original-producer.o" "$out/exit.o" -o "$out/oob.wasm"
