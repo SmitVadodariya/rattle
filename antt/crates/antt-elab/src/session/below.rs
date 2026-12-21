@@ -1219,6 +1219,44 @@ pub(crate) fn read_below(
 
 #[cfg(test)]
 mod tests {
+    /// Drive the real lower-cache gate, not just the platform's identity helper.
+    #[test]
+    fn lower_gate_refuses_a_replaced_carried_directory() {
+        use std::fs;
+        struct Temp(std::path::PathBuf);
+        impl Drop for Temp {
+            fn drop(&mut self) {
+                let _ = fs::remove_dir_all(&self.0);
+            }
+        }
+        let dir = Temp(std::env::temp_dir().join(format!("antt-lower-gate-{}", std::process::id())));
+        fs::create_dir(&dir.0).unwrap();
+        let carried = dir.0.join(super::CARRIED);
+        let moved = dir.0.join("moved");
+        fs::create_dir(&carried).unwrap();
+        fs::write(carried.join("proof"), b"original").unwrap();
+        let input = super::Below {
+            dir: dir.0.clone(),
+            modules: Default::default(),
+            under: Vec::new(),
+            archive: None,
+        };
+        let lower = super::Lower::of(&[input]);
+        assert_eq!(lower.steps().count(), 1);
+        assert!(lower.folders_have_stayed(false));
+
+        fs::rename(&carried, &moved).unwrap();
+        assert!(!lower.folders_have_stayed(false));
+        fs::create_dir(&carried).unwrap();
+        fs::write(carried.join("proof"), b"original").unwrap();
+        // Same path, same names and bytes, different held-directory identity.
+        assert!(!lower.folders_have_stayed(false));
+        fs::remove_dir_all(&carried).unwrap();
+        fs::rename(&moved, &carried).unwrap();
+        assert!(lower.folders_have_stayed(false));
+        println!("real lower gate: original=true absent=false replacement_same_bytes=false restored=true");
+    }
+
     /// Another check has begun to write its parts where this one's are to go. The folder is then one check's alone: this one's, or the other's if this one fails.
     #[test]
     fn a_folder_of_parts_is_one_checks_alone() {
