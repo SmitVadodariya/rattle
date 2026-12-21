@@ -24,7 +24,7 @@ fn trace_direct_call(
         let Some(actual)=statements.next() else { return; };
         if offset <= suffix_len {
             if let mir::Statement::Call(dest, mir::FunctionRef::Function(id,generics), args) = actual
-                && id == target && generics.is_empty() && args.len()==1 {
+                && id == target && generics.len()==0 && args.len()==1 {
                 for arg in args {
                     if let mir::Operand::Copy(arg) = arg {
                         emitted_count+=1;
