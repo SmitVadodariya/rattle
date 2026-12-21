@@ -1,0 +1,23 @@
+#![dialect(Rust)]
+use std::io::Write;
+fn checkpoint(n:u8) {
+    eprintln!("step {}",n);
+    let mut b=[0u8;1];
+    if std::io::read(0,&mut b).unwrap()!=1 || b[0]!=b'!' { core::process::abort(); }
+}
+fn main() {
+    print!("alpha");
+    checkpoint(1);
+    println!("+beta");
+    checkpoint(2);
+    print!("gamma");
+    checkpoint(3);
+    std::io::stdout().flush().unwrap();
+    checkpoint(4);
+    std::io::stdout().write_all(&[b'P'; 1000]).unwrap();
+    checkpoint(5);
+    std::io::stdout().write_all(&[b'Q'; 29]).unwrap();
+    checkpoint(6);
+    print!("tail");
+    checkpoint(7);
+}
