@@ -21,3 +21,19 @@ This branch updates the AnTT-workspace lockfile only for the added internal
 dependency edge. Do not integrate into upstream or the default Rattle
 workspace until its separately owned dependency/lockfile and release checks
 are reviewed. The separate `antt-core` Windows mapping link issue persists.
+
+## Native crate-check acceptance
+[Actual run 50862200384](https://github.com/SmitVadodariya/rattle/actions/runs/50862200384)
+checked `8d68181c57e1325dc9c42a2acc10d664fb4fa1b8` with
+`cargo check --locked -p antt-elab` on native Windows Server 2025 x64/MSVC and
+Ubuntu 24.04, both successful. The exact integrated Windows file-boundary
+helper then passed its live directory replaced-at-same-path test. Its native
+receipt refused missing and regular-file paths and reported a different
+full 128-bit identity for the replacement while the original handle stayed open.
+
+Original artifacts: [Windows 17464117477](https://github.com/SmitVadodariya/rattle/actions/runs/50862200384/artifacts/17464117477)
+and [Ubuntu 17464288325](https://github.com/SmitVadodariya/rattle/actions/runs/50862200384/artifacts/17464288325).
+For the later extra test driving the actual cache's `Lower::folders_have_stayed`
+rather than just its helper, see [run 50862439358](https://github.com/SmitVadodariya/rattle/actions/runs/50862439358).
+Scope: verified library check + native metadata helper, not a native CLI build,
+trusted Judge, release, or compiler proof.
