@@ -10,6 +10,7 @@ use crate::heap_placement::{
     finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
     wide_limb_start,
 };
+use crate::heap_tables::{Tier, find_in_table, listed, route_tables, table_places};
 use crate::held::{Held, Span};
 use crate::limit::{Grown, filled};
 use crate::limit::{Limit, Meter, limit};
@@ -20,6 +21,7 @@ use crate::shape::Shapes;
 use crate::term::{Level, Levels, Pen, Terms, Tm};
 use crate::value::*;
 use std::cell::Cell;
+use std::convert::Infallible;
 
 /// What is used beyond so many words is given back once small tasks have made `IDLE` words without it, and
 /// beyond `IDLE` at once.
@@ -46,14 +48,6 @@ const LASTS: u64 = 1 << 48;
 const KEYED: u32 = 49;
 /// An object of so many parts is not forgotten.
 const WIDE: usize = 64;
-/// A search gives up after so many rows, which only numbers that were chosen for their hashes fill.
-const PATIENCE: usize = 256;
-
-#[inline(always)]
-fn listed(h: u64) -> u64 {
-    1 << (u64::from(PLACE) + (h >> 28 & 255) * 12 / 256)
-}
-
 /// Objects by their parts, in the first 2^`bits` rows.
 #[derive(Clone, Copy)]
 struct Table<'h> {
@@ -84,8 +78,7 @@ impl Table<'_> {
     /// Where a row of this hash may stand. If all are taken it is put past the table, where no one looks, or, if the room ends there, over the first row.
     #[inline(always)]
     fn places(&self, h: u64) -> impl Iterator<Item = usize> + use<> {
-        let (first, last) = ((h >> (64 - self.bits)) as usize, (1 << self.bits) - 1);
-        (first..first + PATIENCE).map(move |row| row & last)
+        table_places(self.bits, h)
     }
 
     fn add(&mut self, rows: impl Iterator<Item = u64>) {
@@ -814,8 +807,9 @@ impl<'h> Machine<'h> {
     #[inline(always)]
     fn is(&self, row: u64, told: u64, h: u64, header: Header, parts: Run) -> Option<usize> {
         let at = (row & !HASH) as usize;
+        let header_at = at.checked_sub(1)?;
         let same = matching_row_hint(row, told, h)
-            && self.word(at - 1).get() == header.0
+            && self.heap.range(header_at..at)[0].get() == header.0
             && {
                 let end = extent_end(at, parts.len()).expect("known object extent");
                 let known = self.heap.range(at..end);
@@ -827,16 +821,12 @@ impl<'h> Machine<'h> {
     /// The object's offset, or the row where it belongs.
     #[inline(always)]
     fn find(&self, table: &Table, h: u64, header: Header, parts: Run) -> Result<usize, usize> {
-        for row in table.places(h) {
-            let it = table.rows.at(row).get();
-            if it == 0 {
-                return Err(row);
-            }
-            if let Some(at) = self.is(it, HASH, h, header, parts) {
-                return Ok(at);
-            }
-        }
-        Err(1 << table.bits)
+        find_in_table(
+            table.bits,
+            h,
+            |slot| Ok::<_, Infallible>(table.rows.range(slot..slot + 1)[0].get()),
+            |_, row| Ok(self.is(row, HASH, h, header, parts)),
+        ).unwrap()
     }
 
     /// The same of all tables; the row is in `near`. `first`: the row beside the youngest part.
@@ -849,25 +839,29 @@ impl<'h> Machine<'h> {
         header: Header,
         parts: Run,
     ) -> Result<usize, usize> {
-        if youngest >= self.born || first & listed(h) == 0 {
-            return self.find(&self.near, h, header, parts);
+        let route = route_tables(first, youngest, self.born, h, |tier| {
+            let table = match tier {
+                Tier::Near => &self.near,
+                Tier::Hot => &self.hot,
+                Tier::Far => &self.far,
+            };
+            Ok::<_, Infallible>(self.find(table, h, header, parts))
+        }).unwrap();
+        if let (Ok(known), Some(row)) = (route.result, route.promote_hot) {
+            self.remember_hot(row, h, known);
         }
-        (self.find(&self.hot, h, header, parts)).or_else(|row| self.not_hot(row, h, header, parts))
+        route.result
     }
 
     #[inline(never)]
-    fn not_hot(&mut self, row: usize, h: u64, header: Header, parts: Run) -> Result<usize, usize> {
-        self.find(&self.near, h, header, parts).or_else(|near| {
-            let known = self.find(&self.far, h, header, parts).or(Err(near))?;
-            self.met += 1;
-            self.hot.put(row, h, known);
-            match self.hot.full() {
-                true if self.hot.bits < FAR => self.hot.grow(),
-                true => self.hot.clear(FAR),
-                false => {}
-            }
-            Ok(known)
-        })
+    fn remember_hot(&mut self, row: usize, h: u64, known: usize) {
+        self.met += 1;
+        self.hot.put(row, h, known);
+        match self.hot.full() {
+            true if self.hot.bits < FAR => self.hot.grow(),
+            true => self.hot.clear(FAR),
+            false => {}
+        }
     }
 
     /// The rows of the newest objects go to `far` together, in the order in which they will stand there.
