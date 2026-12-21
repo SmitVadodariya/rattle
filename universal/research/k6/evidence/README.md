@@ -1,0 +1,18 @@
+# K6: original generated cleanup and real-input lifetimes
+
+[Accepted run 50732046045, job 156547965133](https://github.com/SmitVadodariya/rattle/actions/runs/50732046045/job/156547965133) · [complete evidence ZIP](https://github.com/SmitVadodariya/rattle/actions/runs/50732046045/artifacts/17408497506) · [direct call/MIR evidence](./drop-bodies.txt) · [coverage and unresolved calls](./coverage.json). Isolated branch; upstream compiler and standard library unchanged.
+
+**296 actual iterator lifetimes, 1,185 output words, zero discrepancies** between a native x64 executable produced by the pinned real Stage 5 compiler, the official MIR interpreter, and the independent expected result. The [input](../../k4/evidence/samples.csv) is the 256 observed native ARM timer-derived results, not a newly seeded pseudo-random stream. Thirty-seven arrays of seven inputs cover every original row (three overlap in the final window). Each was freshly instantiated at all eight possible consumed counts. We observed the remaining length, Some/None tag, actual 32-bit payload and remaining length after a call to the original Core `next`, then explicitly dropped the iterator. **222 lifetimes ended with unconsumed elements**, 37 called next with no remaining elements; another 37 consumed their last element in the call. `needs_drop::<u32>()` returned false. These observations do not measure destructor side effects for a different element type.
+
+Applying [K5's checked WASM32 geometry](../../k5/evidence/README.md) to those observed successful positions gives payload addresses relative to the iterator base of 8, 12, 16, 20, 24, 28, 32; all fit in 36 bytes. These are **projected** offsets, not a trace of WASM reads.
+
+### What the generated code really does
+
+The original Stage 5 MIR reader was extended **only** to select extra genuine function bodies from the sealed 3,246,742-byte original Core MIR. The earlier investigation named but did not capture the whole generated Window destructor.
+
+- The real Window destructor (`17924270456139803606`) addresses the slots field and calls array Drop (`8293809470383543647`) using the actual `Slot<T>` witness, then returns. Three typed statements.
+- Array Drop contains **23 typed statements**. It queries method slot 1 (`drops_nothing`); if true, it returns. Otherwise it loops, dispatching method slot 0 (drop), advancing by the computed element size, and decrementing the count. Do **not** erase the generic loop for all types.
+- Real `Slot<T>::drops_nothing` (`4249293567927217184`) returns true in two typed statements; real `Slot<T>::drop` (`3784870066559188089`) is a unit return. Unlike slot storage, dropping a live element is governed by the element's own witness. Real `needs_drop` (`7281988228242725011`) negates method slot 1.
+- The typed evidence still contains method dispatch on an `Impl` witness. Before a target specialization removes a call, resolve the actual impl declaration and numbered method for this instantiation, including the iterator cleanup gate and the generated final Window/array cleanup. Do not infer it from names or identical output.
+
+The portable Drop/ownership proof, nontrivial element destructor, full non-x86 040 entry and trusted cross-target ABI remain open. The artifact includes genuine binary client MIR `3a6bea749111e3641acba4460087ddb593ca9211b6ebe4de779d65e67b6d7319`. Independent readback verified the 286,718-byte archive, SHA-256 `0748b186fa526acde1c95ff30051cc0e6efe5fc69b36ac3b72d4b36438dd1905`, and byte equality of its three output files: `80f2257f9b2f3f6d724cfafb99b4e4d484588fde7f1be9672552fe26ab64b304`.
