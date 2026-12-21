@@ -1,0 +1,73 @@
+{
+  "trait": "13506221361873095196",
+  "client_u32_witness": [
+    "Impl",
+    "3713296701635248778",
+    [
+      [
+        "Type",
+        "Int(U32)"
+      ]
+    ]
+  ],
+  "client_iterator_witness": [
+    "Impl",
+    "1587781380744789540",
+    [
+      [
+        "Type",
+        "Int(U32)"
+      ],
+      [
+        "Const",
+        7
+      ],
+      [
+        "Impl",
+        "3713296701635248778",
+        [
+          [
+            "Type",
+            "Int(U32)"
+          ]
+        ]
+      ]
+    ]
+  ],
+  "array_glue_args": [
+    [
+      "Named",
+      "13522817929328472137",
+      [
+        [
+          "Type",
+          "Int(U32)"
+        ]
+      ]
+    ],
+    [
+      "Const",
+      7
+    ],
+    [
+      "Impl",
+      "18245947947399123029",
+      [
+        [
+          "Type",
+          "Int(U32)"
+        ]
+      ]
+    ]
+  ],
+  "u32_drop": "3937903059159534672",
+  "u32_drops_nothing": "15874053545103134875",
+  "slot_drop": "3784870066559188089",
+  "slot_drops_nothing": "4249293567927217184",
+  "concrete_drops_nothing": [
+    true,
+    true
+  ],
+  "scope": "source method binding at the literal u32,7; not generated non-x86 code or a theorem for arbitrary T",
+  "rejected_mutations": 4
+}
