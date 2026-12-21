@@ -1,0 +1,49 @@
+name: Windows canonical test-data checkout and original Judge suites
+on:
+  push:
+    branches: [exp/win64-ordinary-consumers-1]
+    paths: ['.github/workflows/judge-original-corpus.yml']
+permissions:
+  contents: read
+jobs:
+  native-corpus:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d4c99903d6b12c45713b2f4c38ca9700c7d24b02
+          path: before
+          persist-credentials: false
+          sparse-checkout: antt/kernels/judge/tests
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 755c69f22d32bf734fa75b26e0af5a4d27de0871
+          path: after
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Compare actual checkout bytes with original stored Git fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          @'
+          from pathlib import Path
+          import hashlib,subprocess
+          rel="antt/kernels/judge/tests/rules.core.antt"
+          def snap(root):
+              git=subprocess.check_output(["git","-C",root,"show","HEAD:"+rel])
+              disk=(Path(root)/rel).read_bytes()
+              print(root,"size",len(disk),"CRLF",disk.count(b"\r\n"),"literal-LF-pairs",disk.count(b"\n\n"),"canonical",disk==git,"sha256",hashlib.sha256(disk).hexdigest(),flush=True)
+              return git,disk
+          old,a=snap("before"); new,b=snap("after")
+          assert old==new and b==new and b.count(b"\n\n")>40
+          assert a.replace(b"\r\n",b"\n")==b and a!=b
+          '@ | python -
+      - name: Exercise unmodified rules and replay via default public startup
+        working-directory: after/antt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo test --release --locked -p antt-judge --no-fail-fast --test antt_judge_rules_typed --test antt_judge_sessions -- --test-threads=1
