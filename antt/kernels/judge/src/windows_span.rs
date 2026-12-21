@@ -3,6 +3,7 @@
 //! This is not wired to Machine: existing Room assumes every potential window
 //! is already accessible. This owner grants only individually validated borrows.
 
+use crate::room_bounds::cell_range;
 use std::cell::Cell;
 use std::ffi::c_void;
 use std::mem::{size_of,zeroed};
@@ -176,11 +177,27 @@ impl Arena {
     }
 
     pub(crate) fn with_all<T>(&self,f:impl for<'a> FnOnce(&'a [Cell<u64>])->T)->Result<T,SpanError>{
-        self.checked(cell_bytes(0,self.logical)?)?;
-        // SAFETY: full logical slice was checked for all bytes, and no one
-        // can unmap or change protection through a shared arena reference.
-        let all=unsafe{std::slice::from_raw_parts(self.base.as_ptr().cast::<Cell<u64>>(),self.logical)};
-        Ok(f(all))
+        self.with_range(0..self.logical,f)
+    }
+
+    /// The selected interval only. Logical bounds confer no memory access;
+    /// native validation precedes any construction of a borrowed slice.
+    pub(crate) fn with_range<T>(&self,wanted:Range<usize>,f:impl for<'a> FnOnce(&'a [Cell<u64>])->T)->Result<T,SpanError>{
+        let cells=cell_range(self.logical,wanted).map_err(|_|SpanError::Bound)?;
+        if cells.is_empty(){
+            // Empty ranges don't refer to any memory, including cold end-of-arena.
+            return Ok(f(&[]));
+        }
+        let bytes=cell_bytes(cells.start,cells.len())?;
+        self.checked(bytes.clone())?;
+        // SAFETY: the exact byte range was checked; all referenced Cell values
+        // are initialized, writable and inside this exclusively owned mapping.
+        let part=unsafe{
+            std::slice::from_raw_parts(
+                self.base.as_ptr().add(bytes.start).cast::<Cell<u64>>(),cells.len()
+            )
+        };
+        Ok(f(part))
     }
 }
 impl Drop for Arena {
