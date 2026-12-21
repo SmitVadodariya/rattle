@@ -1,0 +1,7 @@
+# K8 — How the actual Core Option<u32> represents Some and None
+
+[Run 50732980623](https://github.com/SmitVadodariya/rattle/actions/runs/50732980623/job/156550932723) · [verified original ZIP](https://github.com/SmitVadodariya/rattle/actions/runs/50732980623/artifacts/17409831251), 6,927 bytes, SHA-256 `9346f7a2dbec5a7f51ba6c1bf9cdb6faf73ed88a7c0d1eae0fbdcb6a5d934854`.
+
+This uses the source-derived type declarations and explicit target from [K5](../../k5/evidence/README.md). No hand-written C struct or guessed Rust ABI. On a cold checker cache the pinned upstream AnTT checker accepted **62 declarations, zero rejected, zero holes** ([log](positive.log)), including 36 explicit equalities on Wasm32 and x86-64. The expected Option size is 8 and alignment is 4, with the complete 4-byte tag at offset 0 and the 4-byte Some payload at offset 4. None=0, Some=1; tags 256 and 257 are invalid. Encoding None leaves the payload uninitialized, and decoding None ignores payload bytes. Both formal operations were checked on the real K4 ARM-derived values at rows 0, 127 and 255. This sample grounds the byte tests; it is not a universal proof for every u32 or target.
+
+The intentional one-line `wasm_tag_width=8` mutation was [rejected](negative.log) at the named equality: `Path ℕ 4 8` versus `Path ℕ 4 4`. The positive and mutated queries, exact checker hash, timings and exits are all archived here. This verifies the scoped semantics, not runtime execution; [K9](../../k9/evidence/README.md) and [K10](../../k10/evidence/README.md) address the runtime separately.
