@@ -33,6 +33,7 @@ jobs:
           status=0
           python3 "$tool" > exact-mir-native-evidence/run.stdout 2> exact-mir-native-evidence/run.stderr || status=$?
           printf '%s\n' "$status" > exact-mir-native-evidence/run.status
+          (cd exact-mir-native-evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           cat exact-mir-native-evidence/run.stdout
           cat exact-mir-native-evidence/run.stderr >&2
           exit "$status"

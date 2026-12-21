@@ -138,10 +138,13 @@ def main():
             if "bl" in instructions:
                 other = {"18061":b"18060","18065":b"18064"}[function]
                 need(re.search(rb"\bbl\s+[0-9a-f]+\s+<rattle_"+other+rb">",view),"wrong direct-call target")
-        raw,stderr = command(f"execute-{mode}",[binary])
+        timing = OUT/"commands"/f"execute-{mode}.time"
+        raw,stderr = command(f"execute-{mode}",["/usr/bin/time","-v","-o",timing,binary])
+        rss = re.search(r"Maximum resident set size \(kbytes\):\s+(\d+)",timing.read_text())
+        need(rss is not None and 0<int(rss[1])<100000,f"unexpected target RSS for {mode}")
         need(not stderr and raw==expected[mode],f"mismatched exhaustive bytes for {mode}")
         results[mode] = {"bytes":len(raw),"first_entries":list(raw[:2]),"sha256":digest(raw),
-                         "binary_sha256":digest(binary.read_bytes())}
+                         "binary_sha256":digest(binary.read_bytes()),"max_rss_kib":int(rss[1])}
     original_out = (OUT/"commands"/"execute-original.stdout").read_bytes()
     changed_out = (OUT/"commands"/"execute-changed.stdout").read_bytes()
     need(original_out[:2] == b"\x07\x13" and changed_out[:2] == b"\x02\x13" and original_out[1:] == changed_out[1:],"mutation did not change only the intended entry")
@@ -150,9 +153,6 @@ def main():
                "observations_per_binary":2+2*256*256+256,
                "control_status":{name:2 for name in controls},"results":results}
     (OUT/"receipt.json").write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
-    manifest = "".join(f"{digest(p.read_bytes())}  {p.relative_to(OUT)}\n"
-        for p in sorted(OUT.rglob("*")) if p.is_file() and p.name!="SHA256SUMS")
-    (OUT/"SHA256SUMS").write_text(manifest)
     print(json.dumps(receipt,indent=2,sort_keys=True))
 
 if __name__ == "__main__":
