@@ -1,35 +1,66 @@
 
-phase=same-emission-link-inputs
+phase=same-emission-transitive-link-inputs
 python3 "$K30/instrument.py" "$K30"
-deps=$( { dependencies compiler/lower; dependencies compiler/driver; } | sort -u )
-for dep in $deps; do
- n=$(name "$dep")
- for kind in interface codegen-interface; do
-  if [[ ! -e "$stage/$n.$kind" ]]; then install -m 0444 "$bodies/$n.$kind" "$stage/$n.$kind"; fi
+declare -A changed=()
+affected=()
+for pkg in "${list[@]}"; do
+ n=$(name "$pkg")
+ [[ "${unique[$n]:-}" ]] || continue
+ rebuild=0
+ if [[ "$n" = lower || "$n" = driver ]]; then rebuild=1; fi
+ for dep in $(dependencies "$pkg"); do
+  dn=$(name "$dep")
+  if [[ "${changed[$dn]:-}" ]]; then rebuild=1; fi
  done
+ if (( rebuild )); then changed[$n]=1; affected+=("$pkg"); fi
 done
-# Produce fresh baseline objects from actual pinned lower and driver copies. The
-# public source interfaces are unchanged; driver is rebuilt to prevent earlier
-# cross-crate inlining from replacing the tested lower implementation.
-compile_k30() {
-  local pkg=$1 input=$2
-  if ! source_step "$compiler" "$stage" "$pkg" object >"$receipt/instrumented-$input.stdout" 2>"$receipt/instrumented-$input.stderr"; then
-      cat "$receipt/instrumented-$input.stderr" >&2; return 1
-  fi
-  check_file "$stage/$input.object"
-  install -m 0444 "$stage/$input.object" "build/capsule/$input.patched.object"
-}
-compile_k30 compiler/lower lower &
-lowerpid=$!
-compile_k30 compiler/driver driver &
-driverpid=$!
-failed=0
-wait "$lowerpid" || failed=1
-wait "$driverpid" || failed=1
-test "$failed" = 0
+[[ "${changed[lower]:-}" && "${changed[driver]:-}" && "${changed[cli]:-}" ]]
+printf '%s\n' "${affected[@]}" | tee "$receipt/rebuilt-crates.txt"
+# Respect link-time compiler dependency identity checks. Rebuild the reverse
+# closure against its fresh interfaces, retaining every untouched package,
+# and keep originals sealed as the independent witness. Never bypass the
+# version check or relabel old objects.
+for pkg in "${affected[@]}"; do
+ for dep in $(dependencies "$pkg"); do
+  n=$(name "$dep")
+  for kind in interface codegen-interface; do
+   if [[ ! -e "$stage/$n.$kind" ]]; then
+    test -z "${changed[$n]:-}"
+    install -m 0444 "$bodies/$n.$kind" "$stage/$n.$kind"
+   fi
+  done
+ done
+ n=$(name "$pkg")
+ for kind in interface codegen-interface object; do
+   target="$stage/$n.$kind"
+   if [[ -e "$target" ]]; then check_file "$target"; rm -- "$target"; fi
+ done
+ jobs=()
+ for kind in interface codegen-interface object; do
+  (
+   if ! source_step "$compiler" "$stage" "$pkg" "$kind" >"$receipt/instrumented-$n-$kind.stdout" 2>"$receipt/instrumented-$n-$kind.stderr"; then
+     cat "$receipt/instrumented-$n-$kind.stderr" >&2; exit 1
+   fi
+  ) &
+  jobs+=($!)
+ done
+ failed=0
+ for job in "${jobs[@]}"; do wait "$job" || failed=1; done
+ test "$failed" = 0
+ for kind in interface codegen-interface object; do
+  check_file "$stage/$n.$kind"
+ done
+ sha256sum "$stage/$n.object" >> "$receipt/instrumented.sha256"
+ install -m 0444 "$stage/$n.object" "build/capsule/$n.patched.object"
+done
 for i in "${!links[@]}"; do
- case "${links[i]}" in
-   build/capsule/lower.object|build/capsule/driver.object) links[i]="${links[i]%.object}.patched.object";;
- esac
+ f="${links[i]##*/}"; n="${f%.object}"
+ if [[ "${changed[$n]:-}" ]]; then links[i]="build/capsule/$n.patched.object"; fi
 done
-sha256sum "$stage"/{driver,lower}.object >"$receipt/instrumented.sha256"
+options=()
+for dep in "${direct[@]}"; do
+ n=$(name "$dep")
+ at=build/capsule
+ if [[ "${changed[$n]:-}" ]]; then at=$stage; fi
+ options+=(--interface "$at/$n.interface" --codegen-interface "$at/$n.codegen-interface")
+done
