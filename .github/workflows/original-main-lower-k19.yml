@@ -1,0 +1,79 @@
+name: K19 unchanged 040 original main on Wasm and seed-mutation control
+on:
+  push:
+    branches: [universal/prelayout-hardware-k4]
+    paths: ['.github/workflows/original-main-lower-k19.yml','universal/research/k19/lower/**']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  wasi:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04,ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            universal/research/k13
+            universal/research/k14
+            universal/research/k15/evidence
+            universal/research/k16
+            universal/research/k17
+            universal/research/k12/evidence
+            universal/research/k18
+            universal/research/k19/lower
+          persist-credentials: false
+      - name: Get exact original native 040 bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/k19-lower-out"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17357225773/zip" > "$RUNNER_TEMP/native040.zip"
+          test "$(sha256sum "$RUNNER_TEMP/native040.zip" | cut -d' ' -f1)" = 5863d0601d2fee19056e1b2b02a660d8402a5202e5f332ae65abb4f2e8087861
+          unzip -p "$RUNNER_TEMP/native040.zip" observed.txt > "$RUNNER_TEMP/native-040-stdout.txt"
+          test "$(sha256sum "$RUNNER_TEMP/native-040-stdout.txt" | cut -d' ' -f1)" = 9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da
+          test "$(wc -l < "$RUNNER_TEMP/native-040-stdout.txt")" -eq 65585
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17411641232/zip" >"$RUNNER_TEMP/k19-capture.zip"
+          test "$(sha256sum "$RUNNER_TEMP/k19-capture.zip" | cut -d' ' -f1)" = 64c000c9f52902fe7c10b4e0baed68e5e6759be5ee54940fde1b3ba0b2eb197f
+          unzip -p "$RUNNER_TEMP/k19-capture.zip" mutant-native.txt >"$RUNNER_TEMP/native-mutant-stdout.txt"
+          unzip -p "$RUNNER_TEMP/k19-capture.zip" mutation-receipt.json >"$RUNNER_TEMP/native-mutation.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17409881137/zip" >"$RUNNER_TEMP/k10.zip"
+          test "$(sha256sum "$RUNNER_TEMP/k10.zip" | cut -d' ' -f1)" = 86ecc3ba8b4dd18fd2586362324611797b03a7149125062ff37a241be6e1ed2d
+          unzip -p "$RUNNER_TEMP/k10.zip" lifecycle.wasm >"$RUNNER_TEMP/iterator.wasm"
+          unzip -p "$RUNNER_TEMP/k10.zip" lifecycle.json | jq -er .nested.scalar_wasm64 | base64 -d >"$RUNNER_TEMP/scalar.wasm"
+          test "$(sha256sum "$RUNNER_TEMP/iterator.wasm" | cut -d' ' -f1)" = 80d915928ff5053d7df7d79896ffad4a0228aa3b04cef92e35c4ce1e42b62f23
+          test "$(sha256sum "$RUNNER_TEMP/scalar.wasm" | cut -d' ' -f1)" = 43da0eaa0578aba2e361b23f2c15af719b4ecca16f7b722394152fedd8bdd7c7
+      - name: Lower the two independent input MIR mains and execute linked Core Wasm modules
+        run: |
+          set -euo pipefail
+          cd universal/research/k19/lower
+          out="$RUNNER_TEMP/k19-lower-out"
+          if ! command -v clang-18 || ! command -v wasm-ld-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18
+          fi
+          clang-18 --version | tee "$out/clang.txt"
+          wasm-ld-18 --version | tee "$out/linker.txt"
+          python3 lower.py "$RUNNER_TEMP/k19-capture.zip" original-pins.json ../../k18/evidence/generated-display.c "$out/generated-main.c" | tee "$out/lower.txt"
+          c() { clang-18 --target=wasm32 -O2 -matomics -mbulk-memory -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib -c "$1" -o "$2"; }
+          w() { wasm-ld-18 --no-entry --export-memory --initial-memory=262144 --max-memory=262144 --stack-first -z stack-size=172032 "$@"; }
+          test "$(sha256sum ../../k14/evidence/generated-stdout.c | cut -d' ' -f1)" = 4f3733cb610d184e20e28067745b3a86bbc1844cf0088758296dd94ac4b5a9bd
+          c "$out/generated-main.c" "$RUNNER_TEMP/main.o"
+          c ../../k14/evidence/generated-stdout.c "$RUNNER_TEMP/stdout.o"
+          c ../../k13/seam.c "$RUNNER_TEMP/syscall.o"
+          w "$RUNNER_TEMP/main.o" "$RUNNER_TEMP/stdout.o" "$RUNNER_TEMP/syscall.o" -o "$out/main.wasm"
+          uname -sm | tee "$out/host.txt"
+          node --no-warnings verify.mjs "$out/main.wasm" "$RUNNER_TEMP/iterator.wasm" "$RUNNER_TEMP/scalar.wasm" "$RUNNER_TEMP/native-040-stdout.txt" "$RUNNER_TEMP/native-mutant-stdout.txt" "$RUNNER_TEMP/native-mutation.json" "$out"
+          sha256sum "$out"/{main.wasm,actual-original-stdout.txt,actual-source-mutant-stdout.txt,generated-main.c} | tee "$out/checksums.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k19-original-main-lower-${{ matrix.runner }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k19-lower-out/
+          retention-days: 30

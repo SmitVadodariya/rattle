@@ -1,0 +1,13 @@
+{
+  "mutant-main.txt": "f83f9d6f8579346813ec63b1ca299a43523d1c72821d53e4019ffa93fda22a6d",
+  "option-drop-impl.txt": "13ba86f25ae8b9373849a477716b80810bdcaa50bc4cc8e05a4f182dc19821e9",
+  "option-drop.txt": "c676ec80549b793dc6bfa6c2abe55613d0446d7432eda3e6e835701280c9ed31",
+  "original-main.txt": "2aed0f8b0acdd32754041a8c2b3ca41f7f02b237b82e5e6a222866c009eb52ea",
+  "original-scalar.txt": "2a530565c3663b518e7aa319028e9f59ae3ef3932776921a4aa6973124725005",
+  "printer-drop-impl.txt": "47dc09f6781a6a19f0429232711775a76aa514a1574092a811ab45838c76af99",
+  "printer-drop.txt": "0fa282c87b0cfc78fd7f5562026b0c0d105c631968062c7b1c63b9520934f7b6",
+  "wrapping-add.txt": "b321e684eeec165440dd0e2f5ed007b45c156116f77122dc45a52c664e73bb12",
+  "wrapping-mul.txt": "c2a2763ae203dc52f843eab712acd3ace4945f69ad973b50adc836b360f2896b",
+  "archive": "64c000c9f52902fe7c10b4e0baed68e5e6759be5ee54940fde1b3ba0b2eb197f",
+  "display_generated": "e174cda481fadde29d48bb219edc75d8c8de5d270987a93a68f7de91e17b536d"
+}
