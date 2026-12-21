@@ -1,0 +1,68 @@
+name: K25 Wasm through compiler-native typed MIR wire
+on:
+  push:
+    branches: ['universal/prelayout-hardware-k4']
+    paths:
+      - universal/research/k25/wire_v1.py
+      - universal/research/k25/test_v1.py
+      - universal/research/k25/trusted-registry.json
+      - universal/research/k25/verify.mjs
+      - .github/workflows/k25-wire-wasm.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  wire-admission:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k21
+            universal/research/k25
+      - name: Load sealed typed wire plus independent native receipts (no pretty MIR)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p k25-native k25-wasm-output
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/17414132040/zip > k25.zip
+          printf '%s  %s\n' 118df2855ca913b0935e574edfc460f9ea0e3a44a1a8ad58e0cafb2d618bdf62 k25.zip | sha256sum -c
+          unzip -oq k25.zip -d k25-native
+          test -f k25-native/original.mir && test -f k25-native/mutant.mir
+          ! test -f k25-native/original-main.txt && ! test -f k25-native/mutant-main.txt
+          if ! command -v clang-18 || ! command -v wasm-ld-18 || ! command -v llvm-objdump-18; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18
+          fi
+      - name: Enforce typed admission and link original/mutation directly through sealed wire
+        run: |
+          set -euo pipefail
+          cd universal/research/k25
+          ar="$RUNNER_TEMP/k25-native"
+          out="$RUNNER_TEMP/k25-wasm-output"
+          python3 test_v1.py "$ar" "$out"
+          c() { clang-18 --target=wasm32 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "$@"; }
+          c -c ../k21/wasi_exit.c -o "$out/exit.o"
+          for v in original mutant; do
+            c -c "$out/$v.c" -o "$out/$v.o"
+            wasm-ld-18 --entry=_start --export-memory --initial-memory=131072 --max-memory=131072 --fatal-warnings "$out/$v.o" "$out/exit.o" -o "$out/$v.wasm"
+            llvm-objdump-18 -d "$out/$v.wasm" > "$out/$v-disassembly.txt"
+            test "$(grep -c 'i32.store8' "$out/$v-disassembly.txt")" = 2
+            test "$(grep -c 'i32.load8_u' "$out/$v-disassembly.txt")" = 1
+          done
+          node --no-warnings verify.mjs "$ar" "$out"
+          sha256sum "$out"/{original.wasm,mutant.wasm}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k25-wire-wasm-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k25-wasm-output/
+          if-no-files-found: error
+          retention-days: 30
