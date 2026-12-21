@@ -1,0 +1,66 @@
+entry=core::mem::needs_drop	item=7281988228242725011	parameters=[]	result=Bool	variables=[Bool, Bool, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[]	type_parameter_count=2	entry=Start
+0:Call(1, Method(Known(1), ItemId { hash: 13506221361873095196 }, 1, []), [])
+0:Assign(0, Unary(Not, Bool, Copy(1)))
+0:Return(Copy(0))
+total_statements=3
+
+entry=core::ops::impl-Drop-for-T-N::drop	item=8293809470383543647	parameters=[NonNull]	result=Unit	variables=[NonNull, RawPointer, Usize, Usize, RawPointer, Bool, Bool, Unit, RawPointer, RawPointer, Usize, Usize, RawPointer, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Array(0, 1), Type(RawPointer)]	type_parameter_count=3	entry=Start
+0:Assign(1, AddressOf(Place { pointer: Copy(0), ty: Term(3), projections: [] }))
+0:Assign(5, AddressOf(Place { pointer: Copy(1), ty: Term(3), projections: [] }))
+0:Assign(2, Operand(Copy(5)))
+0:Assign(3, SizeOf(Term(0)))
+0:Assign(4, ConstValue(1))
+0:Call(6, Method(Known(2), ItemId { hash: 13506221361873095196 }, 1, []), [])
+0:Cond(Copy(6))
+0:Then
+1:Return(Constant(Unit, 0))
+0:Else
+0:EndCond
+0:Block
+1:Loop
+2:Assign(7, Binary(Ne, Usize, Copy(4), Constant(Usize, 0)))
+2:Cond(Copy(7))
+2:Then
+3:Assign(14, Operand(Copy(2)))
+3:Call(8, Method(Known(2), ItemId { hash: 13506221361873095196 }, 0, []), [Copy(14)])
+3:Assign(10, Operand(Copy(2)))
+3:Assign(13, Operand(Copy(2)))
+3:Assign(12, Intrinsic(Addr, [Copy(13)]))
+3:Assign(11, Binary(Add(Strict), Usize, Copy(12), Copy(3)))
+3:Assign(9, Intrinsic(WithAddr, [Copy(10), Copy(11)]))
+3:Assign(2, Operand(Copy(9)))
+3:Assign(4, Binary(Sub(Strict), Usize, Copy(4), Constant(Usize, 1)))
+2:Else
+3:Exit(1)
+2:EndCond
+1:EndLoop
+0:EndBlock
+0:Return(Constant(Unit, 0))
+total_statements=23
+
+entry=core::ops::impl-Drop-for-T-N::drops_nothing	item=14104727406053555234	parameters=[]	result=Bool	variables=[Bool, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[]	type_parameter_count=3	entry=Start
+0:Call(0, Method(Known(2), ItemId { hash: 13506221361873095196 }, 1, []), [])
+0:Return(Copy(0))
+total_statements=2
+
+entry=core::slot::impl-Drop-for-Slot-T::drops_nothing	item=4249293567927217184	parameters=[]	result=Bool	variables=[Bool, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[]	type_parameter_count=1	entry=Start
+0:Assign(0, Operand(Constant(Bool, 1)))
+0:Return(Copy(0))
+total_statements=2
+
+entry=core::slot::impl-Drop-for-Slot-T::drop	item=3784870066559188089	parameters=[NonNull]	result=Unit	variables=[NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 13522817929328472137 }, [0])]	type_parameter_count=1	entry=Start
+0:Return(Constant(Unit, 0))
+total_statements=1
+
+entry=core::array::iter::Window::impl-Drop::drop	item=17924270456139803606	parameters=[NonNull]	result=Unit	variables=[NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 1930693577956185761 }, [0, 1]), Named(ItemId { hash: 13522817929328472137 }, [0]), Array(4, 1), Impl(ItemId { hash: 18245947947399123029 }, [0]), Impl(ItemId { hash: 2624955436387288035 }, [4, 1, 6])]	type_parameter_count=3	entry=Start
+0:Assign(1, AddressOf(Place { pointer: Copy(0), ty: Term(3), projections: [Field(0, 2)] }))
+DIRECT:8293809470383543647
+0:Call(5, Function(ItemId { hash: 8293809470383543647 }, [Known(4), Known(1), Known(6)]), [Copy(1)])
+0:Return(Constant(Unit, 0))
+total_statements=3
