@@ -1,0 +1,72 @@
+{
+  "run": "https://github.com/SmitVadodariya/rattle/actions/runs/50859171056",
+  "head": "e0f823c609ca2d89d660ac84bb5169f6bce66bed",
+  "artifacts": [
+    {
+      "results": {
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "machine": "x86_64",
+        "node": "v22.23.5",
+        "results": {
+          "exact": {
+            "native_exit": 27,
+            "interpreter": "returned 27",
+            "wasi_exit": 27,
+            "stdout_bytes": 0,
+            "stderr_bytes": 0
+          },
+          "wrong": {
+            "native_exit": 2,
+            "interpreter": "returned 2",
+            "wasi_exit": 2,
+            "stdout_bytes": 0,
+            "stderr_bytes": 0
+          }
+        },
+        "wrong_expectation_diff_bytes": 1,
+        "pin_refusal": true
+      },
+      "sha256": "cb96672878fb06805f97ea543e023ce93c99bc1edd05b2e1f181542fec39d1b4",
+      "name": "k35-standalone-wasi-ubuntu-24.04-50859171056",
+      "artifact_id": 17462519312,
+      "count": 23,
+      "product_sha256": {
+        "exact": "b90c19b57f5151edbae5ea25e0356745103ef8667eedfee32068babe6cf62874",
+        "wrong": "dabefb80cd1a637e2ba444443a0c1ff30f835906c9d452736cd97967eb24fd7f"
+      }
+    },
+    {
+      "results": {
+        "platform": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+        "machine": "aarch64",
+        "node": "v22.24.0",
+        "results": {
+          "exact": {
+            "native_exit": 27,
+            "interpreter": "returned 27",
+            "wasi_exit": 27,
+            "stdout_bytes": 0,
+            "stderr_bytes": 0
+          },
+          "wrong": {
+            "native_exit": 2,
+            "interpreter": "returned 2",
+            "wasi_exit": 2,
+            "stdout_bytes": 0,
+            "stderr_bytes": 0
+          }
+        },
+        "wrong_expectation_diff_bytes": 1,
+        "pin_refusal": true
+      },
+      "sha256": "548ca36cbec8f16b9bed8ada53193c179763cae92039e18a105d4c209212af06",
+      "name": "k35-standalone-wasi-ubuntu-24.04-arm-50859171056",
+      "artifact_id": 17462218046,
+      "count": 23,
+      "product_sha256": {
+        "exact": "b90c19b57f5151edbae5ea25e0356745103ef8667eedfee32068babe6cf62874",
+        "wrong": "dabefb80cd1a637e2ba444443a0c1ff30f835906c9d452736cd97967eb24fd7f"
+      }
+    }
+  ]
+}
