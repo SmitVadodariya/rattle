@@ -1,0 +1,7 @@
+# Hardware receipt: ordinary C aggregate interop
+
+[Source and reproduction instructions](../README.md) · [exact implementation 7f3ab406](https://github.com/SmitVadodariya/rattle/tree/7f3ab4068edd7f0039539cbca9b582289af9f205/universal/ports/rv64/record-interop) · [QEMU run/build](https://github.com/SmitVadodariya/rattle-rv64-native-check/actions/runs/50848008925/job/156937255140) · [physical RV64 execution](https://github.com/SmitVadodariya/rattle-rv64-native-check/actions/runs/50848008925/job/156937980672).
+
+All eight separately linked static Linux RV64 LP64D executables were run on both QEMU and a Scaleway TH1520 board. Their SHA-256, process status, stdout and expected empty stderr matched. `receipt.json` retains the results and GitHub-reported ZIP digests. The independent Clang reader observed all five GCC-lowered bytes, including the changed final byte (04 vs 05); the independent Clang producers confirmed the Rattle caller reacts to a private-field change but not the input field that its own code replaces. The two full Rattle source baselines agreed with the archived native x86 and interpreter results.
+
+These are normal return/value tests for this actual five-byte record. They verify interoperability of the experimental C lowering and Clang across separate object files, not all aggregates, a native Rattle frontend, or a formal proof. The original reference inputs are unchanged. No native-board package installation or production branch change was required.
