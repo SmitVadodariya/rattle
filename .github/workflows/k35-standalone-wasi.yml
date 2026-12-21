@@ -1,0 +1,35 @@
+name: Experimental K35 standalone WASI receipt
+on:
+  push:
+    branches: [universal/wasm-k35-standalone-lent]
+    paths:
+      - '.github/workflows/k35-standalone-wasi.yml'
+      - 'universal/research/k35/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 7
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            universal/research/k35
+            universal/research/archive/k34
+      - run: python3 universal/research/k35/verify.py k35-run-proof
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: k35-standalone-wasi-${{ matrix.host }}-${{ github.run_id }}
+          path: k35-run-proof
+          if-no-files-found: warn
+          retention-days: 14
