@@ -62,6 +62,7 @@ pub(crate) enum SpanError {
     Bound,
     Publication,
     PendingRow,
+    UnsupportedFarGrowth,
     IndexStorage,
     WrongOwner,
     Retired,
@@ -529,9 +530,13 @@ impl RoutedRows {
     }
 
     fn puts_row(&mut self, slot: usize, row: u64, stamp: RowStamp) -> Result<(), SpanError> {
+        self.puts_row_up_to(slot, row, stamp, (1 << (self.bits - 1)) - 1)
+    }
+
+    fn puts_row_up_to(&mut self, slot: usize, row: u64, stamp: RowStamp, max_taken: usize) -> Result<(), SpanError> {
         // The original cannot continue past its configured table geometry.
         // Full-window resize/clear remains unported in this native adapter.
-        if slot >= self.stamps.len() || self.taken + 1 >= 1 << (self.bits - 1) {
+        if slot >= self.stamps.len() || self.taken + 1 > max_taken {
             return Err(SpanError::TableLifecycle);
         }
         if row == 0 || self.read(slot)? != 0 || self.stamps[slot].is_some() {
@@ -703,5 +708,210 @@ impl RoutedWideTables {
             self.met += 1;
         }
         Ok(decision.result)
+    }
+}
+
+// This opt-in adapter implements only the measured minimum-Memory Big-only
+// cohort geometry. It is not Machine, the adaptive policy or a retry state.
+const COHORT: usize = 1 << 13;
+const FAR_SLOTS: usize = 1 << 16;
+const LOW_NEAR_SLOTS: usize = 1 << 14;
+
+type FarOccurrence = (u64, RowStamp);
+
+pub(crate) struct LowUseFar {
+    near: RoutedRows,
+    far: RoutedRows,
+    kept: Vec<LiveWide>,
+    deferred: Option<LiveWide>,
+    held: usize,
+    met: usize,
+    born: usize,
+}
+
+impl LowUseFar {
+    fn minimum() -> Result<Self, SpanError> {
+        let mut near = RoutedRows::with_first_bits(14)?;
+        // Fully prepared numerical storage; old logical first-size prefix
+        // still grows 10 -> 12 -> 14 in the original occupancy order.
+        near.bits = 10;
+        Ok(Self { near, far: RoutedRows::with_first_bits(16)?,
+            kept: Vec::new(), deferred: None, held: 0, met: 0, born: 0 })
+    }
+
+    fn insert_at_near(&mut self, heap: &WideHeap, id: &PendingId) -> Result<(), SpanError> {
+        heap.require_pending(id)?;
+        let word = id.0.row;
+        let slot = rehash_vacancy(self.near.bits, word, |at| self.near.read(at).map(|v| v == 0))?;
+        let limit = 1 << (self.near.bits - 1);
+        self.near.puts_row_up_to(slot, word, RowStamp::Provisional(id.0.clone()), limit)?;
+        if self.near.bits < 14 && self.near.taken == limit {
+            let bits = grown_table_bits(self.near.bits);
+            let mut new: Vec<Option<FarOccurrence>> = vec![None; LOW_NEAR_SLOTS];
+            for (row, stamp) in Self::snapshot(&self.near, heap, id)?.into_iter().flatten() {
+                let slot = rehash_vacancy(bits, row, |at| Ok::<_,SpanError>(new[at].is_none()))?;
+                if slot >= 1 << bits { return Err(SpanError::UnboundRow) }
+                new[slot] = Some((row, stamp));
+            }
+            self.near.cells.with_range(0..1 << bits, |cells| {
+                for (cell, entry) in cells.iter().zip(&new) {
+                    cell.set(entry.as_ref().map_or(0, |r| r.0));
+                }
+            })?;
+            for (src, dest) in new.into_iter().zip(&mut self.near.stamps) {
+                *dest = src.map(|it| it.1);
+            }
+            self.near.bits = bits;
+        }
+        Ok(())
+    }
+
+    fn canonical(heap: &WideHeap, live: &LiveWide) -> Result<(u64, Vec<u64>), SpanError> {
+        heap.with_live_wide(live, |w| {
+            let hash = mix(limbs_mixed(w.0, Cell::get), live.header.0);
+            (hash, w.0.iter().map(Cell::get).collect())
+        })
+    }
+
+    fn check_hit(heap: &WideHeap, which: &RoutedRows, live: &LiveWide) -> Result<(), SpanError> {
+        let (hash, parts) = Self::canonical(heap, live)?;
+        match which.find(heap, hash, live.header, &parts)? {
+            Ok(found) if Rc::ptr_eq(&found.identity, &live.identity) => Ok(()),
+            _ => Err(SpanError::UnboundRow),
+        }
+    }
+
+    fn keep_existing(&mut self, heap: &WideHeap, live: &LiveWide) -> Result<(), SpanError> {
+        // Only the known-old/already-in-far Big case. It keeps a row without
+        // inserting a new old row or incrementing held, as original lasts does.
+        if live.value.payload() >= self.born { return Err(SpanError::TableLifecycle) }
+        Self::check_hit(heap, &self.far, live)?;
+        if !self.kept.iter().any(|k| Rc::ptr_eq(&k.identity, &live.identity)) {
+            self.kept.push(live.clone());
+        }
+        Ok(())
+    }
+
+    fn defer_current(&mut self, heap: &WideHeap, live: &LiveWide) -> Result<(), SpanError> {
+        if self.deferred.is_some() || live.value.payload() < self.born {
+            return Err(SpanError::TableLifecycle);
+        }
+        Self::check_hit(heap, &self.near, live)?;
+        self.deferred = Some(live.clone());
+        Ok(())
+    }
+
+    fn far_hit(&mut self, heap: &WideHeap, live: &LiveWide) -> Result<(), SpanError> {
+        Self::check_hit(heap, &self.far, live)?;
+        self.met = self.met.checked_add(1).ok_or(SpanError::Overflow)?;
+        Ok(())
+    }
+
+    fn snapshot(table: &RoutedRows, heap: &WideHeap, id: &PendingId) -> Result<Vec<Option<FarOccurrence>>, SpanError> {
+        let words = table.cells.with_range(0..table.stamps.len(), |p| p.iter().map(Cell::get).collect::<Vec<_>>())?;
+        let mut occupied = 0;
+        let mut out = Vec::with_capacity(words.len());
+        for (word, stamp) in words.into_iter().zip(&table.stamps) {
+            match (word, stamp) {
+                (0, None) => out.push(None),
+                (0, Some(_)) | (_, None) => return Err(SpanError::UnboundRow),
+                (row, Some(stamp)) => {
+                    let expected = match stamp {
+                        RowStamp::Provisional(p) if p.minted.get().is_none() => {
+                            heap.require_pending(id)?;
+                            if !Rc::ptr_eq(p, &id.0) { return Err(SpanError::UnboundRow) }
+                            p.row
+                        }
+                        _ => {
+                            let live = stamp.live_for_read(heap)?;
+                            let h = heap.with_live_wide(live, |w| mix(limbs_mixed(w.0, Cell::get), live.header.0))?;
+                            h & (!0_u64 << PLACE) | live.value.payload() as u64
+                        }
+                    };
+                    if row != expected { return Err(SpanError::UnboundRow) }
+                    out.push(Some((row, stamp.clone())));
+                    occupied += 1;
+                }
+            }
+        }
+        if occupied != table.taken { return Err(SpanError::UnboundRow) }
+        Ok(out)
+    }
+
+    fn pass_pinned(&mut self, heap: &WideHeap, id: &PendingId) -> Result<[u64;16], SpanError> {
+        heap.require_pending(id)?;
+        if self.near.bits != 14 || self.near.taken != COHORT || self.held != 0 || self.far.taken > FAR_SLOTS / 2
+            || self.far.taken % COHORT != 0
+        { return Err(SpanError::TableLifecycle) }
+
+        let rebuild = self.far.taken == FAR_SLOTS / 2;
+        if rebuild && self.met > self.far.taken / 256 {
+            // No native adaptive grow, no capacity/owner changes, no view
+            // invalidation, no publication. This is not Linux failure parity.
+            return Err(SpanError::UnsupportedFarGrowth);
+        }
+        let mut kept = self.kept.clone();
+        if let Some(live) = &self.deferred {
+            if !rebuild { return Err(SpanError::TableLifecycle) }
+            if !kept.iter().any(|v| Rc::ptr_eq(&v.identity, &live.identity)) {
+                kept.push(live.clone());
+            }
+        }
+        if rebuild && (kept.is_empty() || kept.len() > (FAR_SLOTS - (2 << 14)) / 4) {
+            return Err(SpanError::TableLifecycle);
+        }
+        let existing_far = Self::snapshot(&self.far, heap, id)?;
+        let near = Self::snapshot(&self.near, heap, id)?;
+        let dense: Vec<_> = near.into_iter().flatten().collect();
+        if dense.len() != COHORT
+            || dense.iter().filter(|(_, s)| matches!(s, RowStamp::Provisional(p)
+                if Rc::ptr_eq(p, &id.0) && p.minted.get().is_none())).count() != 1
+        { return Err(SpanError::UnboundRow) }
+
+        // Original lookahead reads the checked mapped near tail *after* the
+        // dense prefix was compacted. The cache intrinsic is not used here:
+        // its checked numerical lookahead is recorded, not treated as rows.
+        let tail = self.near.cells.with_range(COHORT..COHORT+16, |w|
+            std::array::from_fn(|n| w[n].get()))?;
+        let mut slots = if rebuild { vec![None; FAR_SLOTS] } else { existing_far };
+        let mut taken = if rebuild { 0 } else { self.far.taken };
+        let mut insert = |row: u64, stamp: RowStamp| -> Result<(), SpanError> {
+            let at = rehash_vacancy(16, row, |s| Ok::<_,SpanError>(slots[s].is_none()))?;
+            if at >= FAR_SLOTS || row == 0 { return Err(SpanError::UnboundRow) }
+            slots[at] = Some((row, stamp));
+            taken += 1;
+            Ok(())
+        };
+        if rebuild {
+            for v in &kept {
+                let h = heap.with_live_wide(v, |w| mix(limbs_mixed(w.0, Cell::get), v.header.0))?;
+                insert(h & (!0_u64 << PLACE) | v.value.payload() as u64, RowStamp::Live(v.clone()))?;
+            }
+        }
+        for (row, stamp) in dense { insert(row, stamp)?; }
+
+        self.near.cells.with_range(0..LOW_NEAR_SLOTS, |near| {
+            self.far.cells.with_range(0..FAR_SLOTS, |far| {
+                // Both actual native ranges are validated before any store.
+                for (cell, entry) in far.iter().zip(&slots) {
+                    cell.set(entry.as_ref().map_or(0, |r| r.0));
+                }
+                for cell in near { cell.set(0); }
+            })
+        })??;
+        for (stamp, dest) in self.far.stamps.iter_mut().zip(slots) {
+            *stamp = dest.map(|entry| entry.1);
+        }
+        self.near.stamps.fill(None);
+        self.near.taken = 0;
+        self.far.taken = taken;
+        self.born = id.0.end;
+        if rebuild {
+            self.held = kept.len();
+            self.met = 0;
+            self.kept = kept;
+            self.deferred = None;
+        }
+        Ok(tail)
     }
 }
