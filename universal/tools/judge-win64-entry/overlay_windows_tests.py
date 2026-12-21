@@ -6,7 +6,8 @@ tree=Path(sys.argv[1]).resolve()
 root=tree/"antt/kernels/judge/src"
 tool=Path(__file__).resolve().parent
 door=root/"door.rs"
-source=(tree/"antt/kernels/judge/tests/door.rs").read_bytes()
+# Pin the Git blob, independent of Windows checkout newline conversion.
+source=subprocess.check_output(["git","-C",str(tree),"show","HEAD:antt/kernels/judge/tests/door.rs"])
 sha=hashlib.sha1(b"blob "+str(len(source)).encode()+b"\0"+source).hexdigest()
 assert sha=="2af57e02f958f4ac5d396ef3d0062132729ff4c0",sha
 src=source.decode()
