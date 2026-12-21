@@ -1,0 +1,17 @@
+# K34: The unchanged lending pair now executes on Wasm
+
+In [run 50850979495](https://github.com/SmitVadodariya/rattle/actions/runs/50850979495), Rattle's original `variants::lent → variants::change` packed functions were lowered and executed in a **355-byte Wasm binary**. `change` writes `Some(1)` through the unique reference; `lent` reloads its private cell. Last-mile target disassembly contains real calls from `lent` to `store_option`, **`change`**, and `load_option`; `change` really calls the store operation. No host-side function replaces the mutation. The module imports nothing and exposes one by-value test adapter, never a pointer or memory.
+
+**Functional result.** In each of two hosted Wasm runs (Linux x86-64 and ARM64), `None` and every one of the 256 distinct `Some(u8)` values return `Some(1)`. Another 514 reverse-order/interleaved calls exercise state reuse; invalid adapter values −1, 257 and 65536 are refused. Both machines emitted the same binary, SHA-256 `3c9be228d1d71c9c9c98c9fd075c95cdf6aa1159866523438815e729745e44b0`. The independent native x86-64 and official MIR-interpreter runs both passed the same complete 257-case domain with the real source and fresh packed MIR matching K31. A separate deliberately wrong expected-value check failed at its first Some input in both (status 2, vs 27 for the correct full sweep). See [native test wrapper](../../k34/all.rt).
+
+**Binding and scope.** The [lowerer](../../k34/lower.py) requires (1) the verified original source-side loan and non-escape observations [K31](../k31/README.md); (2) the accepted [K32 nominal layout proof](https://github.com/SmitVadodariya/rattle/blob/53dd4ce7e5aaf2228abe37fa8e6a4874a32e8ddc/universal/research/archive/k32/README.md), for this explicit modeled target; (3) the sealed [K33 typed-operation packets](../k33/README.md) bound to the exact original packed MIR. It refuses either recompiled alternate packet from K33 rather than reuse somebody else's lifetime evidence. The internal representation uses the modeled tag and payload offsets; the private memory cell has a bounded lifetime, no recursion/re-entry, shared memory, imports, or exported address. The public test adapter represents None as 0 and Some(v) as 1+v; this is not a general by-value external compiler ABI.
+
+All three CI ZIPs were independently downloaded and verified using [digests](digests.json); this directory preserves the bytes after Actions expiry. Run `python3 replay.py` with Node available. It compares the binary, Wasm text, disassembly, exhaustive result data and resolved calls across hosts, checks both native/interpreter controls, and invokes the actual Wasm again locally.
+
+| Evidence | Artifact ID | Exact ZIP |
+|---|---:|---|
+| Native x86-64 plus official interpreter | 17458724592 | [oracle](oracle.zip.b64) |
+| Wasm executed on hosted x86-64 Linux | 17457644719 | [x64](x64.zip.b64) |
+| Wasm executed on hosted ARM64 Linux | 17458897725 | [arm64](arm64.zip.b64) |
+
+**What this does not prove:** general references, returned references, multiple callers, reentrancy, generic borrow-oriented code generation, native ARM64 code generation, whole-compiler correctness or production release. This bounded experimental port lowers exactly these original operations and keeps the previous general reference gate closed. The next distinct undertaking is a producer-side portable ABI/provenance contract with reviewed admission rules across more than these two immutable bodies, before any general compiler-integration claim. Main and upstream are unchanged.
