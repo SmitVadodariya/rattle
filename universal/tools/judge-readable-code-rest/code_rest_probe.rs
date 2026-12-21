@@ -50,8 +50,10 @@ fn actual_closure_lowering_rest_reclaims_tail_and_restores_fixed() {
         assert_eq!(m.text.range(target..target+1)[0].get()>>32,0);
         let first_word=m.put_code(&[]);
         m.lower(target,0);
-        assert_eq!(m.text.range(target..target+1)[0].get()>>32,first_word as u64);
-        assert!(m.put_code(&[])>first_word);
+        // Lowering can emit constant storage before installing its target.
+        let installed=(m.text.range(target..target+1)[0].get()>>32) as usize;
+        let after_block=m.put_code(&[]);
+        assert!((first_word..after_block).contains(&installed));
         count+=1;
         last_slot=target;
         last_term=Some(t);
