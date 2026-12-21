@@ -1,0 +1,142 @@
+
+/home/runner/work/_temp/k23-wasm-output/mutant.wasm:	file format wasm
+
+Disassembly of section CODE:
+
+00000000 <CODE>:
+        # 5 functions in section.
+
+00000001 <_start>:
+
+       3: 10 82 80 80 80 00    	call	2
+       9: 10 80 80 80 80 00    	call	0
+       f: 00           	unreachable
+      10: 0b           	end
+
+00000011 <rattle_lowered_main>:
+        .local i32, i64, i32
+      1a: 23 80 80 80 80 00    	global.get	0
+      20: 41 c0 00     	i32.const	64
+      23: 6b           	i32.sub 
+      24: 22 00        	local.tee	0
+      26: 24 80 80 80 80 00    	global.set	0
+      2c: 20 00        	local.get	0
+      2e: 41 10        	i32.const	16
+      30: 6a           	i32.add 
+      31: 42 7f        	i64.const	-1
+      33: 42 01        	i64.const	1
+      35: 10 83 80 80 80 00    	call	3
+      3b: 20 00        	local.get	0
+      3d: 41 07        	i32.const	7
+      3f: 3a 00 20     	i32.store8	32
+      42: 20 00        	local.get	0
+      44: 20 00        	local.get	0
+      46: 29 03 10     	i64.load	16
+      49: 37 03 30     	i64.store	48
+      4c: 20 00        	local.get	0
+      4e: 20 00        	local.get	0
+      50: 41 18        	i32.const	24
+      52: 6a           	i32.add 
+      53: 29 03 00     	i64.load	0
+      56: 37 03 38     	i64.store	56
+      59: 20 00        	local.get	0
+      5b: 29 03 38     	i64.load	56
+      5e: 21 01        	local.set	1
+      60: 41 00        	i32.const	0
+      62: 21 02        	local.set	2
+      64: 02 40        	block   	
+      66: 20 00        	local.get	0
+      68: 29 03 30     	i64.load	48
+      6b: 50           	i64.eqz
+      6c: 20 01        	local.get	1
+      6e: 50           	i64.eqz
+      6f: 20 01        	local.get	1
+      71: 42 01        	i64.const	1
+      73: 51           	i64.eq  
+      74: 1b           	f32.select
+      75: 0d 00        	br_if   	0                       # 0: down to label0
+      77: 20 00        	local.get	0
+
+00000079 <_start>:
+        .local invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type, invalid_type
+      81: 03 30        	loop    	unknown_type            # label1:
+      83: 1a           	drop
+      84: 20 01        	local.get	1
+      86: 42 01        	i64.const	1
+      88: 52           	i64.ne  
+      89: 0d 00        	br_if   	0                       # 0: up to label1
+      8b: 20 00        	local.get	0
+      8d: 42 03        	i64.const	3
+      8f: 42 02        	i64.const	2
+      91: 10 84 80 80 80 00    	call	4
+      97: 20 00        	local.get	0
+      99: 29 03 00     	i64.load	0
+      9c: 20 00        	local.get	0
+      9e: 41 08        	i32.const	8
+      a0: 6a           	i32.add 
+      a1: 29 03 00     	i64.load	0
+      a4: 10 85 80 80 80 00    	call	5
+      aa: 41 01        	i32.const	1
+      ac: 47           	i32.ne  
+      ad: 0d 00        	br_if   	0                       # 0: up to label1
+      af: 20 00        	local.get	0
+      b1: 2d 00 20     	i32.load8_u	32
+      b4: 21 02        	local.set	2
+      b6: 0b           	end
+      b7: 20 00        	local.get	0
+      b9: 41 c0 00     	i32.const	64
+      bc: 6a           	i32.add 
+      bd: 24 80 80 80 80 00    	global.set	0
+      c3: 20 02        	local.get	2
+      c5: 41 ff 01     	i32.const	255
+      c8: 71           	i32.and 
+      c9: 0b           	end
+
+000000ca <source_add>:
+
+      cc: 20 00        	local.get	0
+      ce: 20 02        	local.get	2
+      d0: 20 01        	local.get	1
+      d2: 7c           	i64.add 
+      d3: 22 01        	local.tee	1
+      d5: 37 03 00     	i64.store	0
+      d8: 20 00        	local.get	0
+      da: 20 01        	local.get	1
+      dc: 20 02        	local.get	2
+      de: 54           	i64.lt_u
+      df: ad           	i64.extend_i32_u
+      e0: 37 03 08     	i64.store	8
+      e3: 0b           	end
+
+000000e4 <source_distance>:
+
+      e6: 20 00        	local.get	0
+      e8: 20 02        	local.get	2
+      ea: 20 01        	local.get	1
+      ec: 7d           	i64.sub 
+      ed: 37 03 00     	i64.store	0
+      f0: 20 00        	local.get	0
+      f2: 42 00        	i64.const	0
+      f4: 20 02        	local.get	2
+      f6: 20 01        	local.get	1
+      f8: 54           	i64.lt_u
+      f9: ad           	i64.extend_i32_u
+      fa: 7d           	i64.sub 
+      fb: 37 03 08     	i64.store	8
+      fe: 0b           	end
+
+000000ff <source_sign>:
+
+     101: 20 00        	local.get	0
+     103: 20 01        	local.get	1
+     105: 84           	i64.or  
+     106: 42 00        	i64.const	0
+     108: 52           	i64.ne  
+     109: 41 01        	i32.const	1
+     10b: 74           	i32.shl 
+     10c: 41 01        	i32.const	1
+     10e: 20 01        	local.get	1
+     110: 42 7f        	i64.const	-1
+     112: 55           	i64.gt_s
+     113: 1b           	f32.select
+     114: 0b           	end

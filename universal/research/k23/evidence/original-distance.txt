@@ -1,0 +1,7 @@
+entry=wide::distance	item=12450605939272833973	parameters=[Int(U64), Int(U64)]	result=Int(I128)	variables=[Int(I128), Int(I128), Int(I128), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[]	type_parameter_count=0	entry=Start
+0:Assign(3, Cast(Int(U64), Int(I128), Copy(1)))
+0:Assign(4, Cast(Int(U64), Int(I128), Copy(0)))
+0:Assign(2, Binary(Sub(Strict), Int(I128), Copy(3), Copy(4)))
+0:Return(Copy(2))
+total_statements=4

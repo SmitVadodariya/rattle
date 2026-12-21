@@ -1,0 +1,11 @@
+{
+  "bad-field": "field outside the witnessed aggregate",
+  "uninitialized-field": "construct would leave a field uninitialized or mistyped",
+  "unadmitted-raw-view": "unknown/unsafe rvalue Load(Place { pointer: Copy(1), ty: Term(0), projections: [] })",
+  "would-truncate-constant": "constant outside target width",
+  "overshift": "unsupported or out-of-range shift",
+  "wrong-callee": "unverified original call",
+  "duplicate-layout-field": "MIR physical order is not a permutation",
+  "invented-explicit-alignment": "unknown or tagged aggregate layout",
+  "guessed-layout-without-order": "unknown or tagged aggregate layout"
+}

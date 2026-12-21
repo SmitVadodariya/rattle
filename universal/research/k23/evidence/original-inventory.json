@@ -1,0 +1,41 @@
+{
+  "layout": {
+    "size": 32,
+    "align": 16,
+    "order": [
+      1,
+      0
+    ],
+    "offset": {
+      "1": 0,
+      "0": 16
+    },
+    "field_types": [
+      "Int(U8)",
+      "Int(U128)"
+    ]
+  },
+  "main_ops": {
+    "Call": 3,
+    "Construct": 1,
+    "Extract": 3,
+    "Gt": 1,
+    "Shr(Strict)": 1,
+    "Eq": 2
+  },
+  "helper_ops": {
+    "source_add": {
+      "Widen": 2,
+      "Add(Strict)": 1
+    },
+    "source_distance": {
+      "Widen": 2,
+      "Sub(Strict)": 1
+    },
+    "source_sign": {
+      "Ge": 1,
+      "Le": 1,
+      "Switch": 1
+    }
+  }
+}

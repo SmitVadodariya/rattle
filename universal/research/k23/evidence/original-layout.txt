@@ -1,0 +1,1 @@
+definition=wide::Sum	item=15164767664863699231	typed=Type(TypeDefinition { generics: Generics { parameter_count: 0, terms: [] }, variants: [[Int(U8), Int(U128)]], repr: Repr { orders: [[1, 0]], discriminants: [], tag: None, align: 1, valid: None }, hides_niche: false })

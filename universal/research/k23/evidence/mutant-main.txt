@@ -1,0 +1,40 @@
+entry=wide::main	item=14422558242960751443	parameters=[]	result=Int(U8)	variables=[Int(U8), Term(0), Int(U128), Bool, Bool, Bool, Int(U128), Int(U128), Int(U128), Int(U128), Int(U8), Int(I128), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[Named(ItemId { hash: 15164767664863699231 }, [])]	type_parameter_count=0	entry=Start
+DIRECT:12476254568363153647
+0:Call(2, Function(ItemId { hash: 12476254568363153647 }, []), [Constant(Int(U64), 18446744073709551615), Constant(Int(U64), 1)])
+0:Assign(1, Construct(Term(0), 0, [Constant(Int(U8), 7), Copy(2)]))
+0:Block
+1:Block
+2:Assign(6, Extract(Copy(1), 0, 1))
+2:Assign(7, Operand(WideConstant(Int(U128), 18446744073709551616)))
+2:Assign(3, Binary(Gt, Int(U128), Copy(6), Copy(7)))
+2:Cond(Copy(3))
+2:Then
+2:Else
+3:Exit(0)
+2:EndCond
+2:Assign(9, Extract(Copy(1), 0, 1))
+2:Assign(8, Binary(Shr(Strict), Int(U128), Copy(9), Constant(Int(I32), 64)))
+2:Assign(4, Binary(Eq, Int(U128), Copy(8), Constant(Int(U128), 1)))
+2:Cond(Copy(4))
+2:Then
+2:Else
+3:Exit(0)
+2:EndCond
+DIRECT:12450605939272833973
+2:Call(11, Function(ItemId { hash: 12450605939272833973 }, []), [Constant(Int(U64), 3), Constant(Int(U64), 2)])
+DIRECT:11029815543779356495
+2:Call(10, Function(ItemId { hash: 11029815543779356495 }, []), [Copy(11)])
+2:Assign(5, Binary(Eq, Int(U8), Copy(10), Constant(Int(U8), 1)))
+2:Cond(Copy(5))
+2:Then
+2:Else
+3:Exit(0)
+2:EndCond
+2:Assign(0, Extract(Copy(1), 0, 0))
+2:Exit(1)
+1:EndBlock
+1:Assign(0, Operand(Constant(Int(U8), 0)))
+0:EndBlock
+0:Return(Copy(0))
+total_statements=23

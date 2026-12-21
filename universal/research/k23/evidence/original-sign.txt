@@ -1,0 +1,33 @@
+entry=wide::sign	item=11029815543779356495	parameters=[Int(I128)]	result=Int(U8)	variables=[Int(U8), Int(I128), Int(I128), Bool, Int(I128), Bool, NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[]	type_parameter_count=0	entry=Start
+0:Block
+1:Block
+2:Assign(3, Operand(WideConstant(Int(I128), 170141183460469231731687303715884105728)))
+2:Assign(4, Binary(Ge, Int(I128), Copy(0), Copy(3)))
+2:Cond(Copy(4))
+2:Then
+2:Else
+3:Exit(0)
+2:EndCond
+2:Assign(5, Operand(WideConstant(Int(I128), 340282366920938463463374607431768211455)))
+2:Assign(6, Binary(Le, Int(I128), Copy(0), Copy(5)))
+2:Cond(Copy(6))
+2:Then
+2:Else
+3:Exit(0)
+2:EndCond
+2:Assign(1, Operand(Constant(Int(U8), 1)))
+2:Exit(1)
+1:EndBlock
+1:Assign(2, Operand(Copy(0)))
+1:Switch(Copy(2))
+1:Arm([0])
+2:Assign(1, Operand(Constant(Int(U8), 0)))
+2:Exit(0)
+1:Default
+2:Assign(1, Operand(Constant(Int(U8), 2)))
+2:Exit(0)
+1:EndSwitch
+0:EndBlock
+0:Return(Copy(1))
+total_statements=19

@@ -1,0 +1,7 @@
+entry=wide::add	item=12476254568363153647	parameters=[Int(U64), Int(U64)]	result=Int(U128)	variables=[Int(U128), Int(U128), Int(U128), NonNull, NonNull, Usize, Int(U32), Unit, RawPointer, NonNull, NonNull]	foreign=0
+type_terms=[]	type_parameter_count=0	entry=Start
+0:Assign(3, Cast(Int(U64), Int(U128), Copy(0)))
+0:Assign(4, Cast(Int(U64), Int(U128), Copy(1)))
+0:Assign(2, Binary(Add(Strict), Int(U128), Copy(3), Copy(4)))
+0:Return(Copy(2))
+total_statements=4
