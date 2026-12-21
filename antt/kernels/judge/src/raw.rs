@@ -20,7 +20,7 @@ mod tests;
 #[cfg(target_os = "windows")]
 mod windows_eager;
 #[cfg(all(test, target_os = "windows"))]
-pub(crate) use windows_eager::{fixture_ballast, fixture_backed_bytes, fixture_large_profile, fixture_multi_session_profile};
+pub(crate) use windows_eager::{fixture_ballast, fixture_backed_bytes, fixture_large_profile, fixture_multi_session_profile, fixture_semantic_profile};
 #[cfg(all(test,target_os="windows",feature="win-budget-preflight"))]
 pub(crate) use windows_eager::fixture_alloc_error;
 

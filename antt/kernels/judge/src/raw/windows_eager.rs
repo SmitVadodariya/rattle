@@ -48,6 +48,13 @@ fn fixture_set_profile(ceil:usize,policy:usize) {
 pub(crate) fn fixture_large_profile() {fixture_set_profile(256<<20,256<<20);}
 
 #[cfg(test)]
+pub(crate) fn fixture_semantic_profile() {
+    // Larger semantic-tail fixture, isolated from minimum, Door and many-Session processes.
+    // The actual allocation ledger still denies allocations above the raw ceiling.
+    fixture_set_profile(1<<30,2<<30);
+}
+
+#[cfg(test)]
 pub(crate) fn fixture_multi_session_profile() {
     // Known test maximum, selected only for a process dedicated to the original
     // 200-session fixture. Each actual Session/Hand retains the normal minimum.

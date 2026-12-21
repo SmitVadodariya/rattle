@@ -40,9 +40,20 @@ jobs:
           $failed = @()
           foreach ($name in @("rules_typed","runs","sessions","cheap::sessions_and_doors_in_turn_use_nothing_up")) {
             $receipt = $name.Replace("::","-")
-            cargo test --release --locked -p antt-judge --lib "door::windows_extended_$name" -- --test-threads=1 |
+            if ($name -eq "runs") {
+              $env:RATTLE_WINDOWS_SEMANTIC_PROFILE="1"
+              $env:RATTLE_WINDOWS_REPORT_RESO_LIMIT="1"
+              $extra=@("--nocapture")
+            } else {
+              $extra=@()
+            }
+            cargo test --release --locked -p antt-judge --lib "door::windows_extended_$name" -- --test-threads=1 @extra |
               Tee-Object -FilePath "$env:RUNNER_TEMP/native-$receipt.txt"
             if ($LASTEXITCODE -ne 0) {$failed += $name}
+            if ($name -eq "runs") {
+              Remove-Item Env:RATTLE_WINDOWS_SEMANTIC_PROFILE
+              Remove-Item Env:RATTLE_WINDOWS_REPORT_RESO_LIMIT
+            }
             if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-$receipt.txt" -Pattern 'test result:' -SimpleMatch -Quiet)) {
               $failed += "$name missing test results"
             }

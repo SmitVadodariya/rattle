@@ -131,6 +131,12 @@ impl Kernel {
         Kernel(within(|| Session::begin_with_terms(1 << 24)).ok().map(Arc::new))
     }
 
+    #[cfg(all(test, target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
+    fn open_windows_semantic_fixture() -> Kernel {
+        crate::raw::fixture_semantic_profile();
+        Kernel(within(|| Session::begin_with_terms(1 << 25)).ok().map(Arc::new))
+    }
+
     pub fn connect(&self) -> Door {
         Door {
             session: self.0.clone(),
