@@ -1,0 +1,23 @@
+{
+  "unknown-callee": "foreign/unbound or unsupported call identity",
+  "generic-call": "foreign/unbound or unsupported call identity",
+  "arity-mismatch": "foreign/unbound or unsupported call identity",
+  "nonclosed-producer-id": "foreign/unbound or unsupported call identity",
+  "record-identity": "unbound record type identity",
+  "bad-field": "field outside declared record",
+  "width-in-layout": "not an untagged byte record",
+  "unsupported-layout": "unsupported layout representation",
+  "wrong-ISA": "target identity mismatch",
+  "missing-footer": "unexpected/missing record keys",
+  "integrity-app_packet": "app_packet integrity mismatch",
+  "integrity-producer_packet": "producer_packet integrity mismatch",
+  "integrity-layout_packet": "layout_packet integrity mismatch",
+  "integrity-app_packed_mir": "app_packed_mir integrity mismatch",
+  "integrity-records_packed_mir": "records_packed_mir integrity mismatch",
+  "integrity-records_source": "records_source integrity mismatch",
+  "integrity-app_source": "app_source integrity mismatch",
+  "integrity-native_status": "native_status integrity mismatch",
+  "integrity-interpreter_status": "interpreter_status integrity mismatch",
+  "authentic-but-wrong-producer": "producer_packet integrity mismatch",
+  "v1-still-rejects-v2": "unexpected/missing record keys"
+}

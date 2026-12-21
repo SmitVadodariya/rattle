@@ -1,0 +1,9 @@
+00000000 <CODE>:
+00000001 <rooted_aggregate_entry>:
+     1ff: 10 83 80 80 80 00    	call	3
+000003ca <rattle_lowered_main>:
+     3e4: 10 81 80 80 80 00    	call	1
+000003ff <rooted_record_producer>:
+00000443 <_start>:
+     445: 10 82 80 80 80 00    	call	2
+     44b: 10 80 80 80 80 00    	call	0

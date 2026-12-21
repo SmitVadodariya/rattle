@@ -1,0 +1,36 @@
+{
+  "arch": "arm64",
+  "engine": "12.4.254.21-node.57",
+  "imports": [
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "proc_exit",
+      "kind": "function"
+    }
+  ],
+  "cases": {
+    "original": {
+      "status": 0,
+      "binary_sha": "8f6084372db180e214ec654a7b3759cc22bfcdbe5fd798319de11bf8973aa175",
+      "stdout": 0,
+      "stderr": 0,
+      "linked_call": {
+        "caller_index": 1,
+        "producer_index": 3
+      }
+    },
+    "mutant": {
+      "status": 1,
+      "binary_sha": "4485a8c695bdd2d90be7101ee99de9c5c62b7e52e9a04e35acfa8d9802ae5ece",
+      "stdout": 0,
+      "stderr": 0,
+      "linked_call": {
+        "caller_index": 1,
+        "producer_index": 3
+      }
+    }
+  },
+  "traps": [
+    "oob"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "size": 5,
+  "align": 1,
+  "record_id": "16799952813525644004",
+  "callee_id": "9050541498867708228",
+  "caller_id": "12930405624297993497",
+  "producer": {
+    "stmt_assign": 1,
+    "construct": 1,
+    "stmt_return": 1
+  },
+  "app": {
+    "stmt_storage": 2,
+    "stmt_direct_call": 1,
+    "stmt_store": 3,
+    "stmt_assign": 25,
+    "load": 5,
+    "field": 4,
+    "add_strict": 1,
+    "address_of": 2,
+    "operand": 10,
+    "stmt_block": 9,
+    "stmt_loop": 1,
+    "lt": 1,
+    "stmt_cond": 4,
+    "add_wrap": 1,
+    "element": 1,
+    "cast": 2,
+    "ne": 3,
+    "stmt_return": 2,
+    "stmt_exit": 7
+  }
+}
