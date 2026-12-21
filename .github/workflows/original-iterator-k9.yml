@@ -1,0 +1,39 @@
+name: Original Core K9/K10 Wasm iterator and lifecycle
+on:
+  push:
+    branches: [universal/prelayout-hardware-k4]
+    paths: ['.github/workflows/original-iterator-k9.yml','universal/research/k9/**','universal/research/k10/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  execute:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - name: Derive module and run original two functions
+        run: |
+          set -euo pipefail
+          mkdir -p receipt
+          uname -sm | tee receipt/host.txt
+          node --version | tee -a receipt/host.txt
+          python3 universal/research/k9/lower.py receipt
+          node universal/research/k9/check.cjs receipt/input.json | tee receipt/observed.json
+          python3 universal/research/k10/lower.py receipt
+          node universal/research/k10/check.cjs receipt/lifecycle.json | tee receipt/lifecycle-observed.json
+          sha256sum receipt/original-iterator.wasm receipt/lifecycle.wasm | tee receipt/wasm.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k9-original-iterator-${{ matrix.os }}-${{ github.run_id }}
+          path: receipt
+          retention-days: 30
