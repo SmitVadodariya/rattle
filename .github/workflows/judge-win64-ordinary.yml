@@ -1,0 +1,83 @@
+name: Ordinary linked Windows Judge admission and wire
+on:
+  push:
+    branches: [exp/win64-judge-ordinary-entry]
+    paths: ['antt/**', 'universal/tools/judge-win64-ordinary/**', '.github/workflows/judge-win64-ordinary.yml']
+permissions: { contents: read }
+jobs:
+  win64-ordinary:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feature: [default, preflight]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            universal/tools/judge-win64-ordinary
+            universal/tools/judge-room-capacity
+      - name: Link the actual ordinary library and call its normal public constructor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          python universal/tools/judge-win64-ordinary/overlay.py "$PWD"
+          Set-Location antt
+          $base=@("test","--release","--locked","-p","antt-judge")
+          if ("${{ matrix.feature }}" -eq "preflight") {$base+=@("--features","win-budget-preflight")}
+          cargo @base --test windows_ordinary normal_linked_windows_judge_serves_and_releases -- --exact --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-startup.txt"
+          cargo @base --test windows_ordinary ordinary_windows_job_limit_refuses_then_real_proof_works -- --exact --ignored --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-job.txt"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-startup.txt" -Pattern "ordinary_windows_proof=true" -SimpleMatch -Quiet)) {throw "no actual ordinary positive outcome"}
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-job.txt" -Pattern "ordinary_windows_job_recovery=true" -SimpleMatch -Quiet)) {throw "no actual ordinary cap refusal/recovery"}
+          cargo @base --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --exact --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-original-wire.txt"
+          $raw=Get-Content -LiteralPath "$env:RUNNER_TEMP/ordinary-original-wire.txt" -Raw
+          $rows=@([regex]::Matches($raw,'native_capacity_wire (?:true|false) [0-9a-f]+(?: [0-9a-f]*)?') | ForEach-Object {$_.Value})
+          if ($rows.Count -ne 4) {throw "missing actual accepted and TypeMismatch wire receipts"}
+          $file=Join-Path "$env:RUNNER_TEMP" "win.wire"
+          [IO.File]::WriteAllText($file,($rows -join "`n")+"`n",[Text.Encoding]::ASCII)
+          if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne '48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd') {
+            throw "ordinary native complete wire differs from original Linux"
+          }
+          cargo @base --test antt_judge_door a_limit_is_an_answer_and_the_door_goes_on -- --exact |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-original-limit.txt"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordinary-win-${{ matrix.feature }}
+          path: |
+            ${{ runner.temp }}/ordinary-*.txt
+            ${{ runner.temp }}/win.wire
+          retention-days: 30
+  original-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original Linux coverage and canonical wire
+        shell: bash
+        run: |
+          set -eo pipefail
+          python3 universal/tools/judge-win64-ordinary/overlay.py "$PWD"
+          cd antt
+          cargo test --release --locked -p antt-judge --test antt_judge_door -- --test-threads=4 2>&1 | tee "$RUNNER_TEMP/original-linux.txt"
+          grep -Fq '29 passed; 0 failed' "$RUNNER_TEMP/original-linux.txt"
+          cargo test --release --locked -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --exact --nocapture |
+            grep '^native_capacity_wire' > "$RUNNER_TEMP/linux.wire"
+          echo "48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd  $RUNNER_TEMP/linux.wire" | sha256sum -c -
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordinary-pinned-linux
+          path: |
+            ${{ runner.temp }}/original-linux.txt
+            ${{ runner.temp }}/linux.wire
+          retention-days: 30
