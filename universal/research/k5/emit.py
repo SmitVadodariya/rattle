@@ -35,7 +35,7 @@ from RattleLanguage.Layout use layout_of, shape_of
 from RattleLanguage.Target use Target, bits32, little_endian, x86_64
 from RattleLanguage.Types use Concrete, Declarations, a_const, array_of, scalar, instance_of, to_args
 from std.Bool use true, false, cond
-from std.List use []
+from std.List use [], ◌∷◌
 from std.Option use Option, none, some
 from std.Path use refl, ◌≡◌
 """
