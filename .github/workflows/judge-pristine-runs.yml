@@ -1,0 +1,28 @@
+name: Original semantic Rattle Judge suites on clean candidate
+on:
+  push:
+    branches: [exp/win64-ordinary-consumers-1]
+    paths: ['.github/workflows/judge-pristine-runs.yml']
+permissions:
+  contents: read
+jobs:
+  original-corpus:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 755c69f22d32bf734fa75b26e0af5a4d27de0871
+          persist-credentials: false
+          sparse-checkout: antt
+      - name: Exercise the original semantic workload suite with the default ordinary constructor
+        working-directory: antt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo test --release --locked -p antt-judge --test antt_judge_runs -- --test-threads=1
