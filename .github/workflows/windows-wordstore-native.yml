@@ -1,0 +1,48 @@
+name: Native Windows pinned judge shared Words gate
+on:
+  push:
+    branches: [exp/win64-wordstore-native]
+    paths:
+      - 'universal/tools/win64-wordstore/**'
+      - '.github/workflows/windows-wordstore-native.yml'
+permissions: { contents: read }
+jobs:
+  original-words:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/win64-wordstore/
+            /antt/kernels/judge/src/term.rs
+            /antt/kernels/judge/src/raw.rs
+      - name: Pin source and record native OS, CPU and hypervisor status
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture
+          Get-CimInstance Win32_Processor | Select-Object Manufacturer,Name,Architecture,NumberOfLogicalProcessors
+          Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model,HypervisorPresent
+          python universal/tools/win64-wordstore/build.py "$env:RUNNER_TEMP/words"
+      - name: Run original shared store and verify the exact reconstructed input
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Location "$env:RUNNER_TEMP/words"
+          rustc --edition=2024 -O experiment.rs -o words.exe
+          .\words.exe restored.bin | Tee-Object receipt.txt
+          $a = (Get-FileHash judge-source.bin -Algorithm SHA256).Hash
+          $b = (Get-FileHash restored.bin -Algorithm SHA256).Hash
+          if ($a -ne $b) { throw "Restored file mismatch" }
+          "input_and_restored_sha256=$a" | Tee-Object -Append receipt.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-wordstore-receipt
+          path: ${{ runner.temp }}/words/receipt.txt
+          retention-days: 30
