@@ -1,0 +1,54 @@
+{
+  "archive_sha256": "c5ee70be675ee866f3d9da64e0e950555701b5d400fd3882ac47f0eeaab8c090",
+  "commit": "6bedce12a1f3f73953c8b571932dfcbb537bae38",
+  "geometry": {
+    "pair": [
+      8,
+      4,
+      0,
+      4
+    ],
+    "pointer": [
+      8,
+      8
+    ],
+    "u32": [
+      4,
+      4
+    ]
+  },
+  "members": 187,
+  "refusals": 9,
+  "results": {
+    "moved": {
+      "bytes": 45283,
+      "elf_sha256": "a76da7528e4552e60efbe9204c506460eda9954d92ed514511e659343fc340fd",
+      "loop_limit": 5,
+      "max_rss_kib": 1384,
+      "post_write_field": 1,
+      "rows": 4265,
+      "rows_changed_from_original": 4252,
+      "stdout_sha256": "c75749801d0d364d34ea33e3c2e69084f899724dc3f3f2aa216c395a3e2249b2"
+    },
+    "original": {
+      "bytes": 45223,
+      "elf_sha256": "923f29eb53555fc7a77331a780c62e1f20bdbd2e8df8f2d571601e3fb6b6ab5f",
+      "loop_limit": 5,
+      "max_rss_kib": 1384,
+      "post_write_field": 0,
+      "rows": 4265,
+      "rows_changed_from_original": 0,
+      "stdout_sha256": "688472f4542d333c577d5221aa5d0ff272ad24a28cb4e1c8384646fe81072985"
+    },
+    "shorter": {
+      "bytes": 45223,
+      "elf_sha256": "09b4675fb7846a2c6ad2a7b1c3ed5f8787cb9a1f2d2ac76379e8ef095ca8ecfe",
+      "loop_limit": 4,
+      "max_rss_kib": 1384,
+      "post_write_field": 0,
+      "rows": 4265,
+      "rows_changed_from_original": 4265,
+      "stdout_sha256": "39a410bce48e84899f248bc646cde0306060520d0e637c42e455701b6735b038"
+    }
+  }
+}
