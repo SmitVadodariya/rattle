@@ -165,6 +165,8 @@ pub struct Apart<T>(pub T);
 /// learns its place, and not again unless no one else has; but for [`Words::cell`]s, which are atomic from then on.
 pub struct Words {
     base: *mut u32,
+    #[cfg(target_os="windows")]
+    native_pages:Option<windows_eager::WordPages>,
     /// A power of two, less one. So many words are mapped, as many again, or `LONGEST` if that is less, and 2¹⁴ more.
     mask: AtomicUsize,
     /// to how many it may grow
@@ -268,9 +270,23 @@ impl Words {
             // if it isn't backed. The bounded Windows profile is whole-owned.
             (most, most, map(0, mapped(most)).unwrap_or_else(|| limit(Limit::Memory)))
         };
+        Self::from_initial(len,most,base,#[cfg(target_os="windows")] None)
+    }
+
+    #[cfg(target_os="windows")]
+    pub(crate) fn new_growing_native(most:usize)->Words {
+        let len=most.min(FEW);
+        let owned=windows_eager::WordPages::new(mapped(len),mapped(most))
+            .unwrap_or_else(|| limit(Limit::Memory));
+        Self::from_initial(len,most,owned.base(),Some(owned))
+    }
+
+    fn from_initial(len:usize,most:usize,base:*mut u8, #[cfg(target_os="windows")] native_pages:Option<windows_eager::WordPages>)->Words {
         let low = (len / 4).min(1 << 23);
         Words {
             base: base.cast(),
+            #[cfg(target_os="windows")]
+            native_pages,
             mask: AtomicUsize::new(len - 1),
             most,
             low,
@@ -285,10 +301,14 @@ impl Words {
         let _alone = self.growing.lock();
         let (len, wider) = (self.mask.load(Relaxed) + 1, end.next_power_of_two());
         if len < wider {
-            let from = self.base.addr() + mapped(len);
-            if wider > self.most || map(from, mapped(wider) - mapped(len)).is_none() {
-                return false;
-            }
+            if wider>self.most {return false}
+            #[cfg(target_os="windows")]
+            let grew=self.native_pages.as_ref().is_some_and(|owned|owned.grow(mapped(len),mapped(wider)));
+            #[cfg(not(target_os="windows"))]
+            let grew=map(self.base.addr()+mapped(len),mapped(wider)-mapped(len)).is_some();
+            // The exclusive growth lock publishes only verified additional
+            // pages. Old readers retain their previous fully readable span.
+            if !grew {return false}
             self.mask.store(wider - 1, Release);
         }
         true
@@ -377,7 +397,10 @@ impl Words {
 
     #[inline(always)]
     fn mask(&self) -> usize {
-        self.mask.load(Relaxed)
+        #[cfg(target_os="windows")]
+        {self.mask.load(Acquire)}
+        #[cfg(not(target_os="windows"))]
+        {self.mask.load(Relaxed)}
     }
 
     /// The `len` words from place `at` on.
@@ -427,6 +450,12 @@ impl Words {
 
 impl Drop for Words {
     fn drop(&mut self) {
+        #[cfg(target_os="windows")]
+        if self.native_pages.is_some() {
+            // WordPages owns the single reservation and its entire charge.
+            // Its field drop runs only after all Words borrows have ended.
+            return
+        }
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
         unsafe { unmap(self.base, mapped(self.mask() + 1)) };
     }

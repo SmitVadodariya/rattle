@@ -90,7 +90,10 @@ impl Session {
     }
 
     fn begin_with_terms(words: usize) -> Session {
-        let g = Globals::new(words);
+        Self::begin_with_globals(Globals::new(words))
+    }
+
+    fn begin_with_globals(g:Globals)->Session {
         let rules = kan::start(&g, &mut Pen::default());
         assert!(g.rules.set(rules).is_ok());
         Session {
@@ -107,7 +110,7 @@ impl Session {
         // Do not publish an available Session until it can really create both
         // Globals and at least one thought-bearing Hand. If either allocation
         // fails, ordinary ownership unwinds all earlier raw registrations.
-        let mut session=Self::begin_with_terms(plan.terms);
+        let mut session=Self::begin_with_globals(Globals::new_growing_native(plan.terms));
         let first=Hand::with_max(&session.g,plan.largest_heap)?;
         session.hands.get_mut().ok()?.push(Box::new(first));
         session.native_hand_max=Some(plan.largest_heap);

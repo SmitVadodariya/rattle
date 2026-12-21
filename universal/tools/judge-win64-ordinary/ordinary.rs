@@ -91,8 +91,8 @@ fn normal_linked_windows_judge_serves_and_releases() {
     let held=private_commit();
     drop(d);
     let end=private_commit();
-    assert!(open>=initial+(16<<20),"first real Hand was not ready at startup");
-    assert!(held>end+(16<<20),"last Arc did not retire ordinary backing");
+    assert!(open>=initial+(12<<20),"first real Hand was not ready at startup");
+    assert!(held>end+(12<<20),"last Arc did not retire ordinary backing");
     println!("ordinary_windows_proof=true feature_preflight={} commit_before={initial} commit_after_open={open} commit_with_door_only={held} commit_after_last_door={end}",cfg!(feature="win-budget-preflight"));
 }
 
@@ -115,9 +115,9 @@ fn ordinary_windows_job_limit_refuses_then_real_proof_works() {
     let positive=proof(&k);
     assert_eq!(positive.first(),Some(&0),"{positive:?}");
     let activated=private_commit();
-    assert!(activated>=after_denied+(16<<20));
+    assert!(activated>=after_denied+(12<<20));
     drop(k);
     let retired=private_commit();
-    assert!(activated>retired+(16<<20));
+    assert!(activated>retired+(12<<20));
     println!("ordinary_windows_job_refusal=true ordinary_windows_job_recovery=true low_job={low} high_job={raised} commit_after_refusal={after_denied} commit_after_admission={activated} commit_after_retirement={retired}");
 }

@@ -7,7 +7,7 @@ compile_error!("bounded Judge backing currently supports Windows x64 MSVC only")
 use std::ffi::c_void;
 use std::mem::{size_of,zeroed};
 use std::ptr::null_mut;
-use std::sync::{OnceLock,atomic::{AtomicUsize,Ordering}};
+use std::sync::{OnceLock,atomic::{AtomicBool,AtomicUsize,Ordering}};
 
 const RESERVE: u32 = 0x2000;
 const COMMIT: u32 = 0x1000;
@@ -70,50 +70,34 @@ pub(crate) fn fixture_multi_session_profile() {
     fixture_set_profile(5<<30,BACKING_CEILING);
 }
 static BACKED: AtomicUsize = AtomicUsize::new(0);
-static PAGE: OnceLock<usize> = OnceLock::new();
-
-#[repr(C)]
-struct SystemInfo {
-    arch:u16, reserved:u16, page:u32, min:usize, max:usize,
-    mask:usize, count:u32, kind:u32, allocation_granularity:u32, level:u16, revision:u16,
-}
+static PAGE: OnceLock<Option<usize>> = OnceLock::new();
 
 #[repr(C)]
 struct Region {
     base:usize, allocation:usize, allocation_protect:u32, partition:u16,
     bytes:usize, state:u32, protect:u32, kind:u32,
 }
-const _: () = { assert!(size_of::<SystemInfo>()==48); assert!(size_of::<Region>()==48); };
+const _: () = { assert!(size_of::<Region>()==48); };
 
 #[link(name="kernel32")]
 unsafe extern "system" {
-    fn GetNativeSystemInfo(out:*mut SystemInfo);
     fn VirtualAlloc(at:*mut c_void,bytes:usize,kind:u32,access:u32)->*mut c_void;
     fn VirtualFree(at:*mut c_void,bytes:usize,kind:u32)->i32;
     fn VirtualQuery(at:*const c_void,out:*mut Region,len:usize)->usize;
 }
 
+fn native_page()->Option<usize> {*PAGE.get_or_init(crate::windows_budget::native_page_size)}
+
 pub(super) fn page() -> usize {
-    *PAGE.get_or_init(|| {
-        // SAFETY: initialized integer-only record of the exact Win64 ABI.
-        let mut info:SystemInfo=unsafe{zeroed()};
-        unsafe{GetNativeSystemInfo(&mut info)};
-        let page=info.page as usize;
-        if !page.is_power_of_two() || page<4096 || info.arch!=9 {
-            // Unrecognized geometry is not interpreted as a valid span.
-            std::process::abort();
-        }
-        page
-    })
+    native_page().expect("existing backing has validated Win64 page geometry")
 }
 
 fn rounded(bytes:usize)->Option<usize> {
-    let mask=page()-1;
+    let mask=native_page()?-1;
     (bytes!=0).then_some(bytes)?.checked_add(mask).map(|n| n & !mask)
 }
 
-fn verified(base:*mut u8,len:usize)->bool {
-    let start=base.addr();
+fn verified(base:*mut u8,start:usize,len:usize)->bool {
     let Some(end)=start.checked_add(len) else {return false};
     let mut cur=start;
     while cur<end {
@@ -124,30 +108,39 @@ fn verified(base:*mut u8,len:usize)->bool {
             return false
         }
         let Some(next)=q.base.checked_add(q.bytes) else { return false };
-        if q.allocation!=start || q.state!=COMMIT || q.protect!=READ_WRITE
+        if q.allocation!=base.addr() || q.state!=COMMIT || q.protect!=READ_WRITE
             || q.kind!=PRIVATE || q.base>cur || next<=cur {return false}
         cur=next.min(end);
     }
     true
 }
 
-pub(super) fn map(bytes:usize)->Option<*mut u8> {
-    let charge=rounded(bytes)?;
+fn charge(bytes:usize)->Option<()> {
     BACKED.fetch_update(Ordering::AcqRel,Ordering::Acquire, |before|
-        before.checked_add(charge).filter(|&n| n<=backing_ceiling())).ok()?;
+        before.checked_add(bytes).filter(|&n| n<=backing_ceiling())).ok()?;
+    Some(())
+}
+
+fn allocation_error() {
+    #[cfg(all(test,feature="win-budget-preflight"))]
+    {
+        let error=std::io::Error::last_os_error().raw_os_error();
+        FIXTURE_ALLOC_ERROR.set(error);
+    }
+}
+
+pub(super) fn map(bytes:usize)->Option<*mut u8> {
+    let charge_bytes=rounded(bytes)?;
+    charge(charge_bytes)?;
     // SAFETY: a fresh, completely committed, non-executable private
     // allocation; no existing reservation is replaced.
-    let p=unsafe{VirtualAlloc(null_mut(),charge,RESERVE|COMMIT,READ_WRITE)}.cast::<u8>();
+    let p=unsafe{VirtualAlloc(null_mut(),charge_bytes,RESERVE|COMMIT,READ_WRITE)}.cast::<u8>();
     if p.is_null() {
-        #[cfg(all(test,feature="win-budget-preflight"))]
-        {
-            let error=std::io::Error::last_os_error().raw_os_error();
-            FIXTURE_ALLOC_ERROR.set(error);
-        }
-        BACKED.fetch_sub(charge,Ordering::AcqRel);
+        allocation_error();
+        BACKED.fetch_sub(charge_bytes,Ordering::AcqRel);
         return None
     }
-    if !verified(p,charge) {
+    if !verified(p,p.addr(),charge_bytes) {
         // SAFETY: no reference was constructed; this is the exact new base.
         unsafe{unmap(p,bytes)};
         return None
@@ -166,6 +159,72 @@ pub(super) unsafe fn unmap(base:*mut u8,bytes:usize) {
     }
     let before=BACKED.fetch_sub(charge,Ordering::AcqRel);
     assert!(before>=charge);
+}
+
+/// Owns a single stable virtual reservation for the ordinary shared Words
+/// arena. The uncommitted tail contains no live Rust references. Growth only
+/// commits never-published pages and never moves, releases or protects old views.
+pub(super) struct WordPages {
+    root:*mut u8,
+    reserved:usize,
+    committed:AtomicUsize,
+    failed_verification:AtomicBool,
+}
+
+impl WordPages {
+    pub(super) fn new(initial:usize,maximum:usize)->Option<Self> {
+        let reserved=rounded(maximum)?;
+        // SAFETY: no access to this uncommitted reservation is published.
+        let root=unsafe{VirtualAlloc(null_mut(),reserved,RESERVE,READ_WRITE)}.cast::<u8>();
+        if root.is_null(){allocation_error();return None}
+        let owner=Self{root,reserved,committed:AtomicUsize::new(0),failed_verification:AtomicBool::new(false)};
+        owner.grow(0,initial).then_some(owner)
+    }
+
+    pub(super) fn base(&self)->*mut u8 {self.root}
+
+    /// Caller serializes activity with Words' growth lock, and publishes the
+    /// updated mask only afterwards. Failed verification is irreversible for
+    /// this owner but cannot revoke prior views. Its backing stays charged.
+    pub(super) fn grow(&self,from:usize,to:usize)->bool {
+        let Some(start)=(if from==0 {Some(0)} else {rounded(from)}) else {return false};
+        let Some(end)=rounded(to) else {return false};
+        if from!=start || to!=end || end<=start || end>self.reserved
+            || self.failed_verification.load(Ordering::Acquire)
+            || self.committed.load(Ordering::Acquire)!=start {
+            return false
+        }
+        let amount=end-start;
+        if charge(amount).is_none(){return false}
+        let at=self.root.wrapping_add(start);
+        // SAFETY: exact uncommitted page-aligned tail of the live reservation.
+        let got=unsafe{VirtualAlloc(at.cast(),amount,COMMIT,READ_WRITE)}.cast::<u8>();
+        if got.is_null() {
+            allocation_error();
+            BACKED.fetch_sub(amount,Ordering::AcqRel);
+            return false
+        }
+        // Exact page alignment and no replacement are Win32 contract bounds.
+        // A surprising returned address cannot be published or silently credited.
+        if got!=at {std::process::abort()}
+        self.committed.store(end,Ordering::Release);
+        if !verified(self.root,at.addr(),amount) {
+            self.failed_verification.store(true,Ordering::Release);
+            return false
+        }
+        true
+    }
+}
+
+impl Drop for WordPages {
+    fn drop(&mut self) {
+        // SAFETY: the only release action uses the original reservation base,
+        // after the owning Words object and any references are no longer used.
+        if unsafe{VirtualFree(self.root.cast(),0,RELEASE)}==0 {std::process::abort()}
+        let used=*self.committed.get_mut();
+        let before=BACKED.fetch_sub(used,Ordering::AcqRel);
+        assert!(before>=used);
+    }
 }
 
 #[cfg(test)]

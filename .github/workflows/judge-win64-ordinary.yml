@@ -47,6 +47,9 @@ jobs:
           }
           cargo @base --test antt_judge_door a_limit_is_an_answer_and_the_door_goes_on -- --exact |
             Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-original-limit.txt"
+          cargo @base --test antt_judge_door -- --test-threads=1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-complete-door.txt"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-complete-door.txt" -Pattern "28 passed; 0 failed" -SimpleMatch -Quiet)) {throw "not all original portable Door cases passed ordinary startup"}
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

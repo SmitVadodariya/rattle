@@ -146,11 +146,21 @@ fn native_ok(code: i32, api: &'static str) -> Result<(), DiscoverError> {
     Err(DiscoverError::NativeCall(api, unsafe { GetLastError() }))
 }
 
+fn system_info() -> SystemInfo {
+    // SAFETY: integer-only correctly laid out writable Win64 SYSTEM_INFO.
+    let mut info:SystemInfo=unsafe{zeroed()};
+    unsafe{GetNativeSystemInfo(&mut info)};
+    info
+}
+
+pub(crate) fn native_page_size()->Option<usize> {
+    let sys=system_info();
+    let page=sys.page_size as usize;
+    (sys.architecture==ARCH_X64 && page.is_power_of_two() && page>=4096).then_some(page)
+}
+
 fn observe() -> Result<Observation, DiscoverError> {
-    // SAFETY: SystemInfo is a repr(C) record entirely made of integer fields.
-    let mut sys: SystemInfo = unsafe { zeroed() };
-    // SAFETY: sys is a writable Win64 SYSTEM_INFO.
-    unsafe { GetNativeSystemInfo(&mut sys) };
+    let sys=system_info();
     let user_va_span = sys.max_user_address
         .checked_sub(sys.min_user_address)
         .and_then(|d| d.checked_add(1))
@@ -256,9 +266,12 @@ fn plan(obs:&Observation,managed_available:usize)->Option<StartupPlan> {
     if usable<MIN_INITIAL {return None}
     let largest_heap=if usable>=64*MIB {1<<21}
         else if usable>=40*MIB {1<<20} else {1<<19};
-    // A reusable ordinary Session begins with lean committed Terms. No
-    // user flags select the larger acceptance-run variants.
-    Some(StartupPlan{terms:1<<20,largest_heap})
+    // Logical term address space is reserved, not committed all at once.
+    // Initial Words commitment is always small; the Windows owner accounts
+    // and verifies every later committed span before making it readable.
+    let terms=if usable>=96*MIB {1<<24}
+        else if usable>=48*MIB {1<<22} else {1<<20};
+    Some(StartupPlan{terms,largest_heap})
 }
 
 #[cfg(test)]
