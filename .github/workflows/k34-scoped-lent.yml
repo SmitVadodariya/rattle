@@ -1,0 +1,88 @@
+name: K34 exact Wasm borrow with full-domain native and interpreter oracle
+on:
+  push:
+    branches: [universal/wasm-k34-scoped-lent]
+    paths: ['.github/workflows/k34-scoped-lent.yml','universal/research/k34/**']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  full-domain-oracle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: pinned
+          ref: 9956ed0e130650c6f55972c27ff627444f58354b
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the original pinned native compiler and official MIR interpreter
+        run: |
+          python3 universal/research/k34/prepare.py pinned "$RUNNER_TEMP/k34" universal/research/k34/oracle-tail.sh
+          bash -n "$RUNNER_TEMP/k34/run.sh"
+      - name: Fetch exact independently hashed Stage 5 inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$2"; }
+          get 17356074679 stage5-accepted.zip
+          get 17355488934 stage5-core.zip
+          get 17356094017 stage5-bodies.zip
+          get 17357225773 native040.zip
+          get 17357985120 n2-core.zip
+          while IFS=$'\t' read -r shard aid size sum; do
+            [[ "$shard" =~ ^([1-9]|1[0-9]|20)$ && "$aid" =~ ^[0-9]+$ ]]
+            get "$aid" "wasm-shard-$shard.zip"
+          done < pinned/universal/tools/stage-five-wasm-shards.tsv
+      - name: Ensure the original cage is installed
+        run: command -v bwrap || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends bubblewrap; }
+      - name: Check None and all 256 byte values on x86-64 and the official interpreter
+        run: |
+          export K34="$GITHUB_WORKSPACE/universal/research/k34"
+          cd pinned
+          timeout --kill-after=20s 35m bash "$RUNNER_TEMP/k34/run.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k34-oracle-${{ github.run_id }}
+          path: ${{ runner.temp }}/k34-oracle/
+          retention-days: 30
+  wasm:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 12
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - name: Lower the authenticated typed MIR; run the binary on the full input domain
+        run: |
+          set -euo pipefail
+          command -v wat2wasm >/dev/null || { sudo apt-get -qq update && sudo apt-get install -y --no-install-recommends wabt; }
+          out="$RUNNER_TEMP/k34"; mkdir "$out"
+          python3 universal/research/archive/k33/replay.py
+          python3 universal/research/k34/lower.py "$out/lent.wat"
+          wat2wasm --debug-names "$out/lent.wat" -o "$out/lent.wasm"
+          wasm-validate "$out/lent.wasm"
+          wasm-objdump -d "$out/lent.wasm" > "$out/disassembly.txt"
+          node universal/research/k34/run.cjs "$out/lent.wasm" "$out/results.json"
+          python3 universal/research/k34/calls.py "$out/disassembly.txt" | tee "$out/calls.json"
+          uname -sm > "$out/host.txt"; wat2wasm --version > "$out/tool-version.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: k34-borrow-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/k34/
+          retention-days: 30
