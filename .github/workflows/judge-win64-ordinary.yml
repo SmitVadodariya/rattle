@@ -35,8 +35,10 @@ jobs:
             Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-job.txt"
           if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-startup.txt" -Pattern "ordinary_windows_proof=true" -SimpleMatch -Quiet)) {throw "no actual ordinary positive outcome"}
           if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-job.txt" -Pattern "ordinary_windows_job_recovery=true" -SimpleMatch -Quiet)) {throw "no actual ordinary cap refusal/recovery"}
+          $env:RATTLE_TRACE_ORDINARY_WIRE="1"
           cargo @base --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --exact --nocapture |
             Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-original-wire.txt"
+          Remove-Item Env:RATTLE_TRACE_ORDINARY_WIRE
           $raw=Get-Content -LiteralPath "$env:RUNNER_TEMP/ordinary-original-wire.txt" -Raw
           $rows=@([regex]::Matches($raw,'native_capacity_wire (?:true|false) [0-9a-f]+(?: [0-9a-f]*)?') | ForEach-Object {$_.Value})
           if ($rows.Count -ne 4) {throw "missing actual accepted and TypeMismatch wire receipts"}
@@ -50,6 +52,9 @@ jobs:
           cargo @base --test antt_judge_door -- --test-threads=1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-complete-door.txt"
           if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-complete-door.txt" -Pattern "28 passed; 0 failed" -SimpleMatch -Quiet)) {throw "not all original portable Door cases passed ordinary startup"}
+          cargo @base --lib raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal -- --exact --ignored --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/ordinary-stable-term-pages.txt"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/ordinary-stable-term-pages.txt" -Pattern "native_words_stable_growth=true" -SimpleMatch -Quiet)) {throw "no native shared Words lifetime evidence"}
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -73,7 +78,7 @@ jobs:
           cd antt
           cargo test --release --locked -p antt-judge --test antt_judge_door -- --test-threads=4 2>&1 | tee "$RUNNER_TEMP/original-linux.txt"
           grep -Fq '29 passed; 0 failed' "$RUNNER_TEMP/original-linux.txt"
-          cargo test --release --locked -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --exact --nocapture |
+          RATTLE_TRACE_ORDINARY_WIRE=1 cargo test --release --locked -p antt-judge --test antt_judge_door a_definition_is_admitted_at_its_type_alone -- --exact --nocapture |
             grep '^native_capacity_wire' > "$RUNNER_TEMP/linux.wire"
           echo "48f76a65e40c3d60e360d906d6504469b2406e49c93cddc398ee5dabb0431fcd  $RUNNER_TEMP/linux.wire" | sha256sum -c -
       - if: always()

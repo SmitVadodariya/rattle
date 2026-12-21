@@ -14,16 +14,18 @@ fn axiom(id:u64, announce_level:bool)->Vec<u8> {
 }
 
 #[test]
-fn default_windows_startup_remains_disabled() {
+fn ordinary_windows_startup_discloses_a_real_usable_session() {
     let before=fixture_backed_bytes();
     let k=Kernel::open();
-    assert!(k.0.is_none());
+    assert!(k.0.is_some());
+    assert!(fixture_backed_bytes()>before);
     let mut d=k.connect();
     let mut out=Vec::new();
     assert!(d.exchange(&axiom(9,true),0,&mut out));
-    assert_eq!(out,UNAVAILABLE);
+    assert_eq!(out.first(),Some(&0));
+    drop(k);
+    drop(d);
     assert_eq!(fixture_backed_bytes(),before);
-    println!("ordinary_windows_startup_refuses=true public_unavailable_wire=030700000000000000 actual_backing_allocated=false feature_budget={}",cfg!(feature="win-budget-preflight"));
 }
 
 #[test]

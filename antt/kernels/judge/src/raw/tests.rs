@@ -193,3 +193,48 @@ fn words_grow_in_place_under_readers() {
     });
     assert_eq!(words.mask() + 1, 32 * FEW);
 }
+
+#[cfg(target_os="windows")]
+#[test]
+#[ignore="run by itself; uses the disposable test process's raw backing ceiling"]
+fn native_growing_words_hold_live_reads_and_recover_after_refusal() {
+    let before=fixture_backed_bytes();
+    assert_eq!(before,0);
+    let words=Words::new_growing_native(1<<22);
+    let min=mapped(FEW);
+    assert_eq!(fixture_backed_bytes(),min);
+    let mut small=words.chunk(false,6).expect("initial backed chunk");
+    let at=words.pushed(&mut small,&[12,34,56],&[78,90]) as usize;
+    let old=words.get(at,5);
+    let base=old.as_ptr().addr();
+    assert_eq!(old,[12,34,56,78,90]);
+
+    let bytes=(64<<20)-min-(1<<20);
+    let ballast=fixture_ballast(bytes).expect("actually committed ballast");
+    assert!(words.chunk(false,FEW).is_none(),"must refuse before publishing unbacked range");
+    assert_eq!(words.mask()+1,FEW);
+    assert_eq!(fixture_backed_bytes(),min+bytes);
+    assert_eq!(old,[12,34,56,78,90]);
+    drop(ballast);
+
+    scope(|s|{
+        let words=&words;
+        let child=s.spawn(move ||{
+            let mut new=words.chunk(false,1<<16).expect("actual resumed stable page growth");
+            let at=words.pushed(&mut new,&[567,123],&[999]) as usize;
+            assert_eq!(words.get(at,3),[567,123,999]);
+            at
+        });
+        assert_eq!(old,[12,34,56,78,90]);
+        let a=child.join().expect("new writer");
+        assert_eq!(words.get(a,3),[567,123,999]);
+    });
+    let grown=mapped(1<<20);
+    assert_eq!(words.mask()+1,1<<20);
+    assert_eq!(fixture_backed_bytes(),grown);
+    assert_eq!(old.as_ptr().addr(),base);
+    assert_eq!(old,[12,34,56,78,90]);
+    drop(words);
+    assert_eq!(fixture_backed_bytes(),0);
+    println!("native_words_stable_growth=true old_reader_preserved=true refused_growth_uncharged=true initial_backed={min} grown_backed={grown} final_backed=0");
+}
