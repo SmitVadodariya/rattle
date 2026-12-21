@@ -1,0 +1,9 @@
+       0        0        0         __stack_pointer
+       -      1a3       11         /home/runner/work/_temp/k20/start-original.o:(_start)
+       -      1a3       11                 _start
+       -     2dec       69         /home/runner/work/_temp/k20/core.o:(k20_drop_iter)
+       -     2dec       69                 k20_drop_iter
+       -     2edd       15         /home/runner/work/_temp/k20/core.o:(core_scalar)
+       -     2edd       15                 core_scalar
+   2a630        0      200         /home/runner/work/_temp/k20/core.o:(.bss.k20_workspace)
+   2a630        0      200                 k20_workspace

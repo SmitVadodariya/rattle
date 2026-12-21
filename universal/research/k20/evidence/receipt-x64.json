@@ -1,0 +1,31 @@
+{
+  "arch": "x64",
+  "engine": "12.4.254.21-node.57",
+  "imports": [
+    "wasi_snapshot_preview1.fd_write"
+  ],
+  "exports": [
+    "_start",
+    "memory"
+  ],
+  "host_copies": 0,
+  "memories": 1,
+  "shared_with_threads": false,
+  "source_mutation": "LCG seed 39 -> 40 (already compiled independently in K19)",
+  "first_change": 50,
+  "changed_lines": 65536,
+  "solutions": {
+    "original": {
+      "program_sha": "f0f8b62eb442cd9ce66d16389059589fb0eeb0f521b0cacca5cba5586f316f42",
+      "stdout_sha": "9c0502312a633b6ea83298b8ae6c758a53929b46e190875bc587f10abbdae1da",
+      "bytes": 704099,
+      "lines": 65585
+    },
+    "mutant": {
+      "program_sha": "83258d1bf29b9e5882c83b81253428f2705490c6ac030b4fe15f0a10d4dcae5f",
+      "stdout_sha": "2635865846b1b35eb18e23cff634087dbe744025dbc2c4dca8e71dbb09ec88ec",
+      "bytes": 704159,
+      "lines": 65585
+    }
+  }
+}
