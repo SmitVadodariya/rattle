@@ -10,7 +10,7 @@ use crate::heap_placement::{
     finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
     wide_limb_start,
 };
-use crate::heap_tables::{Tier, find_in_table, listed, route_tables, table_places};
+use crate::heap_tables::{Tier, find_in_table, grown_table_bits, listed, rehash_vacancy, route_tables, table_places};
 use crate::held::{Held, Span};
 use crate::limit::{Grown, filled};
 use crate::limit::{Limit, Meter, limit};
@@ -83,19 +83,21 @@ impl Table<'_> {
 
     fn add(&mut self, rows: impl Iterator<Item = u64>) {
         for it in rows {
-            let free = self.places(it).find(|&row| self.rows.at(row).get() == 0);
-            self.put(free.unwrap_or(1 << self.bits), it, (it & !HASH) as usize);
+            let free = rehash_vacancy(self.bits, it, |slot| {
+                Ok::<_, Infallible>(self.rows.range(slot..slot + 1)[0].get() == 0)
+            }).unwrap();
+            self.put(free, it, (it & !HASH) as usize);
         }
     }
 
     fn all(self) -> impl Iterator<Item = u64> {
-        let rows = self.rows.all()[..1 << self.bits].iter().map(Cell::get);
+        let rows = self.rows.range(0..1 << self.bits).iter().map(Cell::get);
         rows.filter(|&r| r != 0)
     }
 
     fn grow(&mut self) {
         let all = Vec::from_iter(self.all());
-        self.clear(self.bits + if self.bits < 16 { 2 } else { 1 });
+        self.clear(grown_table_bits(self.bits));
         self.add(all.into_iter());
     }
 
