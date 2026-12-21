@@ -1,0 +1,40 @@
+name: Native ARM64 scalar040 entry
+on:
+  push:
+    branches: [exp/arm64-scalar040-entry]
+    paths: ['universal/ports/arm64/scalar040/**','.github/workflows/arm64-scalar040-entry.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/ports/arm64/scalar040
+            universal/research
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: SmitVadodariya/rattle-rv64-native-check
+          ref: a1faec4ceb7df007bfaee005779f40930c5bf01f
+          path: companion
+          persist-credentials: false
+      - name: Build AArch64 ELF and run original and seed-mutated source programs
+        run: bash universal/ports/arm64/scalar040/run.sh companion .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: arm64-scalar040-receipt
+          path: |
+            companion/stage/arm64
+            companion/stage/*.elf
+            companion/stage/*.elf.info
+            companion/stage/*.elf.start
+            companion/stage/*.elf.write
+            companion/stage/*.aarch64.S
+            companion/stage/*proof.txt
+          if-no-files-found: error
+          retention-days: 7
