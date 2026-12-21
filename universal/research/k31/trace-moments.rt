@@ -1,0 +1,54 @@
+
+// Read facts from the official solver for the admitted source body.
+// The local atom may still be attached to an origin which is no longer live:
+// report membership and liveness separately. Never authorize a target borrow.
+#[unconfined]
+fn trace_loan_moments(
+    function: body::Ranged<'_>, solution: &borrowck::Solution,
+    solved: borrowck::Solved<'_>, loan: borrowck::LocalLifetime,
+    call_point: u32,
+) -> Option<()> {
+    let count=function.on_cancel().end().index();
+    let vars=function.variable_count();
+    if count==0 || count>128 || vars>128 || solution.local_lifetime_count()!=1 { return None; }
+    let cancel_start=function.on_cancel().start().index();
+    let main_end=function.body().end().index();
+    println!("{{\"kind\":\"moment-domain\",\"points\":{count},\"variables\":{vars},\"main_end\":{main_end},\"cancel_start\":{cancel_start},\"call_point\":{call_point}}}");
+    let anchor=body::Point::from_index(call_point);
+    let [callee]=solved.origins_of_call(anchor) else { return None; };
+    for n in 0..count {
+        let p=body::Point::from_index(n);
+        let kind=match *function.statement(p) {
+            body::Statement::Call(..)=>"call", body::Statement::Return(..)=>"return",
+            body::Statement::Branch(..)=>"branch", body::Statement::Switch(..)=>"switch",
+            body::Statement::Loop(..)=>"loop", body::Statement::Exit(..)=>"exit",
+            body::Statement::Await(..)=>"await", body::Statement::Unreachable=>"unreachable",
+            body::Statement::Scope(..)=>"scope", body::Statement::Block(..)=>"block",
+            _=>"ordinary",
+        };
+        for phase in 0u32..3 {
+            let moment=if phase==0 {solved.before(p)} else if phase==1 {solved.during(p)} else {solved.after(p)};
+            let mut live=0u32;
+            for i in 0..vars {
+                let variable=body::Variable::from_index(i);
+                for &o in solved.origins_of(variable) {
+                    if solution.is_live(o,moment) {
+                        let mut atoms=Vec::new();
+                        solution.push_atoms(o,moment,&mut atoms);
+                        if atoms.contains(&borrowck::Atom::Local(loan)) { live+=1; }
+                    }
+                }
+            }
+            let mut hidden=Vec::new();
+            solution.push_hidden_atoms(moment,&mut hidden);
+            let hidden=hidden.contains(&borrowck::Atom::Local(loan));
+            let given=solution.is_given_to_caller(loan,moment);
+            let mut catoms=Vec::new();
+            solution.push_atoms(*callee,moment,&mut catoms);
+            let bound=catoms.contains(&borrowck::Atom::Local(loan));
+            let clive=solution.is_live(*callee,moment);
+            println!("{{\"kind\":\"loan-moment\",\"p\":{n},\"statement\":\"{kind}\",\"phase\":{phase},\"live_holders\":{live},\"hidden\":{hidden},\"given\":{given},\"call_origin_has_atom\":{bound},\"call_origin_live\":{clive}}}");
+        }
+    }
+    Some(())
+}
