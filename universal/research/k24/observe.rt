@@ -1,0 +1,23 @@
+// Observation caller for the unchanged upstream proved::reset, not upstream source.
+#![dialect(Rust)]
+use core::operations::addr;
+use proved::{Line, reset};
+
+fn main() -> u8 {
+    let mut first = Line { count: 37 };
+    let mut second = Line { count: 143 };
+    let a = unsafe { addr(&raw const first) };
+    let b = unsafe { addr(&raw const second) };
+    if a % 64 != 0 || b % 64 != 0 || a == b {
+        return 1;
+    }
+    reset(&mut first);
+    if first.count != 0 || second.count != 143 {
+        return 2;
+    }
+    reset(&mut second);
+    if first.count != 0 || second.count != 0 {
+        return 3;
+    }
+    0
+}
