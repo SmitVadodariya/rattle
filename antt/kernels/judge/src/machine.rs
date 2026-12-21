@@ -63,7 +63,7 @@ impl Table<'_> {
     fn clear(&mut self, bits: u32) {
         match 1 << bits {
             rows if rows > MAX_ROWS => limit(Limit::Rows),
-            rows if rows > self.rows.all().len() => limit(Limit::Memory),
+            rows if rows > self.rows.len() => limit(Limit::Memory),
             _ if (self.bits, self.taken) == (bits, 0) => {}
             rows => self.rows.all()[..rows].iter().for_each(|r| r.set(0)),
         }
@@ -324,6 +324,12 @@ fn limbs_mixed(limbs: &[Cell<u64>]) -> u64 {
     (lanes.into_iter().chain(rest.iter().map(Cell::get))).fold(0, mix)
 }
 
+/// Index and value of the initial terminal heap marker, without borrowing storage.
+#[inline(always)]
+fn initial_heap_marker(words: usize) -> (usize, u64) {
+    (words - 2, HASH & !BRIEF | (words as u64 - 2))
+}
+
 impl<'h> Machine<'h> {
     pub fn new(g: &'h Globals, memory: &'h Memory) -> Machine<'h> {
         let [near, far, hot] = memory.rows.each_ref().map(|rows| Table {
@@ -333,8 +339,9 @@ impl<'h> Machine<'h> {
             most: FIRST,
         });
         let (heap, stack) = (memory.heap.room(), memory.stack.room());
-        let (words, context) = (heap.all().len(), stack.all().len() / 16);
-        heap.at(words - 2).set(HASH & !BRIEF | (words as u64 - 2));
+        let (words, context) = (heap.len(), stack.len() / 16);
+        let (at, marker) = initial_heap_marker(words);
+        heap.at(at).set(marker);
         Machine {
             g,
             terms: &g.terms,
@@ -401,10 +408,10 @@ impl<'h> Machine<'h> {
         };
         self.charged = 0;
         self.ends = [
-            end(0, [self.heap.all().len(), 0], bytes / 8),
+            end(0, [self.heap.len(), 0], bytes / 8),
             end(
                 self.context,
-                [self.stack.all().len(), 1],
+                [self.stack.len(), 1],
                 bytes / 32 + FRAME,
             ),
         ];
@@ -1072,8 +1079,8 @@ impl<'h> Machine<'h> {
 
     pub(crate) fn put_code(&mut self, words: &[u64]) -> usize {
         let at = self.code;
-        if at + words.len() > self.text.all().len() {
-            limit(end_of(self.text.all().len(), STACK as u64 / 4))
+        if at + words.len() > self.text.len() {
+            limit(end_of(self.text.len(), STACK as u64 / 4))
         }
         self.code += words.len();
         (words.iter().zip(at..)).for_each(|(&w, at)| self.text.at(at).set(w));
@@ -1114,7 +1121,7 @@ impl<'h> Machine<'h> {
     pub fn cx_bind(&mut self, env: Env, v: Val) -> Env {
         assert!(env.top == self.cp);
         if self.cp + 1 >= self.context {
-            limit(end_of(self.stack.all().len(), STACK as u64))
+            limit(end_of(self.stack.len(), STACK as u64))
         }
         self.slot(self.cp).set(v.0);
         self.cp += 1;
