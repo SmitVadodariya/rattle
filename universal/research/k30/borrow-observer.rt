@@ -1,0 +1,368 @@
+// Observes a bounded typed source loan. This is not a capability consumer or a runtime.
+#![dialect(Rust)]
+use base::ItemId;
+use body::{Callee, Operand, Point, Rvalue, Statement};
+use borrowck::{Atom, Error as BorrowError, LoanKind, Solved, solve_item};
+use cli::{disk, header::Kind};
+use codegen::Unit;
+use driver::{Error as DriverError, Session};
+use engine::Mode;
+use files::Disk;
+use limits::{CompilationConfig, EffortConfig};
+use mir::{Entry, Ty as MirTy};
+use mir_library::Foreign;
+use pool::Pool;
+use types::{Access, Head, Lifetime, Scalar, Table, Tested, Ty};
+
+#[unconfined]
+fn borrow_type(table: &Table, t: Ty) -> Result<(Access, Ty, Lifetime),String> {
+    let Head::Reference(access)=table.head_at(t) else {return Err(String::from("not a source reference"));};
+    match (table.children_at(t), table.lifetimes_at(t)) {
+        ([referent],[life])=>Ok((access,*referent,*life)),
+        _=>Err(String::from("not a single source borrow type")),
+    }
+}
+
+#[unconfined]
+fn life_as_text(life: Lifetime) -> Result<String,String> {
+    match life {
+        Lifetime::Static=>Ok(String::from("static")),
+        Lifetime::Declared(i)=>Ok(format!("declared:{i}")),
+        Lifetime::Inferred=>Ok(String::from("inferred")),
+        Lifetime::InferredTogether(i)=>Ok(format!("inferred-together:{i}")),
+        _=>Err(String::from("unsupported metadata lifetime")),
+    }
+}
+
+#[unconfined]
+fn load_source(root: &str, path: &str, pool: &Pool, args: &[String]) -> Result<Session,String> {
+    let (_,core)=disk::read_interface(args[2].as_str())?;
+    let (_,std)=disk::read_interface(args[4].as_str())?;
+    let (_,c)=disk::open_layouts(args[3].as_str())?;
+    let (_,s)=disk::open_layouts(args[5].as_str())?;
+    let mut session=Session::new(Mode::OneShot,root,CompilationConfig::default(),EffortConfig::default(),vec![core,std],&[]);
+    session.set_layouts(&[c,s]);
+    if session.load(&Disk,path,pool).is_err() {return Err(String::from("source session load refused"));}
+    Ok(session)
+}
+
+#[unconfined]
+fn erased(source: &str, id: ItemId, n: usize) -> Result<(),String> {
+    let (_, (unit, foreign)) = disk::read_with_limits::<(Unit,Foreign)>(source,Kind::Mir,CompilationConfig::default())?;
+    if foreign.names().len()!=0 {return Err(String::from("unexpected foreign ownership boundary"));}
+    for named in unit.functions() {
+        if named.id()!=id {continue;}
+        let f=named.item().get();
+        if f.parameters.len()!=n || !matches!(f.entry,Entry::Start) {return Err(String::from("MIR signature shape mismatch"));}
+        for arg in f.parameters {
+            if !matches!(arg,MirTy::NonNull) {return Err(String::from("expected erased thin reference")); }
+        }
+        let id=id.to_bits();
+        println!("{{\"kind\":\"erased-parameters\",\"id\":\"{id}\",\"parameters\":{n},\"type\":\"nonnull\"}}");
+        return Ok(());
+    }
+    Err(String::from("source item absent from sealed MIR"))
+}
+
+
+#[unconfined]
+fn scan_mir(body: mir::Body<'_>, target: ItemId, depth: u32, prefix: &str, calls: &mut u32, selected: &mut u32)
+ -> Result<(),String> {
+    if depth>12 {return Err(String::from("bound packed body depth"));}
+    for (ordinal,op) in body.enumerate() {
+        let at=format!("{prefix}/{ordinal}");
+        match op {
+            mir::Statement::Call(to,mir::FunctionRef::Function(id,generic),args)=>{
+                *calls+=1;
+                if id!=target {continue;}
+                if generic.len()!=0 || args.len()!=1 {return Err(String::from("unexpected packed call signature"));}
+                for arg in args {
+                    let mir::Operand::Copy(from)=arg else {return Err(String::from("packed caller lacks a local operand"));};
+                    let callee=id.to_bits();
+                    println!("{{\"kind\":\"packed-call\",\"callee\":\"{callee}\",\"argument\":{from},\"destination\":{to},\"path\":\"{at}\"}}");
+                }
+                *selected+=1;
+            }
+            mir::Statement::Call(..)=>return Err(String::from("packed indirect/generic call refused")),
+            mir::Statement::WithStorage(_,_,b) | mir::Statement::Block(b)=>{
+                scan_mir(b,target,depth+1,at.as_str(),calls,selected)?;
+            }
+            mir::Statement::Cond(_,left,right)=>{
+                scan_mir(left,target,depth+1,format!("{at}/then").as_str(),calls,selected)?;
+                scan_mir(right,target,depth+1,format!("{at}/else").as_str(),calls,selected)?;
+            }
+            mir::Statement::Loop(..) | mir::Statement::Switch(..) => return Err(String::from("unexpected packed control for the closed caller")),
+            _=>{}
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn exact_packed_caller(path: &str,caller: ItemId,callee: ItemId) -> Result<(),String> {
+    let (_, (unit, foreign)) = disk::read_with_limits::<(Unit,Foreign)>(path,Kind::Mir,CompilationConfig::default())?;
+    if foreign.names().len()!=0 {return Err(String::from("foreign call boundary"));}
+    for f in unit.functions() {
+        if f.id()!=caller {continue;}
+        let mut calls=0;let mut selected=0;
+        scan_mir(f.item().get().body,callee,0,"root",&mut calls,&mut selected)?;
+        if selected!=1 || calls!=1 {return Err(String::from("not one closed packed direct call"));}
+        let caller=caller.to_bits();
+        println!("{{\"kind\":\"packed-closure\",\"caller\":\"{caller}\",\"calls\":{calls}}}");
+        return Ok(());
+    }
+    Err(String::from("packed caller missing"))
+}
+
+#[unconfined]
+fn callee(session: &Session,id: ItemId) -> Result<ItemId,String> {
+    let Some(item)=session.items().find(id) else {return Err(String::from("actual source callee absent"));};
+    let Some(ty)=item.ty() else {return Err(String::from("no source signature"));};
+    let table=item.table();
+    let [result,arg]=table.children_at(ty) else {return Err(String::from("not a single-argument signature"));};
+    if table.head_at(*result)!=Head::Scalar(Scalar::Unit) {return Err(String::from("callee return is not unit"));}
+    let (access,referent,life)=borrow_type(table,*arg)?;
+    if access!=Access::Unique {return Err(String::from("not a unique source signature"));}
+    let Head::Named(referent_id)=table.head_at(referent) else {return Err(String::from("not a named referent"));};
+    let [byte]=table.children_at(referent) else {return Err(String::from("unexpected referent arity"));};
+    if table.head_at(*byte)!=Head::Scalar(Scalar::Int(types::IntTy::U8)) {
+        return Err(String::from("unexpected referent element"));
+    }
+    let id=id.to_bits();let referent=referent_id.to_bits();let life=life_as_text(life)?;
+    println!("{{\"kind\":\"source-formal\",\"id\":\"{id}\",\"mode\":\"unique\",\"referent\":\"{referent}\",\"argument\":\"u8\",\"lifetime\":\"{life}\",\"result\":\"unit\"}}");
+    Ok(referent_id)
+}
+
+#[unconfined]
+fn caller(session: &Session,id: ItemId,target: ItemId) -> Result<(),String> {
+    let Some((elaborated,_))=session.try_typed_bodies(id).map_err(|_|String::from("source body inspection refused"))?
+    else {return Err(String::from("source body missing"));};
+    let [entry]=elaborated.bodies() else {return Err(String::from("not a single source body"));};
+    let (original,typed)=entry;
+    if *original!=id || typed.coroutine().is_some() || !elaborated.real_witnesses().is_empty() {
+        return Err(String::from("unsupported source body family"));
+    }
+    let function=typed.function();
+    let ranged=typed.ranged();
+    let mut solutions=solve_item(&mut Tested::new(session.items()),elaborated.items(),&[(id,function)])
+        .map_err(|_|String::from("official borrow solver refused the source"))?;
+    if solutions.len()!=1 {return Err(String::from("not a single genuine solution"));}
+    let (which,solution)=solutions.pop().expect("one checked solution");
+    let Some(solved)=Solved::new(ranged,&solution) else {return Err(String::from("solution index mismatch"));};
+    if which!=0 || solution.depends_on_path() || solution.varies_in_code().is_some() || solution.is_lenient()
+        || ranged.parameter_count()!=1 || ranged.has_freezes()
+        || ranged.body().end().index()>128 {
+        return Err(String::from("out of bounded observation scope"));
+    }
+    let mut found=None;
+    let mut seen_call=0;
+    for index in ranged.body().start().index()..ranged.body().end().index() {
+        let p=Point::from_index(index);
+        match *ranged.statement(p) {
+            Statement::Assign(v,Rvalue::Borrow(Access::Unique,place))=>{
+                let Some(loan)=solved.loan_at(p) else {return Err(String::from("no local loan at unique borrow"));};
+                let var=ranged.places().root(place);
+                let (mode,referent,life)=borrow_type(ranged.table(),ranged.declaration(v).ty)?;
+                let root_decl=ranged.declaration(var);
+                let where_=match root_decl.home { body::Home::OnStack=>"stack", body::Home::InLocal=>"local", body::Home::InFrame=>"frame" };
+                let rvar=var.index();let pty=ranged.places().ty(place)==referent;
+                let projection=ranged.places().split(place).is_some();
+                let mutable=root_decl.is_mutable;
+                let pinned=root_decl.is_pinned;
+                let same=root_decl.ty==referent;
+                println!("{{\"kind\":\"source-root-check\",\"root\":{rvar},\"home\":\"{where_}\",\"mutable\":{mutable},\"pinned\":{pinned},\"projected\":{projection},\"referent_type_matches\":{pty},\"root_type_matches\":{same}}}");
+                if found.is_some() || mode!=Access::Unique || !mutable || pinned || projection || !pty || !same || where_!="stack" {
+                    return Err(String::from("not one mutable lexical source root"));
+                }
+                let fingerprint=ranged.table().head_at(referent);
+                let Head::Named(type_id)=fingerprint else {return Err(String::from("unresolved borrowed referent"));};
+                let id=id.to_bits();
+                let root=var.index();
+                let destination=v.index();
+                let type_id=type_id.to_bits();
+                let number=loan.index();
+                let life=life_as_text(life)?;
+                println!("{{\"kind\":\"source-loan\",\"id\":\"{id}\",\"point\":{index},\"root\":{root},\"destination\":{destination},\"loan\":{number},\"mode\":\"unique\",\"referent\":\"{type_id}\",\"lifetime\":\"{life}\"}}");
+                found=Some((v,loan));
+            }
+            Statement::Assign(_,Rvalue::Borrow(..)|Rvalue::Address(..)|Rvalue::Reborrow(..))=>{
+                return Err(String::from("unexpected source alias lane"));
+            }
+            Statement::Call(_,c,inputs)=>{
+                let Callee::Function(callee,arguments)=ranged.callee(c) else {
+                    return Err(String::from("not a static resolved source call"));
+                };
+                let Some((loan_var,loan))=found else {return Err(String::from("no source loan before call"));};
+                if callee!=target || !ranged.terms(arguments).is_empty() {return Err(String::from("unexpected call or generics"));}
+                let [input]=ranged.operands(inputs) else {return Err(String::from("unexpected arity"));};
+                let (transfer,arg)=match *input {
+                    Operand::Copy(v)=>("copy",v), Operand::Move(v)=>("move",v),
+                    _=>return Err(String::from("not a rooted source operand")),
+                };
+                if arg!=loan_var {return Err(String::from("call operand differs from borrow destination"));}
+                let mut real_atoms=Vec::new();
+                let mut after_atoms=Vec::new();
+                for &origin in solved.origins_of_call(p) {
+                    solution.push_atoms(origin,solved.during(p),&mut real_atoms);
+                    solution.push_atoms(origin,solved.after(p),&mut after_atoms);
+                }
+                let seen_at_call=real_atoms.iter().any(|a| *a==Atom::Local(loan));
+                let seen_after_call=after_atoms.iter().any(|a| *a==Atom::Local(loan));
+                let given_to_caller=solution.is_given_to_caller(loan,solved.after(p));
+                let input_used_after=solved.is_used_later(arg,solved.after(p));
+                let target=target.to_bits();let id=id.to_bits();let input=arg.index();let local=loan.index();
+                let origins=solved.origins_of_call(p).len();
+                let lifetimes=ranged.lifetimes(arguments).len();
+                println!("{{\"kind\":\"source-call\",\"id\":\"{id}\",\"callee\":\"{target}\",\"point\":{index},\"argument\":{input},\"transfer\":\"{transfer}\",\"loan\":{local},\"origins\":{origins},\"lifetime_arguments\":{lifetimes},\"loan_in_call_origin\":{seen_at_call},\"loan_in_after_origin\":{seen_after_call},\"given_to_caller_after\":{given_to_caller},\"input_used_after\":{input_used_after}}}");
+                seen_call+=1;
+            }
+            _=>{}
+        }
+    }
+    if seen_call!=1 || found.is_none() {return Err(String::from("not one closed source borrow call"));}
+    let loans=solution.local_lifetime_count();
+    println!("{{\"kind\":\"source-solver\",\"items\":1,\"loans\":{loans},\"path_dependent\":false,\"lenient\":false,\"complete\":true}}");
+    Ok(())
+}
+
+#[unconfined]
+fn meta(session: &Session,root: ItemId,mir_path: &str) -> Result<(),String> {
+    for name in ["shared","unique","static_unique"] {
+        let id=root.child(name);
+        let item=session.items().find(id).ok_or(String::from("source metadata control missing"))?;
+        let table=item.table();
+        let ty=item.ty().ok_or(String::from("source metadata has no signature"))?;
+        let [_,arg]=table.children_at(ty) else {return Err(String::from("metadata control arity"));};
+        let (access,child,life)=borrow_type(table,*arg)?;
+        let mode=match access {
+            Access::Shared=>"shared",Access::Unique=>"unique",_=>return Err(String::from("unexpected metadata access")),
+        };
+        if table.head_at(child)!=Head::Scalar(Scalar::Int(types::IntTy::U8)) {return Err(String::from("metadata referent mismatch"));}
+        let life=life_as_text(life)?;
+        let text_id=id.to_bits();
+        println!("{{\"kind\":\"ambiguity-control\",\"name\":\"{name}\",\"id\":\"{text_id}\",\"mode\":\"{mode}\",\"referent\":\"u8\",\"lifetime\":\"{life}\"}}");
+        erased(mir_path,id,1)?;
+    }
+    println!("{{\"kind\":\"metadata-control\",\"complete\":true}}");
+    Ok(())
+}
+
+
+#[unconfined]
+fn checked_unit_binding(checked: &[std::sync::Arc<Unit>], path: &str, caller: ItemId, callee: ItemId) -> Result<(),String> {
+    let (_, (disk, foreign))=disk::read_with_limits::<(Unit,Foreign)>(
+        path,Kind::Mir,CompilationConfig::default())?;
+    if foreign.names().len()!=0 {return Err(String::from("unexpected foreign packed boundary"));}
+    for (role,id) in [("caller",caller),("callee",callee)] {
+        let mut active=None;
+        let mut disk_count=0;
+        for unit in checked {
+            for f in unit.functions() {
+                if f.id()!=id {continue;}
+                if active.is_some(){return Err(String::from("ambiguous checked function identity"));}
+                active=Some(f.item());
+            }
+        }
+        let own=active.ok_or(String::from("missing from this admitted session"))?;
+        for f in disk.functions() {
+            if f.id()!=id {continue;}
+            if !own.is_same(f.item()) {return Err(String::from("official checked/packed bytes differ"));}
+            disk_count+=1;
+        }
+        if disk_count!=1 {return Err(String::from("ambiguous/missing disk identity"));}
+        let uid=id.to_bits();
+        println!("{{\"kind\":\"checked-packed-binding\",\"role\":\"{role}\",\"id\":\"{uid}\",\"exact_bytes\":true}}");
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn native_layout(checked: &[std::sync::Arc<Unit>], core_path: &str,
+                 callee: ItemId, referent: ItemId, requested: &str) -> Result<(),String> {
+    let (_, core)=disk::open_layouts(core_path)?;
+    let source=core.declaration(referent).ok_or(String::from("missing authentic core referent"))?;
+    let d=source.item().get();
+    let mir::Declaration::Type(_) = d else {return Err(String::from("core referent not a type"));};
+    let mut table=layout::ItemMap::new(CompilationConfig::default());
+    table.insert(referent,&d);
+    let mut layouts=layout::Types::new(&table);
+    for u in checked {
+        for ent in u.functions() {
+            if ent.id()!=callee {continue;}
+            let f=ent.item().get();
+            if f.generics.parameter_count!=0 {return Err(String::from("substitution not admitted"));}
+            let inst=layouts.instantiate(&f.generics,&[]).map_err(|_|String::from("native instantiation failed"))?;
+            let mut which=None; let mut index=0;
+            for t in f.generics.terms {
+                if let mir::Term::Named(name,args)=t {
+                    if name==referent {
+                        if args.len()!=1 || which.is_some() {return Err(String::from("ambiguous real referent term"));}
+                        which=Some(index);
+                    }
+                }
+                index+=1;
+            }
+            let k=which.ok_or(String::from("find exact named term in admitted callee"))?;
+            let handle=inst.lookup(k).map_err(|_|String::from("native referent lookup failed"))?;
+            let payload=layout::Concrete::scalar(MirTy::Int(mir::IntTy::U8));
+            if layouts.arguments_of(handle).as_slice()!=[payload] {return Err(String::from("not exact instanced u8 referent"));}
+            let found=layouts.layout(handle).map_err(|_|String::from("native referent layout failed"))?;
+            let thin=layouts.layout(layout::Concrete::scalar(MirTy::NonNull))
+                .map_err(|_|String::from("native thin pointer layout failed"))?;
+            let shape=layouts.try_shape(handle).ok_or(String::from("no native shape"))?;
+            if shape.variant_count()!=2 || shape.field_count(0)!=Some(0) || shape.field_count(1)!=Some(1) {
+                return Err(String::from("unexpected native Option member arrangement"));
+            }
+            let (offset,element)=shape.field(1,0).ok_or(String::from("native Some field missing"))?;
+            if element!=payload {return Err(String::from("native field type mismatch"));}
+            let tag=shape.tag(); let tag_at=tag.offset(); let tag_bytes=tag.size();
+            let none=shape.tag_of_variant(0).ok_or(String::from("missing native None tag"))?;
+            let some=shape.tag_of_variant(1).ok_or(String::from("missing native Some tag"))?;
+            let size=found.size();let align=found.align();let ptr=thin.size();let ptr_align=thin.align();
+            let id=referent.to_bits();
+            println!("{{\"kind\":\"official-layout\",\"authority\":\"rattle-x86_64-linux\",\"referent\":\"{id}\",\"term\":{k},\"size\":{size},\"align\":{align},\"pointer_size\":{ptr},\"pointer_align\":{ptr_align},\"tag_at\":{tag_at},\"tag_bytes\":{tag_bytes},\"none\":{none},\"some\":{some},\"some_field_at\":{offset}}}");
+            if requested!="x86_64-linux" {return Err(String::from("no official layout authority for requested target"));}
+            println!("{{\"kind\":\"native-evidence-only\",\"target\":\"x86_64-linux\",\"target_borrow_authorized\":false}}");
+            return Ok(());
+        }
+    }
+    Err(String::from("native callee missing"))
+}
+
+#[unconfined]
+fn run(args: &[String]) -> Result<(),String> {
+    let mode=args[1].as_str();
+    let (root,mir)=if mode=="metadata" {("borrowmeta",args[7].as_str())}
+                   else if mode=="original" || mode=="conflict" || mode=="foreign-target" || mode=="packed-mismatch" {("variants",args[7].as_str())}
+                   else {return Err(String::from("unknown observer mode"));};
+    let pool=Pool::new(1);
+    let mut session=load_source(root,args[6].as_str(),&pool,args)?;
+    let top=ItemId::root(root);
+    let checked=match session.check(&pool) {
+        Ok(units)=> {if mode=="conflict" {return Err(String::from("overlapping source loan was accepted"));} units}
+        Err(errs)=>{
+            if mode=="conflict" && errs.len()==1 && errs.iter().any(|d|
+                matches!(d.error(),DriverError::Borrows(BorrowError::Conflict{kind:LoanKind::Shared,..}))) {
+                println!("{{\"kind\":\"refusal\",\"diagnostic\":\"overlap-with-live-shared-loan\"}}");
+                return Ok(());
+            }
+            return Err(String::from("unexpected source-session diagnostic"));
+        }
+    };
+    if mode=="metadata" {return meta(&session,top,mir);}
+    let (target,origin)=(top.child("change"),top.child("lent"));
+    checked_unit_binding(&checked,mir,origin,target)?;
+    let referent=callee(&session,target)?;
+    erased(mir,target,1)?;
+    exact_packed_caller(mir,origin,target)?;
+    let requested=if mode=="foreign-target" {"wasm32-wasi-preview1"} else {"x86_64-linux"};
+    native_layout(&checked,args[3].as_str(),target,referent,requested)?;
+    Ok(())
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let args: Vec<String>=std::env::args().collect();
+    if args.len()!=8 {return 2;}
+    match run(args.as_slice()) {Ok(())=>0,Err(e)=>{eprintln!("{e}");2}}
+}

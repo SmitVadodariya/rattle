@@ -1,0 +1,58 @@
+name: K30 same-emission call provenance at original admitted lowering
+on:
+  push:
+    branches: [universal/prelayout-hardware-k4]
+    paths: ['.github/workflows/k30-borrow-observe.yml','universal/research/k30/*.py','universal/research/k30/*.sh','universal/research/k30/*.rt']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  exact-emission:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: pinned
+          ref: 9956ed0e130650c6f55972c27ff627444f58354b
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare official typed MIR reader for the unchanged upstream fixture
+        run: |
+          set -eu
+          python3 universal/research/k30/prepare.py pinned "$RUNNER_TEMP/k30" universal/research/k30/export-tail.sh
+          bash -n "$RUNNER_TEMP/k30/export-run.sh"
+      - name: Fetch exact independently hashed Stage 5 inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$2"; }
+          get 17356074679 stage5-accepted.zip
+          get 17355488934 stage5-core.zip
+          get 17356094017 stage5-bodies.zip
+          get 17357225773 native040.zip
+          get 17357985120 n2-core.zip
+          while IFS=$'\t' read -r shard aid size sum; do
+            [[ "$shard" =~ ^([1-9]|1[0-9]|20)$ && "$aid" =~ ^[0-9]+$ ]]
+            get "$aid" "wasm-shard-$shard.zip"
+          done < pinned/universal/tools/stage-five-wasm-shards.tsv
+      - name: Ensure the original cage is installed
+        run: command -v bwrap || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends bubblewrap; }
+      - name: Trace the unchanged fixture through the original experimental lowering pass
+        run: |
+          export K30="$RUNNER_TEMP/k30"
+          cd pinned
+          timeout --kill-after=20s 36m bash "$K30/export-run.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k30-upstream-native-and-mir-${{ github.run_id }}
+          path: ${{ runner.temp }}/k30-export-receipt/
+          retention-days: 30

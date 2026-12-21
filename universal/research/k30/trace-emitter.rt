@@ -1,0 +1,42 @@
+
+#[unconfined]
+fn trace_direct_call(
+    function: Ranged<'_>,
+    point: body::Point,
+    statement: &Statement,
+    suffix_len: usize,
+    output: mir::Body<'_>,
+) {
+    let Statement::Call(to, callee, operands) = *statement else { return; };
+    let body::Callee::Function(target, tys) = function.callee(callee) else { return; };
+    if target != ItemId::root("variants").child("change") || !function.terms(tys).is_empty() {
+        return;
+    }
+    let [body::Operand::Move(from)] = function.operands(operands) else { return; };
+    let mut statements = output;
+    let mut emitted_count=0u32;
+    let source_point=point.index();
+    let source_argument=from.index();
+    let source_destination=to.index();
+    let mut ordinal=0u32;
+    while statements.byte_len()!=0 {
+        let offset=statements.byte_len();
+        let Some(actual)=statements.next() else { return; };
+        if offset <= suffix_len {
+            if let mir::Statement::Call(dest, mir::FunctionRef::Function(id,generics), args) = actual
+                && id == target && generics.is_empty() && args.len()==1 {
+                for arg in args {
+                    if let mir::Operand::Copy(arg) = arg {
+                        emitted_count+=1;
+                        let target=id.to_bits();
+                        println!("{{\"kind\":\"emitted-at-point\",\"point\":{source_point},\"argument\":{source_argument},\"destination\":{source_destination},\"callee\":\"{target}\",\"packed_argument\":{arg},\"packed_destination\":{dest},\"local_ordinal\":{ordinal}}}");
+                    }
+                }
+            }
+        }
+        ordinal+=1;
+    }
+    if emitted_count!=1 {
+        println!("{{\"kind\":\"emitter-refused\",\"point\":{source_point}}}");
+    }
+}
