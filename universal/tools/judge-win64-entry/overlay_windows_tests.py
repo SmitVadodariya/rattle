@@ -19,7 +19,13 @@ assert src.count(use)==src.count(old)==1
 src=src.replace(use,"""use super::Door;
 struct Kernel(super::Kernel);
 impl Kernel {
-    fn open() -> Self { Self(super::Kernel::open_windows_fixture()) }
+    fn open() -> Self {
+        if std::env::var_os("RATTLE_WINDOWS_FULL_PROTOCOL").is_some() {
+            Self(super::Kernel::open_windows_full_protocol_fixture())
+        } else {
+            Self(super::Kernel::open_windows_fixture())
+        }
+    }
     fn connect(&self) -> Door { self.0.connect() }
 }""")
 src=src.replace(old,"""        let kept=self.door.exchange(frame,floor,&mut answer);

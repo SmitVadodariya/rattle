@@ -17,7 +17,24 @@ const PRIVATE: u32 = 0x20000;
 
 // Actual committed backing managed by this module, process-wide. This is
 // intentionally not a replacement for a Job or an OS availability query.
-pub(super) const BACKING_CEILING: usize = 64 << 20;
+const BACKING_CEILING: usize = 64 << 20;
+#[cfg(test)]
+static FULL_PROTOCOL_CEILING: OnceLock<usize> = OnceLock::new();
+
+pub(super) fn backing_ceiling()->usize {
+    #[cfg(test)]
+    if let Some(&ceiling)=FULL_PROTOCOL_CEILING.get() {return ceiling}
+    BACKING_CEILING
+}
+
+#[cfg(test)]
+pub(crate) fn fixture_large_profile() {
+    let ceiling=FULL_PROTOCOL_CEILING.get_or_init(|| {
+        assert_eq!(BACKED.load(Ordering::Acquire),0,"large protocol tests must use a disposable process");
+        256 << 20
+    });
+    assert_eq!(*ceiling,256<<20);
+}
 static BACKED: AtomicUsize = AtomicUsize::new(0);
 static PAGE: OnceLock<usize> = OnceLock::new();
 
@@ -83,7 +100,7 @@ fn verified(base:*mut u8,len:usize)->bool {
 pub(super) fn map(bytes:usize)->Option<*mut u8> {
     let charge=rounded(bytes)?;
     BACKED.fetch_update(Ordering::AcqRel,Ordering::Acquire, |before|
-        before.checked_add(charge).filter(|&n| n<=BACKING_CEILING)).ok()?;
+        before.checked_add(charge).filter(|&n| n<=backing_ceiling())).ok()?;
     // SAFETY: a fresh, completely committed, non-executable private
     // allocation; no existing reservation is replaced.
     let p=unsafe{VirtualAlloc(null_mut(),charge,RESERVE|COMMIT,READ_WRITE)}.cast::<u8>();

@@ -113,3 +113,53 @@ fn actual_win32_job_limits_real_judge_admission_then_recovers() {
     assert_eq!(fixture_backed_bytes(),ledger);
     println!("actual_win32_job=true prior_private_commit={prior} low_job_cap={small} refusal={refusal} recovered_job_cap={big} ready_private_commit={ready_commit} ready_raw_commit={ready_charge} final_raw_commit={ledger}");
 }
+
+#[test]
+#[ignore = "must be run alone because it selects the large disposable protocol profile"]
+fn actual_machine_memory_retry_and_same_hand_recovery() {
+    use std::cell::Cell;
+    let n=LEAST+101; // Provably too many words for the original first heap.
+    let k=Kernel::open_windows_full_protocol_fixture();
+    let Session {g,..}=k.0.as_deref().expect("real larger Session");
+    let mut hand=Hand::new(g).expect("original Hand owns Tied memory");
+    assert_eq!(hand.room,LEAST);
+    let large=hand.most;
+    let before=fixture_backed_bytes();
+    assert_eq!(large,1<<21);
+
+    // Keep less than the larger candidate's first raw array free. This is
+    // actual checked committed ballast, not an injected resource verdict.
+    let ballast_bytes=(256<<20)-before-(2<<20);
+    let ballast=fixture_ballast(ballast_bytes).expect("measured exclusive test backing");
+    let runs=Cell::new(0);
+    let mut cost=(0,0);
+    hand.limits=(u64::MAX,u64::MAX,0);
+    let work=|m:&mut Machine|->Res<bool>{
+        runs.set(runs.get()+1);
+        let heap=m.zeros(n); // Real extent limit, ownership, room check and commit advice.
+        assert_eq!(heap.len(),n);
+        assert!(heap.iter().all(|v| v.0==0));
+        Ok(true)
+    };
+    assert!(matches!(hand.task(&[],&mut cost,work), Ok(Said::Limit(Limit::Memory))));
+    assert_eq!(runs.replace(0),2);
+    assert_eq!(hand.room,LEAST);
+    assert_eq!(g.rooms.load(Relaxed),LEAST);
+    assert_eq!(fixture_backed_bytes(),before+ballast_bytes);
+    drop(ballast);
+    assert_eq!(fixture_backed_bytes(),before);
+
+    // Same actual Hand. First allocation reaches its real Memory limit; the
+    // original Hand::task retries after actual Tied::another and rereads work.
+    assert!(matches!(hand.task(&[],&mut cost,work), Ok(Said::Yes)));
+    assert_eq!(runs.get(),2);
+    assert_eq!(hand.room,large);
+    assert_eq!(g.rooms.load(Relaxed),large);
+    let bigger=fixture_backed_bytes();
+    assert!(bigger>before && cost.1>=8*n as u64);
+    drop(hand);
+    assert_eq!(g.rooms.load(Relaxed),0);
+    drop(k);
+    assert_eq!(fixture_backed_bytes(),0);
+    println!("actual_native_machine_retry=true typed_memory_with_ballast=true no_failed_growth_credit=true rounds_before_recovery=2 rounds_to_actual_yes=2 smaller_words={LEAST} larger_words={large} smaller_backing={before} larger_backing={bigger} working_words={n} cost_bytes={} final_backing=0",cost.1);
+}

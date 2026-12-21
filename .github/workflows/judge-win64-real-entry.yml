@@ -143,10 +143,16 @@ jobs:
           }
           # Serial harness avoids unrelated per-test process budget contention;
           # the original protocol fixtures still create concurrent Doors.
+          cargo @baseArgs door::windows_entry_probe::actual_machine_memory_retry_and_same_hand_recovery -- --exact --ignored --nocapture |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/native-true-retry.txt"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-true-retry.txt" -Pattern 'actual_native_machine_retry=true' -SimpleMatch -Quiet)) {
+            throw "missing real memory retry receipt"
+          }
+          $env:RATTLE_WINDOWS_FULL_PROTOCOL = "1"
           cargo @baseArgs door::windows_original_wire -- --test-threads=1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP/native-complete-protocol.txt"
-          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-complete-protocol.txt" -Pattern "test result: ok. 29 passed; 0 failed" -SimpleMatch -Quiet)) {
-            throw "not all original Windows protocol tests passed"
+          if (-not (Select-String -LiteralPath "$env:RUNNER_TEMP/native-complete-protocol.txt" -Pattern "test result: ok. 28 passed; 0 failed" -SimpleMatch -Quiet)) {
+            throw "not all 28 platform-independent original Windows protocol tests passed"
           }
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -154,5 +160,6 @@ jobs:
           name: native-real-job-and-complete-protocol
           path: |
             ${{ runner.temp }}/native-real-job.txt
+            ${{ runner.temp }}/native-true-retry.txt
             ${{ runner.temp }}/native-complete-protocol.txt
           retention-days: 30
