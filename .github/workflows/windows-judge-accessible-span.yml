@@ -1,0 +1,57 @@
+name: Native Windows checked Judge arena span
+on:
+  push:
+    branches: [exp/win64-judge-checked-span]
+    paths:
+      - 'universal/tools/win64-judge-span/**'
+      - 'antt/kernels/judge/src/windows_span.rs'
+      - '.github/workflows/windows-judge-accessible-span.yml'
+permissions: { contents: read }
+jobs:
+  checked-real-spans:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /universal/tools/win64-judge-span/
+            /antt/kernels/judge/src/raw.rs
+            /antt/kernels/judge/src/windows_span.rs
+      - name: Measure native protected spans and use unchanged original Room
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture | Format-List
+          Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model,HypervisorPresent | Format-List
+          python universal/tools/win64-judge-span/project.py "$env:RUNNER_TEMP/spans"
+          Set-Location "$env:RUNNER_TEMP/spans"
+          rustc --edition=2024 --test -O with_unit_tests.rs -o spans.exe
+          $env:SPAN_OUTPUT = "$PWD/restored.bin"
+          .\spans.exe --nocapture | Tee-Object receipt.txt
+          $a = (Get-FileHash fixture.bin -Algorithm SHA256).Hash
+          $b = (Get-FileHash restored.bin -Algorithm SHA256).Hash
+          if ($a -ne $b) { throw "original Room input mismatch" }
+          "input_and_restored_sha256=$a" | Tee-Object -Append receipt.txt
+      - name: Rust rejects escaping the borrow or modifying its owner
+        shell: pwsh
+        run: |
+          Set-Location "$env:RUNNER_TEMP/spans"
+          $ErrorActionPreference = "Continue"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $cases = @{ "must_not_escape.rs" = "lifetime may not live long enough"; "must_not_mutate_during_read.rs" = "E0502" }
+          foreach ($name in $cases.Keys) {
+            $out = (rustc --edition=2024 --emit=metadata $name --error-format short 2>&1 | Out-String)
+            $status = $LASTEXITCODE
+            if ($status -eq 0 -or -not $out.Contains($cases[$name])) { throw "Expected specific compile failure for ${name}: $out" }
+            ("checked_compile_refusal {0}: {1}" -f $name,$cases[$name]) | Tee-Object -Append receipt.txt
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-judge-span-receipt
+          path: ${{ runner.temp }}/spans/receipt.txt
+          retention-days: 30
