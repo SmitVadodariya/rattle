@@ -105,7 +105,7 @@ fn run(args: &[String]) -> Result<(),String> {
     for found in unit.functions() {
         if found.name().as_str()!=selector {continue;}
         let f=found.item().get();
-        for p in f.parameters { if matches!(p,Ty::NonNull | Ty::RawPointer) {return Err(String::from("v3 cannot infer borrow ownership"));} }
+        for p in f.parameters.clone() { if matches!(p,Ty::NonNull | Ty::RawPointer) {return Err(String::from("v3 cannot infer borrow ownership"));} }
         if f.parameters.len()>8 || f.variables.len()>96 || f.generics.parameter_count!=0 ||
            f.generics.terms.len()!=0 || !matches!(f.entry,Entry::Start) {
             return Err(String::from("v3 excludes call ABI"));

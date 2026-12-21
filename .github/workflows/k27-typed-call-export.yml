@@ -1,8 +1,8 @@
-name: K27 compiler-native aggregate and direct-call sealed copy-call wire v3
+name: K27 compiler-native sealed copy-call wire v3
 on:
   push:
     branches: [universal/prelayout-hardware-k4]
-    paths: ['.github/workflows/k27-typed-mir-export.yml','universal/research/k27/export-tail.sh','universal/research/k27/prepare.py','universal/research/k27/export-v3.rt']
+    paths: ['.github/workflows/k27-typed-call-export.yml','universal/research/k27/export-tail.sh','universal/research/k27/prepare.py','universal/research/k27/export-v3.rt']
   workflow_dispatch:
 permissions:
   actions: read
