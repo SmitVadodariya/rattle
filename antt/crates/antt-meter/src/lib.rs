@@ -444,7 +444,13 @@ mod tests {
     fn what_is_touched_is_seen() {
         let _alone = alone_with_what_is_resident();
         let before = resident().expect("Linux says");
-        let held = vec![1u8; 64 << 20];
+        // Keep the touched allocation live and observable before measuring RSS;
+        // optimized builds can remove storage used only by `drop`.
+        let mut held = vec![0u8; 64 << 20];
+        for page in held.chunks_mut(4096) {
+            page[0] = 1;
+        }
+        std::hint::black_box(&held);
         let after = resident().expect("Linux says");
         assert!(after >= before + (48 << 20), "{before} {after}");
         drop(held);

@@ -21,3 +21,11 @@ This experiment does **not** make either native CLI executable; its
 Win32 references:
 - [Process memory counters](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex)
 - [System and process memory availability](https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/ns-sysinfoapi-memorystatusex)
+
+On the first [matrix run](https://github.com/SmitVadodariya/rattle/actions/runs/50859038023),
+native MSVC passed all six tests. The unchanged Linux RSS test showed equal
+readings of 3,059,712 bytes in its optimized build. Its allocation had no Rust-observable
+contents before it was discarded. The follow-up keeps truly touched pages live through the
+reading with a compiler barrier; it changes only that Linux test, not its 48 MiB threshold
+or the Linux implementation. The first attempt and its failed control remain part of the
+evidence.
