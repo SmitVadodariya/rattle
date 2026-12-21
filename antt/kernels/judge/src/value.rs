@@ -470,6 +470,13 @@ impl Header {
         Kind::ALL[(self.0 & 255) as usize]
     }
 
+    /// A native probe uses this before exposing a payload; trusted callers
+    /// retain their current direct lookup and invariant.
+    #[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]
+    pub(crate) fn checked_kind(self) -> Option<Kind> {
+        Kind::ALL.get((self.0 & 255) as usize).copied()
+    }
+
     #[inline(always)]
     pub fn len(self) -> usize {
         (self.0 >> 8 & 0xff_ffff) as usize
