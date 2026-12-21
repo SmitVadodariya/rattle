@@ -22,6 +22,7 @@ mod eval;
 mod force;
 mod globals;
 mod hash;
+mod heap_placement;
 mod held;
 mod kan;
 mod level;
