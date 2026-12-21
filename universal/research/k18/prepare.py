@@ -14,7 +14,7 @@ r=r.replace(anchor,'''    if args[1].as_str()=="literals" && args.len()==3 {
             let mir::Constant::Aggregate(_,0,values)=s.initial else { return Err(String::from("not byte aggregate literal")); };
             let Some(bytes)=values.as_bytes() else { return Err(String::from("not byte-backed literal")); };
             if bytes.len()>64 { return Err(String::from("literal length outside K18 bounds")); }
-            print!("{}\\\\t{}\\\\t", id, bytes.len());
+            print!("{} {} ", id, bytes.len());
             for n in bytes { print!("{:02x}", *n); }
             println!();
         }

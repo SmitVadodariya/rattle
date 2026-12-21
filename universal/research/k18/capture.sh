@@ -17,7 +17,7 @@ d=Path(sys.argv[1])
 def read(name):
  rows={}
  for l in (d/name).read_text().splitlines():
-  id,stated,hexbytes=l.split('\t');assert id not in rows
+  id,stated,hexbytes=l.split(' ');assert id not in rows
   b=bytes.fromhex(hexbytes);assert len(b)==int(stated);rows[id]=b
  return rows
 actual=read('original040.literals.tsv')
