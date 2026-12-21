@@ -36,10 +36,11 @@ out=b''.join(seen)
 # The official MIR interpreter captures guest output before exporting it. It
 # gives a final byte oracle, not physical per-barrier timing evidence.
 r='build/stage3/k17-lifecycle-result.txt'
-p=subprocess.run(['bash',cage,compiler,'interpret','--crate-name','streamfixture','--output',r,*mirs,'build/stage3/streamfixture.mir'],
- input=b'!'*7,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=60)
+p=subprocess.run(['bash',cage,compiler,'interpret','--crate-name','streaminterpret','--output',r,*mirs,'build/stage3/streaminterpret.mir'],
+ stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=60)
 (d/'interpreted-lifecycle-stdout.txt').write_bytes(p.stdout)
 (d/'interpreted-lifecycle-stderr.txt').write_bytes(p.stderr)
+(d/'interpret-result.txt').write_bytes(Path(r).read_bytes())
 assert p.returncode==0 and Path(r).read_text().strip()=='returned 0',(p.returncode,p.stderr)
 assert p.stdout==out and p.stderr==b''.join(f'step {i}\n'.encode() for i in range(1,8)),(len(p.stdout),p.stderr)
 print('Verified the original native Stream lifecycle barriers and final official interpreter bytes.')

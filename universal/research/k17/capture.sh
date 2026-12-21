@@ -38,5 +38,15 @@ install -m 0555 "$stage/streamfixture.link" "$stage/streamfixture"
 test "$(grep -Fc '</dev/null' "$repo/universal/tools/stage-three-cage.sh")" -eq 1
 sed -e 's| </dev/null$||' "$repo/universal/tools/stage-three-cage.sh" >"$K6/pipe-cage.sh"
 cp build/capsule/streamfixture.rt "$receipt/"
+python3 - <<'PY'
+from pathlib import Path
+p=Path('build/capsule/streamfixture.rt')
+s=p.read_text()
+a=s.index('fn checkpoint');b=s.index('fn main')
+assert s[a:b].count('std::io::read')==1
+Path('build/capsule/streaminterpret.rt').write_text(s[:a]+'fn checkpoint(n:u8) { eprintln!("step {}",n); }\n'+s[b:])
+PY
+cp build/capsule/streaminterpret.rt "$receipt/"
+step "$compiler" "$stage" streaminterpret mir "${native_args[@]}" build/capsule/streaminterpret.rt >"$receipt/fixture.interpret.mir.log" 2>&1 || { cat "$receipt/fixture.interpret.mir.log" >&2; exit 1; }
 python3 "$K6/verify_native.py" "$receipt" "$K6/pipe-cage.sh" "$stage/streamfixture" "$compiler" "${mir_args[@]}"
 phase=complete
