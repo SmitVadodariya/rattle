@@ -108,7 +108,7 @@ impl Arena {
         if capacity>MAX_ARENA_BYTES || capacity>isize::MAX as usize {return Err(SpanError::Bound)}
         // SAFETY: dedicated private allocation with no permissible references yet.
         let p=unsafe{VirtualAlloc(null_mut(),capacity,RESERVE,NO_ACCESS)};
-        let base=NonNull::new(p.cast()).ok_or_else(error)?;
+        let base=NonNull::new(p.cast::<u8>()).ok_or_else(error)?;
         if base.as_ptr().addr()%page!=0 || base.as_ptr().addr().checked_add(capacity).is_none(){
             // SAFETY: base is the sole owner of this new reservation.
             if unsafe{VirtualFree(base.as_ptr().cast(),0,RELEASE)}==0{ std::process::abort() }
