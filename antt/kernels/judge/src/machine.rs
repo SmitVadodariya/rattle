@@ -10,7 +10,7 @@ use crate::heap_placement::{
     finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
     wide_limb_start,
 };
-use crate::heap_tables::{Tier, find_in_table, grown_table_bits, listed, rehash_vacancy, route_tables, table_places};
+use crate::heap_tables::{Tier, find_in_table, grown_table_bits, listed, rehash_vacancy, route_tables};
 use crate::held::{Held, Span};
 use crate::limit::{Grown, filled};
 use crate::limit::{Limit, Meter, limit};
@@ -73,12 +73,6 @@ impl Table<'_> {
     fn put(&mut self, row: usize, h: u64, at: usize) {
         self.rows.at(row).set(h & HASH | at as u64);
         self.taken += 1;
-    }
-
-    /// Where a row of this hash may stand. If all are taken it is put past the table, where no one looks, or, if the room ends there, over the first row.
-    #[inline(always)]
-    fn places(&self, h: u64) -> impl Iterator<Item = usize> + use<> {
-        table_places(self.bits, h)
     }
 
     fn add(&mut self, rows: impl Iterator<Item = u64>) {
