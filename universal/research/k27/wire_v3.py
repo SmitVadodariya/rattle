@@ -18,6 +18,7 @@ sp.loader.exec_module(v1)
 need,keys,j,nat,sha,Refused=v1.need,v1.keys,v1.j,v1.integer,v1.digest,v1.Refused
 SCALARS={'unit':(0,'u8'),'bool':(1,'u8'),'u8':(8,'u8'),'u32':(32,'u32'),'u64':(64,'u64')}
 NUM={'u8','u32','u64'}
+OPAQUE={'nonnull','raw_pointer','uword','i32'}
 COMPS={'lt':'<','le':'<=','eq':'==','ne':'!=','gt':'>','ge':'>='}
 TARGET=(v1.TARGET,32,'little')
 SCHEMA='rattle.sealed-copy-call-closure'
@@ -55,6 +56,10 @@ def scalar(s):
     return s
 
 
+def local_ty(x):
+    return x if type(x) is str and x in OPAQUE else scalar(x)
+
+
 def signature_type(x):
     return {'mode':'copy_scalar','type':x}
 
@@ -80,7 +85,7 @@ class Function:
         params=[keys(j(l),'parameter mode') for l in lines[1:1+n]]
         need(all(p['mode']=='copy_scalar' for p in params),'unsupported formal ownership mode')
         self.params=[scalar(p['parameter']) for p in params]
-        self.types=self.params+[scalar(keys(j(l),'local')['local']) for l in lines[1+n:1+n+m]]
+        self.types=self.params+[local_ty(keys(j(l),'local')['local']) for l in lines[1+n:1+n+m]]
         self.rows=[j(l) for l in lines[1+n+m:-1]]
         nrows=nat(keys(j(lines[-1]),'complete')['complete'],512)
         need(nrows>0,'empty real body')
@@ -132,7 +137,7 @@ class Function:
     def local(self,k):
         k=nat(k,103)
         need(k<len(self.types),'unknown local')
-        return self.types[k],f'v{k}'
+        return scalar(self.types[k]),f'v{k}'
 
     def operand(self,o,live):
         need(type(o) is dict,'invalid operand')
@@ -225,7 +230,7 @@ class Function:
         fallthrough=walk(self.ast,set(range(len(self.params))),[])
         need(fallthrough is None and self.ret>0,'reachable fallthrough or missing return')
         vars_=[f'{SCALARS[t][1]} v{i} __attribute__((unused))=0u;'
-               for i,t in enumerate(self.types) if i>=len(self.params)]
+               for i,t in enumerate(self.types) if i>=len(self.params) and t in SCALARS]
         ps=', '.join(f'{SCALARS[t][1]} v{i} __attribute__((unused))' for i,t in enumerate(self.params)) or 'void'
         return f'{SCALARS[self.result][1]} {link_name(self.id)}({ps}) {{\n'+'\n'.join(vars_+code)+'\n}\n'
 

@@ -12,6 +12,7 @@ fn ty(t: Ty) -> Result<String,String> {
                 Ty::Unit=>"unit", Ty::Bool=>"bool", Ty::Int(IntTy::U8)=>"u8",
                 Ty::Int(IntTy::U32)=>"u32", Ty::Int(IntTy::U64)=>"u64",
                 Ty::NonNull=>"nonnull", Ty::RawPointer=>"raw_pointer",
+                Ty::Usize=>"uword", Ty::Int(IntTy::I32)=>"i32",
                 _=>return Err(String::from("v3 excludes scalar type")),
     };
     Ok(format!("\"{n}\""))
