@@ -1,0 +1,4 @@
+branch	accept	2	calls a typed function with a Boolean branch; entry would return 7
+import_case	accept	2	resolves helper::pass through an explicit use; entry would return 19
+unresolved	invalid	0	body calls a name absent from every crate and local module
+wrong_type	invalid	0	a Boolean result does not satisfy the declared u8 return type

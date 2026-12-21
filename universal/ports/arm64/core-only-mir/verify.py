@@ -6,7 +6,14 @@ import re
 import sys
 
 root = Path(sys.argv[1])
+oracle = {}
+for line in (root / "expected.tsv").read_text().splitlines():
+    case, status, count, reason = line.split("\t")
+    assert case not in oracle and reason
+    oracle[case] = (status, int(count))
 expected = {"branch": 2, "import_case": 2, "unresolved": 0, "wrong_type": 0}
+assert {k: v[1] for k, v in oracle.items()} == expected
+assert all(oracle[k][0] == ("accept" if v else "invalid") for k, v in expected.items())
 assert (root / "core-named.sha256").stat().st_size > 64
 for case, want in expected.items():
     parsed = (root / "parse" / f"{case}.antt").read_text()

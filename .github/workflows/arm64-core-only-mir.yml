@@ -43,6 +43,13 @@ jobs:
           path: core-mir-work.tgz
           if-no-files-found: ignore
           retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: core-mir-host-${{ matrix.arch }}
+          path: ${{ runner.temp }}/core-mir-cargo/release/antt
+          if-no-files-found: ignore
+          retention-days: 7
   parity:
     needs: frontend
     runs-on: ubuntu-24.04
@@ -50,11 +57,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
         with:
-          pattern: core-mir-aarch64
+          name: core-mir-aarch64
           path: arm
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
         with:
-          pattern: core-mir-x86_64
+          name: core-mir-x86_64
           path: x64
       - name: Compare exact sources, parsed records and actual MIR
         run: |
