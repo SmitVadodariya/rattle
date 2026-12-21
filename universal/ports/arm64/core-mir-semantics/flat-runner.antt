@@ -180,10 +180,10 @@ drive program (suc fuel) address memory work frames counts =
             (allocated context types locals target ty body ∷ frames)
       | entering_statement context types (M.block body) locals ↦
           next (entering_body context types body locals) (leave_block ∷ frames)
-      | entering_statement context types (M.cond operand yes no) locals ↦
+      | entering_statement context types (M.cond operand true_body false_body) locals ↦
           elim (Expr.read context locals operand) [
             | some (V.bool holds) ↦
-                next (entering_body context types (cond holds yes no) locals) frames
+                next (entering_body context types (cond holds true_body false_body) locals) frames
             | _ ↦ stopped "fault"
           ]
       | entering_statement context types statement locals ↦
