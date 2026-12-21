@@ -1,0 +1,56 @@
+name: Judge release checks on unchanged upstream policy
+on:
+  push:
+    branches: [exp/win64-ordinary-consumers-1]
+    paths: ['.github/workflows/judge-original-release-policy.yml']
+permissions:
+  contents: read
+jobs:
+  linux-miri:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: d4c99903d6b12c45713b2f4c38ca9700c7d24b02
+      - name: Use the fixed native Linux toolchain and original judge Miri script
+        shell: bash
+        working-directory: antt
+        run: |
+          set -euo pipefail
+          rustup component add miri rust-src
+          # Use the repository's own license-normalized digest, as devloop's MIRI_KEY does.
+          source <(sed -n '/^below_the_license() {/,/^}/p' devloop.sh)
+          declare -F below_the_license
+          sha256sum() { below_the_license "$@"; }
+          export -f below_the_license sha256sum
+          cargo miri --version
+          old="$(head -n 1 kernels/judge/miri-checked)"
+          now="$(bash kernels/judge/miri.sh key)"
+          echo "existing_record=$old candidate_key=$now"
+          bash kernels/judge/miri.sh
+          test "$(head -n 1 kernels/judge/miri-checked)" = "$(bash kernels/judge/miri.sh key)"
+          cp kernels/judge/miri-checked "$RUNNER_TEMP/checked.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-original-miri-record
+          path: ${{ runner.temp }}/checked.txt
+          retention-days: 30
+  inspect-original-release-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: d4c99903d6b12c45713b2f4c38ca9700c7d24b02
+      - name: Check upstream's original no-global-state release rule verbatim
+        working-directory: antt
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Exact existing rule, including prohibited global state in cfg-gated code.
+          sed -n "/^if grep -RnE .*kernels\/judge\/src; then$/,/^fi$/p" devloop.sh >"$RUNNER_TEMP/original-rule.sh"
+          grep -q 'KEEPS NO GLOBAL STATE' "$RUNNER_TEMP/original-rule.sh"
+          bash "$RUNNER_TEMP/original-rule.sh"
