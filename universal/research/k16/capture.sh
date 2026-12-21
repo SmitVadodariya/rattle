@@ -8,8 +8,8 @@ dump decl std 'std::fmt::packed::Placing' Placing
 dump decl std 'std::fmt::printing::impl-Write-for-Printer' Printer-Write-impl
 dump decl std 'std::fmt::numbers::impl-Display-for-u32' u32-Display-impl
 dump entry std 'std::fmt::formatter::impl-Options::new' options-new
-dump entry std 'std::fmt::formatter::impl-Formatter-W::new' formatter-new
-dump entry std 'std::fmt::formatter::impl-Formatter-W::is_plain' formatter-is-plain
+dump entry std 'std::fmt::formatter::impl-Formatter-a-W::new' formatter-new
+dump entry std 'std::fmt::formatter::impl-Formatter-a-W::is_plain' formatter-is-plain
 dump entry std 'std::fmt::formatter::impl-Formatter-W::pad_integral' formatter-pad-integral
 dump entry std 'std::fmt::formatter::impl-Formatter-W::write_str' formatter-write-str
 dump entry std 'std::fmt::packed::impl-Count::none' count-none
