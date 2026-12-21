@@ -1,0 +1,42 @@
+name: Native held-directory identity evidence
+on:
+  push:
+    branches: [exp/win64-elab-directory-identity]
+    paths:
+      - '.github/workflows/windows-held-directory-identity.yml'
+      - 'universal/research/windows-directory-identity/*.rs'
+permissions:
+  contents: read
+jobs:
+  held-identity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: universal/research/windows-directory-identity
+      - name: Run original-directory and replaced-path controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cp universal/research/windows-directory-identity/probe.rs evidence/
+          { git rev-parse HEAD; rustc -vV; uname -a; } > evidence/run.txt
+          rustc --edition 2024 --test -D warnings -C opt-level=3 evidence/probe.rs -o evidence/held-identity-test.exe 2>&1 | tee evidence/build.log
+          ./evidence/held-identity-test.exe --nocapture --test-threads=1 2>&1 | tee evidence/tests.log
+      - name: Preserve actual test source and raw output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: antt-held-directory-identity-${{ matrix.os }}-${{ github.run_id }}
+          path: |
+            evidence/**
+            !evidence/held-identity-test.exe
+            !evidence/**/*.pdb
+          if-no-files-found: error
+          retention-days: 30
