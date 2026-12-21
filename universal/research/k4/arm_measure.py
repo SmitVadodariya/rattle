@@ -23,7 +23,8 @@ static uint64_t timer(void){uint64_t t;__asm__ volatile("isb; mrs %0,cntvct_el0"
 static uint64_t frequency(void){uint64_t f;__asm__ volatile("mrs %0,cntfrq_el0":"=r"(f));return f;}
 int main(void){puts("sample,before,after,frequency,a,b,actual");
 for(unsigned i=0;i<256;i++){uint64_t lo=timer();struct timespec s={0,1000000};if(nanosleep(&s,0)!=0)return 2;uint64_t hi=timer();
-if(hi<=lo)return 3;uint32_t a=(uint32_t)lo,b=(uint32_t)(hi-lo),v=l2_scalar(a,b);
+if(hi<=lo){return 3;}
+uint32_t a=(uint32_t)lo,b=(uint32_t)(hi-lo),v=l2_scalar(a,b);
 printf("%u,%"PRIu64",%"PRIu64",%"PRIu64",%"PRIu32",%"PRIu32",%"PRIu32"\n",i,lo,hi,frequency(),a,b,v);}
 return 0;}'''
 (out/"driver.c").write_text(c)
@@ -37,7 +38,7 @@ for i,row in enumerate(rows):
     n,lo,hi,hz,a,b,y=(int(row[k]) for k in ("sample","before","after","frequency","a","b","actual"))
     require(n==i and lo>=last and hi>lo and hz>0,"clock not monotonic");last=hi
     require(a==(lo&0xffffffff) and b==((hi-lo)&0xffffffff),"not observed inputs")
-    require(y==((a+b)*b)&0xffffffff,"native result mismatch");freq.add(hz);deltas.add(hi-lo)
+    require(y==(((a+b)*b)&0xffffffff),"native result mismatch");freq.add(hz);deltas.add(hi-lo)
 require(len(freq)==1,"inconsistent CNTFRQ_EL0")
 result={"original":"scalar040::scalar","observations":len(rows),"mismatches":0,"counter":"CNTVCT_EL0","counter_frequency_hz":next(iter(freq)),"distinct_deltas":len(deltas),"raw_csv_sha256":sha((out/"samples.csv").read_bytes()),"machine":platform.machine(),"runner_arch":os.environ["RUNNER_ARCH"],"virtualization":subprocess.run(["systemd-detect-virt"],capture_output=True,text=True).stdout.strip() or "unknown","scope":"native ISA on standard hosted runner; virtual counter measures elapsed ticks, not CPU performance; not bare metal, original entry/runtime, or a proof"}
 print(json.dumps(result,indent=2));(out/"arm64.json").write_text(json.dumps(result,indent=2)+"\n")
