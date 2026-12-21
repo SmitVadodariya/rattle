@@ -97,7 +97,15 @@ impl Session {
 
 impl Kernel {
     pub fn open() -> Kernel {
-        Kernel(within(Session::begin).ok().map(Arc::new))
+        #[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight"))]
+        {
+            let _guard = crate::windows_budget::block_unported_startup();
+            Kernel(None)
+        }
+        #[cfg(not(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc", feature = "win-budget-preflight")))]
+        {
+            Kernel(within(Session::begin).ok().map(Arc::new))
+        }
     }
 
     pub fn connect(&self) -> Door {
