@@ -41,6 +41,7 @@ jobs:
           foreach ($name in @("rules_typed","runs","sessions","cheap::sessions_and_doors_in_turn_use_nothing_up")) {
             $receipt = $name.Replace("::","-")
             if ($name -eq "runs") {
+              # Disposable semantic tail: permits real growth while ordinary production startup stays disabled.
               $env:RATTLE_WINDOWS_SEMANTIC_PROFILE="1"
               $env:RATTLE_WINDOWS_REPORT_RESO_LIMIT="1"
               $extra=@("--nocapture")

@@ -398,6 +398,13 @@ impl Hand {
                 said
             });
             let last = std::mem::replace(&mut wider, (16 * self.room).min(self.most));
+            #[cfg(all(test,target_os="windows",target_arch="x86_64",target_env="msvc"))]
+            if matches!(&said,Err(Limit::Memory))
+                && std::env::var_os("RATTLE_WINDOWS_REPORT_RESO_LIMIT").is_some() {
+                let backing=crate::raw::fixture_backed_bytes();
+                println!("native_machine_memory_reality current_room={} attempted_room={last} next_room={wider} largest_room={} backed_bytes={backing}",
+                    self.room,self.most);
+            }
             match said {
                 Ok(said) => return Ok(if said? { Said::Yes } else { Said::Differ }),
                 Err(Limit::Memory) if wider > self.room && wider != last => {}
