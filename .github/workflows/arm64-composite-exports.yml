@@ -1,0 +1,46 @@
+name: Native AArch64 composite export bundle
+on:
+  push:
+    branches: [exp/arm64-composite-exports]
+    paths:
+      - '.github/workflows/arm64-composite-exports.yml'
+      - 'universal/ports/arm64/composite-exports/**'
+permissions:
+  contents: read
+jobs:
+  record-loop:
+    name: Native joint ABI and all-or-nothing emission
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/ports/arm64/p1-record-loop-native
+            universal/ports/arm64/checked-array-native
+            universal/ports/arm64/composite-exports
+          persist-credentials: false
+      - name: Capture original and sensitivity native runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+          archive=bundle-evidence
+          mkdir -p "$archive"
+          cmd=universal/ports/arm64/composite-exports/verify.py
+          printf 'python3 %s\n' "$cmd" >"$archive/run.command"
+          rc=0
+          python3 "$cmd" >"$archive/run.stdout" 2>"$archive/run.stderr" || rc=$?
+          printf '%s\n' "$rc" >"$archive/run.status"
+          (cd "$archive" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS)
+          cat "$archive/run.stdout"
+          cat "$archive/run.stderr" >&2
+          exit "$rc"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: native-aarch64-composite-exports
+          path: bundle-evidence/
+          if-no-files-found: error
+          retention-days: 7
