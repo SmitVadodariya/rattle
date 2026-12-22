@@ -9,10 +9,7 @@ pub(crate) enum CellBounds {
 }
 
 #[inline(always)]
-pub(crate) fn cell_range(
-    capacity: usize,
-    range: Range<usize>,
-) -> Result<Range<usize>, CellBounds> {
+pub(crate) fn cell_range(capacity: usize, range: Range<usize>) -> Result<Range<usize>, CellBounds> {
     if range.start > range.end {
         Err(CellBounds::Reversed)
     } else if range.end > capacity {

@@ -19,7 +19,10 @@ fn device_leaf(s: &str) -> bool {
     if !(prefix.eq_ignore_ascii_case("COM") || prefix.eq_ignore_ascii_case("LPT")) {
         return false;
     }
-    matches!(rest, "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³")
+    matches!(
+        rest,
+        "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
+    )
 }
 
 pub(crate) fn escaped_file(logical: &str) -> Option<String> {
@@ -27,7 +30,9 @@ pub(crate) fn escaped_file(logical: &str) -> Option<String> {
 }
 
 pub(crate) fn logical_stem(physical_stem: &str) -> Option<&str> {
-    physical_stem.strip_prefix(MARKER).filter(|s| device_leaf(s))
+    physical_stem
+        .strip_prefix(MARKER)
+        .filter(|s| device_leaf(s))
 }
 
 #[cfg(test)]

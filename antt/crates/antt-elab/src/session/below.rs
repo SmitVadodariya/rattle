@@ -1261,7 +1261,9 @@ mod tests {
         fs::remove_dir_all(&carried).unwrap();
         fs::rename(&moved, &carried).unwrap();
         assert!(lower.folders_have_stayed(false));
-        println!("real lower gate: original=true absent=false replacement_same_bytes=false restored=true");
+        println!(
+            "real lower gate: original=true absent=false replacement_same_bytes=false restored=true"
+        );
     }
 
     /// Another check has begun to write its parts where this one's are to go. The folder is then one check's alone: this one's, or the other's if this one fails.

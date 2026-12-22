@@ -4,17 +4,17 @@
 //! The file with the `unsafe` code, four calls of which term.rs answers for: memory that is reserved whole and committed as it is touched.
 
 use crate::globals::Globals;
-use crate::limit::{Limit, Meter, limit};
 #[cfg(not(target_os = "windows"))]
 use crate::limit::stack_address;
+use crate::limit::{Limit, Meter, limit};
 use crate::machine::{Machine, Memory};
 use crate::room_bounds::{CellBounds, cell_range};
 use std::cell::Cell;
 use std::marker::PhantomData;
 use std::ops::Range;
-use std::sync::atomic::Ordering::{Relaxed, Release};
-#[cfg(target_os="windows")]
+#[cfg(target_os = "windows")]
 use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::{Relaxed, Release};
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize};
 use std::sync::{Arc, Mutex};
 
@@ -33,14 +33,14 @@ pub(crate) fn windows_system_geometry() -> crate::windows_budget::SystemGeometry
     win32::system_geometry()
 }
 #[cfg(target_os = "windows")]
-pub(crate) fn windows_memory_observation(
-) -> Result<WindowsMemorySample, crate::windows_budget::DiscoverError> {
+pub(crate) fn windows_memory_observation()
+-> Result<WindowsMemorySample, crate::windows_budget::DiscoverError> {
     win32::memory_observation()
 }
 #[cfg(all(test, target_os = "windows"))]
-pub(crate) use win32::{backed_bytes as fixture_backed_bytes, ballast as fixture_ballast};
-#[cfg(all(test, target_os = "windows"))]
 pub(crate) use win32::fixture_job;
+#[cfg(all(test, target_os = "windows"))]
+pub(crate) use win32::{backed_bytes as fixture_backed_bytes, ballast as fixture_ballast};
 
 /// Miri has not these three: what the system may do is done here.
 #[cfg(miri)]
@@ -116,7 +116,10 @@ mod os {
     pub const AHEAD: Option<i32> = Some(libc::MADV_POPULATE_WRITE);
 }
 
-#[cfg(all(not(target_os = "windows"),not(all(target_os = "linux", not(antt_any_unix)))))]
+#[cfg(all(
+    not(target_os = "windows"),
+    not(all(target_os = "linux", not(antt_any_unix)))
+))]
 mod os {
     pub const THERE: i32 = 0;
     pub const ZEROED: Option<i32> = None;
@@ -157,7 +160,9 @@ fn map(at: usize, bytes: usize) -> Option<*mut u8> {
 fn map(at: usize, bytes: usize) -> Option<*mut u8> {
     // An existing allocation is never extended by making an unrelated
     // reservation. Bounded Words start fully backed on this platform.
-    if at != 0 { return None }
+    if at != 0 {
+        return None;
+    }
     win32::map(bytes)
 }
 
@@ -175,10 +180,14 @@ fn page() -> usize {
 unsafe fn unmap<T>(base: *mut T, bytes: usize) {
     #[cfg(not(target_os = "windows"))]
     // SAFETY: same exact owned mapping and caller preconditions as munmap.
-    unsafe { libc::munmap(base.cast(), bytes); }
+    unsafe {
+        libc::munmap(base.cast(), bytes);
+    }
     #[cfg(target_os = "windows")]
     // SAFETY: same exact owned mapping, original base and no held aliases.
-    unsafe { win32::unmap(base.cast(), bytes); }
+    unsafe {
+        win32::unmap(base.cast(), bytes);
+    }
 }
 
 /// What threads write, on cache lines of its own.
@@ -295,12 +304,20 @@ impl Words {
             let _ = short;
             // Do not shrink a requested Words arena or claim adjacent room
             // if it isn't backed. The bounded Windows profile is whole-owned.
-            (most, most, map(0, mapped(most)).unwrap_or_else(|| limit(Limit::Memory)))
+            (
+                most,
+                most,
+                map(0, mapped(most)).unwrap_or_else(|| limit(Limit::Memory)),
+            )
         };
-        #[cfg(target_os="windows")]
-        { Self::from_initial(len,most,base,None) }
-        #[cfg(not(target_os="windows"))]
-        { Self::from_initial(len,most,base) }
+        #[cfg(target_os = "windows")]
+        {
+            Self::from_initial(len, most, base, None)
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            Self::from_initial(len, most, base)
+        }
     }
 
     #[cfg(target_os = "windows")]
@@ -320,7 +337,7 @@ impl Words {
         let low = (len / 4).min(1 << 23);
         Words {
             base: base.cast(),
-            #[cfg(target_os="windows")]
+            #[cfg(target_os = "windows")]
             native_pages,
             mask: AtomicUsize::new(len - 1),
             most,
@@ -336,14 +353,21 @@ impl Words {
         let _alone = self.growing.lock();
         let (len, wider) = (self.mask.load(Relaxed) + 1, end.next_power_of_two());
         if len < wider {
-            if wider>self.most {return false}
-            #[cfg(target_os="windows")]
-            let grew=self.native_pages.as_ref().is_some_and(|owned|owned.grow(mapped(len),mapped(wider)));
-            #[cfg(not(target_os="windows"))]
-            let grew=map(self.base.addr()+mapped(len),mapped(wider)-mapped(len)).is_some();
+            if wider > self.most {
+                return false;
+            }
+            #[cfg(target_os = "windows")]
+            let grew = self
+                .native_pages
+                .as_ref()
+                .is_some_and(|owned| owned.grow(mapped(len), mapped(wider)));
+            #[cfg(not(target_os = "windows"))]
+            let grew = map(self.base.addr() + mapped(len), mapped(wider) - mapped(len)).is_some();
             // The exclusive growth lock publishes only verified additional
             // pages. Old readers retain their previous fully readable span.
-            if !grew {return false}
+            if !grew {
+                return false;
+            }
             self.mask.store(wider - 1, Release);
         }
         true
@@ -432,10 +456,14 @@ impl Words {
 
     #[inline(always)]
     fn mask(&self) -> usize {
-        #[cfg(target_os="windows")]
-        {self.mask.load(Acquire)}
-        #[cfg(not(target_os="windows"))]
-        {self.mask.load(Relaxed)}
+        #[cfg(target_os = "windows")]
+        {
+            self.mask.load(Acquire)
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            self.mask.load(Relaxed)
+        }
     }
 
     /// The `len` words from place `at` on.
@@ -485,11 +513,11 @@ impl Words {
 
 impl Drop for Words {
     fn drop(&mut self) {
-        #[cfg(target_os="windows")]
+        #[cfg(target_os = "windows")]
         if self.native_pages.is_some() {
             // WordPages owns the single reservation and its entire charge.
             // Its field drop runs only after all Words borrows have ended.
-            return
+            return;
         }
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
         unsafe { unmap(self.base, mapped(self.mask() + 1)) };
@@ -653,7 +681,9 @@ pub fn release(words: &[Cell<u64>]) {
 #[cfg(target_os = "windows")]
 pub fn release(words: &[Cell<u64>]) {
     // Typed same-thread Cell writes preserve the established live views.
-    for word in words { word.set(0); }
+    for word in words {
+        word.set(0);
+    }
 }
 
 impl Drop for Cells {
@@ -954,7 +984,10 @@ mod win32 {
             ..Default::default()
         };
         // SAFETY: status is writable and carries the required native length.
-        native_ok(unsafe { GlobalMemoryStatusEx(&mut status) }, "GlobalMemoryStatusEx")?;
+        native_ok(
+            unsafe { GlobalMemoryStatusEx(&mut status) },
+            "GlobalMemoryStatusEx",
+        )?;
         // SAFETY: retrieves the current process pseudohandle without owning or closing a handle.
         let proc = unsafe { GetCurrentProcess() };
         let mut memory = ProcessMemory {
@@ -963,7 +996,9 @@ mod win32 {
         };
         // SAFETY: the pseudohandle is valid and memory is a writable native record.
         native_ok(
-            unsafe { K32GetProcessMemoryInfo(proc, &mut memory, size_of::<ProcessMemory>() as u32) },
+            unsafe {
+                K32GetProcessMemoryInfo(proc, &mut memory, size_of::<ProcessMemory>() as u32)
+            },
             "K32GetProcessMemoryInfo",
         )?;
         if memory.private_commit == 0 {
@@ -971,7 +1006,10 @@ mod win32 {
         }
         let mut member = 0;
         // SAFETY: NULL queries membership in any job; `member` is writable.
-        native_ok(unsafe { IsProcessInJob(proc, null_mut(), &mut member) }, "IsProcessInJob")?;
+        native_ok(
+            unsafe { IsProcessInJob(proc, null_mut(), &mut member) },
+            "IsProcessInJob",
+        )?;
         let immediate_job_at_observation = if member != 0 {
             let mut limits = ExtendedLimits::default();
             let len = size_of::<ExtendedLimits>() as u32;
@@ -1085,8 +1123,15 @@ mod win32 {
         let charge_bytes = rounded(bytes)?;
         charge(charge_bytes)?;
         // SAFETY: a fresh, completely committed, non-executable private allocation.
-        let p = unsafe { VirtualAlloc(null_mut(), charge_bytes, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE) }
-            .cast::<u8>();
+        let p = unsafe {
+            VirtualAlloc(
+                null_mut(),
+                charge_bytes,
+                MEM_RESERVE | MEM_COMMIT,
+                PAGE_READWRITE,
+            )
+        }
+        .cast::<u8>();
         if p.is_null() {
             BACKED.fetch_sub(charge_bytes, AcqRel);
             return None;
@@ -1168,8 +1213,8 @@ mod win32 {
             }
             let at = self.root.wrapping_add(start);
             // SAFETY: exact uncommitted page-aligned tail of the live reservation.
-            let got = unsafe { VirtualAlloc(at.cast(), amount, MEM_COMMIT, PAGE_READWRITE) }
-                .cast::<u8>();
+            let got =
+                unsafe { VirtualAlloc(at.cast(), amount, MEM_COMMIT, PAGE_READWRITE) }.cast::<u8>();
             if got.is_null() {
                 BACKED.fetch_sub(amount, AcqRel);
                 return false;
@@ -1226,7 +1271,12 @@ mod win32 {
         #[link(name = "kernel32")]
         unsafe extern "system" {
             fn CreateJobObjectW(attrs: *mut c_void, name: *const u16) -> Handle;
-            fn SetInformationJobObject(job: Handle, kind: i32, info: *const c_void, len: u32) -> i32;
+            fn SetInformationJobObject(
+                job: Handle,
+                kind: i32,
+                info: *const c_void,
+                len: u32,
+            ) -> i32;
             fn AssignProcessToJobObject(job: Handle, process: Handle) -> i32;
             fn CloseHandle(handle: Handle) -> i32;
         }
@@ -1258,7 +1308,12 @@ mod win32 {
                 // SAFETY: well-sized native structure supplied for this live Job.
                 native_ok(
                     unsafe {
-                        SetInformationJobObject(self.0, EXTENDED_LIMITS, (&raw const info).cast(), len)
+                        SetInformationJobObject(
+                            self.0,
+                            EXTENDED_LIMITS,
+                            (&raw const info).cast(),
+                            len,
+                        )
                     },
                     "SetInformationJobObject",
                 )?;

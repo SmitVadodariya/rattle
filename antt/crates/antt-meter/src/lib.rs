@@ -342,7 +342,9 @@ pub fn run<T: Send + 'static>(
 ) -> std::io::Result<std::thread::Result<T>> {
     #[cfg(windows)]
     if win32::process().is_none() {
-        return Err(std::io::Error::other("Windows process memory telemetry unavailable"));
+        return Err(std::io::Error::other(
+            "Windows process memory telemetry unavailable",
+        ));
     }
     let (ended, hold) = (Arc::new(AtomicBool::new(false)), Hold::default());
     let (wake, held_off) = (Wake(std::thread::current(), ended.clone()), hold.clone());

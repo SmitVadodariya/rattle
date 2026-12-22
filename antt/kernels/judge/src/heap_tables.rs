@@ -4,7 +4,11 @@ use crate::value::PLACE;
 const PATIENCE: usize = 256;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Tier { Near, Hot, Far }
+pub(crate) enum Tier {
+    Near,
+    Hot,
+    Far,
+}
 
 #[inline(always)]
 pub(crate) fn listed(h: u64) -> u64 {
@@ -46,10 +50,16 @@ pub(crate) struct Route<T> {
 /// When all miss, return the near vacancy, not the last table's vacancy.
 #[inline(always)]
 pub(crate) fn route_tables<T, E>(
-    first: u64, youngest: usize, born: usize, h: u64,
+    first: u64,
+    youngest: usize,
+    born: usize,
+    h: u64,
     mut find: impl FnMut(Tier) -> Result<Result<T, usize>, E>,
 ) -> Result<Route<T>, E> {
-    let only = |result| Route { result, promote_hot: None };
+    let only = |result| Route {
+        result,
+        promote_hot: None,
+    };
     if youngest >= born || first & listed(h) == 0 {
         return find(Tier::Near).map(only);
     }
@@ -62,7 +72,10 @@ pub(crate) fn route_tables<T, E>(
         Err(row) => row,
     };
     match find(Tier::Far)? {
-        Ok(known) => Ok(Route { result: Ok(known), promote_hot: Some(hot_slot) }),
+        Ok(known) => Ok(Route {
+            result: Ok(known),
+            promote_hot: Some(hot_slot),
+        }),
         Err(_) => Ok(only(Err(near_slot))),
     }
 }
@@ -74,10 +87,14 @@ pub(crate) fn grown_table_bits(bits: u32) -> u32 {
 
 #[inline(always)]
 pub(crate) fn rehash_vacancy<E>(
-    bits: u32, h: u64, mut is_free: impl FnMut(usize) -> Result<bool, E>,
+    bits: u32,
+    h: u64,
+    mut is_free: impl FnMut(usize) -> Result<bool, E>,
 ) -> Result<usize, E> {
     for slot in table_places(bits, h) {
-        if is_free(slot)? { return Ok(slot) }
+        if is_free(slot)? {
+            return Ok(slot);
+        }
     }
     Ok(1 << bits)
 }

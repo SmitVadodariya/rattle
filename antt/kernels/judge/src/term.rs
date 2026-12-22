@@ -273,12 +273,12 @@ impl Terms {
         Self::from_words(Words::new(words))
     }
 
-    #[cfg(target_os="windows")]
-    pub(crate) fn new_growing_native(words:usize) -> Terms {
+    #[cfg(target_os = "windows")]
+    pub(crate) fn new_growing_native(words: usize) -> Terms {
         Self::from_words(Words::new_growing_native(words))
     }
 
-    fn from_words(words:Words) -> Terms {
+    fn from_words(words: Words) -> Terms {
         let table = Rows::new(8 * BATCH).unwrap_or_else(|| limit(Limit::Memory));
         let terms = Terms {
             growing: Mutex::default(),

@@ -1,0 +1,97 @@
+name: Win64 consolidated verification (exp/win64-consolidated-clean)
+
+on:
+  push:
+    branches: [exp/win64-consolidated-clean]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  win64-native:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository with normal Windows Git protections
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          # Sparse checkout of antt + rattle/logic + skills avoids unrelated upstream symlinks while keeping every Win64-tested crate and proof library.
+          sparse-checkout: |
+            antt
+            skills
+            rattle/logic
+            x86-model
+      - name: Record host and toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          mkdir -Force evidence | Out-Null
+          Set-Location antt
+          @(
+            "utc=$((Get-Date).ToUniversalTime().ToString('o'))"
+            "rev=$(git rev-parse HEAD)"
+            "os=$([Environment]::OSVersion.VersionString)"
+            "arch=$env:PROCESSOR_ARCHITECTURE"
+            "rustup=$(rustup show active-toolchain)"
+            "rustc=$(rustc -vV | Out-String)"
+            "cargo=$(cargo -V)"
+          ) | Set-Content -Encoding utf8 ../evidence/env.txt
+      - name: Build all 4 binary crates with native MSVC (libmimalloc-sys)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Location antt
+          cargo build --release --locked --bins 2>&1 | Tee-Object -FilePath ../evidence/build-bins.log
+          Get-FileHash target/release/antt.exe,target/release/antt-core.exe,target/release/agda2antt.exe,target/release/antt-export.exe -Algorithm SHA256 |
+            Format-Table -AutoSize | Out-String | Set-Content -Encoding utf8 ../evidence/win64-binaries.sha256
+      - name: Run unit and integration tests for Win64-ported crates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Location antt
+          cargo test --release --locked -p antt-appendvec -p antt-meter -p antt-values -p antt-proved-store -p antt-refiner -p agda2antt -- --test-threads=2 2>&1 |
+            Tee-Object -FilePath ../evidence/tests-crates.log
+          cargo test --release --locked -p antt-process-sys --all-features -- --test-threads=1 2>&1 |
+            Tee-Object -FilePath ../evidence/tests-process-sys.log
+      - name: Run full antt-judge corpus and ignored single-process Win64 tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Location antt
+          cargo test --release --locked -p antt-judge -- --test-threads=2 2>&1 |
+            Tee-Object -FilePath ../evidence/tests-judge.log
+          cargo test --release --locked -p antt-judge --lib raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal -- --exact --ignored --nocapture 2>&1 |
+            Tee-Object -FilePath ../evidence/tests-judge-words-ignored.log
+          cargo test --release --locked -p antt-judge --lib door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest -- --exact --ignored --nocapture 2>&1 |
+            Tee-Object -FilePath ../evidence/tests-judge-capacity-ignored.log
+          cargo test --release --locked -p antt-judge --lib door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers -- --exact --ignored --nocapture 2>&1 |
+            Tee-Object -FilePath ../evidence/tests-judge-job-ignored.log
+          cargo test --release --locked -p antt-judge --lib door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery -- --exact --ignored --nocapture 2>&1 |
+            Tee-Object -FilePath ../evidence/tests-judge-retry-ignored.log
+      - name: Run native Win64 antt check on antt/lib* and dual-kernel antt-core
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $cache = Join-Path $env:RUNNER_TEMP "win64-antt-cache"
+          New-Item -ItemType Directory -Force -Path $cache | Out-Null
+          $env:ANTT_CACHE_DIR = $cache
+          foreach ($pkg in @("antt/lib","antt/lib/native","antt/lib/native-text","antt/lib/solver","antt/lib/reals","antt/lib/reals-classical")) {
+            Write-Output "### $pkg" | Tee-Object -Append -FilePath evidence/win64-proofs.log
+            ./antt/target/release/antt.exe check -j 4 $pkg 2>&1 | Tee-Object -Append -FilePath evidence/win64-proofs.log
+          }
+          ./antt/target/release/antt-core.exe --kernel both -j 4 --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --hashes $cache 2>&1 |
+            Tee-Object -FilePath evidence/win64-core-both.log
+      - name: Upload verification logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: win64-consolidated-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

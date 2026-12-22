@@ -258,7 +258,9 @@ impl Drop for Region {
         #[cfg(windows)]
         // SAFETY: this exact reservation is owned by self and is released once,
         // only after the last reader/writer owner has dropped.
-        unsafe { win32::release(self.start) };
+        unsafe {
+            win32::release(self.start)
+        };
     }
 }
 

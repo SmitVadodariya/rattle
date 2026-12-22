@@ -3015,19 +3015,30 @@ mod fixture_tests {
             let folder = out.join("overrides").join(MODULE);
             std::fs::create_dir_all(&folder).unwrap();
             std::fs::write(out.join("SPELLINGS.tsv"), "Above\tCubical.Hits.Pushout.Properties\nCubical.Hits.Pushout.Properties.weight\tpushout_iso*\n").unwrap();
-            std::fs::write(folder.join(filename), "abbrev pub pushout_iso* : ℕ\npushout_iso* = zero\n").unwrap();
+            std::fs::write(
+                folder.join(filename),
+                "abbrev pub pushout_iso* : ℕ\npushout_iso* = zero\n",
+            )
+            .unwrap();
             let o = emitting(fixture.join("agda/modules.agda-lib"), &out);
             let dumps = ["Above", "Woven"].map(|m| fixture.join(format!("dumps/{m}.dump")));
             emit(&o, &read_libraries(&o).unwrap(), &dumps).unwrap();
             let src = out.join("src");
             let mut paths = Vec::new();
             files_under(&src, "antt", &mut paths);
-            let outputs: BTreeMap<_, _> = paths.into_iter().map(|p| {
-                let name = p.strip_prefix(&src).unwrap().to_path_buf();
-                (name, std::fs::read_to_string(p).unwrap())
-            }).collect();
+            let outputs: BTreeMap<_, _> = paths
+                .into_iter()
+                .map(|p| {
+                    let name = p.strip_prefix(&src).unwrap().to_path_buf();
+                    (name, std::fs::read_to_string(p).unwrap())
+                })
+                .collect();
             let marker = "-- OVERRIDE (hand-written: overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt)";
-            assert_eq!(outputs.values().filter(|s| s.contains(marker)).count(), 1, "override was not selected");
+            assert_eq!(
+                outputs.values().filter(|s| s.contains(marker)).count(),
+                1,
+                "override was not selected"
+            );
             assert!(outputs.values().any(|s| s.contains("pushout_iso* = zero")));
             outputs
         };

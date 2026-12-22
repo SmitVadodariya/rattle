@@ -1839,9 +1839,9 @@ pub fn ordered_units(em: &Emitter<'_>, module: &str) -> Vec<(QName, bool)> {
         // equations (unlift::plan_infinitary); not where it has a hand-written override
         if members.len() == 1
             && !em.overrides.as_ref().is_some_and(|dir| {
-                em.names
-                    .get(&members[0])
-                    .is_some_and(|n| crate::portable_override::path(dir, module, &n.local).is_file())
+                em.names.get(&members[0]).is_some_and(|n| {
+                    crate::portable_override::path(dir, module, &n.local).is_file()
+                })
             })
             && let Some(plan) = unlift::plan_infinitary(em, &members[0], &locals)
         {
@@ -1860,9 +1860,9 @@ pub fn ordered_units(em: &Emitter<'_>, module: &str) -> Vec<(QName, bool)> {
         // was written against
         if let Some(dir) = &em.overrides
             && members.iter().any(|q| {
-                em.names
-                    .get(q)
-                    .is_some_and(|n| crate::portable_override::path(dir, module, &n.local).is_file())
+                em.names.get(q).is_some_and(|n| {
+                    crate::portable_override::path(dir, module, &n.local).is_file()
+                })
             })
         {
             let why = "a member of this cycle has a hand-written override".to_string();
@@ -2877,13 +2877,16 @@ mod tests {
         let antt = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let vendor = antt.join("third_party/cubical/overrides");
         let port = antt.join("port/cubical/overrides");
-        let original = include_str!("../../../../third_party/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso-star.override");
+        let original = include_str!(
+            "../../../../third_party/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso-star.override"
+        );
         for root in [&vendor, &port] {
             files::validate(root).unwrap();
             let physical = files::path(root, MODULE, LOGICAL);
             assert_eq!(physical, root.join(MODULE).join(PORTABLE));
             assert_eq!(std::fs::read_to_string(&physical).unwrap(), original);
-            let rows = std::fs::read_dir(root.join(MODULE)).unwrap()
+            let rows = std::fs::read_dir(root.join(MODULE))
+                .unwrap()
                 .map(|e| e.unwrap().path())
                 .filter(|p| files::key(MODULE, p).as_deref() == Some(LOGICAL))
                 .collect::<Vec<_>>();
@@ -2894,7 +2897,10 @@ mod tests {
             assert_eq!(actual, expected);
             assert!(actual.0.contains("pushout_iso*") && !actual.1.is_empty());
             // Neither a similarly spelled real declaration nor another module is aliased.
-            assert_eq!(files::path(root, MODULE, "pushout_iso-star"), root.join(MODULE).join("pushout_iso-star.antt"));
+            assert_eq!(
+                files::path(root, MODULE, "pushout_iso-star"),
+                root.join(MODULE).join("pushout_iso-star.antt")
+            );
             assert_eq!(files::key("Other.Module", &physical), None);
         }
     }
@@ -2903,7 +2909,8 @@ mod tests {
     #[test]
     fn win32_override_legacy_posix_spelling_is_accepted_but_duplicates_are_rejected() {
         use crate::portable_override::{self as files, LOGICAL, MODULE, PORTABLE};
-        let scratch = std::env::temp_dir().join(format!("agda2antt-win-name-{}", std::process::id()));
+        let scratch =
+            std::env::temp_dir().join(format!("agda2antt-win-name-{}", std::process::id()));
         let folder = scratch.join(MODULE);
         std::fs::create_dir_all(&folder).unwrap();
         let legacy = folder.join(format!("{LOGICAL}.antt"));

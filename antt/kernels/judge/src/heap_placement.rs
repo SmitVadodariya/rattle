@@ -16,7 +16,10 @@ pub(crate) fn used_limb_count(
 
 #[inline(always)]
 pub(crate) fn finish_fresh_metadata(
-    top: usize, first: usize, header: u64, mut put: impl FnMut(usize, u64),
+    top: usize,
+    first: usize,
+    header: u64,
+    mut put: impl FnMut(usize, u64),
 ) {
     let header_at = first - 1;
     (top..header_at).for_each(|cell| put(cell, 0));
@@ -42,7 +45,8 @@ pub(crate) fn matching_row_hint(row: u64, told: u64, h: u64) -> bool {
 
 #[inline(always)]
 pub(crate) fn matching_parts(
-    a: impl ExactSizeIterator<Item = u64>, b: impl ExactSizeIterator<Item = u64>,
+    a: impl ExactSizeIterator<Item = u64>,
+    b: impl ExactSizeIterator<Item = u64>,
 ) -> bool {
     a.len() == b.len() && a.eq(b)
 }

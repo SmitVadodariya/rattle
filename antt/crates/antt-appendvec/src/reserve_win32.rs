@@ -52,7 +52,10 @@ pub(super) fn reserve(bytes: usize) -> Result<NonNull<u8>, ReserveError> {
     // SAFETY: kernel chooses the address for a fresh private reservation; NULL
     // indicates failure. No pages are writable until the owner commits them.
     let p = unsafe { VirtualAlloc(ptr::null_mut(), bytes, MEM_RESERVE, PAGE_NOACCESS) };
-    NonNull::new(p.cast()).ok_or_else(|| ReserveError::Refused { bytes, errno: last_error() })
+    NonNull::new(p.cast()).ok_or_else(|| ReserveError::Refused {
+        bytes,
+        errno: last_error(),
+    })
 }
 
 /// # Safety
@@ -85,7 +88,9 @@ pub(super) unsafe fn release(start: NonNull<u8>) {
 }
 
 fn last_error() -> i32 {
-    std::io::Error::last_os_error().raw_os_error().unwrap_or(ERROR_INVALID_ADDRESS)
+    std::io::Error::last_os_error()
+        .raw_os_error()
+        .unwrap_or(ERROR_INVALID_ADDRESS)
 }
 
 #[cfg(all(test, target_pointer_width = "64"))]
@@ -139,7 +144,9 @@ mod tests {
         assert_eq!(still_reserved, MEM_RESERVE);
         // SAFETY: first now points to an exclusively owned, committed page.
         unsafe { first.write(0xA5) };
-        region.ensure_writable(CHUNK + 1).expect("commit adjacent span");
+        region
+            .ensure_writable(CHUNK + 1)
+            .expect("commit adjacent span");
         let two = query(next);
         assert_eq!((two.state, two.protection), (MEM_COMMIT, PAGE_READWRITE));
         assert_eq!(two.allocation_base, first.cast());

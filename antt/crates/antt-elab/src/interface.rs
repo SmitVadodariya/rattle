@@ -86,7 +86,10 @@ impl Interface {
             }
             false => {
                 let open = std::fs::File::open(file).map_err(|e| e.to_string())?;
-                let then = open.metadata().and_then(length_and_time).map_err(|e| e.to_string())?;
+                let then = open
+                    .metadata()
+                    .and_then(length_and_time)
+                    .map_err(|e| e.to_string())?;
                 let (by, root, parts, sum) = places(&open, then.0 as usize, true)?;
                 let lies = Lies::In(InterfaceFile::new(open), then.into());
                 let it = Interface {
@@ -389,7 +392,9 @@ pub(crate) fn sums<'b>(
 pub(crate) fn still_has(at: &Path, sum: &str) -> bool {
     let last = |file: std::fs::File| {
         let (mut it, length) = ([0; 32], file.metadata()?.len());
-        InterfaceFile::new(file).read_exact_at(&mut it, length.saturating_sub(32)).map(|()| it)
+        InterfaceFile::new(file)
+            .read_exact_at(&mut it, length.saturating_sub(32))
+            .map(|()| it)
     };
     at.is_file() && (std::fs::File::open(at).and_then(last)).is_ok_and(|it| last_of(&it) == sum)
 }

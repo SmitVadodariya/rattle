@@ -5,9 +5,9 @@
 //! borrow that is lent to it for a call.
 
 use crate::globals::Globals;
-use crate::limit::{Limit, limit};
 #[cfg(not(windows))]
 use crate::limit::stack_address;
+use crate::limit::{Limit, limit};
 use crate::machine::{Machine, Memory};
 #[cfg(not(windows))]
 use std::cell::Cell;
@@ -18,9 +18,9 @@ use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize};
 use std::sync::{Arc, Mutex};
 
 #[cfg(windows)]
-use win32::{commit_prefix, open_words, pages, release_region, trim_words};
-#[cfg(windows)]
 pub use win32::{Cells, Room, Table, address_space, commit, release, zeroed};
+#[cfg(windows)]
+use win32::{commit_prefix, open_words, pages, release_region, trim_words};
 
 /// The bytes that the process may map: of address space, or of data if that is less.
 #[cfg(not(windows))]
@@ -163,13 +163,13 @@ impl Words {
     pub fn new(most: usize) -> Words {
         #[cfg(not(windows))]
         let (len, most, base) = {
-        let fits = |k: u32| Some((most >> k, most >> k, map(0, mapped(most >> k))?));
-        let short = is_short() && most > FEW;
-        (short
-            .then(|| Some((FEW, most, map_few(mapped(FEW))?)))
-            .flatten())
-        .or_else(|| (2 * u32::from(short)..=(most / FEW.min(most)).ilog2()).find_map(fits))
-        .unwrap_or_else(|| limit(Limit::Memory))
+            let fits = |k: u32| Some((most >> k, most >> k, map(0, mapped(most >> k))?));
+            let short = is_short() && most > FEW;
+            (short
+                .then(|| Some((FEW, most, map_few(mapped(FEW))?)))
+                .flatten())
+            .or_else(|| (2 * u32::from(short)..=(most / FEW.min(most)).ilog2()).find_map(fits))
+            .unwrap_or_else(|| limit(Limit::Memory))
         };
         #[cfg(windows)]
         let (len, most, base) = {
@@ -198,17 +198,23 @@ impl Words {
         let _alone = self.growing.0.lock();
         let (len, wider) = (self.mask.load(Relaxed) + 1, end.next_power_of_two());
         if len < wider {
-            if wider > self.most { return false; }
+            if wider > self.most {
+                return false;
+            }
             #[cfg(not(windows))]
             {
                 let from = self.base.addr() + mapped(len);
-                if map(from, mapped(wider) - mapped(len)).is_none() { return false; }
+                if map(from, mapped(wider) - mapped(len)).is_none() {
+                    return false;
+                }
             }
             #[cfg(windows)]
             {
                 // The entire maximum address range is our one reservation; only the
                 // readable prefix is published by the release store below, after OS success.
-                if !commit_prefix(self.base.cast(), mapped(wider)) { return false; }
+                if !commit_prefix(self.base.cast(), mapped(wider)) {
+                    return false;
+                }
             }
             self.mask.store(wider - 1, Release);
         }
@@ -321,9 +327,13 @@ impl Drop for Words {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
         #[cfg(not(windows))]
-        unsafe { libc::munmap(self.base.cast(), mapped(self.mask() + 1)) };
+        unsafe {
+            libc::munmap(self.base.cast(), mapped(self.mask() + 1))
+        };
         #[cfg(windows)]
-        unsafe { release_region(self.base.cast()) };
+        unsafe {
+            release_region(self.base.cast())
+        };
     }
 }
 
@@ -665,8 +675,11 @@ mod win32 {
             if few > most {
                 return None;
             }
-            Self::with_capacity(few, most)
-                .or_else(|| (few != most).then(|| Self::with_capacity(few, few)).flatten())
+            Self::with_capacity(few, most).or_else(|| {
+                (few != most)
+                    .then(|| Self::with_capacity(few, few))
+                    .flatten()
+            })
         }
 
         fn with_capacity(few: usize, most: usize) -> Option<Self> {
@@ -745,7 +758,12 @@ mod win32 {
         }
         // SAFETY: fresh private allocation, zero-initialized data pages only.
         let base = NonNull::new(unsafe {
-            VirtualAlloc(ptr::null_mut(), layout.size(), MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE)
+            VirtualAlloc(
+                ptr::null_mut(),
+                layout.size(),
+                MEM_RESERVE | MEM_COMMIT,
+                PAGE_READWRITE,
+            )
         })?;
         let result = Table {
             ptr: base.cast(),

@@ -115,7 +115,10 @@ mod tests {
 
         std::fs::rename(&path, &previous).unwrap();
         assert!(!path.exists());
-        assert_eq!(stayed(&original, &path).unwrap_err().kind(), io::ErrorKind::NotFound);
+        assert_eq!(
+            stayed(&original, &path).unwrap_err().kind(),
+            io::ErrorKind::NotFound
+        );
         assert!(stayed(&original, &previous).unwrap());
 
         std::fs::create_dir(&path).unwrap();
@@ -128,7 +131,10 @@ mod tests {
         drop(replacement);
         std::fs::remove_dir(&path).unwrap();
         std::fs::write(&path, b"not a directory").unwrap();
-        assert_eq!(stayed(&original, &path).unwrap_err().kind(), io::ErrorKind::NotADirectory);
+        assert_eq!(
+            stayed(&original, &path).unwrap_err().kind(),
+            io::ErrorKind::NotADirectory
+        );
         std::fs::remove_file(&path).unwrap();
 
         std::fs::rename(&previous, &path).unwrap();

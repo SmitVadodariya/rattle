@@ -23,7 +23,9 @@ pub(crate) fn validate(root: &Path) -> Result<(), std::io::Error> {
     if exists(folder.join(PORTABLE))? && exists(folder.join(format!("{LOGICAL}.antt")))? {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            format!("two physical override files for {MODULE}/{LOGICAL}: keep only {PORTABLE} or {LOGICAL}.antt"),
+            format!(
+                "two physical override files for {MODULE}/{LOGICAL}: keep only {PORTABLE} or {LOGICAL}.antt"
+            ),
         ));
     }
     Ok(())

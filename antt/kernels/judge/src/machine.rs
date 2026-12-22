@@ -10,7 +10,9 @@ use crate::heap_placement::{
     finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
     wide_limb_start,
 };
-use crate::heap_tables::{Tier, find_in_table, grown_table_bits, listed, rehash_vacancy, route_tables};
+use crate::heap_tables::{
+    Tier, find_in_table, grown_table_bits, listed, rehash_vacancy, route_tables,
+};
 use crate::held::{Held, Span};
 use crate::limit::{Grown, filled};
 use crate::limit::{Limit, Meter, limit};
@@ -79,7 +81,8 @@ impl Table<'_> {
         for it in rows {
             let free = rehash_vacancy(self.bits, it, |slot| {
                 Ok::<_, Infallible>(self.rows.range(slot..slot + 1)[0].get() == 0)
-            }).unwrap();
+            })
+            .unwrap();
             self.put(free, it, (it & !HASH) as usize);
         }
     }
@@ -391,11 +394,7 @@ impl<'h> Machine<'h> {
         self.charged = 0;
         self.ends = [
             end(0, [self.heap.len(), 0], bytes / 8),
-            end(
-                self.context,
-                [self.stack.len(), 1],
-                bytes / 32 + FRAME,
-            ),
+            end(self.context, [self.stack.len(), 1], bytes / 32 + FRAME),
         ];
         self.reset();
     }
@@ -788,7 +787,9 @@ impl<'h> Machine<'h> {
                 self.pass_on_rows(end);
             }
         }
-        finish_fresh_metadata(self.top, at, header.0, |cell, word| self.word(cell).set(word));
+        finish_fresh_metadata(self.top, at, header.0, |cell, word| {
+            self.word(cell).set(word)
+        });
         self.top = end;
         new
     }
@@ -822,7 +823,8 @@ impl<'h> Machine<'h> {
             h,
             |slot| Ok::<_, Infallible>(table.rows.range(slot..slot + 1)[0].get()),
             |_, row| Ok(self.is(row, HASH, h, header, parts)),
-        ).unwrap()
+        )
+        .unwrap()
     }
 
     /// The same of all tables; the row is in `near`. `first`: the row beside the youngest part.
@@ -842,7 +844,8 @@ impl<'h> Machine<'h> {
                 Tier::Far => &self.far,
             };
             Ok::<_, Infallible>(self.find(table, h, header, parts))
-        }).unwrap();
+        })
+        .unwrap();
         if let (Ok(known), Some(row)) = (route.result, route.promote_hot) {
             self.remember_hot(row, h, known);
         }

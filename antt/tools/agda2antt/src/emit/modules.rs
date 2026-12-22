@@ -159,7 +159,11 @@ fn key<'a>(n: &'a Named, modules: &BTreeSet<&str>) -> (String, &'a str) {
 }
 
 fn read(em: &Emitter<'_>, (folder, name): &(String, &str)) -> Option<String> {
-    super::read_override(&crate::portable_override::path(em.overrides.as_ref()?, folder, name))
+    super::read_override(&crate::portable_override::path(
+        em.overrides.as_ref()?,
+        folder,
+        name,
+    ))
 }
 
 fn drops(text: &str) -> impl Iterator<Item = &str> {

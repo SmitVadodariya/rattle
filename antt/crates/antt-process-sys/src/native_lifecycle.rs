@@ -54,7 +54,9 @@ impl ProcessHandle {
         // SAFETY: SYNCHRONIZE is read-only observation authority for a wait;
         // no process-memory, termination or inherited access is requested.
         let handle = unsafe { OpenProcess(SYNCHRONIZE, 0, pid) };
-        NonNull::new(handle).map(Self).ok_or_else(|| Presence::Unknown(last_error()))
+        NonNull::new(handle)
+            .map(Self)
+            .ok_or_else(|| Presence::Unknown(last_error()))
     }
 
     fn observe(&self) -> Presence {
@@ -106,7 +108,10 @@ mod tests {
     fn keep_entry(observation: &Presence) -> bool {
         // Explicit test-policy statement, not a new production deletion API.
         match observation {
-            Presence::InvalidPid | Presence::Live | Presence::ExitedHeldObject | Presence::Unknown(_) => true,
+            Presence::InvalidPid
+            | Presence::Live
+            | Presence::ExitedHeldObject
+            | Presence::Unknown(_) => true,
         }
     }
 
@@ -169,20 +174,36 @@ mod tests {
 
     fn child(mode: &str) -> Command {
         let mut cmd = Command::new(std::env::current_exe().unwrap());
-        cmd.args(["--ignored", "--exact", "native_lifecycle::tests::fixture_child", "--nocapture", "--test-threads=1"]);
+        cmd.args([
+            "--ignored",
+            "--exact",
+            "native_lifecycle::tests::fixture_child",
+            "--nocapture",
+            "--test-threads=1",
+        ]);
         cmd.env("RATTLE_NATIVE_CHILD_MODE", mode);
         cmd
     }
 
     #[test]
     fn alive_exited_and_unknown_never_authorize_stale_deletion() {
-        let mut child = child("wait").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        let mut child = child("wait")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
         let mut out = BufReader::new(child.stdout.take().unwrap());
         let mut line = String::new();
         loop {
             line.clear();
-            assert_ne!(out.read_line(&mut line).unwrap(), 0, "child ended before ready");
-            if line.contains("CHILD_READY") { break; }
+            assert_ne!(
+                out.read_line(&mut line).unwrap(),
+                0,
+                "child ended before ready"
+            );
+            if line.contains("CHILD_READY") {
+                break;
+            }
         }
         let pid = child.id();
         let handle = ProcessHandle::open(pid).expect("own child is observable for synchronize");
@@ -216,18 +237,27 @@ mod tests {
 
     #[test]
     fn exact_self_exit_skips_cleanup_but_numeric_status_does_not_label_oom() {
-        let root = Temp(std::env::temp_dir().join(format!("rattle-native-exit-{}", std::process::id())));
+        let root =
+            Temp(std::env::temp_dir().join(format!("rattle-native-exit-{}", std::process::id())));
         std::fs::create_dir(&root.0).unwrap();
         for (mode, status, marker) in [("crt", 3, true), ("immediate", 37, false)] {
             let room = root.0.join(mode);
             std::fs::create_dir(&room).unwrap();
-            let output = child(mode).env("RATTLE_NATIVE_CHILD_ROOM", &room).output().unwrap();
+            let output = child(mode)
+                .env("RATTLE_NATIVE_CHILD_ROOM", &room)
+                .output()
+                .unwrap();
             assert_eq!(output.status.code(), Some(status));
-            assert!(String::from_utf8_lossy(&output.stdout).contains("CHILD_READY_NON_MEMORY_CAUSE"));
+            assert!(
+                String::from_utf8_lossy(&output.stdout).contains("CHILD_READY_NON_MEMORY_CAUSE")
+            );
             assert!(!room.join("rust-marker").exists());
             assert_eq!(room.join("crt-marker").exists(), marker);
             if marker {
-                assert_eq!(std::fs::read(room.join("crt-marker")).unwrap(), b"CRT_ATEXIT");
+                assert_eq!(
+                    std::fs::read(room.join("crt-marker")).unwrap(),
+                    b"CRT_ATEXIT"
+                );
             }
             let observed = format!(
                 "native mode={mode} exit={status} rust_drop=false crt_atexit={marker} nonmemory_cause=true"

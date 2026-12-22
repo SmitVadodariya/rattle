@@ -32,7 +32,10 @@ impl InterfaceFile {
 
     pub(super) fn metadata(&self) -> io::Result<Metadata> {
         #[cfg(windows)]
-        let file = self.file.lock().map_err(|_| io::Error::other("archive file lock poisoned"))?;
+        let file = self
+            .file
+            .lock()
+            .map_err(|_| io::Error::other("archive file lock poisoned"))?;
         #[cfg(unix)]
         let file = &self.file;
         file.metadata()
@@ -87,9 +90,14 @@ mod tests {
             static NEXT: AtomicU32 = AtomicU32::new(0);
             let path = std::env::temp_dir().join(format!(
                 "antt-interface-offset-{}-{}",
-                std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
             ));
-            let mut file = File::options().write(true).create_new(true).open(&path).unwrap();
+            let mut file = File::options()
+                .write(true)
+                .create_new(true)
+                .open(&path)
+                .unwrap();
             use std::io::Write as _;
             file.write_all(data).unwrap();
             Self(path)
@@ -115,12 +123,17 @@ mod tests {
         file.read_exact_at(&mut buf, 2).unwrap();
         assert_eq!(&buf, b"cdef");
         assert_eq!(observer.stream_position().unwrap(), 5);
-        assert_eq!(file.read_exact_at(&mut buf, 7).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
+        assert_eq!(
+            file.read_exact_at(&mut buf, 7).unwrap_err().kind(),
+            io::ErrorKind::UnexpectedEof
+        );
         assert_eq!(observer.stream_position().unwrap(), 5);
         file.read_exact_at(&mut [], 101).unwrap();
         assert_eq!(observer.stream_position().unwrap(), 5);
         assert_eq!(file.metadata().unwrap().len(), 8);
-        println!("cursor-and-eof: input=abcdefgh offset=2 exact=cdef offset=7 unexpected_eof cursor=5");
+        println!(
+            "cursor-and-eof: input=abcdefgh offset=2 exact=cdef offset=7 unexpected_eof cursor=5"
+        );
     }
 
     #[test]
@@ -128,22 +141,26 @@ mod tests {
         const LEN: usize = 128 * 1024;
         const WIDTH: usize = 37;
         const COUNT: usize = 256;
-        let data = (0..LEN).map(|i| ((i * 29 + 7) % 251) as u8).collect::<Vec<_>>();
+        let data = (0..LEN)
+            .map(|i| ((i * 29 + 7) % 251) as u8)
+            .collect::<Vec<_>>();
         let fixture = Fixture::create(&data);
         let file = Arc::new(InterfaceFile::new(File::open(&fixture.0).unwrap()));
-        let outputs = (0..8).map(|worker| {
-            let file = file.clone();
-            std::thread::spawn(move || {
-                let mut all = Vec::new();
-                for read in 0..COUNT {
-                    let at = (worker * 4177 + read * 13441) % (LEN - WIDTH);
-                    let mut observed = [0; WIDTH];
-                    file.read_exact_at(&mut observed, at as u64).unwrap();
-                    all.push((at, observed));
-                }
-                all
+        let outputs = (0..8)
+            .map(|worker| {
+                let file = file.clone();
+                std::thread::spawn(move || {
+                    let mut all = Vec::new();
+                    for read in 0..COUNT {
+                        let at = (worker * 4177 + read * 13441) % (LEN - WIDTH);
+                        let mut observed = [0; WIDTH];
+                        file.read_exact_at(&mut observed, at as u64).unwrap();
+                        all.push((at, observed));
+                    }
+                    all
+                })
             })
-        }).collect::<Vec<_>>();
+            .collect::<Vec<_>>();
         let mut observed = Vec::new();
         let mut expected = Vec::new();
         let mut offsets = String::new();
@@ -160,7 +177,11 @@ mod tests {
             std::fs::write(dir.join("exact-read-input.bin"), &data).unwrap();
             std::fs::write(dir.join("exact-read-expected.bin"), &expected).unwrap();
             std::fs::write(dir.join("exact-read-observed.bin"), &observed).unwrap();
-            std::fs::write(dir.join("exact-read-offsets.csv"), format!("worker,read,offset,length\n{offsets}")).unwrap();
+            std::fs::write(
+                dir.join("exact-read-offsets.csv"),
+                format!("worker,read,offset,length\n{offsets}"),
+            )
+            .unwrap();
         }
         assert_eq!(observed.len(), 8 * COUNT * WIDTH);
         assert_eq!(observed, expected);

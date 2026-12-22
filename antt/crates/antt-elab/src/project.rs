@@ -803,12 +803,11 @@ impl Project {
                 // a valid source location under Win32. Do not open either.
                 return None;
             }
-            if look(&escaped).is_some()
-                && (look(&beside).is_some() || look(&inside).is_some())
-            {
+            if look(&escaped).is_some() && (look(&beside).is_some() || look(&inside).is_some()) {
                 return Some(format!(
                     "ambiguous module {}: its Win32-safe spelling {} and a legacy source both exist",
-                    m.name, escaped.display()
+                    m.name,
+                    escaped.display()
                 ));
             }
         }
@@ -1481,7 +1480,10 @@ mod tests {
         let encoded = ns.join("__antt_win__.Con.antt");
         std::fs::write(&encoded, "").unwrap();
         let p = Project::locate(&encoded).unwrap().unwrap();
-        let logical = ModuleRef { library: 0, name: "Names.Con".into() };
+        let logical = ModuleRef {
+            library: 0,
+            name: "Names.Con".into(),
+        };
         assert_eq!(p.module_of(&encoded), Some(logical.clone()));
         assert_eq!(p.path_of(&logical), Some(encoded.clone()));
         assert_eq!(p.no_module_file(&logical, &mut what_is_at), None);
@@ -1491,7 +1493,11 @@ mod tests {
         {
             let ordinary = ns.join("Con.antt");
             std::fs::write(&ordinary, "").unwrap();
-            assert!(p.no_module_file(&logical, &mut what_is_at).unwrap().contains("ambiguous"));
+            assert!(
+                p.no_module_file(&logical, &mut what_is_at)
+                    .unwrap()
+                    .contains("ambiguous")
+            );
             std::fs::remove_file(&encoded).unwrap();
             assert_eq!(p.path_of(&logical), Some(ordinary.clone()));
             assert_eq!(p.module_of(&ordinary), Some(logical));

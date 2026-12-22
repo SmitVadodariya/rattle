@@ -281,12 +281,12 @@ impl Globals {
         Self::with_terms(Terms::new(words))
     }
 
-    #[cfg(target_os="windows")]
-    pub(crate) fn new_growing_native(words:usize) -> Globals {
+    #[cfg(target_os = "windows")]
+    pub(crate) fn new_growing_native(words: usize) -> Globals {
         Self::with_terms(Terms::new_growing_native(words))
     }
 
-    fn with_terms(terms:Terms)->Globals {
+    fn with_terms(terms: Terms) -> Globals {
         Globals {
             terms,
             items: Rows::new(MAX_ROWS),
