@@ -25,7 +25,7 @@ struct ProcessMemoryCountersEx {
 }
 
 #[repr(C)]
-#[derive(Default)]
+#[derive(Debug, Clone, Copy, Default)]
 struct MemoryStatusEx {
     length: u32,
     memory_load: u32,
