@@ -56,14 +56,82 @@ pub struct Cells {
     clean: usize,
 }
 
-#[cfg(not(miri))]
+#[cfg(all(not(miri), not(target_os = "windows")))]
 unsafe extern "C" {
     fn mmap(at: usize, len: usize, prot: i32, flags: i32, fd: i32, offset: i64) -> usize;
     fn munmap(at: usize, len: usize) -> i32;
     fn madvise(at: usize, len: usize, advice: i32) -> i32;
 }
 
+#[cfg(target_os = "windows")]
+mod win32 {
+    use std::ffi::c_void;
+    use std::ptr::null_mut;
+
+    const MEM_COMMIT: u32 = 0x1000;
+    const MEM_RESERVE: u32 = 0x2000;
+    const MEM_DECOMMIT: u32 = 0x4000;
+    const MEM_RELEASE: u32 = 0x8000;
+    const PAGE_NOACCESS: u32 = 1;
+    const PAGE_READWRITE: u32 = 4;
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn VirtualAlloc(at: *mut c_void, bytes: usize, kind: u32, access: u32) -> *mut c_void;
+        fn VirtualFree(at: *mut c_void, bytes: usize, kind: u32) -> i32;
+    }
+
+    pub(super) fn reserve_va(len: usize) -> Option<usize> {
+        if len == 0 {
+            return None;
+        }
+        // SAFETY: reserves fresh uncommitted private VA space with PAGE_NOACCESS.
+        let p = unsafe { VirtualAlloc(null_mut(), len, MEM_RESERVE, PAGE_NOACCESS) };
+        if p.is_null() {
+            return None;
+        }
+        let base = p.addr();
+        if base.checked_add(len).is_none_or(|end| end >> 48 != 0) {
+            // SAFETY: exact fresh reservation base with no live references.
+            unsafe { VirtualFree(p, 0, MEM_RELEASE) };
+            return None;
+        }
+        Some(base)
+    }
+
+    pub(super) fn commit(at: usize, len: usize) -> bool {
+        if len == 0 {
+            return true;
+        }
+        // SAFETY: commits pages within an existing reservation owned by `Arena`.
+        !unsafe {
+            VirtualAlloc(
+                std::ptr::without_provenance_mut(at),
+                len,
+                MEM_COMMIT,
+                PAGE_READWRITE,
+            )
+        }
+        .is_null()
+    }
+
+    pub(super) unsafe fn decommit(at: usize, len: usize) -> bool {
+        if len == 0 {
+            return true;
+        }
+        // SAFETY: caller ensures no live references remain in `at..at + len`.
+        unsafe { VirtualFree(std::ptr::without_provenance_mut(at), len, MEM_DECOMMIT) != 0 }
+    }
+
+    pub(super) unsafe fn release(base: usize) {
+        // SAFETY: caller ensures `base` is the exact original reservation root and unreferenced.
+        let ok = unsafe { VirtualFree(std::ptr::without_provenance_mut(base), 0, MEM_RELEASE) };
+        assert_ne!(ok, 0, "VirtualFree MEM_RELEASE failed");
+    }
+}
+
 /// Fresh memory at that address, or anywhere if it is 0. It replaces no mapping.
+#[cfg(not(target_os = "windows"))]
 fn map(at: usize, len: usize) -> Option<usize> {
     // read and write; private, anonymous, not reserved
     // SAFETY: the address is a hint, so nothing that is mapped moves.
@@ -78,12 +146,18 @@ fn map(at: usize, len: usize) -> Option<usize> {
 
 /// Asks for large pages past the first 8 MiB.
 fn large_pages(a: &Arena) {
+    #[cfg(not(target_os = "windows"))]
     // SAFETY: the range is within the mapping, or empty, and this advice changes no byte.
-    unsafe { madvise(a.base + (1 << 23), a.size.saturating_sub(1 << 23), 14) };
+    unsafe {
+        madvise(a.base + (1 << 23), a.size.saturating_sub(1 << 23), 14);
+    }
+    #[cfg(target_os = "windows")]
+    let _ = a;
 }
 
 /// # Safety
 /// No node of the arena may be read after `reset` or its drop.
+#[cfg(not(target_os = "windows"))]
 pub unsafe fn reserve(lasting: bool, bytes: usize) -> (Arena, Cells) {
     let found = hint::places(bytes).find_map(|(at, size)| Some((map(at, size)?, size, at != 0)));
     let Some((base, size, grows)) = found else {
@@ -111,6 +185,44 @@ pub unsafe fn reserve(lasting: bool, bytes: usize) -> (Arena, Cells) {
     )
 }
 
+/// # Safety
+/// No node of the arena may be read after `reset` or its drop.
+#[cfg(target_os = "windows")]
+pub unsafe fn reserve(lasting: bool, bytes: usize) -> (Arena, Cells) {
+    const FIRST: usize = 1 << 21;
+    let found = hint::places(bytes).find_map(|(_, most)| {
+        let base = win32::reserve_va(most)?;
+        let initial = most.min(FIRST);
+        if !win32::commit(base, initial) {
+            // SAFETY: fresh reservation with no exposed references.
+            unsafe { win32::release(base) };
+            return None;
+        }
+        Some((base, initial, most))
+    });
+    let Some((base, size, most)) = found else {
+        hint::no_room()
+    };
+    let arena = Arena {
+        base,
+        next: base,
+        end: base + size,
+        size,
+        limit: most,
+        most,
+        grows: size < most,
+        task: if lasting { 0 } else { TASK },
+    };
+    (
+        arena,
+        Cells {
+            from: base,
+            to: base + most,
+            clean: base,
+        },
+    )
+}
+
 /// Moves `end` to `next` or past it, or unwinds.
 #[cold]
 fn grow(a: &mut Arena, next: usize) {
@@ -121,7 +233,12 @@ fn grow(a: &mut Arena, next: usize) {
     let size = (need + need / 4).next_multiple_of(1 << 21).min(a.most);
     // (the tables that go with the nodes have to fit too)
     hint::want_room(size - a.size + if a.task == 0 { size / 4 } else { size });
+    #[cfg(not(target_os = "windows"))]
     map(a.base + a.size, size - a.size).unwrap_or_else(|| hint::no_room());
+    #[cfg(target_os = "windows")]
+    if size > a.size && !win32::commit(a.base + a.size, size - a.size) {
+        hint::no_room()
+    }
     (a.size, a.end) = (size, a.base + size.min(a.limit));
     large_pages(a);
 }
@@ -134,8 +251,16 @@ pub fn make_room(a: &mut Arena, bytes: usize) {
 
 impl Drop for Arena {
     fn drop(&mut self) {
+        #[cfg(not(target_os = "windows"))]
         // SAFETY: the mapping is this arena's, and `reserve`'s caller reads no node of it from now on.
-        unsafe { munmap(self.base, self.size) };
+        unsafe {
+            munmap(self.base, self.size);
+        }
+        #[cfg(target_os = "windows")]
+        // SAFETY: `self.base` is the exact reservation root and `reserve`'s caller reads no node from now on.
+        unsafe {
+            win32::release(self.base);
+        }
     }
 }
 
@@ -144,12 +269,22 @@ pub fn reset(a: &mut Arena, c: &mut Cells, bytes: usize) {
     assert!(c.to == a.base + a.most);
     #[cfg(miri)]
     miri::move_away(a, c);
-    // SAFETY: the range is within the mapping, and `reserve`'s caller reads no node in it from now on.
-    if a.grows && a.size > KEPT && unsafe { munmap(a.base + KEPT, a.size - KEPT) } == 0 {
-        a.size = KEPT;
-    } else if used(a) > KEPT {
-        // SAFETY: the same.
-        unsafe { madvise(a.base + KEPT, used(a) - KEPT, 4) };
+    #[cfg(not(target_os = "windows"))]
+    {
+        // SAFETY: the range is within the mapping, and `reserve`'s caller reads no node in it from now on.
+        if a.grows && a.size > KEPT && unsafe { munmap(a.base + KEPT, a.size - KEPT) } == 0 {
+            a.size = KEPT;
+        } else if used(a) > KEPT {
+            // SAFETY: the same.
+            unsafe { madvise(a.base + KEPT, used(a) - KEPT, 4) };
+        }
+    }
+    #[cfg(target_os = "windows")]
+    {
+        // SAFETY: the caller reads no node in the arena after `reset`.
+        if a.grows && a.size > KEPT && unsafe { win32::decommit(a.base + KEPT, a.size - KEPT) } {
+            a.size = KEPT;
+        }
     }
     a.limit = bytes.min(a.most);
     (a.next, a.end, c.from, c.clean) = (a.base, a.base + bytes.min(a.size), a.base, a.base);

@@ -6509,7 +6509,7 @@ mod header_tests {
         assert!(kernel_id().ends_with(stamp.as_str()));
         assert_eq!(
             SOURCE_STAMP_CRATES,
-            "antt-appendvec,antt-bytes,antt-elab,antt-formats,antt-ide,antt-judge,antt-matches,antt-refiner,antt-tactics,antt-terms,antt-text,antt-tree,antt-values",
+            "antt-appendvec,antt-bytes,antt-elab,antt-formats,antt-ide,antt-judge,antt-matches,antt-process-sys,antt-refiner,antt-tactics,antt-terms,antt-text,antt-tree,antt-values",
             "the crates build.rs hashed: this crate and its workspace dependencies, transitively, by the manifests"
         );
     }

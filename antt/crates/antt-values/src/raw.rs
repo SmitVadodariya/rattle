@@ -5,8 +5,11 @@
 //! borrow that is lent to it for a call.
 
 use crate::globals::Globals;
-use crate::limit::{Limit, limit, stack_address};
+use crate::limit::{Limit, limit};
+#[cfg(not(windows))]
+use crate::limit::stack_address;
 use crate::machine::{Machine, Memory};
+#[cfg(not(windows))]
 use std::cell::Cell;
 use std::ops::Range;
 use std::rc::Rc;
@@ -14,7 +17,13 @@ use std::sync::atomic::Ordering::{Relaxed, Release};
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize};
 use std::sync::{Arc, Mutex};
 
+#[cfg(windows)]
+use win32::{commit_prefix, open_words, pages, release_region, trim_words};
+#[cfg(windows)]
+pub use win32::{Cells, Room, Table, address_space, commit, release, zeroed};
+
 /// The bytes that the process may map: of address space, or of data if that is less.
+#[cfg(not(windows))]
 pub fn address_space() -> usize {
     let most = [libc::RLIMIT_AS, libc::RLIMIT_DATA].map(|of| {
         let mut limit = libc::rlimit {
@@ -29,11 +38,13 @@ pub fn address_space() -> usize {
 }
 
 /// Whether the process may map less than 64 TiB.
+#[cfg(not(windows))]
 fn is_short() -> bool {
     (address_space() as u64) < 1 << 46
 }
 
 /// One of 2,048 addresses that lie 32 GiB apart. None at 32 bits.
+#[cfg(not(windows))]
 fn roomy(k: usize) -> Option<usize> {
     usize::try_from((1u64 << 45) + ((k as u64 % 2048) << 35)).ok()
 }
@@ -47,7 +58,7 @@ mod os {
     pub const AHEAD: Option<i32> = Some(libc::MADV_POPULATE_WRITE);
 }
 
-#[cfg(not(all(target_os = "linux", not(antt_any_unix))))]
+#[cfg(all(not(windows), not(all(target_os = "linux", not(antt_any_unix)))))]
 mod os {
     pub const THERE: i32 = 0;
     pub const ZEROED: Option<i32> = None;
@@ -55,11 +66,13 @@ mod os {
 }
 
 /// Zeroed address space for `len` values of `T`, if there is so much.
+#[cfg(not(windows))]
 fn reserve<T>(len: usize) -> Option<*mut T> {
     map(0, len.checked_mul(size_of::<T>())?).map(<*mut u8>::cast)
 }
 
 /// The same in bytes, at the address `at` and nowhere else, unless that is 0.
+#[cfg(not(windows))]
 fn map(at: usize, bytes: usize) -> Option<*mut u8> {
     let there = if at == 0 { 0 } else { os::THERE };
     let flags = libc::MAP_PRIVATE | libc::MAP_ANON | libc::MAP_NORESERVE | there;
@@ -148,13 +161,26 @@ impl Words {
     /// At most `most` words, a power of two. Unless address space is free, they begin as a few, at an address with
     /// much room behind it, and more are mapped there on need.
     pub fn new(most: usize) -> Words {
+        #[cfg(not(windows))]
+        let (len, most, base) = {
         let fits = |k: u32| Some((most >> k, most >> k, map(0, mapped(most >> k))?));
         let short = is_short() && most > FEW;
-        let (len, most, base) = (short
+        (short
             .then(|| Some((FEW, most, map_few(mapped(FEW))?)))
             .flatten())
         .or_else(|| (2 * u32::from(short)..=(most / FEW.min(most)).ilog2()).find_map(fits))
-        .unwrap_or_else(|| limit(Limit::Memory));
+        .unwrap_or_else(|| limit(Limit::Memory))
+        };
+        #[cfg(windows)]
+        let (len, most, base) = {
+            let minimum = FEW.min(most);
+            (0..=(most / minimum).ilog2())
+                .find_map(|shift| {
+                    let cap = most >> shift;
+                    open_words(mapped(minimum), mapped(cap)).map(|p| (minimum, cap, p))
+                })
+                .unwrap_or_else(|| limit(Limit::Memory))
+        };
         let low = (len / 4).min(1 << 26);
         Words {
             base: base.cast(),
@@ -172,9 +198,17 @@ impl Words {
         let _alone = self.growing.0.lock();
         let (len, wider) = (self.mask.load(Relaxed) + 1, end.next_power_of_two());
         if len < wider {
-            let from = self.base.addr() + mapped(len);
-            if wider > self.most || map(from, mapped(wider) - mapped(len)).is_none() {
-                return false;
+            if wider > self.most { return false; }
+            #[cfg(not(windows))]
+            {
+                let from = self.base.addr() + mapped(len);
+                if map(from, mapped(wider) - mapped(len)).is_none() { return false; }
+            }
+            #[cfg(windows)]
+            {
+                // The entire maximum address range is our one reservation; only the
+                // readable prefix is published by the release store below, after OS success.
+                if !commit_prefix(self.base.cast(), mapped(wider)) { return false; }
             }
             self.mask.store(wider - 1, Release);
         }
@@ -208,7 +242,14 @@ impl Words {
         assert!(chunk.end <= self.mask() + 1);
         let at = |place: usize| self.base.addr() + 4 * place;
         if chunk.next > chunk.first + kept {
-            give_back(self.base, pages(at(chunk.first + kept), at(chunk.next)));
+            let whole = pages(at(chunk.first + kept), at(chunk.next));
+            #[cfg(not(windows))]
+            give_back(self.base, whole);
+            #[cfg(windows)]
+            {
+                // SAFETY: only whole pages in the calling thread's relinquished tail.
+                unsafe { trim_words(self.base.cast(), whole) };
+            }
         }
         chunk.next = chunk.first;
     }
@@ -279,11 +320,15 @@ impl Words {
 impl Drop for Words {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
+        #[cfg(not(windows))]
         unsafe { libc::munmap(self.base.cast(), mapped(self.mask() + 1)) };
+        #[cfg(windows)]
+        unsafe { release_region(self.base.cast()) };
     }
 }
 
 /// An address with much room behind it, at which so many bytes are mapped, if address space is not free.
+#[cfg(not(windows))]
 fn map_few(bytes: usize) -> Option<*mut u8> {
     let first = (stack_address() >> 20) * 61;
     let few = |k: usize| map(roomy(first + k)?, bytes);
@@ -291,15 +336,19 @@ fn map_few(bytes: usize) -> Option<*mut u8> {
 }
 
 /// Words for one thread at a time, zero at first; a power of two of them, and how many they may come to.
+#[cfg(not(windows))]
 pub struct Cells(*mut Cell<u64>, Cell<usize>, usize);
 
 // SAFETY: it owns its mapping, and a `Room` cannot leave the thread that borrows it.
+#[cfg(not(windows))]
 unsafe impl Send for Cells {}
 
 /// A borrow of them, in which a place is cut to their number.
+#[cfg(not(windows))]
 #[derive(Clone, Copy)]
 pub struct Room<'h>(&'h [Cell<u64>]);
 
+#[cfg(not(windows))]
 impl Cells {
     /// All at once where address space is free; else a few, and more on need.
     pub fn new(few: usize, most: usize) -> Option<Cells> {
@@ -325,6 +374,7 @@ impl Cells {
     }
 }
 
+#[cfg(not(windows))]
 impl<'h> Room<'h> {
     #[inline(always)]
     pub fn at(self, place: usize) -> &'h Cell<u64> {
@@ -339,6 +389,7 @@ impl<'h> Room<'h> {
 }
 
 /// The whole pages between two addresses.
+#[cfg(not(windows))]
 fn pages(from: usize, to: usize) -> Range<usize> {
     // SAFETY: it reads a number.
     let page = unsafe { libc::sysconf(libc::_SC_PAGESIZE) } as usize;
@@ -347,6 +398,7 @@ fn pages(from: usize, to: usize) -> Range<usize> {
 
 /// Whether these pages of the memory to which `among` points were given back. On Linux they then read as zero; elsewhere only if they
 /// were zero before.
+#[cfg(not(windows))]
 fn give_back<T>(among: *const T, pages: Range<usize>) -> bool {
     let (from, how) = (
         among.with_addr(pages.start).cast_mut().cast(),
@@ -357,6 +409,7 @@ fn give_back<T>(among: *const T, pages: Range<usize>) -> bool {
 }
 
 /// Asks for the pages at once, which are about to be written. (An older system refuses, and nothing is lost.)
+#[cfg(not(windows))]
 pub fn commit(words: &[Cell<u64>]) {
     let all = words.as_ptr_range();
     let whole = pages(all.start.addr(), all.end.addr());
@@ -368,6 +421,7 @@ pub fn commit(words: &[Cell<u64>]) {
 }
 
 /// Sets the words to zero, and gives their whole pages back.
+#[cfg(not(windows))]
 pub fn release(words: &[Cell<u64>]) {
     if words.is_empty() {
         return;
@@ -389,6 +443,7 @@ pub fn release(words: &[Cell<u64>]) {
         .for_each(|w| w.set(0));
 }
 
+#[cfg(not(windows))]
 impl Drop for Cells {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
@@ -396,24 +451,343 @@ impl Drop for Cells {
     }
 }
 
-/// A zeroed table whose pages are committed as they are touched.
-pub struct Table<T>(*mut T, usize);
-
-// SAFETY: it holds atomics.
-unsafe impl<T: Atomic> Sync for Table<T> {}
-// SAFETY: it owns its mapping.
-unsafe impl<T: Atomic> Send for Table<T> {}
-
 /// # Safety
 /// All zeros is a value of the type, which threads may share.
 pub unsafe trait Atomic {}
 // SAFETY: it is so.
 unsafe impl Atomic for AtomicU64 {}
 
+#[cfg(windows)]
+mod win32 {
+    use super::Atomic;
+    use std::alloc::Layout;
+    use std::cell::Cell;
+    use std::ffi::c_void;
+    use std::mem::MaybeUninit;
+    use std::ops::Range;
+    use std::ptr::{self, NonNull};
+
+    const MEM_COMMIT: u32 = 0x1000;
+    const MEM_RESERVE: u32 = 0x2000;
+    const MEM_RELEASE: u32 = 0x8000;
+    const PAGE_NOACCESS: u32 = 1;
+    const PAGE_READWRITE: u32 = 4;
+
+    #[repr(C)]
+    struct MemoryStatus {
+        length: u32,
+        load: u32,
+        total_phys: u64,
+        avail_phys: u64,
+        total_commit: u64,
+        avail_commit: u64,
+        total_virtual: u64,
+        avail_virtual: u64,
+        extended: u64,
+    }
+
+    #[repr(C)]
+    struct SystemInfo {
+        arch: u32,
+        page_size: u32,
+        min: *mut c_void,
+        max: *mut c_void,
+        mask: usize,
+        cpus: u32,
+        cpu_type: u32,
+        granule: u32,
+        level: u16,
+        revision: u16,
+    }
+
+    #[repr(C)]
+    struct PageRange {
+        at: *mut c_void,
+        bytes: usize,
+    }
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn VirtualAlloc(p: *mut c_void, n: usize, how: u32, protection: u32) -> *mut c_void;
+        fn VirtualFree(p: *mut c_void, n: usize, how: u32) -> i32;
+        fn VirtualUnlock(p: *mut c_void, n: usize) -> i32;
+        fn GetCurrentProcess() -> *mut c_void;
+        fn GlobalMemoryStatusEx(out: *mut MemoryStatus) -> i32;
+        fn GetSystemInfo(out: *mut SystemInfo);
+        fn PrefetchVirtualMemory(
+            process: *mut c_void,
+            entries: usize,
+            ranges: *const PageRange,
+            flags: u32,
+        ) -> i32;
+    }
+
+    /// Conservative sizing hint for `Session::new` (not an authorization to allocate).
+    pub fn address_space() -> usize {
+        let mut v = MemoryStatus {
+            length: size_of::<MemoryStatus>() as u32,
+            load: 0,
+            total_phys: 0,
+            avail_phys: 0,
+            total_commit: 0,
+            avail_commit: 0,
+            total_virtual: 0,
+            avail_virtual: 0,
+            extended: 0,
+        };
+        // SAFETY: documented initialized size and writable structure.
+        if unsafe { GlobalMemoryStatusEx(&mut v) } == 0 {
+            return 0;
+        }
+        usize::try_from(v.total_virtual.min(v.avail_commit)).unwrap_or(usize::MAX)
+    }
+
+    pub(super) fn open_words(initial: usize, max: usize) -> Option<*mut u8> {
+        if initial == 0 || initial > max || max > isize::MAX as usize {
+            return None;
+        }
+        // SAFETY: reserving empty private address space, with OS-selected base.
+        let start: *mut u8 =
+            unsafe { VirtualAlloc(ptr::null_mut(), max, MEM_RESERVE, PAGE_NOACCESS) }.cast();
+        if start.is_null() {
+            return None;
+        }
+        if commit_prefix(start, initial) {
+            Some(start)
+        } else {
+            // SAFETY: never published, still solely owned by this call.
+            unsafe { release_region(start.cast()) };
+            None
+        }
+    }
+
+    pub(super) fn commit_prefix(start: *mut u8, bytes: usize) -> bool {
+        // SAFETY: callers only supply their own reservation. Old page contents are retained.
+        !start.is_null()
+            && bytes != 0
+            && unsafe { VirtualAlloc(start.cast(), bytes, MEM_COMMIT, PAGE_READWRITE) }
+                == start.cast()
+    }
+
+    /// # Safety
+    /// `base` must be the original non-null base of an owned live reservation, with no remaining callers/borrows.
+    pub(super) unsafe fn release_region(base: *mut c_void) {
+        debug_assert!(!base.is_null());
+        // SAFETY: caller contract and explicit zero size for MEM_RELEASE.
+        let ok = unsafe { VirtualFree(base, 0, MEM_RELEASE) };
+        debug_assert_ne!(ok, 0);
+    }
+
+    fn page_size() -> usize {
+        let mut info = MaybeUninit::<SystemInfo>::uninit();
+        // SAFETY: GetSystemInfo initializes the SDK-layout buffer and cannot fail.
+        unsafe { GetSystemInfo(info.as_mut_ptr()) };
+        // SAFETY: initialized by GetSystemInfo immediately above.
+        let n = unsafe { info.assume_init() }.page_size as usize;
+        assert!(n.is_power_of_two());
+        n
+    }
+
+    pub(super) fn pages(from: usize, to: usize) -> Range<usize> {
+        let page = page_size();
+        let low = from.checked_next_multiple_of(page).unwrap_or(to).min(to);
+        low..(to / page * page).max(low)
+    }
+
+    fn trim(ptr: *mut u8, bytes: usize) {
+        if bytes != 0 {
+            // SAFETY: internally supplied complete pages in this process's own live arena.
+            unsafe { VirtualUnlock(ptr.cast(), bytes) };
+        }
+    }
+
+    /// # Safety
+    /// All bytes in `whole` lie in the exclusively owned, discarded part of a `Words` chunk.
+    pub(super) unsafe fn trim_words(base: *mut u8, whole: Range<usize>) {
+        if whole.is_empty() {
+            return;
+        }
+        let p = base.with_addr(whole.start);
+        // SAFETY: complete exclusive interior pages; no surrounding word is modified.
+        unsafe { ptr::write_bytes(p, 0, whole.len()) };
+        trim(p, whole.len());
+    }
+
+    pub fn commit(words: &[Cell<u64>]) {
+        if words.is_empty() {
+            return;
+        }
+        let all = words.as_ptr_range();
+        let whole = pages(all.start.addr(), all.end.addr());
+        if whole.is_empty() {
+            return;
+        }
+        let range = PageRange {
+            at: all.start.with_addr(whole.start).cast_mut().cast(),
+            bytes: whole.len(),
+        };
+        // SAFETY: one valid range belonging to this process; speculative and non-mutating.
+        unsafe { PrefetchVirtualMemory(GetCurrentProcess(), 1, &range, 0) };
+    }
+
+    pub fn release(words: &[Cell<u64>]) {
+        if words.is_empty() {
+            return;
+        }
+        for w in words {
+            w.set(0);
+        }
+        let all = words.as_ptr_range();
+        let whole = pages(all.start.addr(), all.end.addr());
+        if !whole.is_empty() {
+            trim(
+                all.start.with_addr(whole.start).cast_mut().cast(),
+                whole.len(),
+            );
+        }
+    }
+
+    pub struct Cells {
+        base: NonNull<Cell<u64>>,
+        committed: Cell<usize>,
+        capacity: usize,
+    }
+
+    // SAFETY: sole ownership may move; sharing across threads is not supported.
+    unsafe impl Send for Cells {}
+
+    #[derive(Clone, Copy)]
+    pub struct Room<'h>(&'h [Cell<u64>]);
+
+    impl Cells {
+        pub fn new(few: usize, most: usize) -> Option<Self> {
+            assert!(few.is_power_of_two() && most.is_power_of_two() && most as u64 <= 1u64 << 32);
+            if few > most {
+                return None;
+            }
+            Self::with_capacity(few, most)
+                .or_else(|| (few != most).then(|| Self::with_capacity(few, few)).flatten())
+        }
+
+        fn with_capacity(few: usize, most: usize) -> Option<Self> {
+            let bytes = most.checked_mul(size_of::<Cell<u64>>())?;
+            if bytes > isize::MAX as usize {
+                return None;
+            }
+            // SAFETY: fresh private reservation selected by the OS; cannot displace a mapping.
+            let base = unsafe { VirtualAlloc(ptr::null_mut(), bytes, MEM_RESERVE, PAGE_NOACCESS) };
+            let cells = Self {
+                base: NonNull::new(base.cast())?,
+                committed: Cell::new(0),
+                capacity: most,
+            };
+            cells.wider(few)?;
+            Some(cells)
+        }
+
+        pub fn room(&self) -> Room<'_> {
+            // SAFETY: only the prefix successfully committed by this owner is exposed.
+            Room(unsafe { std::slice::from_raw_parts(self.base.as_ptr(), self.committed.get()) })
+        }
+
+        pub fn wider(&self, need: usize) -> Option<Room<'_>> {
+            if need > self.committed.get() {
+                let wider = need.checked_next_power_of_two()?;
+                if wider > self.capacity {
+                    return None;
+                }
+                let base = self.base.as_ptr().cast();
+                let bytes = wider.checked_mul(size_of::<Cell<u64>>())?;
+                // SAFETY: stays inside the live reservation; existing pages stay intact.
+                let got = unsafe { VirtualAlloc(base, bytes, MEM_COMMIT, PAGE_READWRITE) };
+                if got != base {
+                    return None;
+                }
+                self.committed.set(wider);
+            }
+            Some(self.room())
+        }
+    }
+
+    impl Drop for Cells {
+        fn drop(&mut self) {
+            // SAFETY: original reservation base, zero size, last owner, no surviving Room.
+            unsafe { release_region(self.base.as_ptr().cast()) };
+        }
+    }
+
+    impl<'h> Room<'h> {
+        #[inline(always)]
+        pub fn at(self, place: usize) -> &'h Cell<u64> {
+            &self.0[place & (self.0.len() - 1)]
+        }
+
+        #[inline(always)]
+        pub fn all(self) -> &'h [Cell<u64>] {
+            self.0
+        }
+    }
+
+    pub struct Table<T> {
+        ptr: NonNull<T>,
+        len: usize,
+    }
+
+    // SAFETY: the region holds atomics.
+    unsafe impl<T: Atomic> Send for Table<T> {}
+    // SAFETY: the region holds atomics.
+    unsafe impl<T: Atomic> Sync for Table<T> {}
+
+    pub fn zeroed<T: Atomic>(len: usize) -> Option<Table<T>> {
+        let layout = Layout::array::<T>(len).ok()?;
+        if layout.size() == 0 || layout.size() > isize::MAX as usize {
+            return None;
+        }
+        // SAFETY: fresh private allocation, zero-initialized data pages only.
+        let base = NonNull::new(unsafe {
+            VirtualAlloc(ptr::null_mut(), layout.size(), MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE)
+        })?;
+        let result = Table {
+            ptr: base.cast(),
+            len,
+        };
+        (base.as_ptr().addr() % layout.align() == 0).then_some(result)
+    }
+
+    impl<T: Atomic> std::ops::Deref for Table<T> {
+        type Target = [T];
+
+        fn deref(&self) -> &[T] {
+            // SAFETY: one committed aligned region of `self.len` items, zeroed initially.
+            unsafe { std::slice::from_raw_parts(self.ptr.as_ptr(), self.len) }
+        }
+    }
+
+    impl<T> Drop for Table<T> {
+        fn drop(&mut self) {
+            // SAFETY: original base for this live reservation; no remaining borrowers.
+            unsafe { release_region(self.ptr.as_ptr().cast()) };
+        }
+    }
+}
+
+/// A zeroed table whose pages are committed as they are touched.
+#[cfg(not(windows))]
+pub struct Table<T>(*mut T, usize);
+
+// SAFETY: it holds atomics.
+#[cfg(not(windows))]
+unsafe impl<T: Atomic> Sync for Table<T> {}
+// SAFETY: it owns its mapping.
+#[cfg(not(windows))]
+unsafe impl<T: Atomic> Send for Table<T> {}
+
+#[cfg(not(windows))]
 pub fn zeroed<T: Atomic>(len: usize) -> Option<Table<T>> {
     reserve(len).map(|base| Table(base, len))
 }
 
+#[cfg(not(windows))]
 impl<T: Atomic> std::ops::Deref for Table<T> {
     type Target = [T];
     #[inline(always)]
@@ -423,6 +797,7 @@ impl<T: Atomic> std::ops::Deref for Table<T> {
     }
 }
 
+#[cfg(not(windows))]
 impl<T> Drop for Table<T> {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.

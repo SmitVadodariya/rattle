@@ -17,9 +17,12 @@ pub use antt_formats::archive::listed;
 use antt_formats::archive::{AGAIN, places, summed};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
-use std::os::unix::fs::FileExt as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+
+#[path = "interface_file.rs"]
+mod interface_file;
+use interface_file::InterfaceFile;
 
 /// An interface as an [`Archive`]. Its sum is believed: each part has checksums of its own, to which it is held as it is read.
 #[derive(Debug)]
@@ -37,11 +40,10 @@ pub struct Interface {
 enum Lies {
     InMemory(Lent),
     /// a part is read when it is asked for; with the file's length and time when it was last seen to be whole
-    In(std::fs::File, Mutex<(u64, std::time::SystemTime)>),
+    In(InterfaceFile, Mutex<(u64, std::time::SystemTime)>),
 }
 
-fn length_and_time(file: &std::fs::File) -> std::io::Result<(u64, std::time::SystemTime)> {
-    let it = file.metadata()?;
+fn length_and_time(it: std::fs::Metadata) -> std::io::Result<(u64, std::time::SystemTime)> {
     Ok((it.len(), it.modified()?))
 }
 
@@ -84,9 +86,9 @@ impl Interface {
             }
             false => {
                 let open = std::fs::File::open(file).map_err(|e| e.to_string())?;
-                let then = length_and_time(&open).map_err(|e| e.to_string())?;
+                let then = open.metadata().and_then(length_and_time).map_err(|e| e.to_string())?;
                 let (by, root, parts, sum) = places(&open, then.0 as usize, true)?;
-                let lies = Lies::In(open, then.into());
+                let lies = Lies::In(InterfaceFile::new(open), then.into());
                 let it = Interface {
                     root,
                     lies,
@@ -113,7 +115,7 @@ impl Interface {
             let (mut sum, was) = ([0; 32], *then.lock().expect("no panic"));
             file.read_exact_at(to, at as u64)?;
             file.read_exact_at(&mut sum, was.0 - 32)?;
-            let now = length_and_time(file)?;
+            let now = length_and_time(file.metadata()?)?;
             if sum != self.sum || now == was {
                 return if sum == self.sum { Ok(()) } else { anew() };
             }
@@ -123,7 +125,7 @@ impl Interface {
                 let mut all = vec![0; was.0 as usize];
                 file.read_exact_at(&mut all, 0)?;
                 let same = all.ends_with(&self.sum) && summed(&all).is_ok();
-                if !same || (now.0, length_and_time(file)?) != (was.0, now) {
+                if !same || (now.0, length_and_time(file.metadata()?)?) != (was.0, now) {
                     return anew();
                 }
                 *then = now;
@@ -387,7 +389,7 @@ pub(crate) fn sums<'b>(
 pub(crate) fn still_has(at: &Path, sum: &str) -> bool {
     let last = |file: std::fs::File| {
         let (mut it, length) = ([0; 32], file.metadata()?.len());
-        (file.read_exact_at(&mut it, length.saturating_sub(32))).map(|()| it)
+        InterfaceFile::new(file).read_exact_at(&mut it, length.saturating_sub(32)).map(|()| it)
     };
     at.is_file() && (std::fs::File::open(at).and_then(last)).is_ok_and(|it| last_of(&it) == sum)
 }

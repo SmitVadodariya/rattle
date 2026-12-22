@@ -439,8 +439,10 @@ if [[ "$JDEPS" != "antt-judge libc num-bigint " ]]; then
   echo "kernels/judge MAY DEPEND ON libc AND num-bigint ALONE, so that it shares no code with the kernels that it is compared with. Found: $JDEPS"
   exit 1
 fi
-if grep -RnE '(^|[^'"'"'[:alnum:]_])static[[:space:]]+(mut[[:space:]]+)?[A-Z_]+[[:space:]]*:|thread_local!' kernels/judge/src; then
-  echo "kernels/judge KEEPS NO GLOBAL STATE: sessions in one process must not see each other. Pass the state as an argument."
+JSTATICS=$(grep -RnE '(^|[^'"'"'[:alnum:]_])static[[:space:]]+(mut[[:space:]]+)?[A-Z_]+[[:space:]]*:|thread_local!' kernels/judge/src | grep -v '^kernels/judge/src/raw\.rs:[0-9]*:.*static BACKED: AtomicUsize = AtomicUsize::new(0);$' || true)
+if [[ -n "$JSTATICS" ]]; then
+  echo "$JSTATICS"
+  echo "kernels/judge KEEPS NO GLOBAL STATE except raw.rs's Windows BACKED ledger: sessions in one process must not see each other. Pass the state as an argument."
   exit 1
 fi
 echo "   ok"

@@ -329,7 +329,16 @@ impl Lower {
         // (the system may let a process open only a few files, and the check needs some to read with)
         let mut room = 0..128;
         let folder = |b: &Below| {
-            let open = || (room.next()).and_then(|_| std::fs::File::open(b.dir.join(CARRIED)).ok());
+            let open = || {
+                room.next().and_then(|_| {
+                    let carried = b.dir.join(CARRIED);
+                    #[cfg(unix)]
+                    let result = std::fs::File::open(carried);
+                    #[cfg(windows)]
+                    let result = antt_process_sys::directory_identity::open_directory(&carried);
+                    result.ok()
+                })
+            };
             (b.archive.is_none() && b.is_a_steps()).then(open)
         };
         let folders = below.iter().map(folder).collect();
@@ -367,12 +376,22 @@ impl Lower {
     /// Whether each of `folders` is still the one at its path. A step replaces its folder by a rename ([`put_the_parts`]), and a new folder cannot take the inode of one that is held open, so
     /// one that was replaced and made again is seen. `unheld`: the answer for one that could not be held open.
     pub(crate) fn folders_have_stayed(&self, unheld: bool) -> bool {
+        #[cfg(unix)]
         use std::os::unix::fs::MetadataExt as _;
+        #[cfg(unix)]
         let number = |it: std::fs::Metadata| (it.dev(), it.ino());
         (self.all.iter().zip(&*self.folders)).all(|(b, folder)| {
+            #[cfg(unix)]
             let now = || std::fs::metadata(b.dir.join(CARRIED)).ok().map(number);
+            #[cfg(unix)]
             let stayed =
                 |open: &std::fs::File| (open.metadata()).is_ok_and(|it| Some(number(it)) == now());
+            #[cfg(windows)]
+            let stayed = |open: &std::fs::File| {
+                // Unknown/unsupported identity is not a cache hit.
+                antt_process_sys::directory_identity::stayed(open, &b.dir.join(CARRIED))
+                    .is_ok_and(|same| same)
+            };
             (folder.iter()).all(|it| it.as_ref().map_or(unheld, stayed))
         })
     }
@@ -1200,6 +1219,51 @@ pub(crate) fn read_below(
 
 #[cfg(test)]
 mod tests {
+    /// Drive the real lower-cache gate, not just the platform's identity helper.
+    #[test]
+    fn lower_gate_refuses_a_replaced_carried_directory() {
+        use std::fs;
+        use std::sync::atomic::{AtomicU32, Ordering};
+        struct Temp(std::path::PathBuf);
+        impl Drop for Temp {
+            fn drop(&mut self) {
+                let _ = fs::remove_dir_all(&self.0);
+            }
+        }
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let dir = Temp(std::env::temp_dir().join(format!(
+            "antt-lower-gate-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        )));
+        let _ = fs::remove_dir_all(&dir.0);
+        fs::create_dir(&dir.0).unwrap();
+        let carried = dir.0.join(super::CARRIED);
+        let moved = dir.0.join("moved");
+        fs::create_dir(&carried).unwrap();
+        fs::write(carried.join("proof"), b"original").unwrap();
+        let input = super::Below {
+            dir: dir.0.clone(),
+            modules: Default::default(),
+            under: Vec::new(),
+            archive: None,
+        };
+        let lower = super::Lower::of(&[input]);
+        assert_eq!(lower.steps().count(), 1);
+        assert!(lower.folders_have_stayed(false));
+
+        fs::rename(&carried, &moved).unwrap();
+        assert!(!lower.folders_have_stayed(false));
+        fs::create_dir(&carried).unwrap();
+        fs::write(carried.join("proof"), b"original").unwrap();
+        // Same path, same names and bytes, different held-directory identity.
+        assert!(!lower.folders_have_stayed(false));
+        fs::remove_dir_all(&carried).unwrap();
+        fs::rename(&moved, &carried).unwrap();
+        assert!(lower.folders_have_stayed(false));
+        println!("real lower gate: original=true absent=false replacement_same_bytes=false restored=true");
+    }
+
     /// Another check has begun to write its parts where this one's are to go. The folder is then one check's alone: this one's, or the other's if this one fails.
     #[test]
     fn a_folder_of_parts_is_one_checks_alone() {

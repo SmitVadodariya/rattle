@@ -187,7 +187,7 @@ pub fn no_room() -> ! {
 
 /// The bytes that `ulimit -v` and `ulimit -d` still allow, if either is set.
 fn room() -> Option<usize> {
-    if cfg!(miri) {
+    if cfg!(any(miri, target_os = "windows")) {
         return None;
     }
     let number = |file: &str, name: &str| -> Option<usize> {

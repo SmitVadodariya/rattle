@@ -159,8 +159,7 @@ fn key<'a>(n: &'a Named, modules: &BTreeSet<&str>) -> (String, &'a str) {
 }
 
 fn read(em: &Emitter<'_>, (folder, name): &(String, &str)) -> Option<String> {
-    let folder = em.overrides.as_ref()?.join(folder);
-    super::read_override(&folder.join(format!("{name}.antt")))
+    super::read_override(&crate::portable_override::path(em.overrides.as_ref()?, folder, name))
 }
 
 fn drops(text: &str) -> impl Iterator<Item = &str> {
@@ -175,10 +174,10 @@ fn dropped(em: &Emitter<'_>, units: &[QName], modules: &BTreeSet<&str>) -> HashS
     let mut asked: HashMap<String, HashSet<String>> = HashMap::new();
     let mut is_asked = |(folder, name): (String, &str)| {
         let dir = em.overrides.as_ref().map(|dir| dir.join(&folder));
-        let names = asked.entry(folder).or_insert_with(|| {
+        let names = asked.entry(folder.clone()).or_insert_with(|| {
             let files = dir.and_then(|dir| std::fs::read_dir(dir).ok());
             (files.into_iter().flatten().flatten().map(|f| f.path()))
-                .filter(|p| p.extension().is_some_and(|x| x == "antt"))
+                .filter(|p| crate::portable_override::key(&folder, p).is_some())
                 .filter_map(|p| std::fs::read_to_string(p).ok())
                 .flat_map(|text| drops(&text).map(str::to_string).collect::<Vec<_>>())
                 .collect()

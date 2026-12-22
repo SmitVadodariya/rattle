@@ -15,6 +15,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 mod file;
+mod win32_leaf;
 
 /// The project file's name, looked for in the file's directory and each ancestor, and else in the working directory and each of its ancestors ([`Project::locate`]).
 pub const PROJECT_FILE: &str = "antt-project.json";
@@ -710,6 +711,16 @@ impl Project {
     fn named_below((library, rel): (usize, PathBuf)) -> Option<ModuleRef> {
         let stem = rel.to_str()?.strip_suffix(".antt")?;
         let separators = ['/', std::path::MAIN_SEPARATOR];
+        // Decode only the final physical filename, then apply the same path validation.
+        let at = stem.rfind(separators).map_or(0, |i| i + 1);
+        let decoded;
+        let stem = match win32_leaf::logical_stem(&stem[at..]) {
+            Some(leaf) => {
+                decoded = format!("{}{leaf}", &stem[..at]);
+                decoded.as_str()
+            }
+            None => stem,
+        };
         if stem.is_empty() || (stem.split(separators)).any(|s| s.is_empty() || s.contains('.')) {
             return None;
         }
@@ -749,10 +760,21 @@ impl Project {
             );
         }
         let [beside, inside] = Self::places_below(src, &m.name);
+        if let Some(escaped) = Self::portable_leaf(&beside, &m.name) {
+            // A Win32 device path is not a candidate module file. On POSIX keep
+            // both old legal forms, including Con/Lib.antt, unless the escape exists.
+            if cfg!(windows) || look(&escaped).is_some() {
+                return Some(escaped);
+            }
+        }
         Some(match look(&beside).is_none() && look(&inside).is_some() {
             true => inside,
             false => beside,
         })
+    }
+
+    fn portable_leaf(beside: &Path, name: &str) -> Option<PathBuf> {
+        win32_leaf::escaped_file(name.rsplit('.').next()?).map(|safe| beside.with_file_name(safe))
     }
 
     /// The two places for the file of the module `name`: beside the folder of its children, `A/B.antt`, and in it, `A/B/Lib.antt`.
@@ -775,6 +797,21 @@ impl Project {
             .src()
             .filter(|_| !m.name.is_empty())?;
         let [beside, inside] = Self::places_below(src, &m.name);
+        if let Some(escaped) = Self::portable_leaf(&beside, &m.name) {
+            if cfg!(windows) {
+                // Neither a device-named leaf nor a device-named directory is
+                // a valid source location under Win32. Do not open either.
+                return None;
+            }
+            if look(&escaped).is_some()
+                && (look(&beside).is_some() || look(&inside).is_some())
+            {
+                return Some(format!(
+                    "ambiguous module {}: its Win32-safe spelling {} and a legacy source both exist",
+                    m.name, escaped.display()
+                ));
+            }
+        }
         let both = look(&beside).is_some() && look(&inside).is_some();
         (both && !look(inside.parent()?).is_some_and(|it| it.is_symlink())).then(|| {
             let (beside, inside) = (beside.display(), inside.display());
@@ -1385,7 +1422,7 @@ mod tests {
         ] {
             std::fs::write(dir.join(folder).join(PROJECT_FILE), text).unwrap();
         }
-        std::os::unix::fs::symlink(dir.join("a/src/D"), dir.join("link")).unwrap();
+        crate::test_links::directory(dir.join("a/src/D"), dir.join("link")).unwrap();
         let p = Project::read(&dir.join(PROJECT_FILE)).unwrap();
         let paths: Vec<PathBuf> = [
             "a/src/D/Y.antt",
@@ -1420,6 +1457,45 @@ mod tests {
             None,
         ];
         assert_eq!(each, expected);
+    }
+
+    #[test]
+    fn win32_leaf_project_path_identity_and_legacy_collision() {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        struct Temp(PathBuf);
+        impl Drop for Temp {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let dir = Temp(std::env::temp_dir().join(format!(
+            "antt-win32-module-leaf-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        )));
+        let _ = std::fs::remove_dir_all(&dir.0);
+        let ns = dir.0.join("src/Names");
+        std::fs::create_dir_all(&ns).unwrap();
+        std::fs::write(dir.0.join(PROJECT_FILE), r#"{"name":"winprobe"}"#).unwrap();
+        let encoded = ns.join("__antt_win__.Con.antt");
+        std::fs::write(&encoded, "").unwrap();
+        let p = Project::locate(&encoded).unwrap().unwrap();
+        let logical = ModuleRef { library: 0, name: "Names.Con".into() };
+        assert_eq!(p.module_of(&encoded), Some(logical.clone()));
+        assert_eq!(p.path_of(&logical), Some(encoded.clone()));
+        assert_eq!(p.no_module_file(&logical, &mut what_is_at), None);
+        assert!(Project::named_below((0, "Names/__antt_win__.NotReserved.antt".into())).is_none());
+        assert!(Project::named_below((0, "Names/__antt_win__.Con/X.antt".into())).is_none());
+        #[cfg(not(windows))]
+        {
+            let ordinary = ns.join("Con.antt");
+            std::fs::write(&ordinary, "").unwrap();
+            assert!(p.no_module_file(&logical, &mut what_is_at).unwrap().contains("ambiguous"));
+            std::fs::remove_file(&encoded).unwrap();
+            assert_eq!(p.path_of(&logical), Some(ordinary.clone()));
+            assert_eq!(p.module_of(&ordinary), Some(logical));
+        }
     }
 
     #[test]

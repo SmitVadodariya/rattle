@@ -268,8 +268,17 @@ fn len(it: Near) -> usize {
 
 impl Terms {
     /// With room for so many words.
+    #[cfg(any(not(target_os = "windows"), test))]
     pub fn new(words: usize) -> Terms {
-        let words = Words::new(words);
+        Self::from_words(Words::new(words))
+    }
+
+    #[cfg(target_os="windows")]
+    pub(crate) fn new_growing_native(words:usize) -> Terms {
+        Self::from_words(Words::new_growing_native(words))
+    }
+
+    fn from_words(words:Words) -> Terms {
         let table = Rows::new(8 * BATCH).unwrap_or_else(|| limit(Limit::Memory));
         let terms = Terms {
             growing: Mutex::default(),

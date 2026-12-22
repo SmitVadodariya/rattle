@@ -7,7 +7,14 @@ name = "antt-process-sys"
 edition.workspace = true
 publish.workspace = true
 
-# libc: the calls above. Nothing else.
+[features]
+default = ["process"]
+process = []
+directory-identity = []
+native-lifecycle = []
+memory-telemetry = []
+
+# libc: the existing process calls. The file feature adds no dependency.
 [dependencies]
 libc.workspace = true
 

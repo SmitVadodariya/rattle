@@ -840,3 +840,7 @@ The residue is the repair worklist; it is never in the repository.
   the application continues past the signature, literals above 64, genuine mutual recursion over one data type (an override writes the `mutual` block, or a tuple by hand where one function's type mentions another),
   multi-argument lexicographic descent, `transp`/`hcomp` at compound interval expressions beyond
   the idiom table.
+
+#### Windows spelling for the one literal-star override
+
+For `Cubical.Hits.Pushout.Properties` only, store the complete replacement for `pushout_iso*` as `pushout_iso-star.override`. The translator still keys and reports that declaration as `pushout_iso*`. Other `.antt` files, including a declaration actually named `pushout_iso-star`, are unchanged. Older POSIX ports using the literal `pushout_iso*.antt` remain readable; supplying both spellings is an error. The public fork keeps the real vendor text and its relative port symlink, not a duplicate file.

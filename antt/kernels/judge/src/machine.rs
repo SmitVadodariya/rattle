@@ -6,15 +6,22 @@
 use crate::code::{Lowered, MOST_SLOTS};
 use crate::globals::{ConId, Data, DefId, Globals, Record};
 use crate::hash::Map;
+use crate::heap_placement::{
+    finish_fresh_metadata, limbs_mixed, matching_parts, matching_row_hint, mix, used_limb_count,
+    wide_limb_start,
+};
+use crate::heap_tables::{Tier, find_in_table, grown_table_bits, listed, rehash_vacancy, route_tables};
 use crate::held::{Held, Span};
 use crate::limit::{Grown, filled};
 use crate::limit::{Limit, Meter, limit};
 use crate::raw::{Cells, Room, commit, prefetch, release};
 use crate::reads::{Read, Reads};
+use crate::room_bounds::extent_end;
 use crate::shape::Shapes;
 use crate::term::{Level, Levels, Pen, Terms, Tm};
 use crate::value::*;
 use std::cell::Cell;
+use std::convert::Infallible;
 
 /// What is used beyond so many words is given back once small tasks have made `IDLE` words without it, and
 /// beyond `IDLE` at once.
@@ -41,14 +48,6 @@ const LASTS: u64 = 1 << 48;
 const KEYED: u32 = 49;
 /// An object of so many parts is not forgotten.
 const WIDE: usize = 64;
-/// A search gives up after so many rows, which only numbers that were chosen for their hashes fill.
-const PATIENCE: usize = 256;
-
-#[inline(always)]
-fn listed(h: u64) -> u64 {
-    1 << (u64::from(PLACE) + (h >> 28 & 255) * 12 / 256)
-}
-
 /// Objects by their parts, in the first 2^`bits` rows.
 #[derive(Clone, Copy)]
 struct Table<'h> {
@@ -63,7 +62,7 @@ impl Table<'_> {
     fn clear(&mut self, bits: u32) {
         match 1 << bits {
             rows if rows > MAX_ROWS => limit(Limit::Rows),
-            rows if rows > self.rows.all().len() => limit(Limit::Memory),
+            rows if rows > self.rows.len() => limit(Limit::Memory),
             _ if (self.bits, self.taken) == (bits, 0) => {}
             rows => self.rows.all()[..rows].iter().for_each(|r| r.set(0)),
         }
@@ -76,28 +75,23 @@ impl Table<'_> {
         self.taken += 1;
     }
 
-    /// Where a row of this hash may stand. If all are taken it is put past the table, where no one looks, or, if the room ends there, over the first row.
-    #[inline(always)]
-    fn places(&self, h: u64) -> impl Iterator<Item = usize> + use<> {
-        let (first, last) = ((h >> (64 - self.bits)) as usize, (1 << self.bits) - 1);
-        (first..first + PATIENCE).map(move |row| row & last)
-    }
-
     fn add(&mut self, rows: impl Iterator<Item = u64>) {
         for it in rows {
-            let free = self.places(it).find(|&row| self.rows.at(row).get() == 0);
-            self.put(free.unwrap_or(1 << self.bits), it, (it & !HASH) as usize);
+            let free = rehash_vacancy(self.bits, it, |slot| {
+                Ok::<_, Infallible>(self.rows.range(slot..slot + 1)[0].get() == 0)
+            }).unwrap();
+            self.put(free, it, (it & !HASH) as usize);
         }
     }
 
     fn all(self) -> impl Iterator<Item = u64> {
-        let rows = self.rows.all()[..1 << self.bits].iter().map(Cell::get);
+        let rows = self.rows.range(0..1 << self.bits).iter().map(Cell::get);
         rows.filter(|&r| r != 0)
     }
 
     fn grow(&mut self) {
         let all = Vec::from_iter(self.all());
-        self.clear(self.bits + if self.bits < 16 { 2 } else { 1 });
+        self.clear(grown_table_bits(self.bits));
         self.add(all.into_iter());
     }
 
@@ -312,16 +306,10 @@ impl Stack<'_> {
     }
 }
 
+/// Index and value of the initial terminal heap marker, without borrowing storage.
 #[inline(always)]
-fn mix(h: u64, w: u64) -> u64 {
-    (h.rotate_left(23) ^ w).wrapping_mul(0x9E37_79B9_7F4A_7C15)
-}
-
-#[inline(always)]
-fn limbs_mixed(limbs: &[Cell<u64>]) -> u64 {
-    let (fours, rest) = limbs.as_chunks::<4>();
-    let lanes = (fours.iter()).fold([0; 4], |h, w| [0, 1, 2, 3].map(|k| mix(h[k], w[k].get())));
-    (lanes.into_iter().chain(rest.iter().map(Cell::get))).fold(0, mix)
+fn initial_heap_marker(words: usize) -> (usize, u64) {
+    (words - 2, HASH & !BRIEF | (words as u64 - 2))
 }
 
 impl<'h> Machine<'h> {
@@ -333,8 +321,9 @@ impl<'h> Machine<'h> {
             most: FIRST,
         });
         let (heap, stack) = (memory.heap.room(), memory.stack.room());
-        let (words, context) = (heap.all().len(), stack.all().len() / 16);
-        heap.at(words - 2).set(HASH & !BRIEF | (words as u64 - 2));
+        let (words, context) = (heap.len(), stack.len() / 16);
+        let (at, marker) = initial_heap_marker(words);
+        heap.at(at).set(marker);
         Machine {
             g,
             terms: &g.terms,
@@ -401,10 +390,10 @@ impl<'h> Machine<'h> {
         };
         self.charged = 0;
         self.ends = [
-            end(0, [self.heap.all().len(), 0], bytes / 8),
+            end(0, [self.heap.len(), 0], bytes / 8),
             end(
                 self.context,
-                [self.stack.all().len(), 1],
+                [self.stack.len(), 1],
                 bytes / 32 + FRAME,
             ),
         ];
@@ -591,7 +580,9 @@ impl<'h> Machine<'h> {
     #[inline(always)]
     pub fn parts(&self, v: Val) -> Run<'h> {
         let at = v.payload();
-        Run(&self.heap.all()[at..at + self.header(v).len()])
+        let len = self.header(v).len();
+        let end = extent_end(at, len).expect("heap parts extent");
+        Run(self.heap.range(at..end))
     }
 
     /// What a waiting value came to, which may wait in its turn; of a Π its domain; of a stuck value its type. `NONE` until it is set.
@@ -748,11 +739,12 @@ impl<'h> Machine<'h> {
         if len >= Header::MAX_PARTS {
             self.meter.too_wide()
         }
-        let at = self.top + 2;
-        self.heap_room(at + len);
-        let out = &self.heap.all()[at..at + len];
+        let at = wide_limb_start(self.top).expect("wide limb offset");
+        let end = extent_end(at, len).expect("wide limb extent");
+        self.heap_room(end);
+        let out = self.heap.range(at..end);
         out.iter().enumerate().for_each(|(k, w)| w.set(limb(k)));
-        let out = &out[..out.iter().rposition(|w| w.get() != 0).map_or(0, |k| k + 1)];
+        let out = &out[..used_limb_count(out.iter().map(Cell::get))];
         match out {
             [] => return Val::nat(0),
             [n] if n.get() <= Val::MAX_NAT => return Val::nat(n.get()),
@@ -762,7 +754,7 @@ impl<'h> Machine<'h> {
             Header::new(Kind::Big, out.len(), 0),
             Val::object(at, Tag::Lit, 0),
         );
-        self.commit(header, new, mix(limbs_mixed(out), header.0), 0)
+        self.commit(header, new, mix(limbs_mixed(out, Cell::get), header.0), 0)
     }
 
     /// The object whose parts have just been written, unless its like is known. The first object that is made
@@ -770,13 +762,13 @@ impl<'h> Machine<'h> {
     #[inline(never)]
     fn commit(&mut self, header: Header, new: Val, h: u64, youngest: usize) -> Val {
         let at = new.payload();
-        let end = at + header.len();
+        let end = extent_end(at, header.len()).expect("committed parts extent");
         if header.len() >= Header::MAX_PARTS - 1 {
             self.meter.too_wide()
         }
         self.heap_room(end);
         self.meter.tick(header.len() as u64 / 8);
-        let parts = Run(&self.heap.all()[at..end]);
+        let parts = Run(self.heap.range(at..end));
         let first = self.first_over(youngest);
         if first.get() & !HASH == 0 {
             first.set(first.get() | h & BRIEF | at as u64);
@@ -796,8 +788,7 @@ impl<'h> Machine<'h> {
                 self.pass_on_rows(end);
             }
         }
-        (self.top..at - 1).for_each(|cell| self.word(cell).set(0));
-        self.word(at - 1).set(header.0);
+        finish_fresh_metadata(self.top, at, header.0, |cell, word| self.word(cell).set(word));
         self.top = end;
         new
     }
@@ -812,25 +803,26 @@ impl<'h> Machine<'h> {
     #[inline(always)]
     fn is(&self, row: u64, told: u64, h: u64, header: Header, parts: Run) -> Option<usize> {
         let at = (row & !HASH) as usize;
-        let same = (row ^ h) & told == 0
-            && self.word(at - 1).get() == header.0
-            && parts.same(Run(&self.heap.all()[at..at + parts.len()]));
+        let header_at = at.checked_sub(1)?;
+        let same = matching_row_hint(row, told, h)
+            && self.heap.range(header_at..at)[0].get() == header.0
+            && {
+                let end = extent_end(at, parts.len()).expect("known object extent");
+                let known = self.heap.range(at..end);
+                matching_parts(parts.0.iter().map(Cell::get), known.iter().map(Cell::get))
+            };
         (same && !cfg!(antt_plain_way)).then_some(at)
     }
 
     /// The object's offset, or the row where it belongs.
     #[inline(always)]
     fn find(&self, table: &Table, h: u64, header: Header, parts: Run) -> Result<usize, usize> {
-        for row in table.places(h) {
-            let it = table.rows.at(row).get();
-            if it == 0 {
-                return Err(row);
-            }
-            if let Some(at) = self.is(it, HASH, h, header, parts) {
-                return Ok(at);
-            }
-        }
-        Err(1 << table.bits)
+        find_in_table(
+            table.bits,
+            h,
+            |slot| Ok::<_, Infallible>(table.rows.range(slot..slot + 1)[0].get()),
+            |_, row| Ok(self.is(row, HASH, h, header, parts)),
+        ).unwrap()
     }
 
     /// The same of all tables; the row is in `near`. `first`: the row beside the youngest part.
@@ -843,25 +835,29 @@ impl<'h> Machine<'h> {
         header: Header,
         parts: Run,
     ) -> Result<usize, usize> {
-        if youngest >= self.born || first & listed(h) == 0 {
-            return self.find(&self.near, h, header, parts);
+        let route = route_tables(first, youngest, self.born, h, |tier| {
+            let table = match tier {
+                Tier::Near => &self.near,
+                Tier::Hot => &self.hot,
+                Tier::Far => &self.far,
+            };
+            Ok::<_, Infallible>(self.find(table, h, header, parts))
+        }).unwrap();
+        if let (Ok(known), Some(row)) = (route.result, route.promote_hot) {
+            self.remember_hot(row, h, known);
         }
-        (self.find(&self.hot, h, header, parts)).or_else(|row| self.not_hot(row, h, header, parts))
+        route.result
     }
 
     #[inline(never)]
-    fn not_hot(&mut self, row: usize, h: u64, header: Header, parts: Run) -> Result<usize, usize> {
-        self.find(&self.near, h, header, parts).or_else(|near| {
-            let known = self.find(&self.far, h, header, parts).or(Err(near))?;
-            self.met += 1;
-            self.hot.put(row, h, known);
-            match self.hot.full() {
-                true if self.hot.bits < FAR => self.hot.grow(),
-                true => self.hot.clear(FAR),
-                false => {}
-            }
-            Ok(known)
-        })
+    fn remember_hot(&mut self, row: usize, h: u64, known: usize) {
+        self.met += 1;
+        self.hot.put(row, h, known);
+        match self.hot.full() {
+            true if self.hot.bits < FAR => self.hot.grow(),
+            true => self.hot.clear(FAR),
+            false => {}
+        }
     }
 
     /// The rows of the newest objects go to `far` together, in the order in which they will stand there.
@@ -948,7 +944,7 @@ impl<'h> Machine<'h> {
     fn hash(&self, v: Val) -> u64 {
         let (header, parts) = (self.header(v), self.parts(v));
         let h = match header.kind() {
-            Kind::Big => limbs_mixed(parts.0),
+            Kind::Big => limbs_mixed(parts.0, Cell::get),
             _ => parts.iter().fold(0, |h, p| mix(h, p.0)),
         };
         mix(h, header.0)
@@ -1072,8 +1068,8 @@ impl<'h> Machine<'h> {
 
     pub(crate) fn put_code(&mut self, words: &[u64]) -> usize {
         let at = self.code;
-        if at + words.len() > self.text.all().len() {
-            limit(end_of(self.text.all().len(), STACK as u64 / 4))
+        if at + words.len() > self.text.len() {
+            limit(end_of(self.text.len(), STACK as u64 / 4))
         }
         self.code += words.len();
         (words.iter().zip(at..)).for_each(|(&w, at)| self.text.at(at).set(w));
@@ -1083,11 +1079,11 @@ impl<'h> Machine<'h> {
     /// What was pushed since `sp` was `from`.
     #[inline(always)]
     pub fn pushed(&self, from: usize) -> Run<'h> {
-        Run(&self.stack.all()[from..self.sp])
+        self.between(from, self.sp)
     }
 
     pub(crate) fn between(&self, from: usize, to: usize) -> Run<'h> {
-        Run(&self.stack.all()[from..to])
+        Run(self.stack.range(from..to))
     }
 
     /// An environment of these values, the outermost first. Whoever asks puts `sp` back.
@@ -1114,7 +1110,7 @@ impl<'h> Machine<'h> {
     pub fn cx_bind(&mut self, env: Env, v: Val) -> Env {
         assert!(env.top == self.cp);
         if self.cp + 1 >= self.context {
-            limit(end_of(self.stack.all().len(), STACK as u64))
+            limit(end_of(self.stack.len(), STACK as u64))
         }
         self.slot(self.cp).set(v.0);
         self.cp += 1;

@@ -1,0 +1,30 @@
+kernel: new
+"/tmp/win64-proof-fresh/cache": 1519 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "/tmp/win64-proof-fresh/cache/records"
+kernel: proved
+"/tmp/win64-proof-fresh/cache": 1519 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "/tmp/win64-proof-fresh/cache/records"
+checked: 77876 items
+
+-- what has no proof, with all that it mentions
+-- built in
+-- content hash of "Prim.IsProp": a6519eb0659d63ed49900de60f673e84a10c13c27002c146c02e1c881032071d 592510d1cde758e2684255b92da36dd27828a635b8713c7ddb3539b0ea63c26d
+-- built in
+-- content hash of "Prim.IsSet": a6519eb0659d63ed49900de60f673e84a10c13c27002c146c02e1c881032071d 7bd7837d980ace9e5c6c6e5079e5eccc140ee0a44a38f154202a1f2fd559d78c
+-- built in
+-- content hash of "Prim.∥◌∥₁": 241b14dca2efd470d5349e5888b4007fa027e4f9a3c4a99639009d0ebede6a33
+-- built in
+-- content hash of "Prim.Axiom.Ac": 72e444d427c27c25064d938e9010a713e340f479e5a8fb3ebfff664f9be15567 a02864539eb6c67f8e6aabba6eb10e3d944ad92428834415113e65b0b4f7302a
+-- built in
+-- content hash of "Prim.Axiom.ac": 70a3e3fcb7f9d24b0e50ac25c1cbefb87f97334b47569cbb5c0c179fc89bd37c 9694d11c9e635941a9f4d1158af552e58c55abe5e4a026a29e9e6fbbfddaa824
+-- built in
+-- content hash of "Prim.⊥": fa3fdc568b7e706cb4f111f6f85bbb288935d3cff207a117ef7353552c88d1b5
+-- built in
+-- content hash of "Prim.¬◌": a6519eb0659d63ed49900de60f673e84a10c13c27002c146c02e1c881032071d 183f1c0d58312012fb9070313d377472743817f43279d981828eaffef937728f
+-- built in
+-- content hash of "Prim.Dec": 5ce6748eec0316fb039a16ca5b90c229df16a4158d45be8711aa9d6828553c27
+-- built in
+-- content hash of "Prim.Axiom.Lem": 7d3a54856a260c87e9d17e432513cbfa1482f85884e7f95e921bb58dcf8b7899 c2d99c05b8db41f4e5f125879c45acb60925746c11b8f9898351eb46962a1e8f
+-- built in
+-- content hash of "Prim.Axiom.lem": 112ad8cee47b3619cd43160745e3a7825bfc5193c6a250f692aefee90fb55f4c 9694d11c9e635941a9f4d1158af552e58c55abe5e4a026a29e9e6fbbfddaa824
+
+native extensions enabled: nat, char, string; items that took an answer from native code: 29105
+passed

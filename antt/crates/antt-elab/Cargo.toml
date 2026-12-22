@@ -30,6 +30,12 @@ antt-values = { path = "../antt-values" }
 # already carries for its wire format
 serde_json.workspace = true
 
+# Windows' stable std surface does not expose the full native handle identity.
+# This feature uses only the existing OS-boundary crate's file identity seam,
+# never its process-lifecycle API.
+[target.'cfg(windows)'.dependencies]
+antt-process-sys = { path = "../antt-process-sys", default-features = false, features = ["directory-identity"] }
+
 # the second opinion of tools/cfg/recheck.toml
 [target.'cfg(antt_recheck)'.dependencies]
 antt-proved = { path = "../../kernels/proved" }

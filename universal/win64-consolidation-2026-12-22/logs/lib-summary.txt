@@ -1,0 +1,14 @@
+### antt/lib
+antt/lib/antt-project.json: 1 library checked together: 85 module(s), 2178 declaration(s) admitted, 0 not, in 2.40 s
+### antt/lib/native
+antt/lib/native/antt-project.json: 2 libraries checked together: 121 module(s), 3601 declaration(s) admitted, 0 not, in 1.51 s
+### antt/lib/native-text
+antt/lib/native-text/antt-project.json: 3 libraries checked together: 132 module(s), 3799 declaration(s) admitted, 0 not, in 0.51 s
+### antt/lib/solver
+antt/lib/solver/antt-project.json: 3 libraries checked together: 164 module(s), 4747 declaration(s) admitted, 0 not, in 1.00 s
+### antt/lib/solver/examples
+antt/lib/solver/examples/antt-project.json: 6 libraries checked together: 282 module(s), 6754 declaration(s) admitted, 0 not, in 3.37 s
+### antt/lib/reals
+antt/lib/reals/antt-project.json: 3 libraries checked together: 195 module(s), 4953 declaration(s) admitted, 0 not, in 0.21 s
+### antt/lib/reals-classical
+antt/lib/reals-classical/antt-project.json: 4 libraries checked together: 208 module(s), 5099 declaration(s) admitted, 0 not, in 0.21 s

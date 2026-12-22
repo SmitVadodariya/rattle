@@ -1,0 +1,1 @@
+rattle/logic/swapping/tests/antt-project.json: 30 libraries checked together: 1295 module(s), 24285 declaration(s) admitted, 0 not, in 2.48 s

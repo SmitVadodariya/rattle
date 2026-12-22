@@ -22,6 +22,8 @@ mod eval;
 mod force;
 mod globals;
 mod hash;
+mod heap_placement;
+mod heap_tables;
 mod held;
 mod kan;
 mod level;
@@ -32,12 +34,15 @@ mod native;
 #[allow(unsafe_code)]
 mod raw;
 mod reads;
+mod room_bounds;
 mod run;
 mod shape;
 mod subst;
 mod term;
 mod text;
 mod value;
+#[cfg(target_os = "windows")]
+mod windows_budget;
 
 pub use door::{Door, Kernel};
 pub use native::operations;

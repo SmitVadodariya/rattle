@@ -1,0 +1,3 @@
+# The original textual rule tests split declaration paragraphs on literal LF LF.
+# Keep source fixture bytes identical on Windows, Linux and macOS checkouts.
+*.core.antt text eol=lf

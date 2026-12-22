@@ -1,0 +1,55 @@
+{
+  "run": "local-devbox-2026-12-22",
+  "attempt": 1,
+  "job": "antt-core-dual-kernel-fresh-cache",
+  "case": "fresh-2917-oantt-dual-kernel-recheck",
+  "source": "antt/target/release/antt-core over /tmp/win64-proof-fresh/cache",
+  "revision": "exp/win64-consolidated-clean (base 3237c1496bb7566637d2bacf51c67d8c984d4e56)",
+  "toolchain": "nightly-2026-08-15-x86_64-unknown-linux-gnu (rustc 1.99.0-nightly d453bdd8f)",
+  "host": "Linux devbox 6.18.65 x86_64",
+  "target": "x86_64-unknown-linux-gnu",
+  "mode": "native-hosted",
+  "utc": "2026-12-22T09:31:25Z",
+  "privacy": "public-reviewed",
+  "outcome": "observed",
+  "oracle_source": "dual-kernel agreement (--kernel both) ending with 'passed' and exit 0",
+  "exit": 0,
+  "argv": [
+    "./antt/target/release/antt-core",
+    "--kernel",
+    "both",
+    "-j",
+    "4",
+    "--allow-native-ext",
+    "nat,char,string",
+    "--allow-axioms",
+    "Prim.Axiom.lem,Prim.Axiom.ac",
+    "--hashes",
+    "/tmp/win64-proof-fresh/cache"
+  ],
+  "files": {
+    "input": {
+      "path": "input.txt",
+      "sha256": "1baf5a59d7a4d6c20ce3da06031fd0d9efcddd69b509514655c05b2e6862c520",
+      "bytes": 166
+    },
+    "stdin": {
+      "path": "stdin.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "expected": {
+      "unavailable": "no pinned bytewise stdout oracle; verified by exit=0, empty stderr, and trailing 'passed' line"
+    },
+    "stdout": {
+      "path": "stdout.txt",
+      "sha256": "fbc7e2f0a2a6782072473d3039348e4491057adb03f86f886659028a3c0cce4e",
+      "bytes": 2190
+    },
+    "stderr": {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}

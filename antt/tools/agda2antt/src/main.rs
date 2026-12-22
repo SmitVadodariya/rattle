@@ -47,6 +47,7 @@ mod lifted;
 mod names;
 mod params;
 mod passed;
+mod portable_override;
 mod residue;
 mod sample;
 mod sexp;
@@ -1270,11 +1271,12 @@ fn emit(
         _ => names::Spellings::default(),
     };
     let overrides = port.join("overrides");
+    portable_override::validate(&overrides)?;
     let overridden = |q: &syntax::QName| {
         let (path, last) = q.text.rsplit_once('.').unwrap_or(("", &q.text));
         let module = spellings.module(path.split("._").next().unwrap_or(path));
-        let file = format!("{}.antt", spellings.name_in(&module, last.into()));
-        overrides.join(module).join(file).is_file()
+        let name = spellings.name_in(&module, last.into());
+        portable_override::path(&overrides, &module, &name).is_file()
     };
     let passed = passed::apply(&mut lib, &overridden);
     passes.extend(passed.lines());
@@ -2984,6 +2986,54 @@ mod fixture_tests {
         let dashed = summary.lines().filter(|l| l.contains("-x: "));
         let dashed: Vec<_> = dashed.filter_map(|l| l.split(' ').nth(6)).collect();
         assert_eq!(dashed, ["Mark", "First", "parts"], "{summary}");
+    }
+
+    /// A *controlled compiler input*, apart from the separate test of the actual
+    /// vendored replacement, exercises the full emitter for both filename spellings.
+    #[cfg(unix)]
+    #[test]
+    fn win32_portable_and_posix_legacy_overrides_emit_identical_real_converter_output() {
+        use crate::portable_override::{MODULE, PORTABLE};
+        use std::collections::BTreeMap;
+        use std::sync::atomic::{AtomicU32, Ordering};
+        struct Temp(std::path::PathBuf);
+        impl Drop for Temp {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/modules");
+        let scratch = Temp(std::env::temp_dir().join(format!(
+            "agda2antt-win-emit-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        )));
+        let _ = std::fs::remove_dir_all(&scratch.0);
+        let emit_with = |variant: &str, filename: &str| {
+            let out = scratch.0.join(variant);
+            let folder = out.join("overrides").join(MODULE);
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(out.join("SPELLINGS.tsv"), "Above\tCubical.Hits.Pushout.Properties\nCubical.Hits.Pushout.Properties.weight\tpushout_iso*\n").unwrap();
+            std::fs::write(folder.join(filename), "abbrev pub pushout_iso* : ℕ\npushout_iso* = zero\n").unwrap();
+            let o = emitting(fixture.join("agda/modules.agda-lib"), &out);
+            let dumps = ["Above", "Woven"].map(|m| fixture.join(format!("dumps/{m}.dump")));
+            emit(&o, &read_libraries(&o).unwrap(), &dumps).unwrap();
+            let src = out.join("src");
+            let mut paths = Vec::new();
+            files_under(&src, "antt", &mut paths);
+            let outputs: BTreeMap<_, _> = paths.into_iter().map(|p| {
+                let name = p.strip_prefix(&src).unwrap().to_path_buf();
+                (name, std::fs::read_to_string(p).unwrap())
+            }).collect();
+            let marker = "-- OVERRIDE (hand-written: overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt)";
+            assert_eq!(outputs.values().filter(|s| s.contains(marker)).count(), 1, "override was not selected");
+            assert!(outputs.values().any(|s| s.contains("pushout_iso* = zero")));
+            outputs
+        };
+        let legacy = emit_with("old", "pushout_iso*.antt");
+        let portable = emit_with("new", PORTABLE);
+        assert_eq!(legacy, portable, "emitted module paths or bytes differ");
     }
 
     #[test]

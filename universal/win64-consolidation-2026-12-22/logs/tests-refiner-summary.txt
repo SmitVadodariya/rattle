@@ -1,0 +1,6 @@
+=== Wave B: antt-refiner + antt-elab --lib + agda2antt ===
+     Running unittests src/lib.rs (target/debug/build/antt-refiner/8f97eee2e8a7814b/out/antt_refiner-8f97eee2e8a7814b)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/groups.rs (target/debug/build/antt-refiner/aa4e82efa7876c61/out/antt_refiner_groups-aa4e82efa7876c61)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
