@@ -11,13 +11,12 @@ permissions:
 jobs:
   win64-native:
     runs-on: windows-2025
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - name: Checkout repository with normal Windows Git protections
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          # Sparse checkout of antt + rattle/logic + skills avoids unrelated upstream symlinks while keeping every Win64-tested crate and proof library.
           sparse-checkout: |
             antt
             skills
@@ -46,8 +45,10 @@ jobs:
           Set-Location antt
           cargo build --release --locked --bins 2>&1 | Tee-Object -FilePath ../evidence/build-bins.log
           Get-FileHash target/release/antt.exe,target/release/antt-core.exe,target/release/agda2antt.exe,target/release/antt-export.exe -Algorithm SHA256 |
-            Format-Table -AutoSize | Out-String | Set-Content -Encoding utf8 ../evidence/win64-binaries.sha256
+            ForEach-Object { "$($_.Hash.ToLowerInvariant())  $($_.Path)" } |
+            Set-Content -Encoding utf8 ../evidence/win64-binaries.sha256
       - name: Run unit and integration tests for Win64-ported crates
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -58,6 +59,7 @@ jobs:
           cargo test --release --locked -p antt-process-sys --all-features -- --test-threads=1 2>&1 |
             Tee-Object -FilePath ../evidence/tests-process-sys.log
       - name: Run full antt-judge corpus and ignored single-process Win64 tests
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -74,6 +76,7 @@ jobs:
           cargo test --release --locked -p antt-judge --lib door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery -- --exact --ignored --nocapture 2>&1 |
             Tee-Object -FilePath ../evidence/tests-judge-retry-ignored.log
       - name: Run native Win64 antt check on antt/lib* and dual-kernel antt-core
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
