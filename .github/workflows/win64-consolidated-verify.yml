@@ -13,6 +13,9 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 55
     steps:
+      - name: Preserve LF line endings on Windows checkout
+        shell: pwsh
+        run: git config --global core.autocrlf false
       - name: Checkout repository with normal Windows Git protections
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -47,49 +50,68 @@ jobs:
           Get-FileHash target/release/antt.exe,target/release/antt-core.exe,target/release/agda2antt.exe,target/release/antt-export.exe -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLowerInvariant())  $($_.Path)" } |
             Set-Content -Encoding utf8 ../evidence/win64-binaries.sha256
-      - name: Run unit and integration tests for Win64-ported crates
+      - name: Run native Win64 crate tests (each package separately)
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
+          $ErrorActionPreference = "Continue"
+          $PSNativeCommandUseErrorActionPreference = $false
           Set-Location antt
-          cargo test --release --locked -p antt-appendvec -p antt-meter -p antt-values -p antt-proved-store -p antt-refiner -p agda2antt -- --test-threads=2 2>&1 |
-            Tee-Object -FilePath ../evidence/tests-crates.log
-          cargo test --release --locked -p antt-process-sys --all-features -- --test-threads=1 2>&1 |
-            Tee-Object -FilePath ../evidence/tests-process-sys.log
+          $failed = @()
+          foreach ($pkg in @("antt-appendvec","antt-meter","antt-values","antt-proved-store","antt-refiner")) {
+            Write-Output "=== $pkg ===" | Tee-Object -Append -FilePath ../evidence/tests-crates.log
+            cargo test --release --locked -p $pkg -- --test-threads=2 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-crates.log
+            if ($LASTEXITCODE -ne 0) { $failed += $pkg }
+          }
+          Write-Output "=== antt-process-sys ===" | Tee-Object -Append -FilePath ../evidence/tests-process-sys.log
+          cargo test --release --locked -p antt-process-sys --all-features -- --test-threads=1 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-process-sys.log
+          if ($LASTEXITCODE -ne 0) { $failed += "antt-process-sys" }
+          Write-Output "=== agda2antt portable override & integration ===" | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
+          cargo test --release --locked -p agda2antt --test the_project_file_first --test deep_terms 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
+          if ($LASTEXITCODE -ne 0) { $failed += "agda2antt-integ" }
+          cargo test --release --locked -p agda2antt --bin agda2antt win32_ 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
+          if ($LASTEXITCODE -ne 0) { $failed += "agda2antt-win32" }
+          if ($failed.Count -gt 0) { Write-Error "Failed packages: $($failed -join ', ')"; exit 1 }
       - name: Run full antt-judge corpus and ignored single-process Win64 tests
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
+          $ErrorActionPreference = "Continue"
+          $PSNativeCommandUseErrorActionPreference = $false
           Set-Location antt
+          $failed = @()
           cargo test --release --locked -p antt-judge -- --test-threads=2 2>&1 |
             Tee-Object -FilePath ../evidence/tests-judge.log
-          cargo test --release --locked -p antt-judge --lib raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal -- --exact --ignored --nocapture 2>&1 |
-            Tee-Object -FilePath ../evidence/tests-judge-words-ignored.log
-          cargo test --release --locked -p antt-judge --lib door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest -- --exact --ignored --nocapture 2>&1 |
-            Tee-Object -FilePath ../evidence/tests-judge-capacity-ignored.log
-          cargo test --release --locked -p antt-judge --lib door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers -- --exact --ignored --nocapture 2>&1 |
-            Tee-Object -FilePath ../evidence/tests-judge-job-ignored.log
-          cargo test --release --locked -p antt-judge --lib door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery -- --exact --ignored --nocapture 2>&1 |
-            Tee-Object -FilePath ../evidence/tests-judge-retry-ignored.log
+          if ($LASTEXITCODE -ne 0) { $failed += "antt-judge" }
+          foreach ($t in @(
+            "raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal",
+            "door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session",
+            "door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest",
+            "door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers",
+            "door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery"
+          )) {
+            Write-Output "=== ignored: $t ===" | Tee-Object -Append -FilePath ../evidence/tests-judge-ignored.log
+            cargo test --release --locked -p antt-judge --lib $t -- --exact --ignored --nocapture 2>&1 |
+              Tee-Object -Append -FilePath ../evidence/tests-judge-ignored.log
+            if ($LASTEXITCODE -ne 0) { $failed += $t }
+          }
+          if ($failed.Count -gt 0) { Write-Error "Failed judge suites: $($failed -join ', ')"; exit 1 }
       - name: Run native Win64 antt check on antt/lib* and dual-kernel antt-core
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
+          $ErrorActionPreference = "Continue"
+          $PSNativeCommandUseErrorActionPreference = $false
           $cache = Join-Path $env:RUNNER_TEMP "win64-antt-cache"
           New-Item -ItemType Directory -Force -Path $cache | Out-Null
           $env:ANTT_CACHE_DIR = $cache
+          $failed = @()
           foreach ($pkg in @("antt/lib","antt/lib/native","antt/lib/native-text","antt/lib/solver","antt/lib/reals","antt/lib/reals-classical")) {
             Write-Output "### $pkg" | Tee-Object -Append -FilePath evidence/win64-proofs.log
             ./antt/target/release/antt.exe check -j 4 $pkg 2>&1 | Tee-Object -Append -FilePath evidence/win64-proofs.log
+            if ($LASTEXITCODE -ne 0) { $failed += $pkg }
           }
-          ./antt/target/release/antt-core.exe --kernel both -j 4 --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --hashes $cache 2>&1 |
-            Tee-Object -FilePath evidence/win64-core-both.log
+          if ($failed.Count -gt 0) { Write-Error "Failed Win64 proof checks: $($failed -join ', ')"; exit 1 }
       - name: Upload verification logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

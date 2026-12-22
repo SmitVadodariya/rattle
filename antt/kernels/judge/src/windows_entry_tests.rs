@@ -18,6 +18,7 @@ fn axiom(id: u64, announce_level: bool) -> Vec<u8> {
 }
 
 #[test]
+#[ignore = "must run alone; asserts exact process-wide BACKED ledger delta"]
 fn ordinary_windows_startup_discloses_a_real_usable_session() {
     let before = fixture_backed_bytes();
     let k = Kernel::open();

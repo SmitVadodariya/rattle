@@ -14,13 +14,24 @@ pub(crate) const PORTABLE: &str = "pushout_iso-star.override";
 pub(crate) fn validate(root: &Path) -> Result<(), std::io::Error> {
     let folder = root.join(MODULE);
     // Existing POSIX user port trees with the original name remain valid, but two
-    // inputs must not silently compete for the same logical declaration.
-    let exists = |path: PathBuf| match std::fs::symlink_metadata(path) {
-        Ok(_) => Ok(true),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
-        Err(e) => Err(e),
+    // inputs must not silently compete for the same logical declaration. Scan the
+    // directory directly so Windows never sees a literal `*` lookup (error 123).
+    let entries = match std::fs::read_dir(&folder) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e),
     };
-    if exists(folder.join(PORTABLE))? && exists(folder.join(format!("{LOGICAL}.antt")))? {
+    let legacy_name = format!("{LOGICAL}.antt");
+    let (mut has_portable, mut has_legacy) = (false, false);
+    for entry in entries {
+        let name = entry?.file_name();
+        if name == std::ffi::OsStr::new(PORTABLE) {
+            has_portable = true;
+        } else if name == std::ffi::OsStr::new(&legacy_name) {
+            has_legacy = true;
+        }
+    }
+    if has_portable && has_legacy {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
             format!(
