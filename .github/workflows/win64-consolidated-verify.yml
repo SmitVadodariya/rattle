@@ -72,7 +72,7 @@ jobs:
           cargo test --release --locked -p agda2antt --bin agda2antt win32_ 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
           if ($LASTEXITCODE -ne 0) { $failed += "agda2antt-win32" }
           if ($failed.Count -gt 0) { Write-Error "Failed packages: $($failed -join ', ')"; exit 1 }
-      - name: Run full antt-judge corpus and ignored single-process Win64 tests
+      - name: Run full antt-judge corpus (every test binary) and ignored Win64 tests
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
@@ -80,9 +80,12 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $false
           Set-Location antt
           $failed = @()
-          cargo test --release --locked -p antt-judge -- --test-threads=2 2>&1 |
-            Tee-Object -FilePath ../evidence/tests-judge.log
-          if ($LASTEXITCODE -ne 0) { $failed += "antt-judge" }
+          foreach ($target in @("--lib","--test antt_judge_cheap","--test antt_judge_door","--test antt_judge_rules_typed","--test antt_judge_runs","--test antt_judge_sessions")) {
+            Write-Output "=== judge $target ===" | Tee-Object -Append -FilePath ../evidence/tests-judge.log
+            $targs = $target -split ' '
+            cargo test --release --locked -p antt-judge @targs -- --test-threads=1 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-judge.log
+            if ($LASTEXITCODE -ne 0) { $failed += "judge:$target" }
+          }
           foreach ($t in @(
             "raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal",
             "door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session",
@@ -96,7 +99,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed += $t }
           }
           if ($failed.Count -gt 0) { Write-Error "Failed judge suites: $($failed -join ', ')"; exit 1 }
-      - name: Run native Win64 antt check on antt/lib* and dual-kernel antt-core
+      - name: Run native Win64 antt check on antt/lib*
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |

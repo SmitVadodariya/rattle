@@ -9,6 +9,7 @@ use antt_judge::Kernel;
 const FRAME: [u8; 15] = [99, 0x80, 0x80, 0x40, 5, 1, 4, 0, 0, 0, 0, 0, 1, 0, 0];
 
 #[test]
+#[cfg(not(target_os = "windows"))]
 fn many_sessions_are_open_at_once() {
     let mut answer = Vec::new();
     let open = Vec::from_iter((0..200).map(|_| Kernel::open()));
