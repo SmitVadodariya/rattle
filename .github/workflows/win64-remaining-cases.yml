@@ -24,6 +24,9 @@ jobs:
             rattle/logic
             x86-model
             universal/validation/win64-remaining
+      - name: Check first-use and repeat-frame protocol on original public doors
+        working-directory: antt
+        run: cargo test --release --locked -p antt-judge --test antt_judge_cheap -- --test-threads=1
       - name: Check ordinary public startup, native Job refusal, bounded admissions and measured backing
         if: runner.os == 'Windows'
         shell: pwsh
@@ -63,40 +66,5 @@ jobs:
         with:
           name: judge-remaining-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence/
-          retention-days: 30
-          if-no-files-found: error
-  evaluator-order-experiment:
-    runs-on: windows-2025
-    timeout-minutes: 40
-    steps:
-      - run: git config --global core.autocrlf false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            antt
-            rattle/logic
-            x86-model
-      - name: Try the existing lower-at-once evaluator on unmodified real inputs (not release acceptance)
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $false
-          $dir = Join-Path $env:GITHUB_WORKSPACE "experiment-evidence"
-          New-Item -ItemType Directory -Force $dir | Out-Null
-          Set-Location antt
-          $env:RUSTFLAGS = "--cfg antt_lower_at_once"
-          $fail = @()
-          foreach ($test in @("shared::arguments_that_apply_the_hypothesis","the_length_of_each_tail_of_a_long_list_is_found_once")) {
-            $path = Join-Path $dir (($test -replace "::","-") + ".log")
-            cargo test --release --locked -p antt-judge --test antt_judge_runs $test -- --exact --nocapture 2>&1 | Tee-Object -FilePath $path
-            if (($LASTEXITCODE -ne 0) -or !(Select-String -Quiet -SimpleMatch "1 passed; 0 failed" -Path $path)) { $fail += $test }
-          }
-          if ($fail.Count -gt 0) { throw ("Experiment did not pass: " + ($fail -join ", ")) }
-      - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: win64-lowering-experiment-${{ github.run_id }}-${{ github.run_attempt }}
-          path: experiment-evidence/
           retention-days: 30
           if-no-files-found: error

@@ -32,3 +32,23 @@ fn sessions_and_doors_in_turn_use_nothing_up() {
         }
     }
 }
+
+/// Levels are interned per Door. Only the introducing frame carries level zero's payload.
+#[test]
+fn a_held_public_door_uses_the_known_level_on_subsequent_frames() {
+    const KNOWN: [u8; 13] = [99, 0x80, 0x80, 0x40, 5, 1, 4, 0, 0, 0, 1, 0, 0];
+    let k = Kernel::open();
+    let mut held = k.connect();
+    for f in [&FRAME[..], &KNOWN[..], &KNOWN[..]] {
+        let mut answer = Vec::new();
+        assert!(held.exchange(f, 0, &mut answer), "valid request {f:?}: {answer:?}");
+        assert_eq!(answer.first(), Some(&0));
+    }
+    // The same known-level bytes are incomplete on a fresh Door.
+    let mut new = k.connect();
+    let mut actual = Vec::new();
+    assert!(!new.exchange(&KNOWN, 0, &mut actual));
+    // Reusing first-use bytes on the retained Door was the original client bug.
+    let mut duplicate = Vec::new();
+    assert!(!held.exchange(&FRAME, 0, &mut duplicate));
+}
