@@ -1,0 +1,45 @@
+name: Rattle unfiltered translator review
+on:
+  push:
+    branches: ['review/win64-unfiltered-translator-20261223']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  translator:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - name: Preserve repository fixture bytes
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            skills
+            rattle/logic
+            x86-model
+      - name: Run full Windows translator binary suite without a name filter
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $out = Join-Path $env:GITHUB_WORKSPACE 'translator-evidence'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Set-Location antt
+          @("commit=$(git rev-parse HEAD)","host=$([Environment]::OSVersion)","rust=$((rustc -vV) -join ' ')") | Set-Content -Encoding utf8 "$out/identity.txt"
+          cargo test --locked --release -p agda2antt --bin agda2antt -- --list 2>&1 | Tee-Object -FilePath "$out/list.txt"
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          cargo test --locked --release -p agda2antt --bin agda2antt -- --test-threads=1 --nocapture 2>&1 | Tee-Object -FilePath "$out/actual.log"
+          $result = $LASTEXITCODE
+          Get-FileHash "$out/*" -Algorithm SHA256 | ForEach-Object {"$($_.Hash.ToLowerInvariant())  $(Split-Path -Leaf $_.Path)"} | Set-Content -Encoding utf8 "$out/SHA256SUMS"
+          exit $result
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: unfiltered-agda2antt-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: translator-evidence/
+          if-no-files-found: error
+          retention-days: 30
