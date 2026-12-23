@@ -1,0 +1,36 @@
+name: Rattle native Judge evidence (remaining cases)
+on:
+  push:
+    branches: ['review/win64-remaining-cases-20261223']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  judge:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - name: Preserve canonical fixture bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            rattle/logic
+            x86-model
+            universal/validation/win64-remaining
+      - name: Run unchanged corpus first, then capture real fixture and frame I/O
+        run: python universal/validation/win64-remaining/capture.py evidence
+      - name: Preserve evidence on failure too
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: judge-remaining-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
