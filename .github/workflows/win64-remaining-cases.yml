@@ -24,9 +24,9 @@ jobs:
             rattle/logic
             x86-model
             universal/validation/win64-remaining
-      - name: Check first-use and repeat-frame protocol on original public doors
+      - name: Check first-use and repeat frames; accept original hypothesis and reject its counterexample
         working-directory: antt
-        run: cargo test --release --locked -p antt-judge --test antt_judge_cheap -- --test-threads=1
+        run: cargo test --release --locked -p antt-judge --test antt_judge_cheap -- --nocapture --test-threads=1
       - name: Check ordinary public startup, native Job refusal, bounded admissions and measured backing
         if: runner.os == 'Windows'
         shell: pwsh

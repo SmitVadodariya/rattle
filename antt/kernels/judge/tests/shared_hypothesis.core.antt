@@ -1,0 +1,39 @@
+data B : Type 0 where
+  t : B
+  f : B
+
+data N : Type 0 where
+  z : N
+  s : (n : N) → N
+
+data L : Type 0 where
+  nil : L
+  cons : (b : B) → (l : L) → L
+
+data W : Type 0 where
+  leaf : W
+  sup : (g : B → W) → W
+
+not : B → B
+not = λ b. elim B {0} (λ _. B) f t b
+
+add : N → N → N
+add = λ a b. elim N {0} (λ _. N) b (λ _ h. s h) a
+
+dbl : N → N
+dbl = λ a. add a a
+
+spin : N → B → B
+spin = λ n b. elim N {0} (λ _. B) b (λ _ h. h) n
+
+bomb : N → B
+bomb = λ n. spin (elim N {0} (λ _. N) (s z) (λ _ h. dbl h) (add n (dbl (dbl (dbl (dbl (dbl (dbl (s z))))))))) t
+
+Fn : N → Type 0
+Fn = λ n. elim N {1} (λ _. Type 0) B (λ _ r. B → r) n
+
+U : N → B → B → B
+U = λ n. elim N {0} (λ _. B → B → B) (λ a b. elim B {0} (λ _. B) b b a) (λ _ h a b. h (h a b) (h b a)) n
+
+claim : (P : B → B → Type 0) → P (spin (dbl (dbl (dbl (dbl (dbl (s (dbl (dbl (dbl (dbl (s (dbl (s (dbl (s (dbl (dbl (dbl (s z))))))))))))))))))) t) (U (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))))))))))) t t) → P t (t)
+claim = λ P p. p

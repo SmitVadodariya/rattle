@@ -426,6 +426,23 @@ impl<'h> Machine<'h> {
         let (cases, rest) = (self.pushed(mark).get(0), self.pushed(mark + 2));
         let on = self.force(self.pushed(mark).get(1));
         self.slot(mark + 1).set(on.0);
+        // On the bounded Windows arena, eager retention of a fresh key for every
+        // small recursive hypothesis can consume more space than the computation.
+        // Recompute instead; the same evaluator and its step/stack limits still run.
+        // Wide keys and the optional full audit retain the original memo path.
+        #[cfg(all(target_os = "windows", not(antt_lower_at_once), not(antt_plain_way)))]
+        if self.pushed(mark).len() < 8 {
+            let flags = self.pushed(mark).iter().fold(0, |flags, value| {
+                assert!(value.as_unmade().is_none());
+                flags | value.flags()
+            });
+            let next = self.elim_on(sort, cases, Run::EMPTY, on, Args::Values(rest), Mode::Unrolled);
+            let value = self.finish(next, Mode::Unrolled);
+            kept(flags, value);
+            self.sp = mark;
+            self.unrolling -= 1;
+            return value;
+        }
         let key = self.mk(Kind::Unrolled, 0, self.pushed(mark).iter());
         if self.cell(key) == Val::NONE {
             let rest = Args::Values(rest);

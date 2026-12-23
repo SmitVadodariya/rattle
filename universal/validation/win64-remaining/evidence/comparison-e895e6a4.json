@@ -1,0 +1,50 @@
+{
+  "revision": "e895e6a43f445835283ee618d1797b7ecbb47aca",
+  "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+  "baseline_linux": 0,
+  "baseline_windows": 101,
+  "cases": [
+    {
+      "test": "shared::arguments_that_apply_the_hypothesis",
+      "linux_exit": 0,
+      "windows_exit": 101,
+      "linux_frames": 15,
+      "windows_frames": 15,
+      "common_frames": 15,
+      "nonidentical_inputs": [],
+      "same_common_sources": true,
+      "common_verdict_differences": [
+        {
+          "frame": "case-0/session-000/00014.in",
+          "linux_verdict": 0,
+          "windows_verdict": 3,
+          "windows_limit_code": 7
+        }
+      ]
+    },
+    {
+      "test": "the_length_of_each_tail_of_a_long_list_is_found_once",
+      "linux_exit": 0,
+      "windows_exit": 101,
+      "linux_frames": 93,
+      "windows_frames": 31,
+      "common_frames": 31,
+      "nonidentical_inputs": [],
+      "same_common_sources": true,
+      "common_verdict_differences": [
+        {
+          "frame": "case-1/session-000/00029.in",
+          "linux_verdict": 0,
+          "windows_verdict": 3,
+          "windows_limit_code": 7
+        },
+        {
+          "frame": "case-1/session-000/00030.in",
+          "linux_verdict": 2,
+          "windows_verdict": 3,
+          "windows_limit_code": 7
+        }
+      ]
+    }
+  ]
+}

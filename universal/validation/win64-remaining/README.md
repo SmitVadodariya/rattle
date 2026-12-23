@@ -47,3 +47,6 @@ On [run 51231777799](https://github.com/SmitVadodariya/rattle/actions/runs/51231
 The new 200-attempt pressure client failed its shared exchange assertion without logging a phase. Its retained-Door replay was invalid: it encoded the already-announced level 0 as if the Door were new. Under the protocol the level payload is present only on first use. A portable regression confirms both valid transactions and deliberately submits the incomplete known-level frame on a fresh Door as a negative control. The replacement run, rather than the failed harness, is the source of the concurrency verdict. The original protocol error was not an acceptance verdict from the resource guard.
 
 The alternative eager-lowering policy was independently tried on Windows on both known incomplete cases and neither passed. This experiment is not part of the release and is not relaunched on every documentation update. The underlying semantic issue remains open. The native Linux full corpus still passed; the original Windows full corpus still failed the same two tests.
+
+
+[Native admission/recovery, remaining frame differences, and bounded unrolling experiment](recompute-checkpoint.md).
