@@ -131,7 +131,10 @@ fn job_refusal_and_recovery(open: fn() -> Kernel) {
     let ready_charge = fixture_backed_bytes();
     let ready_commit = private_commit();
     assert!(ready_charge > ledger && ready_commit > prior);
-    eprintln!("public_or_fixture_job before={prior} low_cap={small} high_cap={big} backed={ready_charge} private_commit={ready_commit} input={:?} refused={out:?} recovered={bytes:?}", axiom(9, true));
+    eprintln!(
+        "public_or_fixture_job before={prior} low_cap={small} high_cap={big} backed={ready_charge} private_commit={ready_commit} input={:?} refused={out:?} recovered={bytes:?}",
+        axiom(9, true)
+    );
     drop(k);
     drop(yes);
     assert_eq!(fixture_backed_bytes(), ledger);
@@ -185,7 +188,6 @@ fn actual_machine_memory_retry_and_same_hand_recovery() {
     assert_eq!(fixture_backed_bytes(), 0);
 }
 
-
 /// Run in its own process: observe public Kernel::open, and retain owners/Doors
 /// across admissions. This tests bounded concurrency honestly; it does not
 /// assert that 200 independent eager Windows heaps can all fit in 256 MiB.
@@ -199,7 +201,10 @@ fn ordinary_public_sessions_refuse_without_poisoning_existing_or_future_owners()
     const KNOWN: [u8; 13] = [99, 0x80, 0x80, 0x40, 5, 1, 4, 0, 0, 0, 1, 0, 0];
     let exchange = |door: &mut Door, frame: &[u8]| {
         let mut out = Vec::new();
-        assert!(door.exchange(frame, 0, &mut out), "request={frame:?} answer={out:?}");
+        assert!(
+            door.exchange(frame, 0, &mut out),
+            "request={frame:?} answer={out:?}"
+        );
         out
     };
     let start = fixture_backed_bytes();
@@ -238,11 +243,25 @@ fn ordinary_public_sessions_refuse_without_poisoning_existing_or_future_owners()
     let recovered = exchange(&mut reopened, &FRAME);
     assert_eq!(recovered.first(), Some(&0));
     let still_refused = exchange(&mut refused[0], &FRAME);
-    assert_eq!(still_refused.as_slice(), UNAVAILABLE, "the unavailable Door must remain fail-closed");
+    assert_eq!(
+        still_refused.as_slice(),
+        UNAVAILABLE,
+        "the unavailable Door must remain fail-closed"
+    );
     let still_live = exchange(&mut survivor, &KNOWN);
     assert_eq!(still_live.first(), Some(&0));
-    eprintln!("public_capacity attempted={} admitted={} refused={} initial_frame={:?} held_frame={:?} outputs={:?} recovered={:?} old_refused={:?} survivor={:?}",
-        outputs.len(), held, refused.len(), FRAME, KNOWN, outputs, recovered, still_refused, still_live);
+    eprintln!(
+        "public_capacity attempted={} admitted={} refused={} initial_frame={:?} held_frame={:?} outputs={:?} recovered={:?} old_refused={:?} survivor={:?}",
+        outputs.len(),
+        held,
+        refused.len(),
+        FRAME,
+        KNOWN,
+        outputs,
+        recovered,
+        still_refused,
+        still_live
+    );
     drop((reopened, after, refused, survivor));
     assert_eq!(fixture_backed_bytes(), start, "all backing owners retired");
 }

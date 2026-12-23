@@ -1152,10 +1152,21 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("agda2antt-peer-{}", std::process::id()));
             fs::create_dir_all(&dir).unwrap();
             let exe = dir.join(format!("peer{}", std::env::consts::EXE_SUFFIX));
-            let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/support/interaction_peer.rs");
+            let source =
+                Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/support/interaction_peer.rs");
             let compiler = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-            let output = Command::new(compiler).arg("--edition=2024").arg(source).arg("-o").arg(&exe).output().unwrap();
-            assert!(output.status.success(), "compile native test peer: {}", String::from_utf8_lossy(&output.stderr));
+            let output = Command::new(compiler)
+                .arg("--edition=2024")
+                .arg(source)
+                .arg("-o")
+                .arg(&exe)
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "compile native test peer: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
             exe
         });
         let dir = std::env::temp_dir().join(format!("agda2antt-{}-{test}", std::process::id()));
@@ -1164,7 +1175,13 @@ mod tests {
         let exe = dir.join(format!("agda{}", std::env::consts::EXE_SUFFIX));
         fs::copy(peer, &exe).unwrap();
         fs::write(dir.join("rules.txt"), body).unwrap();
-        Agda { agda: exe, libraries: vec![], flags: String::new(), work: dir.join("work"), own: false }
+        Agda {
+            agda: exe,
+            libraries: vec![],
+            flags: String::new(),
+            work: dir.join("work"),
+            own: false,
+        }
     }
 
     /// A rule names the request pattern, the actual protocol lines to send, and optionally an exit.
@@ -1173,9 +1190,11 @@ mod tests {
 +JSON> {"kind":"DisplayInfo","info":{"kind":"AllGoalsWarnings"}}
 +{"kind":"InteractionPoints","interactionPoints":[]}"#;
     fn answers(of: &str, name: &str, modules: &str) -> String {
-        format!(r#"?suffix AsIs "{of}")
+        format!(
+            r#"?suffix AsIs "{of}")
 +JSON> {{"kind":"Status","status":{{}}}}
-+{{"kind":"DisplayInfo","info":{{"kind":"ModuleContents","contents":[{{"name":"{name}","term":"T"}}],"names":[{modules}],"telescope":[]}}}}"#)
++{{"kind":"DisplayInfo","info":{{"kind":"ModuleContents","contents":[{{"name":"{name}","term":"T"}}],"names":[{modules}],"telescope":[]}}}}"#
+        )
     }
 
     #[test]

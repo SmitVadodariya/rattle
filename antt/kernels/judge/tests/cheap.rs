@@ -41,7 +41,10 @@ fn a_held_public_door_uses_the_known_level_on_subsequent_frames() {
     let mut held = k.connect();
     for f in [&FRAME[..], &KNOWN[..], &KNOWN[..]] {
         let mut answer = Vec::new();
-        assert!(held.exchange(f, 0, &mut answer), "valid request {f:?}: {answer:?}");
+        assert!(
+            held.exchange(f, 0, &mut answer),
+            "valid request {f:?}: {answer:?}"
+        );
         assert_eq!(answer.first(), Some(&0));
     }
     // The same known-level bytes are incomplete on a fresh Door.
@@ -62,14 +65,23 @@ fn bounded_unrolling_accepts_the_original_but_rejects_a_changed_conclusion() {
     let tail = "→ P t (t)\nclaim =";
     assert_eq!(original.matches(tail).count(), 1);
     let wrong = original.replacen(tail, "→ P t (f)\nclaim =", 1);
-    let probe = std::thread::Builder::new().stack_size(16 << 20).spawn(move || {
-        for (name, source, expected) in [("original", original, 0), ("mutation", wrong.as_str(), 2)] {
-            let answers = common::answers(source, 1 << 23, 1 << 28);
-            let (last, prefix) = answers.split_last().unwrap();
-            assert!(prefix.iter().all(|(_, verdict)| *verdict == 0));
-            eprintln!("shared-hypothesis {name}: {} verdicts; claim={}", answers.len(), last.1);
-            assert_eq!((last.0.as_str(), last.1), ("claim", expected));
-        }
-    }).unwrap();
+    let probe = std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(move || {
+            for (name, source, expected) in
+                [("original", original, 0), ("mutation", wrong.as_str(), 2)]
+            {
+                let answers = common::answers(source, 1 << 23, 1 << 28);
+                let (last, prefix) = answers.split_last().unwrap();
+                assert!(prefix.iter().all(|(_, verdict)| *verdict == 0));
+                eprintln!(
+                    "shared-hypothesis {name}: {} verdicts; claim={}",
+                    answers.len(),
+                    last.1
+                );
+                assert_eq!((last.0.as_str(), last.1), ("claim", expected));
+            }
+        })
+        .unwrap();
     probe.join().unwrap();
 }

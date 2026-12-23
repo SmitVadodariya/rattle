@@ -436,7 +436,14 @@ impl<'h> Machine<'h> {
                 assert!(value.as_unmade().is_none());
                 flags | value.flags()
             });
-            let next = self.elim_on(sort, cases, Run::EMPTY, on, Args::Values(rest), Mode::Unrolled);
+            let next = self.elim_on(
+                sort,
+                cases,
+                Run::EMPTY,
+                on,
+                Args::Values(rest),
+                Mode::Unrolled,
+            );
             let value = self.finish(next, Mode::Unrolled);
             kept(flags, value);
             self.sp = mark;

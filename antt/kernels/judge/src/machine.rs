@@ -210,7 +210,11 @@ impl Memory {
             heap: Cells::new(words)?,
             stack: Cells::new((words / 4).clamp(1 << 18, STACK))?,
             code: Cells::new((words / 16).clamp(1 << 17, STACK / 4))?,
-            rows: [Cells::new(near_rows)?, Cells::new(table_rows)?, Cells::new(table_rows)?],
+            rows: [
+                Cells::new(near_rows)?,
+                Cells::new(table_rows)?,
+                Cells::new(table_rows)?,
+            ],
         })
     }
 }
@@ -1161,7 +1165,12 @@ impl<'h> Machine<'h> {
     }
 }
 
-#[cfg(all(test, target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
+#[cfg(all(
+    test,
+    target_os = "windows",
+    target_arch = "x86_64",
+    target_env = "msvc"
+))]
 mod near_backing_tests {
     use super::*;
     #[test]
@@ -1171,17 +1180,27 @@ mod near_backing_tests {
         let words = 1usize << 23;
         let memory = Memory::new(words).expect("real Windows Memory allocation");
         let sizes = [
-            memory.heap.room().len(), memory.stack.room().len(), memory.code.room().len(),
-            memory.rows[0].room().len(), memory.rows[1].room().len(), memory.rows[2].room().len()
+            memory.heap.room().len(),
+            memory.stack.room().len(),
+            memory.code.room().len(),
+            memory.rows[0].room().len(),
+            memory.rows[1].room().len(),
+            memory.rows[2].room().len(),
         ];
-        assert_eq!(sizes, [1 << 23, 1 << 21, 1 << 19, 1 << 16, 1 << 20, 1 << 20]);
+        assert_eq!(
+            sizes,
+            [1 << 23, 1 << 21, 1 << 19, 1 << 16, 1 << 20, 1 << 20]
+        );
         let near = memory.rows[0].room();
         let last = 1usize << NEAR;
         near.at(last).set(73);
         assert_eq!(near.at(last).get(), 73);
         assert_eq!(near.at(0).get(), 0);
         assert!(last + 16 < near.len());
-        let planned: usize = sizes.iter().map(|&n| n * 8 + size_of::<crate::raw::Window>()).sum();
+        let planned: usize = sizes
+            .iter()
+            .map(|&n| n * 8 + size_of::<crate::raw::Window>())
+            .sum();
         let charged = crate::raw::fixture_backed_bytes() - baseline;
         assert_eq!(charged, planned);
         let saved = 8 * ((words / 8) - near.len());
