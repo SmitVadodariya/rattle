@@ -198,12 +198,19 @@ impl Memory {
     /// For a heap of so many words, a power of two from 2¹⁹ to 2³⁶. It reserves 14 bytes a word and 6 MiB at most.
     pub fn new(words: usize) -> Option<Memory> {
         assert!((1 << 19..=1 << PLACE).contains(&(words as u64)));
-        let rows = || Cells::new(MAX_ROWS.min(words / 8));
+        let table_rows = MAX_ROWS.min(words / 8);
+        // pass_on_rows moves near into far at NEAR bits. Even the fallback
+        // vacancy (2^NEAR) and 16-row lookahead fit in this room. Keep the
+        // smallest existing geometry and Cells' unchanged Window end padding.
+        #[cfg(target_os = "windows")]
+        let near_rows = table_rows.min(1 << (NEAR + 2));
+        #[cfg(not(target_os = "windows"))]
+        let near_rows = table_rows;
         Some(Memory {
             heap: Cells::new(words)?,
             stack: Cells::new((words / 4).clamp(1 << 18, STACK))?,
             code: Cells::new((words / 16).clamp(1 << 17, STACK / 4))?,
-            rows: [rows()?, rows()?, rows()?],
+            rows: [Cells::new(near_rows)?, Cells::new(table_rows)?, Cells::new(table_rows)?],
         })
     }
 }
@@ -1151,5 +1158,36 @@ impl<'h> Machine<'h> {
             let each = 1 + self.terms.levels(args).len() / 16;
             self.meter.tick(words as u64 / 64 * each as u64);
         }
+    }
+}
+
+#[cfg(all(test, target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
+mod near_backing_tests {
+    use super::*;
+    #[test]
+    #[ignore = "run in a fresh process to measure the actual Windows backing ledger"]
+    fn bounded_near_preserves_lookup_sentinel_and_saves_real_backing() {
+        let baseline = crate::raw::fixture_backed_bytes();
+        let words = 1usize << 23;
+        let memory = Memory::new(words).expect("real Windows Memory allocation");
+        let sizes = [
+            memory.heap.room().len(), memory.stack.room().len(), memory.code.room().len(),
+            memory.rows[0].room().len(), memory.rows[1].room().len(), memory.rows[2].room().len()
+        ];
+        assert_eq!(sizes, [1 << 23, 1 << 21, 1 << 19, 1 << 16, 1 << 20, 1 << 20]);
+        let near = memory.rows[0].room();
+        let last = 1usize << NEAR;
+        near.at(last).set(73);
+        assert_eq!(near.at(last).get(), 73);
+        assert_eq!(near.at(0).get(), 0);
+        assert!(last + 16 < near.len());
+        let planned: usize = sizes.iter().map(|&n| n * 8 + size_of::<crate::raw::Window>()).sum();
+        let charged = crate::raw::fixture_backed_bytes() - baseline;
+        assert_eq!(charged, planned);
+        let saved = 8 * ((words / 8) - near.len());
+        assert_eq!(saved, 7_864_320);
+        eprintln!("words={words} table_cells={sizes:?} actual_charge={charged} saved={saved}");
+        drop(memory);
+        assert_eq!(crate::raw::fixture_backed_bytes(), baseline);
     }
 }
