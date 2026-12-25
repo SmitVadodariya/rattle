@@ -1,0 +1,21 @@
+# Physical RV64 bounded K44 nested loop, back-edge and structured Exit
+
+This gate reuses the **already completed** K44 original Stage-5 compiler producer [b66f5998](https://github.com/SmitVadodariya/rattle/tree/b66f59988ef831813464254e9b13dfd581836caa/universal/research/k44/evidence). It does not run a duplicate original compiler job or rewrite MIR. The exact native.zip SHA-256 516a2e5f5837041d76648ebe677fff86efc0e5a6d0b347cf97a0782a23c4c889 contains original source, actual native x86-64 ELF, packed typed MIR, reference root statuses and actual interpreter results. K44's reader deliberately labels its packets `source-only; target_authorized:false`; this experimental native backend separately admits a narrow validated subset for RV64 Linux LP64D. No claim is made that the original compiler exported a complete RV64 backend.
+
+The new lowerer parses exact packet records, enforces function identity, local/formal types, complete statement counts, structured nesting, exact helper ABI u8/u16→u16, known scalar operations, scalar width and initialized-local checks. It emits actual C loops/backedges and bounded structured Exit(1) out to the immediately surrounding Block using native control flow, not a replayed host sequence or an expected-output hardcode. Four actual original caller-to-helper call sites are retained in linked RV64 disassembly. The helper itself uses actual typed Cast, Lt, MulStrict and AddStrict. Narrowing and strictly checked arithmetic have explicit runtime guards in this finite permitted domain; unsupported out-of-domain behavior is refused, not presented as a proven original signal/trap equivalent. The original source-only roots have no std enter/leave call, so the already checked freestanding Linux process entry calls the lowered source root directly.
+
+## Observed results
+
+All three genuinely compiled original source roots match original native x86 and original interpreter exit statuses. Separate physical observer variants record actual loop header visits, full mixed-width helper call arguments and results, structured exits and root returns; the primary images independently preserve exact original empty stdout/stderr.
+
+| Source | Original/native exit | Observed helper calls | Loop-header entries | Structured Exit(1) |
+| --- | ---: | ---: | ---: | ---: |
+| exact | 33 | 4610 | 4865 | 257 |
+| swapped original source control | 4 | 2 | 3 | 0 |
+| wrong_high original source control | 5 | 4609 | 4865 | 257 |
+
+Function return 4 is a genuine early exit after swapping operands in the original source; return 5 is a distinct tail-check failure after all nested loops. Both remain independent source variants, not synthetic output mutations. Trace bytes are independently compared to a direct mathematical enumeration of the original source, not replayed from an expected trace. Negative controls: four malformed helper packets and the same eleven mutation classes for each of three original root packets refused. These are parser controls, not 37 new source programs.
+
+Native candidate [9337ba50](https://github.com/SmitVadodariya/rattle-rv64-native-check/tree/9337ba50a3f80b3b222eb49e4370ac21acf1170f/rv64-k44-loop) and physical cross/board [51839495180](https://github.com/SmitVadodariya/rattle-rv64-native-check/actions/runs/51839495180). Exact source/packed MIR hashes, native ELF headers/disassembly, primary/observer executable bytes and actual host/native raw trace files are in the original unmodified cross and physical ZIPs. Independent downloaded-archive post-check documented in `readback.json`, verifier `verify.py`. `k44-loop-cross.zip/original-k44.zip` retains all 96 original producer artifact members. Verify without executing archived ELFs using `python3 verify.py k44-loop-cross.zip k44-loop-physical.zip CROSS_SHA PHYSICAL_SHA` and the hashes in readback. Main untouched.
+
+This establishes the selected scalar nested-loop and structured Exit closure on true physical RV64, not general loops, arbitrary continue depth, borrow/storage, all possible inputs, full compiler port/self-host, or a formal proof. A separate next gate can use actual K42 richer labeled exits/continue + private-cell Option helper once its storage/borrow ABI can be safely represented, or first a new directly compiled scalar loop of different Exit geometry. Do not generalize from the bounded K44 admission.
