@@ -1,0 +1,5 @@
+# Mixed-width nested route: original first producer receipt
+
+Original source fixture (tag0 checked add, tag1 checked subtract, otherwise u32→u64 fallback) was compiled by the pinned Stage-5 original compiler. [Run 51838133817](https://github.com/SmitVadodariya/rattle-rv64-native-check/actions/runs/51838133817), candidate 25fb4446a9c96d9bda7c6734546c702bfc617751, stopped at typed reader export: `TruncatingCast(Int(U32), Int(U64), Copy(1))` unsupported. Native x86 and interpreter had correctly returned 81 for addok; partial typed output intentionally not accepted.
+
+`first-producer-failure.zip` is the original unmodified 22,281-byte artifact, SHA-256 2f640cca8eb50f1bbd79599bbe5d4d84f196a3e35a11d9877b7a43db65001ca1; includes partial input, original ELF/actual reference outputs and terminal.tsv status 2. The reader is corrected only to export the specific unsigned u32→u64 cast case (candidate 1684902c102b097047fa6baa1234130e82bb77fe, [run 51838320752](https://github.com/SmitVadodariya/rattle-rv64-native-check/actions/runs/51838320752)). No physical success or complete route support is claimed at this failure checkpoint.
