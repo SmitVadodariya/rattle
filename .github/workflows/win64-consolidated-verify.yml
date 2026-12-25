@@ -23,8 +23,25 @@ jobs:
           sparse-checkout: |
             antt
             skills
+            rattle/antt
             rattle/logic
             x86-model
+      - name: Materialize rattle/antt directory junctions for Windows symlink stubs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $root = (Get-Location).Path
+          foreach ($link in @(
+            @{ Path = "rattle\antt\lib"; Target = "antt\lib" },
+            @{ Path = "rattle\antt\port"; Target = "antt\port" }
+          )) {
+            $full = Join-Path $root $link.Path
+            $target = Join-Path $root $link.Target
+            if ((Test-Path $full) -and -not (Get-Item $full).PSIsContainer) {
+              Remove-Item -Force $full
+              New-Item -ItemType Junction -Path $full -Target $target | Out-Null
+            }
+          }
       - name: Record host and toolchain
         shell: pwsh
         run: |
@@ -75,6 +92,22 @@ jobs:
           Write-Output "=== antt-core antt_core_alone ===" | Tee-Object -Append -FilePath ../evidence/tests-core.log
           cargo test --release --locked -p antt-core --test antt_core_alone -- --test-threads=2 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-core.log
           if ($LASTEXITCODE -ne 0) { $failed += "antt-core" }
+          Write-Output "=== antt-core Win64 memory diagnostic ===" | Tee-Object -FilePath ../evidence/core-mem-diag.log
+          $diagFile = Join-Path $env:RUNNER_TEMP "diag-sym.core.antt"
+          $sym = ("a" * 40000) + ".@{" + ("," * 40000) + "}"
+          [System.IO.File]::WriteAllText($diagFile, "symbol `"$sym`" ≤ ⊤`n", [System.Text.UTF8Encoding]::new($false))
+          foreach ($lim in @("256MiB","512MiB","1024MiB")) {
+            $out = & .\target\release\antt-core.exe --process-memory $lim $diagFile 2>&1 | Out-String
+            Write-Output "lim=$lim exit=$LASTEXITCODE out=$($out.Trim())" | Tee-Object -Append -FilePath ../evidence/core-mem-diag.log
+          }
+          $p = Start-Process -FilePath .\target\release\antt-core.exe -ArgumentList @("--step-limit","900000000","--process-memory","1024MiB","--kernel","proved",$diagFile) -PassThru -NoNewWindow
+          Start-Sleep -Milliseconds 500
+          if (-not $p.HasExited) {
+            Write-Output "live_ws_mib=$([math]::Round($p.WorkingSet64/1MB,1)) live_priv_mib=$([math]::Round($p.PrivateMemorySize64/1MB,1)) live_peak_priv_mib=$([math]::Round($p.PeakPagedMemorySize64/1MB,1))" | Tee-Object -Append -FilePath ../evidence/core-mem-diag.log
+            $p.WaitForExit(10000) | Out-Null
+          }
+          $p.Refresh()
+          Write-Output "final_exit=$($p.ExitCode) peak_ws_mib=$([math]::Round($p.PeakWorkingSet64/1MB,1)) peak_priv_mib=$([math]::Round($p.PeakPagedMemorySize64/1MB,1))" | Tee-Object -Append -FilePath ../evidence/core-mem-diag.log
           if ($failed.Count -gt 0) { Write-Error "Failed packages: $($failed -join ', ')"; exit 1 }
       - name: Run full antt-judge corpus (every test binary) and ignored Win64 tests
         if: ${{ !cancelled() }}

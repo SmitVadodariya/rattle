@@ -196,6 +196,7 @@ fn a_constructor_whose_name_another_shares_is_shown_with_its_sort() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn a_print_that_cannot_be_written_is_no_yes() {
     let dir = Scratch::new("full");
