@@ -1,0 +1,77 @@
+{
+  "ABI_SIGILL": 16,
+  "ABI_normal": 144,
+  "actual_typed_function_packets": 24,
+  "canonical_dirty_pairs": 80,
+  "dynamic_abi_probe_runtime_rows": 160,
+  "exact_original_source_inputs": 66,
+  "first_failed_producer_members": 35,
+  "first_producer_terminal_status": 2,
+  "fresh_x64_ABI_ELF_sha256": "8f92c066259fc4b66700b5aa1b4bd785b9482b1b9637bf77d617326e8921ce1a",
+  "fresh_x64_members": 330,
+  "native_ABI_ELF_sha256": "8d55c764860052dbc655c75b5f65ec1a447d1700ba2cdaa1ea476f5c06bc5821",
+  "native_members": 306,
+  "native_observer_roots": 6,
+  "native_primary_roots": 6,
+  "original_core_members": 146,
+  "original_producer_members": 108,
+  "outcomes": {
+    "addfail": {
+      "checked_failure": "add",
+      "primary_return": -4,
+      "source_arguments": [
+        18446744073709551615,
+        2147483648,
+        0
+      ]
+    },
+    "addok": {
+      "checked_failure": null,
+      "primary_return": 81,
+      "source_arguments": [
+        9223372036854775808,
+        4294967295,
+        0
+      ]
+    },
+    "subfail": {
+      "checked_failure": "subtract",
+      "primary_return": -4,
+      "source_arguments": [
+        2147483647,
+        2147483648,
+        1
+      ]
+    },
+    "subok": {
+      "checked_failure": null,
+      "primary_return": 83,
+      "source_arguments": [
+        9223372039002259456,
+        2147483648,
+        1
+      ]
+    },
+    "tag2": {
+      "checked_failure": null,
+      "primary_return": 85,
+      "source_arguments": [
+        18446744073709551615,
+        4294967295,
+        2
+      ]
+    },
+    "tag255": {
+      "checked_failure": null,
+      "primary_return": 86,
+      "source_arguments": [
+        0,
+        2147483648,
+        255
+      ]
+    }
+  },
+  "prior_cross_members": 245,
+  "source_roots": 6,
+  "typed_refusal_observations": 96
+}
