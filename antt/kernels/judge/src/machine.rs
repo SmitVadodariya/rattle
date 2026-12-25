@@ -177,48 +177,59 @@ impl<const N: usize> Exact<N> {
 /// Full original logical cache storage is charged by Machine before use.
 /// These functions never grow or clear the live table and meter every probe.
 impl Exact<2> {
-    fn metered_row(&self, key: [u64; 2], meter: &mut Meter) -> usize {
+    // Exactly eight rows per set, with no global probing. The first empty
+    // slot is final because insertion never leaves holes and replacement
+    // changes only a fully occupied set.
+    fn fixed_row(&self, key: [u64; 2], meter: &mut Meter) -> (usize, bool) {
         assert!(key[0] != 0);
         let last = self.rows.len() - 1;
         let h = key.into_iter().zip(self.by).fold(0u64, |h, (w, by)| h.wrapping_add(w.wrapping_mul(by)));
-        let mut at = (crate::hash::spread(h) >> (last as u64).leading_zeros()) as usize;
-        loop {
+        let spread = crate::hash::spread(h);
+        let index = (spread >> (last as u64).leading_zeros()) as usize;
+        let base = index & !(UNARY_WAYS - 1);
+        for at in base .. base + UNARY_WAYS {
             meter.tick(1);
             let held = self.rows[at].0;
-            if held == key || held[0] == 0 {
-                return at;
+            if held == key {
+                return (at, true);
             }
-            at = (at + 1) & last;
+            if held[0] == 0 {
+                return (at, false);
+            }
         }
+        // A bounded deterministic low-bit victim independent of the set's
+        // high bits. Replacing an exact cache entry forgets only a hint.
+        (base + (spread as usize & (UNARY_WAYS - 1)), false)
     }
 
     fn fixed_get(&self, key: [u64; 2], meter: &mut Meter) -> u64 {
-        let at = self.metered_row(key, meter);
-        self.rows[at].1
+        let (at, same) = self.fixed_row(key, meter);
+        if same { self.rows[at].1 } else { 0 }
     }
 
-    /// Keep the first exact result. Refuse a contrary result or a new key
-    /// once half full; no eviction, widening or forgotten occupied slots.
+    /// Never overwrite a contradictory retained exact key. On collision in
+    /// a full set, forgetting one other key can only cause a real traversal
+    /// next time; no unbounded probes, allocation, or count growth.
     fn fixed_put(&mut self, key: [u64; 2], value: u64, meter: &mut Meter) -> bool {
         assert!(value != 0);
-        let at = self.metered_row(key, meter);
-        if self.rows[at].0 == key {
+        let (at, same) = self.fixed_row(key, meter);
+        if same {
             return self.rows[at].1 == value;
         }
-        if self.taken >= self.rows.len() / 2 {
-            return false;
+        if self.rows[at].0[0] == 0 {
+            self.taken += 1;
         }
         self.rows[at] = (key, value);
-        self.taken += 1;
         true
     }
 }
 
-/// Power-of-two anchor capacity, exact three words per row; charge an
-/// upper bound twice requested capacity plus cache bookkeeping before
-/// allocation, including any allocator capacity rounding. No cap increase.
-const UNARY_ROWS: usize = 1 << 16;
-const UNARY_RESERVED_WORDS: usize = 2 * UNARY_ROWS * 3 + 16;
+/// Use exactly the capacity previously conservatively charged: a fixed
+/// 131072-row table, three words per row plus bookkeeping. An allocator
+/// capacity exceeding the previously charged maximum refuses this hint.
+const UNARY_ROWS: usize = 1 << 17;
+const UNARY_WAYS: usize = 8;
+const UNARY_RESERVED_WORDS: usize = UNARY_ROWS * 3 + 16;
 
 /// The room above a frame of lowered code, which is not charged.
 const FRAME: u64 = 2 * MOST_SLOTS as u64;
@@ -1168,10 +1179,13 @@ impl<'h> Machine<'h> {
         if self.ends[0].0.saturating_sub(self.top) < UNARY_RESERVED_WORDS {
             return false;
         }
+        // Count initialization before allocation, so exhaustion does not
+        // leave an outstanding charge with no actual retained table.
+        self.meter.tick((3 * UNARY_ROWS) as u64 / 8);
         self.charge(UNARY_RESERVED_WORDS);
         let mut rows = Vec::new();
         let allocated = rows.try_reserve_exact(UNARY_ROWS).is_ok()
-            && rows.capacity() <= 2 * UNARY_ROWS;
+            && rows.capacity() <= UNARY_ROWS;
         if !allocated {
             drop(rows);
             // No table survives this optional allocation refusal.
@@ -1388,20 +1402,32 @@ mod unary_anchor_tests {
 
     #[test]
     fn fixed_exact_anchor_capacity_and_no_contrary_overwrite() {
-        let mut exact = Exact::<2> { rows: vec![([0; 2], 0); 4], taken: 0, by: [11, 17] };
+        let mut exact = Exact::<2> { rows: vec![([0; 2], 0); UNARY_WAYS], taken: 0, by: [11, 17] };
         let mut meter = Meter::default();
         meter.begin(u64::MAX, 0);
-        assert!(exact.fixed_put([5, 7], Val::nat(11).0, &mut meter));
-        assert!(exact.fixed_put([5, 8], Val::nat(12).0, &mut meter));
-        assert_eq!(exact.fixed_get([5, 7], &mut meter), Val::nat(11).0);
-        assert_eq!(exact.fixed_get([5, 8], &mut meter), Val::nat(12).0);
+        for n in 1..=UNARY_WAYS as u64 {
+            assert!(exact.fixed_put([5, n], Val::nat(n + 10).0, &mut meter));
+        }
+        assert_eq!(exact.rows.len(), UNARY_WAYS);
+        assert_eq!(exact.taken, UNARY_WAYS);
         assert_eq!(exact.fixed_get([7, 5], &mut meter), 0);
-        assert!(!exact.fixed_put([7, 5], Val::nat(13).0, &mut meter), "no growth/eviction");
+        for n in 1..=UNARY_WAYS as u64 {
+            assert_eq!(exact.fixed_get([5, n], &mut meter), Val::nat(n + 10).0);
+        }
         assert!(!exact.fixed_put([5, 7], Val::nat(99).0, &mut meter), "no contrary replacement");
-        assert!(exact.fixed_put([5, 7], Val::nat(11).0, &mut meter));
-        assert_eq!(exact.rows.len(), 4);
-        assert_eq!(exact.taken, 2);
-        assert_eq!(exact.fixed_get([5, 7], &mut meter), Val::nat(11).0);
+        assert!(exact.fixed_put([5, 7], Val::nat(17).0, &mut meter));
+        assert!(exact.fixed_put([7, 5], Val::nat(13).0, &mut meter), "bounded replacement");
+        assert_eq!(exact.fixed_get([7, 5], &mut meter), Val::nat(13).0);
+        let mut misses = 0;
+        for n in 1..=UNARY_WAYS as u64 {
+            let got = exact.fixed_get([5, n], &mut meter);
+            if got == 0 { misses += 1; } else { assert_eq!(got, Val::nat(n + 10).0); }
+        }
+        assert_eq!(misses, 1, "only one other exact key is forgotten");
+        assert_eq!(exact.rows.len(), UNARY_WAYS);
+        assert_eq!(exact.taken, UNARY_WAYS);
+        assert!(!exact.fixed_put([7, 5], Val::nat(99).0, &mut meter));
+        assert_eq!(exact.fixed_get([7, 5], &mut meter), Val::nat(13).0);
     }
 
     #[test]

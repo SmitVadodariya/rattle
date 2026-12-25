@@ -632,7 +632,7 @@ impl<'h> Machine<'h> {
 
         // Replay only the validated prefix, with unchanged original data
         // cells and no new force. Sample one exact rank per 16 links; the
-        // fully charged fixed cache may refuse optional storage, not grow.
+        // fully charged fixed cache may forget other exact hints, not grow.
         let (mut head, mut n) = (root, result);
         for _ in 0..available {
             self.tick();
