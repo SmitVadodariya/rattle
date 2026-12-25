@@ -1,0 +1,54 @@
+name: Prepare independent verified-compiler listing and MIR (no final proof)
+on:
+  push:
+    branches: [universal/verified-listing-inputs-20261225]
+    paths: ['.github/workflows/universal-verified-listing-inputs.yml', 'universal/tools/prepare-verified-listing.sh']
+permissions:
+  contents: read
+concurrency:
+  group: rattle-verified-listing-inputs
+  cancel-in-progress: false
+jobs:
+  listing:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      SOURCE: "${{ github.workspace }}/source"
+      RECEIPT: "${{ runner.temp }}/verified-listing-receipt"
+    steps:
+      - name: Checkout only the review harness
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: harness
+          sparse-checkout: |
+            universal/tools/prepare-verified-listing.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Checkout immutable upstream compiler and AnTT sources
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+      - name: Install isolated native listing executor
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          bash -n harness/universal/tools/prepare-verified-listing.sh
+      - name: Recreate upstream AnTT and the generated compiler sources
+        run: harness/universal/tools/prepare-verified-listing.sh prepare
+      - name: Build listing by the independent upstream reference path
+        run: harness/universal/tools/prepare-verified-listing.sh listing
+      - name: Generate the exact verified-program MIR from that listing in isolation
+        run: harness/universal/tools/prepare-verified-listing.sh mir
+      - name: Preserve actual complete inputs and bounded incomplete work
+        if: always()
+        run: harness/universal/tools/prepare-verified-listing.sh checkpoint
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: verified-listing-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: "${{ runner.temp }}/verified-listing-receipt"
+          retention-days: 7
+          if-no-files-found: warn
