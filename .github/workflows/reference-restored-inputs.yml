@@ -1,0 +1,46 @@
+name: Restore captured stage 0 and audit exact sources (no proof)
+on:
+  push:
+    branches: [universal/reference-listing-timeout-receipts-20261226]
+    paths: ['.github/workflows/reference-restored-inputs.yml', 'universal/evidence/reference-listing-51814020259/preflight.py']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rattle-restored-source-manifest
+  cancel-in-progress: false
+jobs:
+  restored-inputs:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: harness
+          sparse-checkout: universal/evidence/reference-listing-51814020259
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+      - name: Retrieve a single original artifact, with read-only authority
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api /repos/SmitVadodariya/rattle/actions/artifacts/17872629590/zip > "$RUNNER_TEMP/original.zip"
+          printf '%s  %s\n' 7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a "$RUNNER_TEMP/original.zip" | sha256sum -c -
+      - name: Restore four exact artifacts and reconcile the upstream MIR input tar and arguments without running the compiler
+        run: |
+          set -euo pipefail
+          python3 harness/universal/evidence/reference-listing-51814020259/preflight.py source "$RUNNER_TEMP/original.zip" "$RUNNER_TEMP/restored-inputs"
+          cd "$RUNNER_TEMP/restored-inputs"
+          sha256sum crate-closures.json source-files.sha256 mir-arguments.json readback.json > receipt.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: restored-reference-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
+          path: ${{ runner.temp }}/restored-inputs

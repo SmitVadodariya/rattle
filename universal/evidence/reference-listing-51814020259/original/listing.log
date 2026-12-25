@@ -1,0 +1,272 @@
+syntax: 515 batches
+names: core
+names: os
+names: access
+names: global
+names: alloc
+names: heap
+names: std
+names: accepted
+names: std_lemmas
+names: goal_lemmas
+names: limits
+names: base
+names: encoding
+names: pool
+names: parallel
+names: antt
+names: stack
+names: mir
+names: memo
+names: walk
+names: types
+names: foreign
+names: layout
+names: object
+names: assembler
+names: adapters
+names: runtime
+names: hosted
+names: table_listings
+names: table_linking
+names: recipes
+names: tables
+names: x64_refinement
+names: x64_backend
+names: wide_run
+names: machine
+names: x64
+names: x64_support
+names: parts
+names: x64_theory
+names: x64_performs
+names: x86_processor
+names: assembler_theory
+names: o3_interface
+names: ids
+names: wide_limits
+names: mid
+names: o3_graph
+names: link
+names: linux
+names: runtime_theory
+names: x64_linking
+names: codegen
+names: mir_library
+names: link_prune
+names: field_order
+names: syntax
+names: expansion
+names: traits
+names: resolve
+names: link_versions
+names: file_header
+names: compiler_source
+names: sparse_file
+names: body
+names: known
+names: borrowck
+names: files
+names: held
+names: typeck
+names: elaborate
+names: engine
+names: interpreter
+names: lower
+names: lang_items
+names: driver
+names: cli
+names: quote
+names: listing
+MIR: 2710 batches
+skipped 12607 core::num::elementary::lanes::of_wide: mismatched types
+skipped 12783 core::num::elementary::narrow::_::exp_m1: a macro declares a variable outside a block
+skipped 12784 core::num::elementary::narrow::_::sinh: a macro declares a variable outside a block
+skipped 12785 core::num::elementary::narrow::_::cosh: a macro declares a variable outside a block
+skipped 12786 core::num::elementary::narrow::_::tanh: a macro declares a variable outside a block
+skipped 12787 core::num::elementary::narrow::_::ln: a macro declares a variable outside a block
+skipped 12788 core::num::elementary::narrow::_::log2: a macro declares a variable outside a block
+skipped 12789 core::num::elementary::narrow::_::log10: a macro declares a variable outside a block
+skipped 12790 core::num::elementary::narrow::_::ln_1p: a macro declares a variable outside a block
+skipped 12791 core::num::elementary::narrow::_::asinh: a macro declares a variable outside a block
+skipped 12792 core::num::elementary::narrow::_::acosh: a macro declares a variable outside a block
+skipped 12793 core::num::elementary::narrow::_::atanh: a macro declares a variable outside a block
+skipped 12794 core::num::elementary::narrow::_::sin: a macro declares a variable outside a block
+skipped 12795 core::num::elementary::narrow::_::cos: a macro declares a variable outside a block
+skipped 12796 core::num::elementary::narrow::_::tan: a macro declares a variable outside a block
+skipped 12797 core::num::elementary::narrow::_::asin: a macro declares a variable outside a block
+skipped 12798 core::num::elementary::narrow::_::acos: a macro declares a variable outside a block
+skipped 12799 core::num::elementary::narrow::_::atan: a macro declares a variable outside a block
+skipped 12800 core::num::elementary::narrow::_::cbrt: a macro declares a variable outside a block
+skipped 12810 core::num::elementary::narrow::_::atan2: a macro declares a variable outside a block
+skipped 12811 core::num::elementary::narrow::_::hypot: a macro declares a variable outside a block
+skipped 12812 core::num::elementary::narrow::any_power: a macro declares a variable outside a block
+skipped 12814 core::num::elementary::narrow::_::powf: a macro declares a variable outside a block
+skipped 12816 core::num::elementary::narrow::_::atan2_nearest: a macro declares a variable outside a block
+skipped 12817 core::num::elementary::narrow::_::hypot_nearest: a macro declares a variable outside a block
+skipped 12838 core::num::elementary::nearest::_::exp_nearest: a macro declares a variable outside a block
+skipped 12839 core::num::elementary::nearest::_::ln_nearest: a macro declares a variable outside a block
+skipped 12840 core::num::elementary::nearest::_::exp_m1_nearest: a macro declares a variable outside a block
+skipped 12841 core::num::elementary::nearest::_::ln_1p_nearest: a macro declares a variable outside a block
+skipped 12842 core::num::elementary::nearest::_::tanh_nearest: a macro declares a variable outside a block
+skipped 12843 core::num::elementary::nearest::_::atanh_nearest: a macro declares a variable outside a block
+skipped 12844 core::num::elementary::nearest::_::asin_nearest: a macro declares a variable outside a block
+skipped 12845 core::num::elementary::nearest::_::acos_nearest: a macro declares a variable outside a block
+skipped 12846 core::num::elementary::nearest::_::atan_nearest: a macro declares a variable outside a block
+skipped 12912 core::num::nonzero::casts::_: its header is refused
+skipped 12913 core::num::nonzero::casts::_::Error: its header is refused
+skipped 12914 core::num::nonzero::casts::_::try_from: its header is refused
+skipped 1446 core::any::outline::_: a bound stays undecided
+skipped 1447 core::any::outline::table: a bound is ambiguous
+skipped 1628 core::array::tuples::_: its header is refused
+skipped 1629 core::array::tuples::_::from: its header is refused
+skipped 1630 core::array::tuples::_: its header is refused
+skipped 1631 core::array::tuples::_::from: its header is refused
+skipped 1632 core::array::tuples::_: its header is refused
+skipped 1633 core::array::tuples::_::from: its header is refused
+skipped 1634 core::array::tuples::_: its header is refused
+skipped 1635 core::array::tuples::_::from: its header is refused
+skipped 1636 core::array::tuples::_: its header is refused
+skipped 1637 core::array::tuples::_::from: its header is refused
+skipped 1638 core::array::tuples::_: its header is refused
+skipped 1639 core::array::tuples::_::from: its header is refused
+skipped 1640 core::array::tuples::_: its header is refused
+skipped 1641 core::array::tuples::_::from: its header is refused
+skipped 1642 core::array::tuples::_: its header is refused
+skipped 1643 core::array::tuples::_::from: its header is refused
+skipped 1644 core::array::tuples::_: its header is refused
+skipped 1645 core::array::tuples::_::from: its header is refused
+skipped 1646 core::array::tuples::_: its header is refused
+skipped 1647 core::array::tuples::_::from: its header is refused
+skipped 1648 core::array::tuples::_: its header is refused
+skipped 1649 core::array::tuples::_::from: its header is refused
+skipped 1650 core::array::tuples::_: its header is refused
+skipped 1651 core::array::tuples::_::from: its header is refused
+skipped 1652 core::array::tuples::_: its header is refused
+skipped 1653 core::array::tuples::_::from: its header is refused
+skipped 1654 core::array::tuples::_: its header is refused
+skipped 1655 core::array::tuples::_::from: its header is refused
+skipped 1656 core::array::tuples::_: its header is refused
+skipped 1657 core::array::tuples::_::from: its header is refused
+skipped 1658 core::array::tuples::_: its header is refused
+skipped 1659 core::array::tuples::_::from: its header is refused
+skipped 1660 core::array::tuples::_: its header is refused
+skipped 1661 core::array::tuples::_::from: its header is refused
+skipped 1662 core::array::tuples::_: its header is refused
+skipped 1663 core::array::tuples::_::from: its header is refused
+skipped 1664 core::array::tuples::_: its header is refused
+skipped 1665 core::array::tuples::_::from: its header is refused
+skipped 1666 core::array::tuples::_: its header is refused
+skipped 1667 core::array::tuples::_::from: its header is refused
+skipped 1668 core::array::tuples::_: its header is refused
+skipped 1669 core::array::tuples::_::from: its header is refused
+skipped 1670 core::array::tuples::_: its header is refused
+skipped 1671 core::array::tuples::_::from: its header is refused
+skipped 1672 core::array::tuples::_: its header is refused
+skipped 1673 core::array::tuples::_::from: its header is refused
+skipped 1674 core::array::tuples::_: its header is refused
+skipped 1675 core::array::tuples::_::from: its header is refused
+skipped 17060 core::lang::rust::impls::_::eq: a bound doesn't hold
+skipped 17063 core::lang::rust::impls::_::partial_cmp: a bound doesn't hold
+skipped 17065 core::lang::rust::impls::_::cmp: a bound doesn't hold
+skipped 17067 core::lang::rust::impls::_::hash: a bound doesn't hold
+skipped 18618 alloc::object::calls::_::call_once: a `dyn` may be passed by value
+skipped 18627 alloc::object::calls::_::call_once: a `dyn` may be passed by value
+skipped 18636 alloc::object::calls::_::call_once: a `dyn` may be passed by value
+skipped 18645 alloc::object::calls::_::call_once: a `dyn` may be passed by value
+skipped 21630 std::env::strings::home_dir: no such method
+skipped 22709 std::fmt::targets::_::fmt: nothing to dereference
+skipped 22711 std::fmt::targets::_::fmt: nothing to dereference
+skipped 23235 std::fs::directory::_::next_entry: no such member
+skipped 24757 std::object::streams::_::read: elaboration wrote a body that isn't well formed
+skipped 24758 std::object::streams::_::read_to_end: elaboration wrote a body that isn't well formed
+skipped 24759 std::object::streams::_::read_to_string: elaboration wrote a body that isn't well formed
+skipped 24760 std::object::streams::_::read_exact: elaboration wrote a body that isn't well formed
+skipped 24761 std::object::streams::_::read_vectored: elaboration wrote a body that isn't well formed
+skipped 24769 std::object::streams::_::fill_buf: elaboration wrote a body that isn't well formed
+skipped 24770 std::object::streams::_::consume: elaboration wrote a body that isn't well formed
+skipped 24771 std::object::streams::_::read_until: elaboration wrote a body that isn't well formed
+skipped 24772 std::object::streams::_::skip_until: elaboration wrote a body that isn't well formed
+skipped 24773 std::object::streams::_::read_line: elaboration wrote a body that isn't well formed
+skipped 24781 std::object::streams::_::seek: elaboration wrote a body that isn't well formed
+skipped 24782 std::object::streams::_::rewind: elaboration wrote a body that isn't well formed
+skipped 24783 std::object::streams::_::stream_position: elaboration wrote a body that isn't well formed
+skipped 24784 std::object::streams::_::seek_relative: elaboration wrote a body that isn't well formed
+skipped 24791 std::object::streams::_::write: elaboration wrote a body that isn't well formed
+skipped 24792 std::object::streams::_::flush: elaboration wrote a body that isn't well formed
+skipped 24793 std::object::streams::_::write_all: elaboration wrote a body that isn't well formed
+skipped 24794 std::object::streams::_::write_vectored: elaboration wrote a body that isn't well formed
+skipped 24804 std::object::text::_::fmt: mismatched types
+skipped 24815 std::object::text::_::fmt: mismatched types
+skipped 24889 std::object::text::_::write_str: elaboration wrote a body that isn't well formed
+skipped 24890 std::object::text::_::write_char: elaboration wrote a body that isn't well formed
+skipped 25246 std::os::linux::select: elaboration wrote a body that isn't well formed
+skipped 25553 std::os::unix::ffi::_::as_bytes: no such method
+skipped 26459 std::thread::ending::LATE: control flow in a static or a pattern's constant
+skipped 28747 std::net::dns::exchange::ask: a move out of an array that has a drop
+skipped 2896 core::future::references::_::poll: no such method
+skipped 30010 std::os::unix::net::address::SocketAddrExt::from_abstract_name: its header is refused
+skipped 30013 std::os::unix::net::address::_::from_abstract_name: its header is refused
+skipped 30020 std::rc::object::counts::unproved::_::downcast: no such method
+skipped 30195 std::sync::arc::object::counts::unproved::_::downcast: no such method
+skipped 30285 std::targets::_::to_target: nothing to dereference
+skipped 30288 std::targets::_::to_target: nothing to dereference
+skipped 30297 std::targets::_::to_target: nothing to dereference
+skipped 30300 std::targets::_::to_target: nothing to dereference
+skipped 30303 std::targets::_::to_target: nothing to dereference
+skipped 30306 std::targets::_::to_target: nothing to dereference
+skipped 30309 std::targets::_::to_target: nothing to dereference
+skipped 3815 core::iter::traits::_::next: elaboration wrote a body that isn't well formed
+skipped 3816 core::iter::traits::_::size_hint: mismatched types
+skipped 3817 core::iter::traits::_::nth: elaboration wrote a body that isn't well formed
+skipped 3822 core::iter::traits::_::next_back: elaboration wrote a body that isn't well formed
+skipped 3823 core::iter::traits::_::nth_back: elaboration wrote a body that isn't well formed
+skipped 3827 core::iter::traits::_::len: mismatched types
+skipped 8607 core::option::deref::_::to_target: nothing to dereference
+skipped 8610 core::option::deref::_::to_target: nothing to dereference
+skipped 8622 core::option::deref::_::to_target: nothing to dereference
+survey: 10253 items
+survey: 1 items
+survey: 10 items
+survey: 48 items
+survey: 121 items
+survey: 321 items
+survey: 562 items
+survey: 977 items
+survey: 1727 items
+survey: 2428 items
+survey: 3239 items
+survey: 3902 items
+survey: 4447 items
+survey: 4732 items
+survey: 4998 items
+survey: 4800 items
+survey: 4426 items
+survey: 4305 items
+survey: 4025 items
+survey: 3984 items
+survey: 3837 items
+survey: 3600 items
+survey: 3182 items
+survey: 3038 items
+survey: 2956 items
+survey: 2891 items
+survey: 2449 items
+survey: 2032 items
+survey: 1632 items
+survey: 1308 items
+survey: 1010 items
+survey: 869 items
+survey: 663 items
+survey: 525 items
+survey: 402 items
+survey: 298 items
+survey: 202 items
+survey: 119 items
+survey: 82 items
+survey: 61 items
+survey: 33 items
+survey: 15 items
+survey: 3 items
+11 functions aren't compiled, and overflow if they are called; /home/runner/work/rattle/rattle/source/rattle/build/listing.work/stubs lists them
+code: 426 pieces

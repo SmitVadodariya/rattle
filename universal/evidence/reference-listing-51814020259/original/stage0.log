@@ -1,0 +1,46 @@
+    Updating crates.io index
+     Locking 1 package to highest Rust 1.99.0-nightly compatible version
+      Adding mimalloc v0.1.52 (/home/runner/work/rattle/rattle/source/rattle/bootstrap/image/for-antt)
+ Downloading crates ...
+  Downloaded num-traits v0.2.19
+  Downloaded itoa v1.0.18
+  Downloaded zmij v1.0.23
+  Downloaded autocfg v1.5.0
+  Downloaded num-integer v0.1.47
+  Downloaded serde_core v1.0.229
+  Downloaded memchr v2.8.3
+  Downloaded num-bigint v0.4.6
+  Downloaded serde_json v1.0.151
+  Downloaded libc v0.2.189
+   Compiling libc v0.2.189
+   Compiling autocfg v1.5.0
+   Compiling num-traits v0.2.19
+   Compiling antt-appendvec v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-appendvec)
+   Compiling num-integer v0.1.47
+   Compiling antt-bytes v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-bytes)
+   Compiling num-bigint v0.4.6
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling antt-ide v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-ide)
+   Compiling antt-matches v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-matches)
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling antt-values v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-values)
+   Compiling antt-tree v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-tree)
+   Compiling antt-terms v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-terms)
+   Compiling antt-text v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-text)
+   Compiling antt-refiner v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-refiner)
+   Compiling antt-elab v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-elab)
+   Compiling antt-tactics v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-tactics)
+   Compiling antt-formats v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-formats)
+   Compiling antt-judge v0.0.0 (/home/runner/work/rattle/rattle/source/antt/kernels/judge)
+   Compiling antt-native v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-native)
+   Compiling antt-lsp v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-lsp)
+   Compiling antt-process-sys v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-process-sys)
+   Compiling antt-meter v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-meter)
+   Compiling antt v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt)
+   Compiling mimalloc v0.1.52 (/home/runner/work/rattle/rattle/source/rattle/bootstrap/image/for-antt)
+   Compiling antt-cli v0.0.0 (/home/runner/work/rattle/rattle/source/antt/crates/antt-cli)
+    Finished `release` profile [optimized] target(s) in 16m 23s
+compiler/backend/abi/tables/assembly/src/Print.antt: note: this answer rests on 3 native extension(s) enabled (--allow-native-ext, or the project file) (`antt report` has more, under `trust`)

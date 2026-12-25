@@ -1,0 +1,11 @@
+{
+  "final_verified_mir_present": false,
+  "formal_theorem_tested": false,
+  "listing_exit": 124,
+  "listing_work_present": false,
+  "members_verified": 15,
+  "run": "51814020259",
+  "source": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "stage0_files_verified": 4,
+  "zip_sha256": "7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a"
+}

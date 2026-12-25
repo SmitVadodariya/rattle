@@ -1,0 +1,5 @@
+source=3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-25T21:21:14Z
+named_crates=79
+mir_modules=2710
+partial_work_archive=omitted_size_or_special_entry
