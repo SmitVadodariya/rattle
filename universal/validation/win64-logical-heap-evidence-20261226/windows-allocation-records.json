@@ -1,0 +1,462 @@
+[
+  {
+    "total": 523999,
+    "raw": 42,
+    "zeros": 0,
+    "external_charged": 225,
+    "stack_high": 24601,
+    "context": 16384,
+    "kinds": [
+      {
+        "kind": "Con",
+        "words": 209538,
+        "fresh": 69846,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Delay",
+        "words": 6,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Cases",
+        "words": 9,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Rec",
+        "words": 10,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Data",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 3
+      },
+      {
+        "kind": "Ext",
+        "words": 3,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "CofEq",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 6
+      },
+      {
+        "kind": "CofAnd",
+        "words": 4,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Subst",
+        "words": 10,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Entry",
+        "words": 5,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 1
+      },
+      {
+        "kind": "Asked",
+        "words": 7,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Call",
+        "words": 18,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Op",
+        "words": 7,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Thunk",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Elim",
+        "words": 314316,
+        "fresh": 52386,
+        "first_hits": 0,
+        "table_hits": 0
+      }
+    ]
+  },
+  {
+    "total": 8388294,
+    "raw": 42,
+    "zeros": 0,
+    "external_charged": 249,
+    "stack_high": 139308,
+    "context": 131072,
+    "kinds": [
+      {
+        "kind": "Con",
+        "words": 3096033,
+        "fresh": 1032011,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Delay",
+        "words": 6,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Cases",
+        "words": 15,
+        "fresh": 5,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Rec",
+        "words": 10,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Data",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 3
+      },
+      {
+        "kind": "Ext",
+        "words": 3,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "CofEq",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 6
+      },
+      {
+        "kind": "CofAnd",
+        "words": 4,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Subst",
+        "words": 10,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Entry",
+        "words": 5,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 1
+      },
+      {
+        "kind": "Asked",
+        "words": 7,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Call",
+        "words": 30,
+        "fresh": 5,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Op",
+        "words": 21,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Thunk",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Elim",
+        "words": 5292084,
+        "fresh": 882014,
+        "first_hits": 0,
+        "table_hits": 0
+      }
+    ]
+  },
+  {
+    "total": 523999,
+    "raw": 42,
+    "zeros": 0,
+    "external_charged": 225,
+    "stack_high": 24601,
+    "context": 16384,
+    "kinds": [
+      {
+        "kind": "Con",
+        "words": 209538,
+        "fresh": 69846,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Delay",
+        "words": 6,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Cases",
+        "words": 9,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Rec",
+        "words": 10,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Data",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 3
+      },
+      {
+        "kind": "Ext",
+        "words": 3,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "CofEq",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 6
+      },
+      {
+        "kind": "CofAnd",
+        "words": 4,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Subst",
+        "words": 10,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Entry",
+        "words": 5,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 1
+      },
+      {
+        "kind": "Asked",
+        "words": 7,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Call",
+        "words": 18,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Op",
+        "words": 7,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Thunk",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Elim",
+        "words": 314316,
+        "fresh": 52386,
+        "first_hits": 0,
+        "table_hits": 0
+      }
+    ]
+  },
+  {
+    "total": 8388294,
+    "raw": 42,
+    "zeros": 0,
+    "external_charged": 249,
+    "stack_high": 139308,
+    "context": 131072,
+    "kinds": [
+      {
+        "kind": "Con",
+        "words": 3096033,
+        "fresh": 1032011,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Delay",
+        "words": 6,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Cases",
+        "words": 15,
+        "fresh": 5,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Rec",
+        "words": 10,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Data",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 3
+      },
+      {
+        "kind": "Ext",
+        "words": 3,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "CofEq",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 6
+      },
+      {
+        "kind": "CofAnd",
+        "words": 4,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Subst",
+        "words": 10,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Entry",
+        "words": 5,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 1
+      },
+      {
+        "kind": "Asked",
+        "words": 7,
+        "fresh": 1,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Call",
+        "words": 30,
+        "fresh": 5,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Op",
+        "words": 21,
+        "fresh": 3,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Thunk",
+        "words": 8,
+        "fresh": 2,
+        "first_hits": 0,
+        "table_hits": 0
+      },
+      {
+        "kind": "Elim",
+        "words": 5292084,
+        "fresh": 882014,
+        "first_hits": 0,
+        "table_hits": 0
+      }
+    ]
+  }
+]
