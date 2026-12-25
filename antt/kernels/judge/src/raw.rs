@@ -782,9 +782,16 @@ impl Tied {
     /// With a heap of so many words. None: the address space is not to be had, or the session's machines would take
     /// more than half of it. For a heap past 2³² words it counts as 128 TiB at most, which is what systems give.
     pub fn new(g: Arc<Globals>, words: usize) -> Option<Tied> {
-        let bits = if words as u64 > 1 << 32 { 47 } else { 63 };
-        let space = (address_space() as u64).min(1 << bits);
-        let fits = |all: usize| words <= 1 << 20 || (all + words) as u64 <= space / 2 / 14;
+        #[cfg(not(target_os = "windows"))]
+        let fits = {
+            let bits = if words as u64 > 1 << 32 { 47 } else { 63 };
+            let space = (address_space() as u64).min(1 << bits);
+            move |all: usize| words <= 1 << 20 || (all + words) as u64 <= space / 2 / 14
+        };
+        #[cfg(target_os = "windows")]
+        let fits = |all: usize| {
+            words <= 1 << 20 || (all + words) as u64 <= win32::BACKING_CEILING as u64 / 14
+        };
         (g.rooms
             .try_update(Relaxed, Relaxed, |all| fits(all).then_some(all + words)))
         .ok()?;

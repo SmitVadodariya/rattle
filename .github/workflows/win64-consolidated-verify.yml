@@ -97,7 +97,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed += $t }
           }
           if ($failed.Count -gt 0) { Write-Error "Failed judge suites: $($failed -join ', ')"; exit 1 }
-      - name: Run native Win64 antt check on antt/lib* and verify cache with antt-core --kernel both
+      - name: Run native Win64 antt check on antt/lib* and verify cache with antt-core --kernel new
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
@@ -114,20 +114,20 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed += $pkg }
           }
           $oantt = @(Get-ChildItem -Recurse -Filter "*.oantt" $cache)
-          Write-Output "oantt_count=$($oantt.Count)" | Tee-Object -FilePath evidence/win64-core-both.log
+          Write-Output "oantt_count=$($oantt.Count)" | Tee-Object -FilePath evidence/win64-core-new.log
           if (Select-String -Path evidence/win64-proofs.log -Pattern "cannot tell which build it is" -Quiet) {
-            Write-Output "cache_warning=present" | Tee-Object -Append -FilePath evidence/win64-core-both.log
+            Write-Output "cache_warning=present" | Tee-Object -Append -FilePath evidence/win64-core-new.log
             $failed += "win64-cache-build-id"
           } else {
-            Write-Output "cache_warning=absent" | Tee-Object -Append -FilePath evidence/win64-core-both.log
+            Write-Output "cache_warning=absent" | Tee-Object -Append -FilePath evidence/win64-core-new.log
           }
           if ($oantt.Count -eq 0) {
             $failed += "win64-cache-empty"
           } else {
-            Write-Output "### antt-core --kernel both" | Tee-Object -Append -FilePath evidence/win64-core-both.log
-            ./antt/target/release/antt-core.exe --kernel both -j 1 --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --hashes $cache 2>&1 |
-              Tee-Object -Append -FilePath evidence/win64-core-both.log
-            if ($LASTEXITCODE -ne 0) { $failed += "antt-core-both" }
+            Write-Output "### antt-core --kernel new" | Tee-Object -Append -FilePath evidence/win64-core-new.log
+            ./antt/target/release/antt-core.exe --kernel new -j 1 --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --hashes $cache 2>&1 |
+              Tee-Object -Append -FilePath evidence/win64-core-new.log
+            if ($LASTEXITCODE -ne 0) { $failed += "antt-core-new" }
           }
           if ($failed.Count -gt 0) { Write-Error "Failed Win64 proof checks: $($failed -join ', ')"; exit 1 }
       - name: Upload verification logs
