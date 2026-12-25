@@ -1,0 +1,143 @@
+=== judge --lib ===
+   Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)
+
+running 25 tests
+test conv::tests::a_full_room_begins_the_other_runs_if_it_is_the_last ... ok
+test door::tests::the_built_in_definitions_are_typed ... ok
+test door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery ... ignored, must run alone; consumes most of the 768 MiB process backing ceiling
+test door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers ... ignored, must run in its own disposable test process because Job membership is permanent
+test door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session ... ignored, must run alone; asserts exact process-wide BACKED ledger delta
+test door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest ... ignored, run alone; consumes most of the 768 MiB process backing ceiling
+test held::tests::no_number_of_a_symbol_is_given_twice ... ok
+test limit::tests::no_list_passes_32_bits ... ok
+test load::tests::no_count_passes_its_bits ... ok
+test native::tests::parts_of_texts_agree_with_copies ... ok
+test native::tests::the_limbs_agree_with_the_library ... ok
+test raw::tests::a_draft_is_mended_taken_back_and_written_again ... ok
+test raw::tests::a_machine_outlives_all_other_holders_of_its_tables ... ok
+test raw::tests::a_window_begins_in_its_room - should panic ... ok
+test raw::tests::a_window_reaches_past_the_last_cell ... ok
+test raw::tests::chunks_lie_apart_and_end ... ok
+test raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal ... ignored, run by itself; uses the disposable test process's raw backing ceiling
+test raw::tests::threads_find_what_others_wrote ... ok
+test raw::tests::threads_give_back_beside_readers ... ok
+test raw::tests::what_is_released_is_zero_and_no_more ... ok
+test raw::tests::what_lies_before_the_mark_is_not_mended - should panic ... ok
+test raw::tests::words_read_as_written_and_any_place_is_mapped ... ok
+test term::tests::a_draft_that_comes_again_takes_no_more_room ... ok
+test term::tests::the_room_of_a_dropped_draft_serves_all ... ok
+test term::tests::threads_find_one_id_while_the_table_grows ... ok
+
+test result: ok. 20 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 3.38s
+
+=== judge --test antt_judge_cheap ===
+   Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+    Finished `release` profile [optimized] target(s) in 26.52s
+     Running tests\cheap.rs (target\release\build\antt-judge/9b7f40a01e28089d\out\antt_judge_cheap-9b7f40a01e28089d.exe)
+
+running 1 test
+test sessions_and_doors_in_turn_use_nothing_up ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+=== judge --test antt_judge_door ===
+   Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+    Finished `release` profile [optimized] target(s) in 30.35s
+     Running tests\door.rs (target\release\build\antt-judge/ffc17768ad4f18ed\out\antt_judge_door-ffc17768ad4f18ed.exe)
+
+running 28 tests
+test a_body_that_comes_later_is_waited_for_and_closes_no_circle ... ok
+test a_circle_through_later_items_is_refused ... ok
+test a_comparison_that_met_a_limit_leaves_nothing_behind ... ok
+test a_definition_is_admitted_at_its_type_alone ... ok
+test a_far_variable_is_held_to_its_own_class_alone ... ok
+test a_gift_on_trust_closes_no_circle ... ok
+test a_judgment_computes ... ok
+test a_limit_is_an_answer_and_the_door_goes_on ... ok
+test a_numeral_of_thirty_million_bytes_is_read ... ok
+test a_part_that_is_checked_or_judged_stands_alone ... ok
+test a_seal_is_read_where_it_opens ... ok
+test a_shared_line_is_walked_once_as_a_line ... ok
+test a_statement_that_goes_by_name_is_refused_or_typed_again ... ok
+test a_term_is_checked_against_the_type_of_a_definition_and_does_not_stay ... ok
+test an_open_seal_is_its_term_though_the_holder_has_no_body ... ok
+test bytes_that_are_cut_short_are_no_frame ... ok
+test each_side_of_a_judgment_is_typed_first ... ok
+test each_term_is_read_under_the_limits_of_the_frame ... ok
+test frames_that_get_no_stack_do_not_fill_the_store ... ok
+test no_refusal_rests_on_a_type_whose_body_has_not_come ... ok
+test of_two_gifts_after_part_9_one_is_refused ... ok
+test ranks_declarations_and_native_answers_are_read ... ok
+test the_bodies_that_were_unfolded_are_read_and_no_others ... ok
+test the_declaration_of_a_stuck_eliminator_is_read ... ok
+test the_last_case_of_a_recursion_that_is_cut_is_not_read ... ok
+test the_statement_of_a_seal_is_a_type_where_nothing_is_assumed ... ok
+test two_gifts_to_one_id_leave_no_circle ... ok
+test what_one_door_admits_another_sees_and_a_refused_item_does_not_stand ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.79s
+
+=== judge --test antt_judge_rules_typed ===
+   Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+    Finished `release` profile [optimized] target(s) in 28.02s
+     Running tests\rules_typed.rs (target\release\build\antt-judge/8c1c986f3ca66d40\out\antt_judge_rules_typed-8c1c986f3ca66d40.exe)
+
+running 2 tests
+test a_text_with_other_ends_is_refused ... ok
+test each_text_has_its_type_owes_what_it_should_and_is_its_left_side ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+=== judge --test antt_judge_runs ===
+   Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+    Finished `release` profile [optimized] target(s) in 31.22s
+     Running tests\runs.rs (target\release\build\antt-judge/dd903e9649e77bb3\out\antt_judge_runs-dd903e9649e77bb3.exe)
+
+running 32 tests
+test a_link_of_a_long_run_takes_nothing_from_dear_calls ... ok
+test a_logarithm_is_not_charged_the_width_of_its_argument ... ok
+test a_wide_frame_stays_in_its_room ... ok
+test an_argument_that_nothing_needs_is_not_forced ... ok
+test an_object_of_very_many_parts_keeps_them_all ... ok
+test code_for_few_arguments_is_not_run_at_many ... ok
+test each_long_run_has_its_two_answers ... ok
+test shared::a_call_that_makes_its_argument_again ... ok
+test shared::a_method_that_is_a_name ... ok
+test shared::a_pair_that_both_roads_come_to_in_vain ... ok
+test shared::a_tube_that_comes_to_a_numeral ... ok
+test shared::a_yes_over_long_lists ... ok
+test shared::an_argument_before_and_after_it_is_forced ... ok
+test shared::an_argument_that_the_last_case_forces_through_a_call ... ok
+test shared::arguments_that_apply_the_hypothesis ... ok
+test shared::functions_bound_by_lets ... ok
+test shared::hypotheses_of_a_field_with_a_domain ... ok
+test shared::many_arguments_of_fields_compared_in_vain ... ok
+test shared::many_fields_compared_in_vain ... ok
+test shared::many_pairs_of_recursions ... ok
+test shared::many_paths_take_little_room ... ok
+test shared::many_uses_of_arguments_that_are_dear ... ok
+test shared::many_uses_of_one_pair_of_recursions ... ok
+test shared::small_definitions ... ok
+test shared::the_base_case_of_a_recursion ... ok
+test the_length_of_each_tail_of_a_long_list_is_found_once ... ok
+test the_operations_answer_at_literals_alone ... ok
+test what_a_call_came_to_under_a_face_is_forced ... ok
+test what_a_task_found_again_ends_with_it ... ok
+test what_a_task_learned_of_a_text_ends_with_it ... ok
+test what_is_derived_is_typed_within_a_bound ... ok
+test what_passes_within_a_limit_passes_within_a_greater_one ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.45s
+
+=== judge --test antt_judge_sessions ===
+   Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+    Finished `release` profile [optimized] target(s) in 26.82s
+     Running tests\sessions.rs (target\release\build\antt-judge/7eff48243f064bc8\out\antt_judge_sessions-7eff48243f064bc8.exe)
+
+running 1 test
+test each_frame_gets_the_answer_that_is_due ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+

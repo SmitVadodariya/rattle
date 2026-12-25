@@ -1,0 +1,11 @@
+=== antt-core Win64 memory diagnostic ===
+lim=256MiB exit=0 out=checked: 1 item
+native extensions enabled: none; items that took an answer from native code: 0
+passed
+lim=512MiB exit=0 out=checked: 1 item
+native extensions enabled: none; items that took an answer from native code: 0
+passed
+lim=1024MiB exit=0 out=checked: 1 item
+native extensions enabled: none; items that took an answer from native code: 0
+passed
+final_exit=0 peak_ws_mib=0 peak_priv_mib=0

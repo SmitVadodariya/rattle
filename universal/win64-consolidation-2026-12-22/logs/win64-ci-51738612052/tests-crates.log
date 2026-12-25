@@ -1,0 +1,203 @@
+=== antt-appendvec ===
+   Compiling antt-appendvec v0.0.0 (D:\a\rattle\rattle\antt\crates\antt-appendvec)
+    Finished `release` profile [optimized] target(s) in 13.35s
+     Running unittests src\lib.rs (target\release\build\antt-appendvec/00d4e4cc271a3363\out\antt_appendvec-00d4e4cc271a3363.exe)
+
+running 18 tests
+test sha_ni::tests::a_cpu_that_has_the_instructions_is_used ... ok
+test reserve::win32::tests::native_reserve_has_real_page_states_and_keeps_the_first_byte ... ok
+test sha_ni::tests::no_block_changes_nothing ... ok
+test tests::a_large_reservation_costs_nothing_until_written ... ok
+test sha_ni::tests::nist_vectors ... ok
+test tests::a_live_reader_reads_what_has_been_published_since ... ok
+test tests::a_reader_that_takes_the_node_length_first_can_read_whatever_a_visible_node_names ... ok
+test tests::a_reservation_above_isize_max_bytes_is_refused ... ok
+test tests::a_slot_written_before_its_entry_is_published_is_invisible_until_it_is ... ok
+test tests::capacity_is_a_refusal_not_growth ... ok
+test tests::push_publish_get_truncate ... ok
+test tests::an_index_probed_while_written_never_yields_an_unpublished_id ... ok
+test tests::readers_chasing_a_publishing_writer_see_only_written_values ... ok
+test tests::reading_past_the_published_length_panics - should panic ... ok
+test tests::the_index_finds_what_was_inserted_and_confirms_candidates ... ok
+test tests::the_writer_moves_between_threads_and_stays_the_only_one ... ok
+test tests::truncating_below_the_published_length_panics - should panic ... ok
+test tests::writing_across_a_chunk_boundary_commits_the_next_chunk ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\rt_stress.rs (target\release\build\antt-appendvec/6a9345ac07cfd7cd\out\rt_stress-6a9345ac07cfd7cd.exe)
+
+running 1 test
+test append_while_read_stress ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+   Doc-tests antt_appendvec
+
+running 1 test
+test crates\antt-appendvec\src\lib.rs - Writer (line 160) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+=== antt-meter ===
+   Compiling antt-process-sys v0.0.0 (D:\a\rattle\rattle\antt\crates\antt-process-sys)
+   Compiling antt-meter v0.0.0 (D:\a\rattle\rattle\antt\crates\antt-meter)
+    Finished `release` profile [optimized] target(s) in 10.09s
+     Running unittests src\lib.rs (target\release\build\antt-meter/dca986cfc8ddf941\out\antt_meter-dca986cfc8ddf941.exe)
+
+running 5 tests
+test tests::a_hold_is_had_by_one_at_a_time_and_outlasts_a_panic ... ok
+test tests::the_nearer_the_limit_the_shorter_the_rest ... ok
+test tests::the_real_watcher_observes_charge_growth ... ok
+test tests::the_work_is_waited_for_and_its_result_or_its_panic_handed_on ... ok
+test tests::the_end_of_the_work_is_seen_at_once ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests antt_meter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== antt-values ===
+   Compiling antt-values v0.0.0 (D:\a\rattle\rattle\antt\crates\antt-values)
+    Finished `release` profile [optimized] target(s) in 1m 06s
+     Running unittests src\lib.rs (target\release\build\antt-values/600b39f014752c4e\out\antt_values-600b39f014752c4e.exe)
+
+running 10 tests
+test conv::tests::no_place_passes_32_bits ... ok
+test conv::tests::what_was_met_is_kept_once_for_each_pair_that_waits ... ok
+test limit::tests::work_apart_is_counted_alike_under_the_largest_limits ... ok
+test limit::tests::work_for_no_task_has_a_limit ... ok
+test bitset::tests::it_is_a_set_at_any_width ... ok
+test raw::tests::a_chunk_is_written_within_its_room_alone ... ok
+test raw::tests::cells_cut_a_place_to_their_number_and_are_released_to_zero ... ok
+test raw::tests::no_chunk_lies_past_the_last_word_and_any_place_may_be_read ... ok
+test term::tests::a_long_text_that_comes_again_takes_no_room ... ok
+test native::tests::the_limbs_agree_with_the_library ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\machine.rs (target\release\build\antt-values/260008b9f017d918\out\antt_values_machine-260008b9f017d918.exe)
+
+running 25 tests
+test a_blank_that_was_given_up_has_lost_what_was_pruned ... ok
+test a_body_that_is_owed_is_a_limit_until_it_is_given ... ok
+test a_definition_that_is_admitted_is_as_it_would_be_loaded ... ok
+test a_long_record_type_is_held_in_one_pass ... ok
+test a_solution_given_as_a_value_is_read_back ... ok
+test a_solution_holds_at_every_place_of_its_blank ... ok
+test a_term_is_checked_against_its_type ... ok
+test an_ill_typed_value_breaks_no_further_than_the_catch ... ok
+test an_item_is_loaded_when_it_is_needed_and_once_a_session ... ok
+test an_open_call_is_read_back_folded ... ok
+test bytes_that_are_cut_short_are_no_item ... ok
+test conversion_computes_and_tells_apart ... ok
+test conversion_solves_no_blank ... ok
+test no_width_is_seen_in_dimensions_or_arguments ... ok
+test steps_and_bytes_unwind_as_limits_and_the_worker_goes_on ... ok
+test a_long_numeral_or_text_is_kept_whole ... ok
+test the_floor_of_the_stack_unwinds_as_a_limit ... ok
+test what_a_body_mentions_is_read_with_its_text_alone ... ok
+test what_is_kept_otherwise_than_it_was_put_is_seen ... ok
+test the_depth_of_a_context_has_a_limit ... ok
+test what_is_written_for_each_of_many_terms_is_held ... ok
+test what_the_writer_writes_the_kernel_judges ... ok
+test work_for_a_reader_stops_alone_and_once ... ok
+test work_within_an_allowance_fails_alone ... ok
+test what_is_made_for_all_tasks_has_a_limit_of_its_own ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests\places.rs (target\release\build\antt-values/1bc0de7aff69fdb1\out\antt_values_places-1bc0de7aff69fdb1.exe)
+
+running 2 tests
+test another_contexts_variable_is_not_taken_for_a_let ... ok
+test a_term_keeps_its_value_wherever_it_goes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+
+   Doc-tests antt_values
+
+running 1 test
+test crates\antt-values\src\globals\reads.rs - globals::reads (line 17) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test crates\antt-values\src\globals\reads.rs - globals::reads (line 27) - compile fail ... ok
+test crates\antt-values\src\globals\reads.rs - globals::reads (line 22) - compile fail ... ok
+test crates\antt-values\src\globals\reads.rs - globals::reads (line 32) - compile fail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+all doctests ran in 8.16s; merged doctests compilation took 8.00s
+=== antt-proved-store ===
+   Compiling antt-proved-store v0.0.0 (D:\a\rattle\rattle\antt\kernels\proved\store)
+    Finished `release` profile [optimized] target(s) in 14.70s
+     Running unittests src\lib.rs (target\release\build\antt-proved-store/a84af5d7f8d74a27\out\antt_proved_store-a84af5d7f8d74a27.exe)
+
+running 11 tests
+test life::tests::a_lasting_heap_is_not_reset - should panic ... ok
+test life::tests::a_draft_shares_what_lasts_and_adds_nothing_to_it ... ok
+test life::tests::the_limit_unwinds ... ok
+test life::tests::threads_make_equal_trees_as_one_word ... ok
+test raw::tests::a_lasting_node_is_not_made_over_a_tasks ... ok
+test raw::tests::a_short_link_reaches_what_age_promises_and_holds_nothing_else ... ok
+test raw::tests::an_arena_is_filled_to_its_last_word_and_no_further ... ok
+test raw::tests::cells_serve_one_key_until_they_are_forgotten ... ok
+test raw::tests::nodes_of_each_shape_read_back_beside_those_of_each_other ... ok
+test raw::tests::threads_read_nodes_while_their_neighbors_and_links_are_written ... ok
+test life::tests::random_trees_read_back ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.32s
+
+   Doc-tests antt_proved_store
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== antt-refiner ===
+   Compiling antt-refiner v0.0.0 (D:\a\rattle\rattle\antt\crates\antt-refiner)
+    Finished `release` profile [optimized] target(s) in 6m 00s
+     Running unittests src\lib.rs (target\release\build\antt-refiner/74dbf180f7361dac\out\antt_refiner-74dbf180f7361dac.exe)
+
+running 9 tests
+test drive::tests::a_clause_that_was_not_checked_is_refused ... ok
+test drive::tests::a_name_that_no_part_holds_is_refused ... ok
+test drive::tests::a_term_whose_rule_has_not_ended_is_refused ... ok
+test drive::tests::a_reading_that_was_lost_stays_lost_when_another_is_passed_over ... ok
+test drive::tests::a_whole_run_passes ... ok
+test drive::tests::dropped_text_that_cannot_be_asked_about_is_refused ... ok
+test drive::tests::dropped_text_that_was_not_asked_about_is_refused ... ok
+test drive::tests::telling_that_does_not_end_is_stopped ... ok
+test drive::tests::text_that_no_rule_has_read_is_refused ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\groups.rs (target\release\build\antt-refiner/796eeaf402313073\out\antt_refiner_groups-796eeaf402313073.exe)
+
+running 11 tests
+test a_blank_that_nothing_forces_stays_open ... ok
+test a_data_type_may_not_stand_left_of_an_arrow_in_its_own_fields ... ok
+test a_hole_is_told_and_no_body_reaches_the_kernel ... ok
+test a_limit_of_steps_or_of_the_stack_is_no_refusal_of_the_text ... ok
+test a_comparison_waits_for_the_text_that_forces_its_blank ... ok
+test a_mismatch_is_refused_with_its_kind_and_place ... ok
+test a_match_covers_its_cases_and_recursion_descends ... ok
+test an_implicit_argument_is_solved_where_it_is_forced ... ok
+test an_abstract_definition_does_not_compute_outside ... ok
+test the_identity_is_admitted_and_its_row_says_how_the_implicit_place_is_found ... ok
+test clauses_compute_as_written ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+   Doc-tests antt_refiner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
