@@ -11,7 +11,7 @@ permissions:
 jobs:
   win64-native:
     runs-on: windows-2025
-    timeout-minutes: 70
+    timeout-minutes: 90
     steps:
       - name: Preserve LF line endings on Windows checkout
         shell: pwsh
@@ -226,8 +226,27 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $logicOk++ } else { $logicFail++; $failed += $rel }
           }
           Write-Output "logic_ok=$logicOk logic_fail=$logicFail" | Tee-Object -Append -FilePath evidence/win64-logic.log
+          Write-Output "### antt/port/cubical" | Tee-Object -Append -FilePath evidence/win64-logic.log
+          ./antt/target/release/antt.exe check -j 4 antt/port/cubical 2>&1 | Tee-Object -Append -FilePath evidence/win64-logic.log
+          $cubicalRc = $LASTEXITCODE
+          Write-Output "cubical_rc=$cubicalRc" | Tee-Object -Append -FilePath evidence/win64-logic.log
+          if ($cubicalRc -ne 0) { $failed += "antt/port/cubical" }
+          if (Select-String -Path evidence/win64-logic.log -Pattern "cannot tell which build it is" -Quiet) {
+            Write-Output "logic_cache_warning=present" | Tee-Object -FilePath evidence/win64-logic-core-both.log
+            $failed += "win64-logic-cache-build-id"
+          } else {
+            Write-Output "logic_cache_warning=absent" | Tee-Object -FilePath evidence/win64-logic-core-both.log
+          }
           $floatsOantt = @(Get-ChildItem -Recurse -Filter "*.oantt" $logicCache)
           Write-Output "logic_oantt_count=$($floatsOantt.Count)" | Tee-Object -Append -FilePath evidence/win64-logic.log
+          if ($floatsOantt.Count -eq 0) {
+            $failed += "win64-logic-cache-empty"
+          } else {
+            Write-Output "### antt-core --kernel both (logic + port)" | Tee-Object -Append -FilePath evidence/win64-logic-core-both.log
+            ./antt/target/release/antt-core.exe --kernel both -j 4 --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --hashes $logicCache 2>&1 |
+              Tee-Object -Append -FilePath evidence/win64-logic-core-both.log
+            if ($LASTEXITCODE -ne 0) { $failed += "antt-core-both-logic" }
+          }
           if ($failed.Count -gt 0) { Write-Error "Failed Win64 proof checks: $($failed -join ', ')"; exit 1 }
       - name: Upload verification logs
         if: always()

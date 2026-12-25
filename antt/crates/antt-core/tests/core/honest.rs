@@ -444,7 +444,19 @@ fn a_long_name_of_a_symbol_takes_little_memory() {
     let name = format!("{}.@{{{}}}", "a".repeat(40_000), ",".repeat(40_000));
     let dir = Scratch::new("symbol");
     let text = dir.put("t.core.antt", format!("symbol \"{name}\" ≤ ⊤\n"));
-    ends(&["--process-memory", "256MiB", &text], 0, &[]);
+    // Keep the session term arena's upfront MEM_COMMIT well below 256 MiB on Windows,
+    // where AtomicIndex commits all slots eagerly (614 MiB with the default LARGE arena).
+    ends(
+        &[
+            "--arena-nodes",
+            "262144",
+            "--process-memory",
+            "256MiB",
+            &text,
+        ],
+        0,
+        &[],
+    );
 }
 
 #[test]

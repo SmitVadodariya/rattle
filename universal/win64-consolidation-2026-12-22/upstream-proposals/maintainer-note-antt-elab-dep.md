@@ -14,7 +14,7 @@
 # of antt-elab, a version in Cargo.lock, or what crates/antt-elab/build.rs reads.
 ```
 
-*(Note: `REPORT.md` references `antt/crates/antt-elab/Cargo.toml` lines 9–11; the actual comment lives in `antt/Cargo.toml` lines 9–11.)*
+*(Consistent with `REPORT.md` line 78, which cites `antt/Cargo.toml` lines 9–11 for this governance notice.)*
 
 ## Exact Change
 
