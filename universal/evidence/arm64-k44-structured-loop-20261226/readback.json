@@ -1,0 +1,59 @@
+{
+  "actual_fresh_x64_matching_ELFs": 7,
+  "actual_wrong_exit_control": 1,
+  "exact_loadable_ELF_segments_across_receipt_repair": 14,
+  "fresh_x64_members": 144,
+  "initial_native_rejected_receipt_members": 131,
+  "initial_x64_rejected_receipt_members": 138,
+  "native_arm_members": 137,
+  "native_observer_original": 3,
+  "native_primary_original": 3,
+  "negative_typed_observations": 37,
+  "only_nonloaded_GCC_temp_object_names_changed": true,
+  "original_exporter_statuses_preserved_after_receipt_fix": 3,
+  "original_producer_members": 96,
+  "original_source_input_files": 41,
+  "outcomes": {
+    "exact": {
+      "counts": {
+        "helper_calls": 4610,
+        "loop_headers": 4865,
+        "structured_exits": 257
+      },
+      "observer_bytes": 515902,
+      "observer_sha256": "fa913b5a427c79f76b6335bb6f5c88f78187d01f3bf48497da90c72f1b98ec2d",
+      "return": 33
+    },
+    "swapped": {
+      "counts": {
+        "helper_calls": 2,
+        "loop_headers": 3,
+        "structured_exits": 0
+      },
+      "observer_bytes": 371,
+      "observer_sha256": "08b7056902eef3af4dab58b0e979da61b302b29b788d9bc47d03fc78e23fa0eb",
+      "return": 4
+    },
+    "wrong-exit": {
+      "counts": {
+        "helper_calls": 19,
+        "loop_headers": 19,
+        "structured_exits": 1
+      },
+      "observer_bytes": 2173,
+      "observer_sha256": "0a2d157b23ede815ab4883f797d21aea13077bd5da8f8a8372d636ba15ec6bf0",
+      "return": 33
+    },
+    "wrong_high": {
+      "counts": {
+        "helper_calls": 4609,
+        "loop_headers": 4865,
+        "structured_exits": 257
+      },
+      "observer_bytes": 515849,
+      "observer_sha256": "481a0de5716335e8c22609e978e407680c188e74ea9992d43dfb5b401e0645ad",
+      "return": 5
+    }
+  },
+  "prior_cross_members": 112
+}

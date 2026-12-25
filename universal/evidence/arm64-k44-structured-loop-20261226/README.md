@@ -1,0 +1,26 @@
+# Native AArch64: genuine K44 structured nested loops and a false-success control
+
+[Native corrected receipt job 160271397084](https://github.com/SmitVadodariya/rattle/actions/runs/51840969471/job/160271397084), [candidate f1ae17c2](https://github.com/SmitVadodariya/rattle/tree/f1ae17c223344746a56e9cc8697f307275c8928c/universal/ports/arm64/k44-structured-loop). Uses the already completed [original K44 compiler producer](https://github.com/SmitVadodariya/rattle/tree/b66f59988ef831813464254e9b13dfd581836caa/universal/research/k44/evidence) archived in the [original RV64 nested loop result](../rv64-k44-loop-20261226/). All 96 original producer members, 94 manifest entries and 41 selected source/MIR/typed/native/interpreter receipt inputs verified. The exact original `source-only; target_authorized:false` packet identity remains; actual C lowering for bounded AArch64 Linux native nested loops admitted separately, reusing exact validated scalar lowerer. Four direct typed helper call sites and actual backedges independently confirmed in native machine disassembly. All 37 malformed typed packet observations refused (4 helper + 11 root classes on each of three roots).
+
+| Genuine source / explicit target control | Actual native return | Observed helper calls | Actual loop headers | Structured exits | Observer raw data |
+|---|---:|---:|---:|---:|---:|
+| exact | 33 | 4610 | 4865 | 257 | 515902 B |
+| swapped original source | 4 | 2 | 3 | 0 | 371 B |
+| wrong_high original source | 5 | 4609 | 4865 | 257 | 515849 B |
+| Deliberately corrupted target inner Exit→outer block | 33 | 19 | 19 | 1 | 2173 B |
+
+Three genuine original source programs × primary and separate observer (six actual ARM64 executables). Original x64 compiled and interpreter outcomes 33/4/5; all fresh x64 and prior source outcomes, actual helper arguments/results, header visits and structured exit traces matched byte-for-byte. Separate deliberate target-only wrong-exit synthetic control left return 33 but skipped nearly the entire nested computation; full original trace verification caught the invalid execution, not a false completion. Actual source program code unchanged. No claim of equivalence for out-of-domain guarded arithmetic rejection. The target relies on bounded explicitly guarded widths/raw native no-CRT entry, not general compiler port.
+
+## Corrected provenance and initial rejected receipts
+The [first native execution 51840701905](https://github.com/SmitVadodariya/rattle/actions/runs/51840701905), exact candidate 283b86c2, passed behavioral tests, but post-download independent input comparison found that the flat target output path overwrote three typed-reader exporter status files (`exact.status, swapped.status, wrong_high.status` originally all 0) with actual native root statuses 33/4/5. Original nested compiler producer remained immutable. This first raw native artifact and fresh-x64 equivalent are preserved explicitly as **rejected receipt format**. Corrected run writes all native results using separate `.execution.stdout/.execution.stderr/.execution.status` paths, preserving all original 41 selected inputs. Independently read back original exporter status bytes 0 and actual target statuses 33/4/5. All fourteen old/new native ARM64 and local x64 loadable ELF images are byte-identical including code/program header; whole ELF digests differ only in verified non-allocated .strtab random GCC temporary object-name bytes. All actual older/corrected output/status/trace bytes match exactly. The deliberately changed wrong-exit negative's now-unused old label generated an expected local compiler warning; only that specific synthetic control uses -Wno-error=unused-label, original source compiles with unchanged warnings-as-errors.
+
+- Corrected native Actions artifact [17870406274](https://github.com/SmitVadodariya/rattle/actions/runs/51840969471/artifacts/17870406274): native.zip, 238,670 bytes SHA-256 f3f2c9c535b1757839f76be710a2a6c34e380e2f3e1a2461f067aba324d7e120, 137 members/136 hashes.
+- Corrected fresh x64: fresh-x64.zip, 231,132 bytes SHA-256 173fbf3cafe09db4af21772d48c83a884813955de138d83faf6d23049aadc151, 144 members/143 hashes.
+- First raw native artifact [17869941263](https://github.com/SmitVadodariya/rattle/actions/runs/51840701905/artifacts/17869941263): initial-native-receipt-rejected.zip, 237,452 bytes SHA-256 acc9b4457582c8196ef6451ebaa3a340292dbc6b2378ff5dd7bd54ab825400d0, 131 members.
+- First fresh local x64 raw initial-local-x64-receipt-rejected.zip, 229,899 bytes SHA-256 5a3515b52f8311da5014ae61aab6f75cc656a492fde5678c5ee7438f03e36904, 138 members.
+
+Readback checks all archive/member hashes, actual raw execution/trace bytes, original x64 ELF call-site structure and native AArch64 executable backedges independently, without executing stored binaries:
+```sh
+python3 independent_readback.py native.zip fresh-x64.zip ../rv64-k44-loop-20261226/k44-loop-cross.zip initial-native-receipt-rejected.zip initial-local-x64-receipt-rejected.zip
+```
+No main change; user/agent produced signed K46 is a different source gate. Scope remains exact K44 loop/control and actual structured-exit counterexample; arbitrary loops/exit depths, general backend and full compiler theorem are not established.
