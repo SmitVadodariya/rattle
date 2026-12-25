@@ -127,6 +127,27 @@ fn a_window_reaches_past_the_last_cell() {
 }
 
 #[test]
+fn an_exact_room_preserves_scalar_wrap_and_final_range() {
+    let cells = Cells::new_exact(1 << 10).expect("room with no trailing window");
+    let room = cells.room();
+    room.at(1023).set(31);
+    room.at(1024).set(41);
+    assert_eq!(room.range(1022..1024)[1].get(), 31);
+    assert_eq!(room.at(0).get(), 41);
+    assert_eq!(room.all().len(), 1024);
+}
+
+#[test]
+#[should_panic(expected = "window exceeds mapped room")]
+fn an_exact_room_cannot_lend_an_overhanging_window() {
+    let cells = Cells::new_exact(1 << 16).expect("one window exactly");
+    let room = cells.room();
+    room.from(0)[0xffff].set(11);
+    assert_eq!(room.at(0xffff).get(), 11);
+    room.from(1);
+}
+
+#[test]
 #[should_panic]
 fn a_window_begins_in_its_room() {
     Cells::new(1 << 10).expect("room").room().from(1 << 10);

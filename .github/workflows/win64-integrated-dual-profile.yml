@@ -1,0 +1,86 @@
+name: Native Judge integrated strict and compatibility validation
+on:
+  push:
+    branches: ['review/win64-integrated-dual-profile-20261226']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  judge:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            profile: strict-256
+            flags: '--cfg antt_windows_strict'
+          - os: windows-2025
+            profile: compatibility-768
+            flags: ''
+          - os: ubuntu-24.04
+            profile: native-linux
+            flags: ''
+    name: Judge ${{ matrix.profile }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      RUSTFLAGS: ${{ matrix.flags }}
+    steps:
+      - name: Preserve canonical fixture bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            rattle/logic
+            x86-model
+            universal/validation/win64-remaining
+      - name: Native full Judge units, cheap, door, typed rules, sessions, isolated resource guards
+        run: python universal/validation/win64-remaining/native_gates.py native-gates
+      - name: Preserve original resource and native log evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrated-native-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: native-gates/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Exact held-symbol, empty, late-fallback and wide-Nat typed wire regression
+        if: ${{ !cancelled() }}
+        run: python universal/validation/win64-remaining/typed_wire.py typed-wire
+      - name: Preserve exact typed fixture, request, verdict and dependency bytes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrated-typed-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: typed-wire/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Unchanged 32-case corpus with exact native fixture I/O
+        if: ${{ !cancelled() }}
+        run: python universal/validation/win64-remaining/capture.py corpus
+      - name: Preserve unchanged corpus including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrated-corpus-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: corpus/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Restore exact original Judge sources before independent allocation census
+        if: ${{ !cancelled() }}
+        run: |
+          git restore --source=HEAD --worktree -- antt/kernels/judge/src/machine.rs antt/kernels/judge/src/door.rs antt/kernels/judge/tests/common/mod.rs
+          git diff --exit-code -- antt/kernels/judge
+      - name: Require all six original long-list typed folds actually complete
+        if: ${{ !cancelled() }}
+        run: python universal/validation/win64-remaining/heap_additive_activation.py census
+      - name: Preserve full native allocation census
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrated-census-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: census/
+          retention-days: 30
+          if-no-files-found: error
