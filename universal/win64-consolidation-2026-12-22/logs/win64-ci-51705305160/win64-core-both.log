@@ -1,0 +1,7 @@
+oantt_count=506
+cache_warning=absent
+### antt-core --kernel both
+kernel: new
+"D:\\a\\_temp\\win64-antt-cache": 262 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "D:\\a\\_temp\\win64-antt-cache\\records"
+kernel: proved
+antt-core: the proved kernel runs on Linux alone; use --kernel new

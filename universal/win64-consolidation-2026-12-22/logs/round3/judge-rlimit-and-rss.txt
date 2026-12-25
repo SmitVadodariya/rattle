@@ -1,0 +1,13 @@
+# Measured on Linux x86_64-unknown-linux-gnu against target/release/build/antt-judge/add5c185d7c3f5df/out/antt_judge_runs-add5c185d7c3f5df (commit 74ea28e08)
+shared::arguments_that_apply_the_hypothesis rc= 0 maxrss_mib= 144.5
+the_length_of_each_tail_of_a_long_list_is_found_once rc= 0 maxrss_mib= 468.2
+
+# RLIMIT_AS sweeps (most_room() = 1 << (address_space() / 16 / 13 * 3).ilog2())
+arguments_that_apply RLIMIT_AS=1280MiB most=1<<24 -> rc=101 (left: [3], right: [0])
+arguments_that_apply RLIMIT_AS=1536MiB most=1<<24 -> rc=101 (left: [3], right: [0])
+arguments_that_apply RLIMIT_AS=2048MiB most=1<<24 -> rc=101 (left: [3], right: [0])
+arguments_that_apply RLIMIT_AS=3072MiB most=1<<25 -> rc=0
+the_length_of_each_t RLIMIT_AS=2200MiB most=1<<24 -> rc=101 (left: 3, right: 0)
+the_length_of_each_t RLIMIT_AS=2560MiB most=1<<25 -> rc=0
+the_length_of_each_t RLIMIT_AS=3072MiB most=1<<25 -> rc=0
+the_length_of_each_t RLIMIT_AS=4096MiB most=1<<25 -> rc=0

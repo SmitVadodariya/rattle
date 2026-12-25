@@ -1,0 +1,14 @@
+# Commit 74b433138be2839f26aba8719828634b48c6e96f
+cargo fmt --check: FMT=OK
+tools/debug-only-places/places.py --check: ok: all 104 lines that mention debug_assert or debug_assertions, in 95 items, have their rows
+tools/codes-page/codes.py --check: codes.py: docs/elaborator/codes/ is what the sources declare
+tools/words/words.py --check: words: ok, 29 samples
+tools/american/american.py --check: exit 0 (AMERICAN=OK)
+tools/invisible-characters/invisible_characters.py --check (Python 3.13.18, Unicode 15.1.0): INVIS=OK
+cargo tree antt-core isolation: ANTT_CORE_ISOLATION=OK
+unsafe crate roots (6 allowlisted): crates/antt-appendvec/src/lib.rs crates/antt-process-sys/src/lib.rs crates/antt-values/src/lib.rs kernels/judge/src/lib.rs kernels/proved/src/lib.rs kernels/proved/store/src/lib.rs
+kernels/judge/src/term.rs unsafe count: 4
+cargo clippy -p antt-judge -p antt-elab -p agda2antt --all-targets -- -D warnings: exit 0
+cargo check --target x86_64-pc-windows-msvc -p antt-judge --all-targets: exit 0 (0 warnings)
+cargo check --target x86_64-pc-windows-msvc -p antt-elab --lib: exit 0 (0 warnings)
+git diff origin/main -- rattle/compiler/: 0 lines

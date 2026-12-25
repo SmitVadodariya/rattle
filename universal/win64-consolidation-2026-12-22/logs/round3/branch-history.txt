@@ -1,0 +1,111 @@
+# git log --no-merges main..HEAD
+74b433138be2839f26aba8719828634b48c6e96f 2026-12-25 02:39:11 +0000 win64: fix Tied::new double-subtraction under 768 MiB ceiling and use antt-core --kernel new in CI
+74ea28e08e1e9702ba9ad8b0a2b52ccb1f016457 2026-12-25 01:55:20 +0000 win64: raise Judge ceiling to 768 MiB, enable exe SHA-256 build id, and port agda2antt stand_in tests
+81c8e1880f1a2a5c375024ad27a63a0de9a0ffd5 2026-12-25 01:09:15 +0000 Archive round-2 Linux (6384 elab, 58/58 logic, 5157 core-both) and native Win64 CI 51153128300 evidence [skip ci]
+fc205b02164ec9da293ab3cbd4064cf3781865ff 2026-12-22 19:46:48 +0000 Gate Unix ulimit and 200-session tests off Win64, run all Judge test binaries separately in CI
+211593eb2743622e792b593bc3c3ddf6edd0466e 2026-12-22 19:05:06 +0000 Fix Win32 portable_override validate, isolate BACKED test, skip 64GiB sparse test on Win64, fix CI autocrlf
+2740677f5375ed2b865c5c0f3c8da6b488a8d411 2026-12-22 13:19:15 +0000 Make agda2antt project-file test Windows-portable and continue CI steps on test failure
+19bcf7df93b97747ba9686af5a4187a7f4304173 2026-12-22 12:55:00 +0000 Derive Debug, Clone, Copy on MemoryStatusEx in antt-process-sys::memory_telemetry
+24061ed8e2bb64eb8d93c94c674202b745e4a8ca 2026-12-22 12:48:18 +0000 Format Win64 files, align floats native-extensions, add Windows Server 2025 CI workflow
+2c15b80049ae0c2a918872b59c7581f635c9359e 2026-12-22 09:33:14 +0000 Consolidate Win64 portability, add proved-store/process-sys Windows backends, update solver docs and evidence
+
+# git diff --stat main..HEAD (code/docs before round-3 report archival)
+ .github/workflows/win64-consolidated-verify.yml    | 140 ++++
+ antt/Cargo.lock                                    |   4 +
+ antt/crates/antt-appendvec/src/reserve.rs          |  50 +-
+ antt/crates/antt-appendvec/src/reserve_win32.rs    | 168 ++++
+ antt/crates/antt-elab/Cargo.toml                   |   6 +
+ antt/crates/antt-elab/src/artifact.rs              |  38 +-
+ antt/crates/antt-elab/src/interface.rs             |  25 +-
+ antt/crates/antt-elab/src/interface_file.rs        | 190 +++++
+ antt/crates/antt-elab/src/lib.rs                   |  10 +
+ antt/crates/antt-elab/src/project.rs               |  84 +-
+ antt/crates/antt-elab/src/project/file/tests.rs    |   6 +-
+ antt/crates/antt-elab/src/project/win32_leaf.rs    |  60 ++
+ antt/crates/antt-elab/src/session/below.rs         |  68 +-
+ antt/crates/antt-elab/src/tests/below.rs           |   8 +-
+ antt/crates/antt-elab/src/tests/ide.rs             |   2 +-
+ antt/crates/antt-elab/src/tests/modules.rs         |   2 +-
+ antt/crates/antt-meter/Cargo.toml                  |   3 +
+ antt/crates/antt-meter/src/lib.rs                  | 120 ++-
+ antt/crates/antt-process-sys/Cargo.toml            |   9 +-
+ .../antt-process-sys/src/directory_identity.rs     | 148 ++++
+ antt/crates/antt-process-sys/src/lib.rs            | 176 +++-
+ .../antt-process-sys/src/memory_telemetry.rs       | 159 ++++
+ .../antt-process-sys/src/native_lifecycle.rs       | 274 ++++++
+ .../antt-refiner/src/{con.rs => constructors.rs}   |   0
+ antt/crates/antt-refiner/src/lib.rs                |   1 +
+ antt/crates/antt-text/src/copy.rs                  |   4 +-
+ antt/crates/antt-values/src/raw.rs                 | 431 +++++++++-
+ antt/devloop.sh                                    |   6 +-
+ antt/docs/debug-only-checks.md                     |   3 +
+ antt/docs/kernel/judge.md                          |   2 +-
+ antt/docs/packaging.md                             |   1 +
+ antt/kernels/judge/src/conv.rs                     |   6 +-
+ antt/kernels/judge/src/door.rs                     |  86 +-
+ antt/kernels/judge/src/globals.rs                  |  12 +-
+ antt/kernels/judge/src/heap_placement.rs           |  52 ++
+ antt/kernels/judge/src/heap_tables.rs              | 100 +++
+ antt/kernels/judge/src/lib.rs                      |   5 +
+ antt/kernels/judge/src/machine.rs                  | 168 ++--
+ antt/kernels/judge/src/raw.rs                      | 769 ++++++++++++++++-
+ antt/kernels/judge/src/raw/tests.rs                |  52 ++
+ antt/kernels/judge/src/room_bounds.rs              |  25 +
+ antt/kernels/judge/src/term.rs                     |  11 +-
+ antt/kernels/judge/src/windows_budget.rs           | 141 ++++
+ antt/kernels/judge/src/windows_entry_tests.rs      | 175 ++++
+ antt/kernels/judge/tests/.gitattributes            |   3 +
+ antt/kernels/judge/tests/cheap.rs                  |   1 +
+ antt/kernels/proved/store/src/hint.rs              |   2 +-
+ antt/kernels/proved/store/src/life/tests.rs        |   3 +
+ antt/kernels/proved/store/src/raw.rs               | 153 +++-
+ .../src/Names/{Con.antt => __antt_win__.Con.antt}  |   0
+ .../pushout_iso*.antt                              |   1 -
+ .../pushout_iso-star.override                      |   1 +
+ antt/third_party/agda/tools/agda2antt/src/agda.rs  |  60 +-
+ ...pushout_iso*.antt => pushout_iso-star.override} |   0
+ antt/tools/agda2antt/README.md                     |   4 +
+ antt/tools/agda2antt/src/emit/mod.rs               |  75 +-
+ antt/tools/agda2antt/src/emit/modules.rs           |  11 +-
+ antt/tools/agda2antt/src/emit/unlift.rs            |   4 +-
+ antt/tools/agda2antt/src/main.rs                   |  65 +-
+ antt/tools/agda2antt/src/portable_override.rs      |  64 ++
+ .../agda2antt/tests/the_project_file_first.rs      |  24 +-
+ rattle/logic/floats/antt-project.json              |   4 +-
+ skills/rattle/references/errors.md                 |  23 +
+ universal/win64-consolidation-2026-12-22/REPORT.md | 109 +++
+ .../win64-consolidation-2026-12-22/logs/SHA256SUMS |  33 +
+ .../logs/binaries.sha256                           |   2 +
+ .../logs/core-both/input.txt                       |   1 +
+ .../logs/core-both/record.json                     |  55 ++
+ .../logs/core-both/stderr.txt                      |   0
+ .../logs/core-both/stdin.txt                       |   0
+ .../logs/core-both/stdout.txt                      |  30 +
+ .../logs/floats-summary.txt                        |   1 +
+ .../logs/lib-summary.txt                           |  14 +
+ .../logs/round2/all-58-summary.txt                 |  58 ++
+ .../logs/round2/call-table-9-summary.txt           |   9 +
+ .../logs/round2/core-both-all/input.txt            |   1 +
+ .../logs/round2/core-both-all/record.json          |  55 ++
+ .../logs/round2/core-both-all/stderr.txt           |   0
+ .../logs/round2/core-both-all/stdin.txt            |   0
+ .../logs/round2/core-both-all/stdout.txt           |  30 +
+ .../logs/round2/elab-6384-summary.txt              |  10 +
+ .../logs/round2/floats-standalone.stderr           | 924 ++++++++++++++++++++
+ .../logs/round2/tests-antt-core-alone.log          |  63 ++
+ .../logs/round2/tests-antt-gates.log               |  26 +
+ .../logs/swapping-tests-summary.txt                |   1 +
+ .../logs/tests-elab-targeted-summary.txt           |   7 +
+ .../logs/tests-refiner-summary.txt                 |   6 +
+ .../logs/tests-stamp-and-agda2antt-summary.txt     |  10 +
+ .../logs/tests-wave-a-summary.txt                  |  37 +
+ .../logs/typing-summary.txt                        |   1 +
+ .../logs/win64-ci-51153128300/env.txt              |  14 +
+ .../logs/win64-ci-51153128300/tests-agda2antt.log  |  26 +
+ .../logs/win64-ci-51153128300/tests-crates.log     | 203 +++++
+ .../win64-ci-51153128300/tests-judge-ignored.log   | 106 +++
+ .../logs/win64-ci-51153128300/tests-judge.log      | 181 ++++
+ .../win64-ci-51153128300/tests-process-sys.log     |  26 +
+ .../win64-ci-51153128300/win64-binaries.sha256     |   4 +
+ .../win64-ci-51153128300/win64-proofs-summary.txt  | 933 +++++++++++++++++++++
+ 98 files changed, 7040 insertions(+), 234 deletions(-)
