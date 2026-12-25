@@ -1,0 +1,22 @@
+fn main() -> u8 {
+    let mut a = -128i16;
+    while a < 128i16 {
+        let mag = if a < 0i16 { 0i16 - a } else { a };
+        let u = mag as u16;
+        let mut b = 0u16;
+        while b < 17u16 {
+            let part = if u < b { u * 3u16 + b * 5u16 } else { u * 7u16 + b * 11u16 };
+            let v = part as i16;
+            let want = if a < 0i16 { a * 2i16 - v } else { v + a * 3i16 };
+            if route::adjust(a as i8, b) != want { return 4; }
+            b += 1u16;
+        }
+        let high = mag * 3i16 + 2565i16;
+        let want = if a < 0i16 { a * 2i16 - high } else { high + a * 3i16 };
+        if route::adjust(a as i8, 513u16) != want { return 8; }
+        a += 1i16;
+    }
+    if route::adjust(-2i8, 513u16) != -2575i16 { return 5; }
+    if mixlib::mix(2u8, 513u16) != 2571u16 { return 6; }
+    51
+}

@@ -1,0 +1,8 @@
+// New acyclic bridge: signed/unsigned conversions and exact foreign scalar callee.
+pub fn adjust(a: i8, b: u16) -> i16 {
+    let x = a as i16;
+    let mag = if x < 0i16 { (0i16 - x) as u8 } else { x as u8 };
+    let part = mixlib::mix(mag, b);
+    let v = part as i16;
+    if x < 0i16 { x * 2i16 - v } else { v + x * 3i16 }
+}
