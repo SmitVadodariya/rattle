@@ -1,0 +1,3 @@
+# K50 completed fresh x64 checkpoint
+
+Candidate ab72284880c188207f830e85ffb6d6ff58b9dd0a, still awaiting independent native ARM raw evidence for CI 51843380850. Fresh actual x64 312 entries, 311 SHA manifest rows, 486133 bytes SHA256 f3dbe9568e3ef10c7b9386638bab6dca6c6c0b9757c89ce3ce29694d7995f17c. Actual ten authentic source root/observer images + four synthetic target-only rank and cap refusal observers passed. Exact original ELF x64 valid61/4/8, unsafe fault41/43 vs interpreter Overflow depth1/2; checked target SIGILL. Completed edge order exact K51 Wasm 6510/1/6510/255/1. 256 frame depth, unchanged bias, decrement1. 56 typed refusal controls. Native ARM64 not claimed from this host checkpoint, no main edits.
