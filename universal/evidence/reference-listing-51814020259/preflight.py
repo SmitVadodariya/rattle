@@ -48,12 +48,13 @@ done'''
             require(name and name not in seen and all(dep in seen for dep in deps),'dependency order/identity: '+line)
             seen.add(name)
             if mode=='listing' and path.startswith('compiler/antt/src/'): path='build/without-antt/'+path.removeprefix('compiler/antt/src/')
-            root=(r/path).resolve(strict=True); require(root.is_relative_to(r) and root.is_file(),'nonlocal or missing root')
+            root=r/path; canonical=root.resolve(strict=True); require(canonical.is_relative_to(r) and canonical.is_file(),'nonlocal or missing root')
+            # mir.sh archives the lexical dirname(root), even when lib.rt is a symlink to a different source tree.
             for path0 in root.parent.rglob('*.rt'):
                 require(path0.is_file() and path0.resolve(strict=True).is_relative_to(r),'nonlocal source')
                 key=path0.relative_to(r).as_posix()
                 if key not in files: files[key]=sha(path0)
-            rows.append(dict(label=label,name=name,path=path,deps=deps,root_sha256=sha(root)))
+            rows.append(dict(label=label,name=name,path=path,resolved_root=canonical.relative_to(r).as_posix(),deps=deps,root_sha256=sha(root)))
         require(rows[0]['name']=='core' and rows[-1]['label']=='compiler/cli/'+mode,'crate endpoints')
         info[mode]=rows
     require(len(info['listing'])==79,'different listing input count than observed previous checkpoint')
