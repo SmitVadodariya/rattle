@@ -470,6 +470,7 @@ impl<'h> Machine<'h> {
     pub fn literal(&mut self, x: Extension, v: Val) -> Option<Val> {
         self.meter.probe();
         let (mut v, mut sucs, mut text) = (self.force(v), 0u64, String::new());
+        let start = v;
         let (mut marks, mut rests, mut links) = (Vec::new(), Vec::new(), 0u64);
         let mut makers = Vec::new();
         while !Self::is_literal(v) {
@@ -512,28 +513,14 @@ impl<'h> Machine<'h> {
         for (link, above) in marks {
             let n = self.arithmetic(ADD, v, Val::nat(sucs - above));
             self.literals.put([link.0], n.0);
-            // For the bound successor, the exact normalized tail is one less
-            // than this constructor's value, which the original traversal
-            // just computed. Share only through an already-filled, closed
-            // elimination result cell; don't force a new term or create a
-            // second cache. The existing sampled marks bound the work.
+            // The original traversal already obtained this exact suffix.
+            // Existing marks bound each replay to the actual next 16
+            // constructors, stopping before the measured end of traversal.
             if !cfg!(antt_plain_way)
                 && matches!(x, Extension::Nat)
-                && link.tag() == Tag::Con
-                && link.flags() == 0
-                && self.aux(link).wrapping_sub(self.zero.0) == 1
-                && self.header(link).len() == 1
-                && let Some(tail) = n.as_nat().and_then(|k| k.checked_sub(1))
+                && let Some(n) = n.as_nat()
             {
-                let maker = self.part(link, 0);
-                if maker.tag() == Tag::Flex
-                    && maker.as_unmade().is_none()
-                    && maker.flags() == 0
-                    && self.kind(maker) == Kind::Elim
-                    && self.cell(maker) != Val::NONE
-                {
-                    self.set_cell(maker, Val::nat(tail));
-                }
+                self.share_closed_nat_segment(link, n, (sucs - above).min(16));
             }
         }
         if sucs >= LONG_RUN && !cfg!(antt_plain_way) {
@@ -541,6 +528,14 @@ impl<'h> Machine<'h> {
         }
         if sucs > 0 {
             v = self.arithmetic(ADD, v, Val::nat(sucs));
+            // Before the first original mark there are at most eight
+            // already-traversed successors. Do not walk the cached base.
+            if !cfg!(antt_plain_way)
+                && matches!(x, Extension::Nat)
+                && let Some(n) = v.as_nat()
+            {
+                self.share_closed_nat_segment(start, n, sucs.min(8));
+            }
         }
         if !text.is_empty() {
             text += &self.as_text(v);
@@ -550,6 +545,51 @@ impl<'h> Machine<'h> {
             }
         }
         Some(v)
+    }
+
+    /// Share an exact immediate suffix only along a bounded prefix of the
+    /// already-traversed bound Nat constructors. No additional force,
+    /// construction, retained roots or relaxed limits. Save the known next
+    /// head before overwriting an eligible elimination's filled cell.
+    fn share_closed_nat_segment(&mut self, mut link: Val, mut n: u64, span: u64) {
+        for _ in 0..span {
+            self.tick();
+            if n == 0
+                || link.tag() != Tag::Con
+                || link.flags() != 0
+                || self.aux(link).wrapping_sub(self.zero.0) != 1
+                || self.header(link).len() != 1
+            {
+                break;
+            }
+            let maker = self.part(link, 0);
+            if maker.flags() != 0 || maker.as_unmade().is_some() {
+                break;
+            }
+            let Some(next) = self.at_hand(maker) else { break };
+            let tail = n - 1;
+            // A cached immediate must independently match the exact tail;
+            // a constructor must be a genuine closed Nat successor or zero.
+            let valid = match next.tag() {
+                Tag::Nat => next.as_nat() == Some(tail),
+                Tag::Con0 => tail == 0 && next.payload() == self.zero.0 as usize,
+                Tag::Con => tail != 0
+                    && next.flags() == 0
+                    && self.aux(next).wrapping_sub(self.zero.0) == 1
+                    && self.header(next).len() == 1,
+                _ => false,
+            };
+            if !valid {
+                break;
+            }
+            if maker.tag() == Tag::Flex
+                && self.kind(maker) == Kind::Elim
+                && self.cell(maker) != Val::NONE
+            {
+                self.set_cell(maker, Val::nat(tail));
+            }
+            (link, n) = (next, tail);
+        }
     }
 
     fn ordering(&mut self, d: DefId, o: Ordering) -> Val {
@@ -1051,8 +1091,9 @@ mod closed_literal_tail_tests {
         let (root, makers) = chain(&mut m, 71, None);
         assert_eq!(m.cell(makers[23]).tag(), Tag::Con);
         assert_eq!(m.literal(Extension::Nat, root), Some(Val::nat(32)));
-        assert_eq!(m.cell(makers[23]), Val::nat(23));
-        assert_eq!(m.cell(makers[7]), Val::nat(7));
+        for (k, &maker) in makers.iter().enumerate() {
+            assert_eq!(m.cell(maker), Val::nat(k as u64), "already computed tail {k}");
+        }
         let f = m.raw([makers[23]]);
         assert_eq!(m.con(ConId(42), f), Val::nat(24));
 
@@ -1067,6 +1108,22 @@ mod closed_literal_tail_tests {
         let made = m.con(ConId(42), f);
         assert_eq!(m.part(made, 0), pending);
         assert_eq!(m.cell(pending), Val::NONE, "no new forcing");
+        m.share_closed_nat_segment(made, 1, 1);
+        assert_eq!(m.cell(pending), Val::NONE, "replay cannot force");
+
+        let known = m.mk(Kind::Elim, 0, [Val::nat(1), Val::nat(77)]);
+        m.set_cell(known, Val::nat(3));
+        let inconsistent = m.mk(Kind::Con, 42, [known]);
+        m.share_closed_nat_segment(inconsistent, 9, 1);
+        assert_eq!(m.cell(known), Val::nat(3), "inconsistent cached immediate cannot be rewritten");
+
+        // Replaying one original constructor can never reach a cached
+        // suffix that the original traversal did not actually traverse.
+        let (root, makers) = chain(&mut m, 78, None);
+        let before = m.cell(makers[30]);
+        m.share_closed_nat_segment(root, 32, 1);
+        assert_eq!(m.cell(makers[31]), Val::nat(31));
+        assert_eq!(m.cell(makers[30]), before, "replay stops at original traversal count");
 
         let max = m.mk(Kind::Elim, 0, [Val::nat(1), Val::nat(74)]);
         m.set_cell(max, Val::nat(Val::MAX_NAT));
