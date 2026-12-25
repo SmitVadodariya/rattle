@@ -1,0 +1,36 @@
+name: Strict Judge lowered HYP and active continuation-spine diagnostic
+on:
+  push:
+    branches: ['review/win64-hyp-continuation-census-20261226']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  census:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - name: Preserve canonical fixture bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            rattle/logic
+            x86-model
+            universal/validation/win64-remaining
+      - name: Run exact original long-list case and profile allocation accounting without cap changes
+        run: python universal/validation/win64-remaining/heap_continuations.py logical-heap-evidence
+      - name: Preserve original input output frames, raw profiles and receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: strict-hyp-continuations-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: logical-heap-evidence/
+          retention-days: 30
+          if-no-files-found: error
