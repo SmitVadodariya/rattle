@@ -1,0 +1,43 @@
+{
+  "assembly_invoked": false,
+  "both_missing_actual_bytes_exact": true,
+  "complete_path_delta_names": [
+    "Mir3338.log",
+    "Syntax100_access.log",
+    "Syntax100_core.log"
+  ],
+  "every_semantic_path_byte_exact": true,
+  "full_compiler_proof": false,
+  "full_listing_fit": "UNMEASURED",
+  "full_source_identity": true,
+  "initial_full_work_verified": true,
+  "intentional_missing_records": [
+    "Mir3338",
+    "src/Mir3338.antt"
+  ],
+  "original_manifest_sha": "53e2d65d3ac0dcddcd5019211b4796efb0746f75b72f7324cf8677c3a03dc57b",
+  "original_work_sha": "48d2af940b9705a72aae684909e08e7a9fa15d7b46d84fb98b08fd987bd76cab",
+  "recovered_records": {
+    "Mir3338": {
+      "mode": 420,
+      "sha": "c71223df81be74ac6e3234062203308da04d9f343d846a50c1f201040083ba56",
+      "size": 66099,
+      "type": "file"
+    },
+    "src/Mir3338.antt": {
+      "mode": 420,
+      "sha": "5961d81cc248a5eb606d4120f43100e810fb7ec91dbfc12cfcca22e482757a09",
+      "size": 67049,
+      "type": "file"
+    }
+  },
+  "same_dependency_manifest": true,
+  "same_logical_flags": true,
+  "semantic_added": [],
+  "semantic_mismatch": {},
+  "semantic_missing": [],
+  "semantic_paths_after": 2409,
+  "semantic_paths_before": 2409,
+  "source": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "target_execution": false
+}

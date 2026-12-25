@@ -1,0 +1,19 @@
+{
+  "actual_original_mir": "Mir3338",
+  "candidate_count": 506,
+  "lost_records": {
+    "Mir3338": {
+      "mode": 420,
+      "sha": "c71223df81be74ac6e3234062203308da04d9f343d846a50c1f201040083ba56",
+      "size": 66099,
+      "type": "file"
+    },
+    "src/Mir3338.antt": {
+      "mode": 420,
+      "sha": "5961d81cc248a5eb606d4120f43100e810fb7ec91dbfc12cfcca22e482757a09",
+      "size": 67049,
+      "type": "file"
+    }
+  },
+  "method": "remove this exact complete raw/derived pair from verified private copy; keep immutable original artifact"
+}
