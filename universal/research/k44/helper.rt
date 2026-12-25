@@ -1,0 +1,5 @@
+// Genuine two-argument ABI: distinct unsigned widths and a noncommutative result.
+pub fn mix(a: u8, b: u16) -> u16 {
+    let x = a as u16;
+    if x < b { x * 3u16 + b * 5u16 } else { x * 7u16 + b * 11u16 }
+}
