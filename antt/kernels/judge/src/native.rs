@@ -471,10 +471,10 @@ impl<'h> Machine<'h> {
     /// spine in a demanded Nat normal form. No source names/fixture ids,
     /// method unfolding, dependent motive, parameters, indices, dimensions,
     /// captured values, alternate hypotheses or other operators are admitted.
-    fn closed_unary_nat_method(&mut self, cases: Val) -> Option<(ConId, ConId, Tm)> {
+    fn closed_unary_nat_method(&mut self, cases: Val, allowed_flags: u64) -> Option<(ConId, ConId, Tm)> {
         if cfg!(antt_plain_way)
             || cases.tag() != Tag::Lam
-            || cases.flags() != 0
+            || cases.flags() & !allowed_flags != 0
             || self.kind(cases) != Kind::Cases
             || self.header(cases).len() != 1
             || Lenv::of(self.part(cases, 0)).held().0 != 0
@@ -527,7 +527,7 @@ impl<'h> Machine<'h> {
     }
 
     fn unary_nat_cases(&mut self, cases: Val) -> Option<(ConId, ConId, u64)> {
-        let (zero, suc, step) = self.closed_unary_nat_method(cases)?;
+        let (zero, suc, step) = self.closed_unary_nat_method(cases, 0)?;
         let (two, mut method) = self.terms.lams(step);
         if two != 2 {
             return None;
@@ -667,7 +667,7 @@ impl<'h> Machine<'h> {
     /// Keep demand left-to-right; fallback does not fabricate a head or a zero.
     /// Only exact, bound native addition at monomorphic NO-level arguments.
     fn add_fold_shape(&mut self, cases: Val) -> Option<(ConId, ConId, DefId, Tm)> {
-        let (nil, cons, step) = self.closed_unary_nat_method(cases)?;
+        let (nil, cons, step) = self.closed_unary_nat_method(cases, SYM)?;
         let (binders, body) = self.terms.lams(step);
         if binders != 2 { return None; }
         let (f, &[left, right]) = self.terms.app(body)? else { return None };
@@ -692,8 +692,13 @@ impl<'h> Machine<'h> {
         let (fun, ls) = self.terms.def(fun)?;
         if !self.terms.levels(ls).is_empty() || self.g.def(fun).levels != 0
             || self.terms.var(arg) != Some(1)
-            || self.g.def(add).native.load(std::sync::atomic::Ordering::Relaxed) != ADD
         { return None; }
+        // call_anew checks a sealed alias before dispatching a native op.
+        // Match only the ordinary non-alias path of an already-read sealed
+        // definition. Do not create a new interface dependency to speculate.
+        if !self.reads.has(Read::Interface, add.0) { return None; }
+        let row = self.def_row(add);
+        if !row.sealed() || row.alias() || row.op != ADD { return None; }
         Some((nil, cons, add, left))
     }
 
@@ -702,12 +707,14 @@ impl<'h> Machine<'h> {
     /// is demanded. At a neutral, non-narrow value or missing evidence, hand
     /// the untouched outer elimination back to the ordinary evaluator.
     fn additive_nat_literal(&mut self, v: Val) -> Option<Val> {
-        if cfg!(antt_plain_way) || v.tag() != Tag::Flex || v.flags() != 0
+        if cfg!(antt_plain_way) || v.tag() != Tag::Flex || v.flags() & !SYM != 0
             || v.as_unmade().is_some() || self.kind(v) != Kind::Elim || self.header(v).len() != 2
             || self.aux(v) != 0 || self.cell(v) != Val::NONE
         { return None; }
         let cases = self.part(v, 1);
+        if cases.flags() != v.flags() { return None; }
         let (nil, cons, add, left) = self.add_fold_shape(cases)?;
+        if Lenv::of(self.part(cases, 0)) != Lenv::NONE { return None; }
         let first = self.part(v, 0);
         if first.flags() != 0 || first.as_unmade().is_some() { return None; }
         let lv = Lenv::of(self.part(cases, 0));
@@ -734,7 +741,9 @@ impl<'h> Machine<'h> {
         if self.cell(v) != Val::NONE { return None; }
         if did_add { self.answered(add); }
         let result = Val::nat(sum);
-        self.set_cell(v, result);
+        // A symbol-bearing term can change under future held assumptions.
+        // Return the current demanded Nat only; never install it on that cell.
+        if v.flags() == 0 { self.set_cell(v, result); }
         Some(result)
     }
 

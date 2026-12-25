@@ -176,6 +176,23 @@ yes_twice = ⟨_⟩ \nat 63
 
 yes_carry : Path N (carry (\nat 11) (rope (\nat 6))) (\nat 32)
 yes_carry = ⟨_⟩ \nat 32
+
+sealed token : Sub N [Υ υa ↦ \nat 7]
+
+fee : Rope → N
+fee = λ _. token
+
+sum_fee : Rope → N
+sum_fee = λ t. elim Rope {0} (λ _. N) zero (λ tail h. plus (fee tail) h) t
+
+yes_held_fee : [Υ υa] → Path N (sum_fee (rope (\nat 6))) (\nat 42)
+yes_held_fee = λ [Υ υa]. ⟨_⟩ \nat 42
+
+no_leaked_fee : Path N (sum_fee (rope (\nat 6))) (\nat 42)
+no_leaked_fee = ⟨_⟩ \nat 42
+
+yes_empty_fee : Path N (sum_fee empty) zero
+yes_empty_fee = ⟨_⟩ zero
 "#;
     let ask = move || {
         let answers = common::answers(&source, 1 << 25, 1 << 28);
@@ -185,7 +202,7 @@ yes_carry = ⟨_⟩ \nat 32
             assert_eq!(result, want, "{name}");
             if name.starts_with("no_") || name.starts_with("yes_") { checked += 1; }
         }
-        assert_eq!(checked, 7);
+        assert_eq!(checked, 10);
     };
     std::thread::Builder::new().stack_size(1 << 28).spawn(ask)
         .expect("native test worker").join().expect("typed verdicts");
