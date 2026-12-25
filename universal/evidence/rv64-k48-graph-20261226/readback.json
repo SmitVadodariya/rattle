@@ -1,0 +1,240 @@
+{
+  "cross_zip_sha256": "feb0948222c443968529566e511f117b588b3d23c9c3455126a3afb509d40051",
+  "physical_zip_sha256": "8e3fb300b54903c75cdf35f9a75d2821a63b41b0c5d430565bffb0a40086c070",
+  "original_k48_sha256": "4be63b7ad68b80e471ed0f98c7841281967f9b98e0b586e77db86eafa30e10c2",
+  "cross_members": 231,
+  "physical_members": 17,
+  "manifest_entries": 230,
+  "original_members": 169,
+  "original_manifest_entries": 167,
+  "hardware": [
+    "Linux riscv64",
+    "5.10.113-scw1",
+    "isa\t\t: rv64imafdcsu",
+    "mmu\t\t: sv39",
+    "Scaleway EM-RV1-C4M16S128-A",
+    "scaleway,em-rv1-c4m16s128-a",
+    "thead,th1520"
+  ],
+  "actual_primary_native_images": 6,
+  "actual_observer_images": 6,
+  "original_native_fault_equivalence": "FAIL (x64 returned 43; official interpreter faulted)",
+  "cases": {
+    "exact": {
+      "target_return": 51,
+      "original_native_x64_exit": 51,
+      "official_interpreter": "returned 51",
+      "interpreter_fault_site": null,
+      "offending_signed_value": null,
+      "leaf_entries": 4610,
+      "leaf_returns": 4610,
+      "bridge_entries": 4609,
+      "bridge_returns": 4609,
+      "loop_headers": 4865,
+      "structured_exits": 257,
+      "complete_edges": 9219,
+      "physical_elf_hashes": {
+        "exact-rv64.elf": "5fad2a43d9f7fc15918ffb7db9f2793eacd9482ddd65eeaacf98f4fe7b9e0899",
+        "exact-rv64-observe.elf": "1ba32d990b9e1f25331ffc986ee4f638304babd57c8a372b88002f9a9de8648d"
+      },
+      "actual_machine_call_sites": {
+        "exact-rv64.elf": [
+          4,
+          1,
+          2
+        ],
+        "exact-rv64-observe.elf": [
+          4,
+          1,
+          2
+        ]
+      },
+      "original_typed_call_sites": 4,
+      "observer_trace_sha256": "769ee2a478da3502c539a6fcdb5865b3aa11095411284cea3a252a30e430fc40",
+      "observer_trace_bytes": 1248786,
+      "source_sha256": "4adb44b8e50ce76997ca3d57cf0452c4c6a5ef86a4e9f1ee3e607d25b8fdd2c3",
+      "typed_sha256": "5daeba05a59b1f7703e910db4df8d3b4338300d0671eb2ad1f353b9fdc47f3d0",
+      "packed_mir_sha256": "4dd40dc4644d7c39949fd2c27cfa18f127de7c2ef8e937d14494d9fa41868068"
+    },
+    "wrong_route": {
+      "target_return": 4,
+      "original_native_x64_exit": 4,
+      "official_interpreter": "returned 4",
+      "interpreter_fault_site": null,
+      "offending_signed_value": null,
+      "leaf_entries": 1,
+      "leaf_returns": 1,
+      "bridge_entries": 1,
+      "bridge_returns": 1,
+      "loop_headers": 2,
+      "structured_exits": 0,
+      "complete_edges": 2,
+      "physical_elf_hashes": {
+        "wrong_route-rv64.elf": "3420a4baf68ffcc7851a235255be545727571fe34df853e4d9678276476e7bd3",
+        "wrong_route-rv64-observe.elf": "7327695690b6f59db858549c3b76b7033ad7ceff83b645bff7f7413ef9ccb456"
+      },
+      "actual_machine_call_sites": {
+        "wrong_route-rv64.elf": [
+          4,
+          1,
+          2
+        ],
+        "wrong_route-rv64-observe.elf": [
+          4,
+          1,
+          2
+        ]
+      },
+      "original_typed_call_sites": 4,
+      "observer_trace_sha256": "2365e5c494984e2ec879cf83f812a2b9e4b139e88d72060cc9dc99c154c08221",
+      "observer_trace_bytes": 424,
+      "source_sha256": "d5f77e15702447b2a0376a01f4937319c8a87006cc522bd2d52c702fa093c15e",
+      "typed_sha256": "bfd1a73d412c4f5a221f260cdc7ec09a115a37b9ad363aa76f3451cf893eca29",
+      "packed_mir_sha256": "e21aa123cff5c37f70d6bd47f9e83d04c6d35b564d5fbf14bf98fd84b41c04a3"
+    },
+    "wrong_tail": {
+      "target_return": 5,
+      "original_native_x64_exit": 5,
+      "official_interpreter": "returned 5",
+      "interpreter_fault_site": null,
+      "offending_signed_value": null,
+      "leaf_entries": 4609,
+      "leaf_returns": 4609,
+      "bridge_entries": 4609,
+      "bridge_returns": 4609,
+      "loop_headers": 4865,
+      "structured_exits": 257,
+      "complete_edges": 9218,
+      "physical_elf_hashes": {
+        "wrong_tail-rv64.elf": "28fa91a7a60b064c9d9d571c5166a5c343783df71a2e689621a75e4a579dc44d",
+        "wrong_tail-rv64-observe.elf": "28983c82030f229b485d991f31a15777b438e3f8e4b5447217fc3a68c4988b36"
+      },
+      "actual_machine_call_sites": {
+        "wrong_tail-rv64.elf": [
+          4,
+          1,
+          2
+        ],
+        "wrong_tail-rv64-observe.elf": [
+          4,
+          1,
+          2
+        ]
+      },
+      "original_typed_call_sites": 4,
+      "observer_trace_sha256": "4eb8d0c00c62634f75b869c9cca8fd9cf6f20c981be5dd20f4987611b7257a78",
+      "observer_trace_bytes": 1248680,
+      "source_sha256": "fa3a22d14a222f6db6915466307c64e27f77e17562d78828fab9bdf45995523a",
+      "typed_sha256": "7090f98e489b91a0abff95012d985d988630d7467fa1814ac832d3f4d08c8858",
+      "packed_mir_sha256": "9163d524d0ba7552cfcf35794161ea19c307ce194c103d3765155585c35b83f7"
+    },
+    "cast_fault": {
+      "target_return": -4,
+      "original_native_x64_exit": 43,
+      "official_interpreter": "faulted: LossyCast",
+      "interpreter_fault_site": "route::adjust@5",
+      "offending_signed_value": 35003,
+      "leaf_entries": 1,
+      "leaf_returns": 1,
+      "bridge_entries": 1,
+      "bridge_returns": 0,
+      "loop_headers": 0,
+      "structured_exits": 0,
+      "complete_edges": 1,
+      "physical_elf_hashes": {
+        "cast_fault-rv64.elf": "c58a78c75bfbb78faef18d97bf43d0cead33c79d71a1dfef35554541ca32ed14",
+        "cast_fault-rv64-observe.elf": "32a0410d455944035d17f38d2cea1d728602a2bf1f4339a1240740eb8aa8fb22"
+      },
+      "actual_machine_call_sites": {
+        "cast_fault-rv64.elf": [
+          1,
+          0,
+          2
+        ],
+        "cast_fault-rv64-observe.elf": [
+          1,
+          0,
+          2
+        ]
+      },
+      "original_typed_call_sites": 1,
+      "observer_trace_sha256": "8e99c79069217727eb16c27a79fd48e242f43b852d623380ca0bc3ad8a3ffe75",
+      "observer_trace_bytes": 319,
+      "source_sha256": "003f5340bea51fa6f8d25e25de78180d29d366fa077ea153236aea8263dbc99a",
+      "typed_sha256": "095236ac1a994181a443cd56a6dd2cc11370e50b08af701fddba025efc05537c",
+      "packed_mir_sha256": "a4fbf360c45bdef191e0cb994b2d677f03268558ab3f67048c639b1699586e9b"
+    },
+    "leaf_overflow": {
+      "target_return": -4,
+      "original_native_x64_exit": 43,
+      "official_interpreter": "faulted: Overflow",
+      "interpreter_fault_site": "mixlib::mix@3.2",
+      "offending_signed_value": 70000,
+      "leaf_entries": 1,
+      "leaf_returns": 0,
+      "bridge_entries": 1,
+      "bridge_returns": 0,
+      "loop_headers": 0,
+      "structured_exits": 0,
+      "complete_edges": 0,
+      "physical_elf_hashes": {
+        "leaf_overflow-rv64.elf": "27a030f0ee740e3ecb96d7d31adbdd601d5bd9769c2a786a8b07b9a373f98baa",
+        "leaf_overflow-rv64-observe.elf": "55463f27294220978d5940bb1f763b6d2973a55b149bd3e695d588d3e5a25fb2"
+      },
+      "actual_machine_call_sites": {
+        "leaf_overflow-rv64.elf": [
+          1,
+          0,
+          2
+        ],
+        "leaf_overflow-rv64-observe.elf": [
+          1,
+          0,
+          2
+        ]
+      },
+      "original_typed_call_sites": 1,
+      "observer_trace_sha256": "5acbdd4fd429189260b26f23488728f3657aec21252def9d88aeb838dde2cc78",
+      "observer_trace_bytes": 264,
+      "source_sha256": "91bed929ccd0e449b578dd93e9ab4c6bf0e745fbb4d029ce5c79859efaeb79b7",
+      "typed_sha256": "b025d2201a125f8982aeb08322f8fc8692bf1614a9995c32e7d0ab0b9083521b",
+      "packed_mir_sha256": "3e629102eb09b0edaf1963f32a0297c2379c9ce42823b60fdb5dd5d09f4153cf"
+    },
+    "bridge_overflow": {
+      "target_return": -4,
+      "original_native_x64_exit": 43,
+      "official_interpreter": "faulted: Overflow",
+      "interpreter_fault_site": "route::adjust@7.2",
+      "offending_signed_value": 33147,
+      "leaf_entries": 1,
+      "leaf_returns": 1,
+      "bridge_entries": 1,
+      "bridge_returns": 0,
+      "loop_headers": 0,
+      "structured_exits": 0,
+      "complete_edges": 1,
+      "physical_elf_hashes": {
+        "bridge_overflow-rv64.elf": "f31b928afa46339eb45a33224e5273e245a729b669eab23e56577dd588583427",
+        "bridge_overflow-rv64-observe.elf": "2b462c5eae6a2d2213bd878439275cc401e73dc3e1ffe43d6805de723b1d3c90"
+      },
+      "actual_machine_call_sites": {
+        "bridge_overflow-rv64.elf": [
+          1,
+          0,
+          2
+        ],
+        "bridge_overflow-rv64-observe.elf": [
+          1,
+          0,
+          2
+        ]
+      },
+      "original_typed_call_sites": 1,
+      "observer_trace_sha256": "74736286db132dda696c57a3470dda70e9f0ede7c52bdec537f3df9b6157fab6",
+      "observer_trace_bytes": 319,
+      "source_sha256": "57b3cc1e289479643df6bf0f45c1628c0b2f1e6ad1cde908ea18a859f5498477",
+      "typed_sha256": "656cbbb5cd3b3b31d6d61c0cce6a77192aca28c6c473055f56fac0b771f08339",
+      "packed_mir_sha256": "b6e3d583e71072fccb13a94d95f806a0812a0bf32dd08126f1e385dcb932d207"
+    }
+  }
+}
