@@ -1,0 +1,5 @@
+# K42 new source evidence (verified)
+
+[Run 51837239771](https://github.com/SmitVadodariya/rattle/actions/runs/51837239771), job 160259495574, candidate ad71e27a97caf3004d8afa1d120dc8ccf3daaff4. Independently compiled exact nested-loop source, early-loop wrong comparison and tail wrong comparison; all upstream native/executable and interpreter observations agree: 29, 4, 7 respectively. Each official typed export has **73 statements / 147 rows / 32 locals**, including two nested loops and typed strict multiplication, and the original two-call callee's packed MIR was unchanged.
+
+The unmodified artifact [native.zip](native.zip) (ID 17867359458, 68,239 bytes, SHA-256 6b49ed7aeaeaa7e544ae25d7f24c4c085eea6980ae26f38ed851dd7b70171627) has 89 ZIP members, of which all 87 manifest entries verify, plus terminal status and manifest. Source, packed MIR, typed export, independent executable and exact native/interpreter outputs and statuses are preserved. This establishes upstream source correctness evidence for these three concrete cases, only. Target lowering is separate.
