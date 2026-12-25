@@ -1,0 +1,5 @@
+# K42 new nested-loop controls
+
+Candidate, not a proof result. A genuinely new Rattle source program uses two nested loops, an explicit break and continue, strict integer multiplication, an accumulated count, and three distinct calls into the already admitted private Option cell. The nested loop should visit all 255 nonzero u8 values; after it, call on Some(0) and None exactly once each. Expected upstream native/interpreter result is 29; two separately compiled mutation controls are intended to return 4 (inner-loop mismatch) and 7 (last-call mismatch). Those outcomes are not preapproved; the run must observe them.
+
+The exact compiler, standard library, previous two-call callee and its official packed MIR are pinned as in K37/K40. The reader uses the upstream library, with added typed strict multiplication support. Native executable, source, packed wrapper, official typed rows and recursive debug, compile/link/output/error/status and manifest are retained. No change to main or upstream code. This candidate is the source-side prerequisite for a later bounded MIR-based Wasm extension and not a compiler-correctness theorem.

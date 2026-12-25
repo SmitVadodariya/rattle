@@ -1,0 +1,28 @@
+// New K42 source control-flow shape, independent of K39's source parser and MIR.
+fn main() -> u8 {
+    let mut row = 0u16;
+    let mut count = 0u16;
+    while row < 16u16 {
+        let mut col = 0u16;
+        while col < 17u16 {
+            if col == 16u16 { break; }
+            let value = row * 16u16 + col;
+            col += 1u16;
+            if value == 0u16 { continue; }
+            match variants::lent(Some(value as u8)) {
+                Some(1) => { count += 1u16; },
+                _ => return 4,
+            }
+        }
+        row += 1u16;
+    }
+    match variants::lent(Some(0)) {
+        Some(1) => { count += 1u16; },
+        _ => return 5,
+    }
+    match variants::lent(None) {
+        Some(1) => {},
+        _ => return 7,
+    }
+    if count == 256u16 { 29 } else { 6 }
+}
