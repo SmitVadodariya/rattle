@@ -635,6 +635,26 @@ impl<'h> Machine<'h> {
         on: Val,
         rest: impl IntoIterator<Item = Val>,
     ) -> Val {
+        // A closed scrutinee that has already come to ordinary constructor
+        // data may use that same data as its interning key. Do not demand a
+        // head form: at_hand only follows cells already filled, as in run.rs
+        // key(). Exclude open/held-symbol values and an unmade hypothesis, and
+        // leave neutral or unresolved heads and every other frame unchanged.
+        let on = if kind == Kind::Elim
+            && !cfg!(antt_plain_way)
+            && on.waits()
+            && on.flags() == 0
+            && on.as_unmade().is_none()
+        {
+            self.at_hand(on)
+                .filter(|head| {
+                    head.flags() == 0
+                        && matches!(head.tag(), Tag::Nat | Tag::Con0 | Tag::Con)
+                })
+                .unwrap_or(on)
+        } else {
+            on
+        };
         let tag = if on.stuck() { Tag::Ne } else { Tag::Flex };
         self.make(kind, tag, aux, 0, [on].into_iter().chain(rest))
     }
@@ -1215,5 +1235,53 @@ mod near_backing_tests {
         );
         drop(memory);
         assert_eq!(crate::raw::fixture_backed_bytes(), baseline);
+    }
+}
+
+// These isolated unit witnesses inspect interning rather than evaluating dummy
+// declaration ids. antt_lower_at_once's semantic audit expects actual typed
+// declarations; the unchanged native corpus supplies that evidence.
+#[cfg(all(test, not(antt_lower_at_once), not(antt_plain_way)))]
+mod closed_scrutinee_tests {
+    use super::*;
+
+    #[test]
+    fn only_already_known_closed_constructor_scrutinees_are_shared() {
+        let (g, mem) = (Globals::new(1 << 20), Memory::new(1 << 19).expect("room"));
+        let mut m = Machine::new(&g, &mem);
+        m.begin(u64::MAX, u64::MAX, 0);
+        let cases = Val::nat(71);
+        let pending = m.mk(Kind::Call, 11, [Val::nat(3)]);
+        let unknown = m.mk_frame(Kind::Elim, 0, pending, [cases]);
+        assert_eq!(m.part(unknown, 0), pending);
+        assert_eq!(m.cell(pending), Val::NONE, "no evaluation on unresolved input");
+        let alias = m.mk(Kind::Call, 12, [Val::nat(3)]);
+        m.set_cell(alias, pending);
+        let unresolved_chain = m.mk_frame(Kind::Elim, 0, alias, [cases]);
+        assert_eq!(m.part(unresolved_chain, 0), alias);
+        assert_eq!(m.cell(pending), Val::NONE);
+        for head in [Val::nat(7), Val::con0(41), m.mk(Kind::Con, 42, [Val::nat(8)])] {
+            let waiting = m.mk(Kind::Call, 13, [head]);
+            m.set_cell(waiting, head);
+            let direct = m.mk_frame(Kind::Elim, 0, head, [cases]);
+            let before = m.top;
+            let from_alias = m.mk_frame(Kind::Elim, 0, waiting, [cases]);
+            assert_eq!(direct, from_alias, "same known constructor must intern");
+            assert_eq!(m.part(from_alias, 0), head);
+            assert_eq!(m.top, before, "no committed duplicate object");
+            let app = m.mk_frame(Kind::App, 0, waiting, [cases]);
+            assert_eq!(m.part(app, 0), waiting, "other eliminations are unchanged");
+        }
+        for flags in [OPEN, SYM] {
+            let waiting = m.make(Kind::Call, Tag::Call, 14, flags, [Val::nat(flags)]);
+            m.set_cell(waiting, Val::nat(7));
+            let it = m.mk_frame(Kind::Elim, 0, waiting, [cases]);
+            assert_eq!(m.part(it, 0), waiting, "context-bearing key retained");
+        }
+        let rigid = m.mk(Kind::Rigid, 15, [Val::nat(0)]);
+        let waiting = m.mk(Kind::Call, 16, [Val::nat(0)]);
+        m.set_cell(waiting, rigid);
+        let neutral = m.mk_frame(Kind::Elim, 0, waiting, [cases]);
+        assert_eq!(m.part(neutral, 0), waiting, "neutral head retained");
     }
 }
