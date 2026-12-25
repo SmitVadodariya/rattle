@@ -1,0 +1,23 @@
+{
+  "normal": {
+    "frames": 137,
+    "identical_replies": 133,
+    "exact_verdict_and_deps": 137,
+    "cost_only": 4,
+    "mismatches": []
+  },
+  "plain": {
+    "frames": 137,
+    "identical_replies": 137,
+    "exact_verdict_and_deps": 137,
+    "cost_only": 0,
+    "mismatches": []
+  },
+  "audit": {
+    "frames": 137,
+    "identical_replies": 133,
+    "exact_verdict_and_deps": 137,
+    "cost_only": 4,
+    "mismatches": []
+  }
+}

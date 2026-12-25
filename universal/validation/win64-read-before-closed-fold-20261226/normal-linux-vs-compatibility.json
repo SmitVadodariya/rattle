@@ -1,0 +1,22 @@
+{
+  "frames": 137,
+  "verdict_dependencies_equal": 137,
+  "byte_equal": 136,
+  "cost_only_differences": [
+    {
+      "frame": "normal/session-002/00035.out",
+      "first": [
+        0,
+        9643,
+        3267680,
+        3267680
+      ],
+      "second": [
+        0,
+        9645,
+        3267680,
+        3267680
+      ]
+    }
+  ]
+}
