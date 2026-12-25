@@ -1,0 +1,50 @@
+{
+  "claims": "exact two-call source lifetime and emitted/packed binding only",
+  "caller": "1549270813374433682",
+  "callee": "15483147634422997013",
+  "points": 12,
+  "moments": 72,
+  "loans": [
+    {
+      "loan": 0,
+      "start": 4,
+      "call": 5,
+      "live": [
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "loan": 1,
+      "start": 7,
+      "call": 8,
+      "live": [
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          1
+        ]
+      ]
+    }
+  ],
+  "no_overlap": true,
+  "target_borrow_authorized": false,
+  "rejected_receipt_mutations": 5
+}
