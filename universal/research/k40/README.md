@@ -1,0 +1,5 @@
+# K40: official wrapper-MIR extraction gate
+
+K39 bounded source lowering and the archived native/host results remain unchanged. This independent prerequisite reopens the exact 1,317-byte K37 correct and wrong driver packets via the original compiler's `disk::read_with_limits::<(Unit, Foreign)>` and `mir::Body` iterator, not the K39 source parser, hand-authored JSON, or a WAT trace. The only non-trailer difference in the input packets is byte 429, 1 to 2; the typed comparison must independently identify the one corresponding typed field without relying on that offset.
+
+K33's provenanced Stage 5 bootstrap is reused with its input hashes and sandbox. The visitor returns a fail-closed typed stream for a bounded monomorphic `listall::main`, plus a separately marked diagnostic dump for any unsupported node. Both status codes, stderr, original wrappers and reader source are retained, including unsuccessful runs. Host tests must identify the loop, calls, and returns, complete both records, and isolate exactly one wrong-Some change. This is an input gate for later MIR-driven target generation; a successful export alone would not establish target correctness.
