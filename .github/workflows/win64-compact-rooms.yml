@@ -31,7 +31,7 @@ jobs:
         working-directory: antt
         run: cargo test --release --locked -p antt-judge --test antt_judge_cheap -- --nocapture --test-threads=1
       - name: Check ordinary public startup, native Job refusal, bounded admissions and measured backing
-        if: runner.os == 'Windows'
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
