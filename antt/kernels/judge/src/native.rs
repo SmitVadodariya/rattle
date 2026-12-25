@@ -512,6 +512,29 @@ impl<'h> Machine<'h> {
         for (link, above) in marks {
             let n = self.arithmetic(ADD, v, Val::nat(sucs - above));
             self.literals.put([link.0], n.0);
+            // For the bound successor, the exact normalized tail is one less
+            // than this constructor's value, which the original traversal
+            // just computed. Share only through an already-filled, closed
+            // elimination result cell; don't force a new term or create a
+            // second cache. The existing sampled marks bound the work.
+            if !cfg!(antt_plain_way)
+                && matches!(x, Extension::Nat)
+                && link.tag() == Tag::Con
+                && link.flags() == 0
+                && self.aux(link).wrapping_sub(self.zero.0) == 1
+                && self.header(link).len() == 1
+                && let Some(tail) = n.as_nat().and_then(|k| k.checked_sub(1))
+            {
+                let maker = self.part(link, 0);
+                if maker.tag() == Tag::Flex
+                    && maker.as_unmade().is_none()
+                    && maker.flags() == 0
+                    && self.kind(maker) == Kind::Elim
+                    && self.cell(maker) != Val::NONE
+                {
+                    self.set_cell(maker, Val::nat(tail));
+                }
+            }
         }
         if sucs >= LONG_RUN && !cfg!(antt_plain_way) {
             makers.into_iter().for_each(|it| self.keep_row(it));
@@ -992,5 +1015,75 @@ mod tests {
                 assert!(m.same_literal(answer, right), "{name} {a} {b}");
             }
         }
+    }
+}
+
+// Focused representation witnesses: give the machine already-computed
+// constructor chains, never evaluate dummy declaration ids. Full real typed
+// corpus and the optional at-once audit remain separate semantic evidence.
+#[cfg(all(test, not(antt_lower_at_once), not(antt_plain_way)))]
+mod closed_literal_tail_tests {
+    use super::*;
+    use crate::globals::Globals;
+    use crate::machine::Memory;
+
+    fn chain(m: &mut Machine, salt: u64, context_at: Option<usize>) -> (Val, Vec<Val>) {
+        let mut tail = Val::nat(0);
+        let mut makers = vec![];
+        for k in 0..32 {
+            let flags = if context_at == Some(k) { SYM } else { 0 };
+            let maker = m.make(Kind::Elim, Tag::Flex, 0, flags, [tail, Val::nat(salt)]);
+            m.set_cell(maker, tail);
+            makers.push(maker);
+            // Keep the genuine unfolded representation so literal's existing
+            // traversal has successors to normalize.
+            tail = m.mk(Kind::Con, m.zero.0 + 1, [maker]);
+        }
+        (tail, makers)
+    }
+
+    #[test]
+    fn exact_normalized_closed_nat_tail_is_shared_without_new_forcing() {
+        let (g, mem) = (Globals::new(1 << 20), Memory::new(1 << 19).expect("room"));
+        let mut m = Machine::new(&g, &mem);
+        m.begin(u64::MAX, u64::MAX, 0);
+        m.zero = ConId(41); // synthetic bound-constructor representation witness
+        let (root, makers) = chain(&mut m, 71, None);
+        assert_eq!(m.cell(makers[23]).tag(), Tag::Con);
+        assert_eq!(m.literal(Extension::Nat, root), Some(Val::nat(32)));
+        assert_eq!(m.cell(makers[23]), Val::nat(23));
+        assert_eq!(m.cell(makers[7]), Val::nat(7));
+        let f = m.raw([makers[23]]);
+        assert_eq!(m.con(ConId(42), f), Val::nat(24));
+
+        let (root, makers) = chain(&mut m, 72, Some(23));
+        let before = m.cell(makers[23]);
+        assert_eq!(before.tag(), Tag::Con);
+        assert_eq!(m.literal(Extension::Nat, root), Some(Val::nat(32)));
+        assert_eq!(m.cell(makers[23]), before, "context-bearing maker retained");
+
+        let pending = m.mk(Kind::Elim, 0, [Val::nat(1), Val::nat(73)]);
+        let f = m.raw([pending]);
+        let made = m.con(ConId(42), f);
+        assert_eq!(m.part(made, 0), pending);
+        assert_eq!(m.cell(pending), Val::NONE, "no new forcing");
+
+        let max = m.mk(Kind::Elim, 0, [Val::nat(1), Val::nat(74)]);
+        m.set_cell(max, Val::nat(Val::MAX_NAT));
+        let f = m.raw([max]);
+        let wide = m.con(ConId(42), f);
+        assert_eq!(m.part(wide, 0), max, "do not wrap immediate overflow");
+
+        let owned = m.make(Kind::Elim, Tag::Flex, 0, OPEN, [Val::nat(1), Val::nat(75)]);
+        m.set_cell(owned, Val::nat(6));
+        let f = m.raw([owned]);
+        let open = m.con(ConId(42), f);
+        assert_eq!(m.part(open, 0), owned);
+
+        let call = m.mk(Kind::Call, 1, [Val::nat(1), Val::nat(76)]);
+        m.set_cell(call, Val::nat(6));
+        let f = m.raw([call]);
+        let other = m.con(ConId(42), f);
+        assert_eq!(m.part(other, 0), call, "other result caches unchanged");
     }
 }

@@ -222,6 +222,25 @@ impl<'h> Machine<'h> {
         if let Some(numeral) = self.fold(c, fields) {
             return numeral;
         }
+        // The bound successor can use an immediate Nat already in a closed
+        // elimination's result cell. at_hand never demands an empty cell;
+        // other constructors, held dependencies and overflow retain the
+        // identical ordinary constructor path.
+        if !cfg!(antt_plain_way)
+            && c.0.wrapping_sub(self.zero.0) == 1
+            && fields.len() == 1
+        {
+            let field = fields.get(0);
+            if field.tag() == Tag::Flex
+                && field.as_unmade().is_none()
+                && field.flags() == 0
+                && self.kind(field) == Kind::Elim
+                && let Some(n) = self.at_hand(field).and_then(Val::as_nat)
+                && n < Val::MAX_NAT
+            {
+                return Val::nat(n + 1);
+            }
+        }
         match fields.is_empty() {
             true => Val::con0(c.0),
             false => self.mk(Kind::Con, c.0, fields.iter()),

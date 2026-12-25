@@ -1,0 +1,91 @@
+name: Rattle strict 256 MiB closed normalized natural-tail sharing experiment
+on:
+  push:
+    branches: ['review/win64-closed-literal-tail-20261226']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  judge:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    steps:
+      - name: Preserve canonical fixture bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            rattle/logic
+            x86-model
+            universal/validation/win64-remaining
+      - name: Run all normal native Judge unit tests including exact-room boundary cases
+        working-directory: antt
+        run: cargo test --release --locked -p antt-judge --lib -- --test-threads=1
+      - name: Check first-use and repeat frames; accept original hypothesis and reject its counterexample
+        working-directory: antt
+        run: cargo test --release --locked -p antt-judge --test antt_judge_cheap -- --nocapture --test-threads=1
+      - name: Check ordinary public startup, native Job refusal, bounded admissions and measured backing
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $dir = Join-Path $env:GITHUB_WORKSPACE "guard-evidence"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Set-Location antt
+          $failed = @()
+          foreach ($test in @(
+            "machine::near_backing_tests::bounded_near_preserves_lookup_sentinel_and_saves_real_backing",
+            "raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal",
+            "door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session",
+            "door::windows_entry_tests::ordinary_public_sessions_refuse_without_poisoning_existing_or_future_owners",
+            "door::windows_entry_tests::ordinary_public_job_refusal_and_recovery",
+            "door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers",
+            "door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest",
+            "door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery")) {
+              $path = Join-Path $dir (($test -replace "::", "-") + ".log")
+              cargo test --release --locked -p antt-judge --lib $test -- --exact --ignored --nocapture 2>&1 | Tee-Object -FilePath $path
+              if (($LASTEXITCODE -ne 0) -or !(Select-String -Quiet -SimpleMatch "test $test ... ok" -Path $path) -or !(Select-String -Quiet -SimpleMatch '1 passed; 0 failed' -Path $path)) { $failed += $test }
+          }
+          if ($failed.Count -gt 0) { throw ("Failed native resource checks: " + ($failed -join ", ")) }
+      - name: Preserve native resource I/O
+        if: always() && runner.os == 'Windows'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: win64-public-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: guard-evidence/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Run unchanged corpus first, then capture real fixture and frame I/O
+        if: ${{ !cancelled() }}
+        run: python universal/validation/win64-remaining/capture.py evidence
+      - name: Preserve evidence on failure too
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: judge-remaining-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Restore only disposable observer files to the exact checked-out candidate
+        if: ${{ !cancelled() }}
+        run: |
+          git restore --source=HEAD --worktree -- antt/kernels/judge/src/machine.rs antt/kernels/judge/src/door.rs antt/kernels/judge/tests/common/mod.rs
+          git diff --exit-code -- antt/kernels/judge
+      - name: Reconcile allocation census on the exact original long-list case even on corpus failure
+        if: ${{ !cancelled() }}
+        run: python universal/validation/win64-remaining/heap_profile.py logical-heap-evidence
+      - name: Preserve candidate allocation profiles
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: closed-literal-tail-census-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: logical-heap-evidence/
+          retention-days: 30
+          if-no-files-found: error
