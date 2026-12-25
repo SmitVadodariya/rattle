@@ -1,0 +1,40 @@
+{
+  "producer_archive_sha256": "e4e753d8dd04bda01d889d4ba121963ce84dd4fb6b1e53bd74c5219b2acc255a",
+  "cross_archive_sha256": "36ef6cc6d12643579ae0b7e70c70763a70100b99cacdbeef948d0ec32200798e",
+  "physical_archive_sha256": "e947fee6cdb18a357bb0d5738b1c7e788625661c35bc0b615a717ef0f0c94be7",
+  "cross_members": 55,
+  "board_members": 5,
+  "verified_manifest_files": 54,
+  "original_producer_members": 48,
+  "board": [
+    "Linux riscv64",
+    "5.10.113-scw1",
+    "isa\t\t: rv64imafdcsu",
+    "mmu\t\t: sv39",
+    "Scaleway EM-RV1-C4M16S128-A",
+    "scaleway,em-rv1-c4m16s128-a",
+    "thead,th1520"
+  ],
+  "physical_executions": 294,
+  "distinct_argument_pairs": 147,
+  "targets": {
+    "ok": {
+      "executions": 147,
+      "normal": 74,
+      "native_sigill": 73,
+      "image_sha256": "92cb337f9dc2728950dc5730519756f82f8cc7d2755a4bde76d36321b6592b10",
+      "image_bytes": 556728,
+      "original_x64_elf_sha256": "2db24999fdc6f1b158972c59e4461307ada966dda20e2d1eb05dbfbbfb5e98a7",
+      "packed_mir_sha256": "5f2f59dce5db20e8b949da5f8ec9b8c33dda48e73f37c8c6684dfa06f49476d7"
+    },
+    "under": {
+      "executions": 147,
+      "normal": 74,
+      "native_sigill": 73,
+      "image_sha256": "57f5c033cc546a1f4fc4b5953ac93f3e53e207a8ce86bfcc8bc7d53671950f91",
+      "image_bytes": 556728,
+      "original_x64_elf_sha256": "24bd4e3c7e44734ec5e41101931c69db1d8d241bbfb571821a0160dd454badf5",
+      "packed_mir_sha256": "f467baa0b5ea9dada2b8a0ee4c817947edce2bc70f5cfac30cfd9bb2fc6f9fa9"
+    }
+  }
+}
