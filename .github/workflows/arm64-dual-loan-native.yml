@@ -1,0 +1,50 @@
+name: Native AArch64 dual-loan typed caller
+on:
+  push:
+    branches: [exp/arm64-dual-loan-native-20261226]
+    paths: ['.github/workflows/arm64-dual-loan-native.yml','universal/ports/arm64/dual-loan/**']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  native:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/research
+            universal/ports/arm64/dual-loan
+          persist-credentials: false
+      - name: Lower authentic typed packets and execute final native ELF on AArch64
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          D=universal/ports/arm64/dual-loan
+          python3 -B "$D/build.py" evidence
+          cp "$D/"{build.py,harness.c,echo.S,check.py} evidence/
+          cd evidence
+          { uname -smr; getconf LONG_BIT; cc --version | head -1; objdump --version | head -1; } > host.txt
+          git rev-parse HEAD > revision.txt
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fno-pie -no-pie harness.c echo.S plain.S observed.S -o checked.elf
+          objdump -d checked.elf > checked.objdump
+          ./checked.elf geometry > geometry.txt
+          set +e; ./checked.elf > actual.csv 2>native.stderr; e=$?; set -e
+          echo "$e" > native.status
+          test "$e" = 0
+          python3 -c 'from pathlib import Path;p=Path("observed.S");s=p.read_text();n="bl observed_target_change";assert s.count(n)==2;h,t=s.rsplit(n,1);Path("dropped.S").write_text(h+"nop"+t)'
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fno-pie -no-pie harness.c echo.S plain.S dropped.S -o missing-call.elf
+          objdump -d missing-call.elf > missing-call.objdump
+          ./missing-call.elf > missing-call.csv 2> missing-call.stderr; test ! -s missing-call.stderr
+          python3 -B check.py . | tee readback.json
+          find . -maxdepth 1 -type f -printf '%P\n' | LC_ALL=C sort | xargs -d '\n' sha256sum > ../sha256sums
+          mv ../sha256sums SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: arm64-native-dual-loan-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
