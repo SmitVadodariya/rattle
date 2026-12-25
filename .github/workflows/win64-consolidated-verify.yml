@@ -259,3 +259,23 @@ jobs:
           path: evidence/
           if-no-files-found: warn
           retention-days: 30
+
+  linux-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout same candidate on Linux
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Record toolchain and run unfiltered translator, Judge runs and native core integrations
+        working-directory: antt
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          rustc -Vv
+          cargo -V
+          cargo test --release --locked -p agda2antt -- --test-threads=2
+          cargo test --release --locked -p antt-judge --test antt_judge_runs -- --test-threads=1
+          cargo test --release --locked -p antt-core --test antt_core_alone -- --test-threads=1
