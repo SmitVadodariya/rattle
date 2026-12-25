@@ -1,0 +1,2 @@
+# Pre-integration typed dependency baseline
+Production tree pinned to 2cc62e4c6173dd9abad70bbe476d6b3f50c0515a; changes only independent typed test source, unchanged wire observer harness from 3d32215589e5d6f85f76b8e2666fc93cfba8d0d3, and this evidence workflow. Compare actual full answers for the same bounded mathematical typed fixtures; do not alter source, expected results, caps, or read-set comparison. Linux only. No session protocol test change; no reproductions or payload construction; no promotion.

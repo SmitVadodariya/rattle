@@ -1,0 +1,35 @@
+name: Ordinary typed dependency baseline
+on:
+  push:
+    branches: ['review/win64-typed-dependency-baseline-20261226']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Preserve canonical fixture source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            rattle/logic
+            x86-model
+            universal/validation/win64-remaining
+      - name: Verify identical pre-integration Judge production source
+        run: git diff --exit-code HEAD^ HEAD -- antt/kernels/judge/src/
+      - name: Identical bounded typed source using pre-integration normal, plain and audit evaluators
+        run: python universal/validation/win64-remaining/typed_wire.py typed-baseline
+      - name: Preserve actual raw typed inputs and all verdict/dependency bytes, success or failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordinary-typed-baseline-${{ github.run_id }}-${{ github.run_attempt }}
+          path: typed-baseline/
+          retention-days: 30
+          if-no-files-found: error
