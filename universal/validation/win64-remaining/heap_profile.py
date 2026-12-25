@@ -80,9 +80,13 @@ def main():
     # Accept exactly the known success/failure boundary, not arbitrary process failure.
     if windows:
         matching = report["baseline_exit"] != 0 and report["profile_exit"] != 0 and all("assertion `left == right` failed: yes: Some(\"Tails.\")" in s and "left: 3" in s and "right: 0" in s for s in (baseline,log)) and "task resource=Some(Memory)" in log and any(8_300_000 <= int(m) <= 8_388_608 for m in re.findall(r"geometry heap=(\d+)/8388608",log))
+        # A candidate may genuinely solve the case; require all three original
+        # input sessions and unchanged assertions instead of requiring refusal.
+        if report["baseline_exit"] == 0 and report["profile_exit"] == 0:
+            matching = len(frames) == 93 and all("1 passed; 0 failed" in s for s in (baseline,log))
     else:
         matching = report["baseline_exit"] == 0 and report["profile_exit"] == 0 and all("1 passed; 0 failed" in s for s in (baseline,log))
-    report["expected_original_outcome"] = matching
+    report["consistent_unchanged_fixture_outcome"] = matching
     (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     files = sorted(p for p in out.rglob("*") if p.is_file())
     (out/"SHA256SUMS").write_bytes("".join(f"{capture.digest(p)}  {p.relative_to(out).as_posix()}\n" for p in files).encode())

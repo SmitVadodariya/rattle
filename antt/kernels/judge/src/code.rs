@@ -301,6 +301,15 @@ impl<'h> Machine<'h> {
     /// The entry, once it has been asked for a few times; else 0.
     #[inline(always)]
     pub(crate) fn hot(&mut self, what: Entry, id: u32, lv: Lenv, n: usize) -> usize {
+        // Experimental: a real allocation census attributes the strict arena's
+        // failure almost entirely to fresh eliminations and constructors, with
+        // no memo hits before refusal. Use the existing case-lowering admission
+        // immediately rather than materialising warm-up redexes. The lowerer
+        // still checks that the same text, data, captures and arity are
+        // supported; an unsupported entry returns 0 and takes eval.rs as before.
+        if !cfg!(antt_plain_way) && what == Entry::Cases {
+            return self.entry(what, id, lv, n);
+        }
         if !self.warm(32) {
             return 0;
         }
