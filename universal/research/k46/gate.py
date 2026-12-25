@@ -25,12 +25,17 @@ for tag,expected in [('exact',42),('swapped',4),('wrong_high',5),('narrow_pos','
  assert want==(p/(tag+'.rt')).read_bytes()
  elf=(p/(tag+'.native.elf')).read_bytes();assert elf[18:20]==b'\x3e\x00'
  rc=int((p/(tag+'.native.status')).read_text())
- status=(p/(tag+'.interp.status')).read_text().strip()
+ status_full=(p/(tag+'.interp.status')).read_text().splitlines()
+ assert status_full;status=status_full[0]
  if type(expected)is int:
   assert rc==expected and status==f'returned {expected}'
   assert not (p/(tag+'.native.out')).read_bytes() and not (p/(tag+'.native.err')).read_bytes()
  else:
-  assert status==f'faulted: {expected}' and rc not in (124,137)
+  assert status==f'faulted: {expected}'
+  assert len(status_full)==3 and 'in signedlib::mix at [' in status_full[1] and 'in listall::main at [' in status_full[2]
+  # Record the observed unproved native return, never treat it as fault equivalence.
+  assert rc==43 and not (p/(tag+'.native.out')).read_bytes() and not (p/(tag+'.native.err')).read_bytes()
  # Keep actual native behavior independent; do not label it a Wasm/interpreter trap.
- o['cases'][tag]=dict(hashes(tag,rows),native=sha(elf),native_exit=rc,official_interpreter=status,native_returned_in_fault_case=(type(expected)is not int and rc in (41,43)),call_sites=len(calls))
+ o['cases'][tag]=dict(hashes(tag,rows),native=sha(elf),native_exit=rc,official_interpreter=status,native_returned_in_fault_case=(type(expected)is not int and rc in (41,43)),native_fault_equivalence=('FAIL_NATIVE_RETURNED_WHILE_INTERPRETER_FAULTED' if type(expected)is not int else 'not_applicable'),official_stack=status_full[1:],call_sites=len(calls))
+o['source_witness_verified']=True;o['native_fault_equivalence']='FAIL'
 print(json.dumps(o,indent=2));(p/'gate.json').write_text(json.dumps(o,indent=2)+'\n')
