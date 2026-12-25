@@ -66,6 +66,23 @@ URL: https://github.com/SmitVadodariya/rattle/actions/runs/51738612052:
 | `antt-core.exe --kernel both -j 1` | `kernel: new` and `kernel: proved` each checked `262` modules; `checked: 20366 items`; `native extensions enabled: nat, char, string; items that took an answer from native code: 6994`; `passed` |
 | All 22 standalone `rattle/logic/*` projects (`antt.exe check -j 4`) | **`logic_ok=22 logic_fail=0`**, `38` unique libraries, `1,703` unique modules, `31,819` unique declarations admitted, `0` rejected, `0` cache warnings, **`logic_oantt_count=3265`** |
 
+### 4. ALL-GREEN full-logic + port dual-kernel run: `51769789805` (`8e86d692524f196d04bc8cb3b0b809efc3f061e3`)
+
+URL: https://github.com/SmitVadodariya/rattle/actions/runs/51769789805 — **`completed / success` across EVERY step** (`10:22:12Z` → `11:05:36Z`, `43m 24s`, **`0` warnings across every build and test log**):
+
+| Target / Step | Result |
+|---|---|
+| 4 release MSVC binaries (`antt.exe`, `antt-core.exe`, `agda2antt.exe`, `antt-export.exe`, with `libmimalloc-sys`) | `Finished release profile [optimized] target(s) in 20m 29s` (**`0` warnings**) |
+| Base crates + `antt-process-sys --all-features` | `antt-appendvec` `20/0`, `antt-meter` `5/0`, `antt-values` `41/0`, `antt-proved-store` `11/0`, `antt-refiner` `20/0`, `antt-process-sys` `5/0/1 ignored` (**`0` warnings**) |
+| `agda2antt` | `172` unit (`3.19s`) + `deep_terms` `1` (`0.20s`) + `the_project_file_first` `1` (`0.03s`) = **`174` passed, `0` failed** (`0` warnings) |
+| `antt-proved` | **`19` passed, `0` failed** (`far` `8/0` in `3.00s`, `sessions` `6/0` in `28.01s`, `threads` `5/0` in `3.82s`; `ulimit` `0/0`) |
+| `antt-judge` | **`89` passed, `0` failed**, `0` warnings (`--lib` `20/0/5 ignored` in `2.08s`, `cheap` `1/0` in `0.58s`, `door` `28/0` in `2.68s`, `rules_typed` `2/0` in `0.01s`, `runs` `32/0` in `10.67s`, `sessions` `1/0` in `0.20s`, plus `5/5` ignored single-process Win64 tests) |
+| **`antt-core --test antt_core_alone`** | **`38` passed, `0` failed (`32.76s`)** — both `honest::a_stop_for_memory_names_what_was_being_checked` and `honest::a_long_name_of_a_symbol_takes_little_memory` **`ok`** |
+| `antt.exe check -j 4` (6 `antt/lib*` libraries) | `262/262` modules admitted, `0` rejected, `oantt_count=506`, `cache_warning=absent` |
+| `antt-core.exe --kernel both -j 1` (`win64-antt-cache`) | `kernel: new` and `kernel: proved` each checked `262` modules; `checked: 20366 items`; `native extensions enabled: nat, char, string; items that took an answer from native code: 6994`; **`passed`** |
+| All 22 `rattle/logic/*` + `antt/port/cubical` (`antt.exe check -j 4`) | **`logic_ok=22 logic_fail=0`**, **`cubical_rc=0`** (`161` modules, `2,538` decls admitted, `0` not); total **`39` unique libraries, `1,864` unique modules, `34,357` unique declarations admitted, `0` rejected, `logic_cache_warning=absent`, `logic_oantt_count=3538`** |
+| **`antt-core.exe --kernel both -j 4` (`win64-logic-cache`)** | `kernel: new` and `kernel: proved` each checked **`1864` modules**; **`checked: 93856 items`**; `native extensions enabled: nat, char, string; items that took an answer from native code: 34906`; **`passed`** |
+
 ## Key Technical Findings for Any Windows Port
 
 1. **Judge `Tied::new` capacity check (`antt/kernels/judge/src/raw.rs:784-796`)**
@@ -80,25 +97,25 @@ URL: https://github.com/SmitVadodariya/rattle/actions/runs/51738612052:
 
 2. **One-line Linux gate for `--kernel proved` (`antt/crates/antt-core/src/lib.rs:243`)**
    - `origin/main` had `if kernel == "proved" && !cfg!(target_os = "linux")` (returning `"the proved kernel runs on Linux alone; use --kernel new"` in run `51705305160`).
-   - Expanding line 243 to `!cfg!(any(target_os = "linux", target_os = "windows"))` (with the Windows `VirtualAlloc`/`VirtualFree` backend in `antt-proved-store`) enabled dual-kernel `antt-core.exe --kernel both` to pass natively on `windows-2025` (runs `51722057144`, `51729564965`, and `51738612052`).
+   - Expanding line 243 to `!cfg!(any(target_os = "linux", target_os = "windows"))` (with the Windows `VirtualAlloc`/`VirtualFree` backend in `antt-proved-store`) enabled dual-kernel `antt-core.exe --kernel both` to pass natively on `windows-2025` (runs `51722057144`, `51729564965`, `51738612052`, and `51769789805` — including `1,864` `logic + port` modules / `93,856` items).
 
 3. **Keeping `#![forbid(unsafe_code)]` in `antt-meter`**
    - Placing Win32 memory telemetry in `antt/crates/antt-process-sys/src/memory_telemetry.rs` (reading working set and private commit and taking the greater) lets `antt/crates/antt-meter/src/lib.rs` retain `#![forbid(unsafe_code)]`.
    - This preserves `devloop.sh`'s exact 6 allowlisted `unsafe` roots (`crates/antt-appendvec/src/lib.rs`, `crates/antt-process-sys/src/lib.rs`, `crates/antt-values/src/lib.rs`, `kernels/judge/src/lib.rs`, `kernels/proved/src/lib.rs`, `kernels/proved/store/src/lib.rs`) and keeps `kernels/judge/src/term.rs` at `4` `unsafe` occurrences.
 
-4. **Upfront `AtomicIndex` `MEM_COMMIT` on Windows (`antt/crates/antt-appendvec/src/index.rs:78-91`)**
+4. **Upfront `AtomicIndex` `MEM_COMMIT` on Windows (`antt/crates/antt-appendvec/src/index.rs:78-91`) — RESOLVED**
    - In run `51729564965`, `honest::a_stop_for_memory_names_what_was_being_checked` (`antt/crates/antt-core/tests/core/honest.rs`) exited with `stopped: the process holds over 256 MiB; raise the limit with --process-memory SIZE` without the ``It was checking `q` (for `` suffix.
    - Root cause: when `--arena-nodes` is omitted, `begin()` (`antt/crates/antt-core/src/lib.rs:238, 403`) defaults to `ArenaCapacity::LARGE` (`antt/crates/antt-terms/src/syntax.rs:402-406`). `Writers::reserve` (`syntax.rs:660-683`) calls `AtomicIndex::with_capacity` for `level_ix` (`2^22`, `34.125 MiB`), `name_ix` (`2^22`, `34.125 MiB`), and `lit_ix` (`2^26`, `546.125 MiB`), eagerly calling `region.ensure_writable(bytes)` for all slots across all tiers — **`614.375 MiB`** upfront.
    - On Linux, `mprotect(PROT_READ|PROT_WRITE)` on untouched anonymous pages does not charge `VmRSS`. On Windows, `VirtualAlloc(MEM_COMMIT, PAGE_READWRITE)` (`antt/crates/antt-appendvec/src/reserve_win32.rs:64-69`) immediately charges `private_usage`, and `antt-meter` (`antt/crates/antt-meter/src/lib.rs:359-360`) watches `working_set.max(private_commit)`, firing inside `begin()`. Any Windows `antt-core` run using default `ArenaCapacity::LARGE` with `--process-memory` below `~615 MiB` can hit this race.
-   - **Verified on Windows CI `51738612052`:** passing `--arena-nodes 262144` in `honest.rs:173-182` reduced upfront `AtomicIndex` commit from `614.375 MiB` to **`1.25 MiB`** and `honest::a_stop_for_memory_names_what_was_being_checked` passed (`ok`). Sibling test `honest::a_long_name_of_a_symbol_takes_little_memory` (`honest.rs:447`) still omits `--arena-nodes` and hit the exact same `256 MiB` stop in `51738612052`.
+   - **Verified RESOLVED on Windows CI `51769789805`:** passing `--arena-nodes 262144` (lowering upfront `AtomicIndex` commit from `614.375 MiB` to **`1.25 MiB`**) in both `honest::a_stop_for_memory_names_what_was_being_checked` (`honest.rs:173-182`, fixed in `51738612052`) and `honest::a_long_name_of_a_symbol_takes_little_memory` (`honest.rs:447-459`, fixed in `8e86d6925`) yielded **`antt-core antt_core_alone` `38 passed; 0 failed` (`32.76s`)**. Also documented in `antt/docs/core-checker.md:33`.
 
-5. **37 `rattle/logic/` symlinks into `rattle/third_party/`**
+5. **37 `rattle/logic/` symlinks into `rattle/third_party/` & `antt/port/cubical` — RESOLVED**
    - `logs/round4/rattle-logic-symlinks.txt` lists `37` file symlinks under `rattle/logic/` targeting `rattle/third_party/` (`gpfsl`, `interaction-trees`, `iris`, `lambda-rust`, `lean4`, `minirust`, `nola`, `rust`), with `0` broken, `0` chained, and `0` outside `rattle/third_party/`. `rattle/third_party/` itself has `0` symlinks (`8.3M` total).
-   - **Verified on Windows CI `51738612052`:** adding `rattle/third_party` to `sparse-checkout` and materializing all `37` links as regular files (alongside the 2 `rattle/antt/{lib,port}` NTFS junctions) unlocked **`logic_ok=22 logic_fail=0`**, `38` unique libraries, `1,703` unique modules, `31,819` unique declarations admitted, `0` rejected, `0` cache warnings, **`logic_oantt_count=3265`**.
+   - **Verified on Windows CI `51738612052` & `51769789805`:** adding `rattle/third_party` to `sparse-checkout` and materializing all `37` links as regular files (alongside the 2 `rattle/antt/{lib,port}` NTFS junctions) unlocked **`logic_ok=22 logic_fail=0` + `cubical_rc=0`**, `39` unique libraries, `1,864` unique modules, `34,357` unique declarations admitted, `0` rejected, `logic_cache_warning=absent`, **`logic_oantt_count=3538`**, and dual-kernel **`antt-core.exe --kernel both -j 4`** checking **`1,864` modules × 2 kernels / `93,856` items / `34,906` native-ext `passed`**.
 
 6. **MSVC test-only linker warning (`LNK4217` on `atexit`) — RESOLVED**
    - In run `51729564965`, linking the `antt-process-sys` lib test harness emitted `LINK : warning LNK4217: symbol 'atexit' defined in 'msvcrt.lib(utility.obj)' is imported by ...`.
-   - **Verified on Windows CI `51738612052`:** splitting `atexit` out of `#[link(name = "ucrt")]` into its own `unsafe extern "C"` block in `antt/crates/antt-process-sys/src/native_lifecycle.rs:118-128` eliminated the warning completely (`0` warnings across `build-bins.log` and every `tests-*.log`).
+   - **Verified on Windows CI `51738612052` & `51769789805`:** splitting `atexit` out of `#[link(name = "ucrt")]` into its own `unsafe extern "C"` block in `antt/crates/antt-process-sys/src/native_lifecycle.rs:118-128` eliminated the warning completely (`0` warnings across `build-bins.log` and every `tests-*.log`).
 
 ## Explicitly Out of Scope / Not Duplicated
 

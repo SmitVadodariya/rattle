@@ -52,5 +52,5 @@
 ## Impact & Verification
 
 - Because `rattle/` checks its lock against `antt/Cargo.lock` and links `antt-elab`, maintainers should confirm the `antt-process-sys` edge and updated `Cargo.lock` before any merge into `main`.
-- Verified with `antt-elab` `artifact::header_tests` (`17 passed, 0 failed` on Linux, `0.81s`), `cargo check --target x86_64-pc-windows-msvc -p antt-elab --lib` (exit `0`, `0` warnings), and native Windows CI runs `51710914418` and `51729564965` (`antt-process-sys --all-features`: `5 passed, 0 failed, 1 ignored`).
+- Verified with `antt-elab` `artifact::header_tests` (`17 passed, 0 failed` on Linux, `0.81s`), `cargo check --target x86_64-pc-windows-msvc -p antt-elab --lib` (exit `0`, `0` warnings), and native Windows CI runs `51710914418`, `51729564965`, `51738612052`, and **ALL-GREEN `51769789805`** (`8e86d692524f196d04bc8cb3b0b809efc3f061e3`: `antt-process-sys --all-features` `5 passed, 0 failed, 1 ignored`, **`0` warnings**).
 - Rattle Stage 1–5 bootstrap / lock verification against `antt/Cargo.lock` has **not** been run (blocked on the `32 GiB` RAM Linux host requirement).
