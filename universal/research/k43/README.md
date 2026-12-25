@@ -1,0 +1,7 @@
+# K43 closed typed nested-loop lowering
+
+Consumes only the three exact K42 upstream compiler-produced MIR packets and their official typed exports, bound by native receipt SHA and exact source/MIR/typed/executable digests. The target lowerer does not parse source text or read native outputs to select Wasm instructions. It reuses K41's scope-aware control instructions and adds checked unsigned multiplication (u8/u16 only). The K38 private-cell callee is independently pinned. No arbitrary calls, imports, pointer accesses, or general MIR admission. All four prior K41 Wasm modules must stay byte-identical.
+
+Local actual Wasm execution and fresh exact x86-64 native ELF replays passed. The original nested-loop program returns 29 after 257 calls ordered as Some(1)..Some(255), Some(0), None; two separately compiled native+interpreter controls return 4 after 1 call and 7 after 257. The latter trace counts are actual target observations against an independent expected enumeration, not traces captured from native or interpreter. Zero-multiplier and strict overflow tests are explicitly synthetic typed diagnostics: 6 after 242 calls, and runtime trap before the first call. Six malformed typed mutations fail admission. Hosted x64/ARM64 cross-comparison still required.
+
+The underlying upstream compiler/source artifacts are unchanged. This experiment is not a complete Wasm backend or formal compiler proof. Original native, typed rows, variant proofs and target runtime artifacts are in adjacent evidence directories. Main and all unrelated branches untouched.

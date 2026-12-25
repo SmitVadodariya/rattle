@@ -1,0 +1,60 @@
+{
+  "archive": "6b49ed7aeaeaa7e544ae25d7f24c4c085eea6980ae26f38ed851dd7b70171627",
+  "candidate": "ad71e27a97caf3004d8afa1d120dc8ccf3daaff4",
+  "cases": {
+    "exact": {
+      "source": "a61a7bceee5f665d01265f3a467395f6ef249fda9a8126fa16cae0d244dcd6cc",
+      "mir": "dd3f5df9e0574da6b35ac346768f84f7a741568c2a63755434ce67b143c5dfac",
+      "typed": "54aa7ce8a582052de21ed9812b069d616422c92e89ad42b6da8a3ee400d3b7a0",
+      "native": "5e6d5c500a99be06eae93fa4f2498d5b58de32e1419c08344f40835e15b96794",
+      "result": 29,
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 32,
+        "terms": 2,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 147,
+      "statements": 73
+    },
+    "wrong_loop": {
+      "source": "250b0d14dabff79d87e033fc863da4e43cf17653c184206c5e65447726672a89",
+      "mir": "eef1c25c7e8c48c226a3ccde8b9683687b3f431cee330917f2a26f09df81e737",
+      "typed": "700a2fca55a5d24e34b1045c95bfff13e50246607ced3be31ccc6f1cd931a3ee",
+      "native": "51d5b4615d242c582530b48ad535c8b483df7cd9f52bb9656f4eac3ae489e348",
+      "result": 4,
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 32,
+        "terms": 2,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 147,
+      "statements": 73
+    },
+    "wrong_tail": {
+      "source": "a56464d39eefaa5fd5e9b14b4849ad19e2790f8b8bb3a54ad9c4ce6e7182b806",
+      "mir": "3a534172851ca7f71cd342a61a2465def366d5c1f56877b80828d4a4080cf95b",
+      "typed": "91520b5f1d73a94b1a5b7239c8f3a4482cd8b5fb2e93df13ca1e071f4508cbd9",
+      "native": "dfa36f7716358114ccb3d16bfd223ede35f265f6e10fb0e4e9aec24b64b6ae26",
+      "result": 7,
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 32,
+        "terms": 2,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 147,
+      "statements": 73
+    }
+  }
+}
