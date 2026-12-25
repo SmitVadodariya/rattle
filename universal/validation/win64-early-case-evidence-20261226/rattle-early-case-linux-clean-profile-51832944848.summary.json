@@ -1,0 +1,14 @@
+{
+  "revision": "dd2067bc32406ec0aaf7818115eff70ec6451a5e",
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+  "scope": "allocation count only, no strict-corpus completion claim",
+  "toolchain_exit": 0,
+  "baseline_exit": 0,
+  "profile_exit": 0,
+  "frames": 93,
+  "complete_io": true,
+  "profile_records": 6,
+  "all_reconciled": true,
+  "consistent_unchanged_fixture_outcome": true
+}
