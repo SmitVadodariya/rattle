@@ -1,0 +1,11 @@
+{
+  "actual_original_control_cross_runner": true,
+  "executable_invoked": false,
+  "full_compiler_proof": false,
+  "full_listing_fit": "UNMEASURED",
+  "original_and_trimmed_outputs_byte_equal": true,
+  "piece_count": 13,
+  "source_pin": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "trimmed_archive_restored_after_derivation_on_this_runner": true,
+  "trimmed_fixture_inputs_sufficient": true
+}
