@@ -1,0 +1,197 @@
+{
+  "helper": {
+    "source": "bfd2c9dfc7e465524ea4edd187cbc6e15b3dd36fb2b7cb0aff7c108609019c38",
+    "mir": "da00e49c4656b2e0ccb2359a7d337e7de09edc4149fad8162f87f03899294447",
+    "typed": "ddd18a80222621dc42f627058815101f64471bb41f2ace0941dfa9b19d2c6841",
+    "header": {
+      "kind": "source-only",
+      "name": "signedlib::mix",
+      "item": "11784111143636939006",
+      "variables": 18,
+      "terms": 0,
+      "result": "i16",
+      "target_authorized": false
+    },
+    "rows": 41,
+    "statements": 15
+  },
+  "cases": {
+    "exact": {
+      "source": "d9eaf0bbaf20314331954e43c470d2c48df781db0db4ac82de5bb67e0116137a",
+      "mir": "56e34c232351dcf2cfd04be734bd60eb2340af09291c9ddfc8b140f07b9e6ac1",
+      "typed": "a3056c6b6c6a4d50c0fb991e8b889368ff665424b05e44c29db3b9f2067d2a47",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 37,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 115,
+      "statements": 54,
+      "native": "9de807d132487ba014e1c02e66e8b75381fcdfc2a1191f5bf5b6738634e66dcb",
+      "native_exit": 42,
+      "official_interpreter": "returned 42",
+      "native_returned_in_fault_case": false,
+      "native_fault_equivalence": "not_applicable",
+      "official_stack": [],
+      "call_sites": 5
+    },
+    "swapped": {
+      "source": "b559b301bc8f672a920601bf99c4ad8770b46e6c46ffbd36108e2fd7b8d0974c",
+      "mir": "da0425d0aea62cf239b924e554738beea6318aa040787ba1f42c2294c7d42bf1",
+      "typed": "31b963a59ff8d971d9ba619d5da95946d99009f08bcf1017cf9ba9672e57b648",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 37,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 115,
+      "statements": 54,
+      "native": "7925b2518a0ee7f6de17064edaa437133d4cab710151c6357fee249db3f61e29",
+      "native_exit": 4,
+      "official_interpreter": "returned 4",
+      "native_returned_in_fault_case": false,
+      "native_fault_equivalence": "not_applicable",
+      "official_stack": [],
+      "call_sites": 5
+    },
+    "wrong_high": {
+      "source": "f7c4cada01127fae9b1c37a6f15cb26427baf98f6d1a781c62309c61595e19fa",
+      "mir": "61f05fe32ffa419bc14fbd9e037c6a7a14bce2d818a2a9908bbcf53b3f3b927c",
+      "typed": "fd2fcbe28675a458c6a6cfafd797964c99143f500388a225056f830968471fba",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 37,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 115,
+      "statements": 54,
+      "native": "9175fdd6cea4e708ce6c26bca9dc5e668eff8278972df909876978dd59d30ff0",
+      "native_exit": 5,
+      "official_interpreter": "returned 5",
+      "native_returned_in_fault_case": false,
+      "native_fault_equivalence": "not_applicable",
+      "official_stack": [],
+      "call_sites": 5
+    },
+    "narrow_pos": {
+      "source": "74b2fbc197da00919c8fb8480ad14910dc2d8cd176e61ad57debfea7574bf038",
+      "mir": "ccfbae09c501185f2ab5ee46b298b7f7d4e2176c26ca393c1ea84b3a6dcd4a3b",
+      "typed": "a1dd4ad9762162841615901a41d83629689dd91447b4e917060d50784a1767fe",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 11,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 21,
+      "statements": 6,
+      "native": "d82e717bf8005adaa3392cdfd364c1de2789fa571af48e138265da2e5711e305",
+      "native_exit": 43,
+      "official_interpreter": "faulted: LossyCast",
+      "native_returned_in_fault_case": true,
+      "native_fault_equivalence": "FAIL_NATIVE_RETURNED_WHILE_INTERPRETER_FAULTED",
+      "official_stack": [
+        "  thread 0, in signedlib::mix at [3, 1]: an assignment",
+        "  thread 0, in listall::main at [1]: a call"
+      ],
+      "call_sites": 1
+    },
+    "narrow_neg": {
+      "source": "5d036b4e0c2965cdfe28e6312fee20543d254c68e0f2da700a151aaffd6537dd",
+      "mir": "bccde43e01aebf29740c4e9962e0371d361317017656154bdd4bbf3874ed317f",
+      "typed": "657942a381db7b78179d9d5cc8a3925f9ad475ca710333a238d9b2fa537f2ce9",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 11,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 21,
+      "statements": 6,
+      "native": "59a9b250fa6f8919cc267a7e45a767bbb739b989589cb7e05593282bc1cc7e2c",
+      "native_exit": 43,
+      "official_interpreter": "faulted: LossyCast",
+      "native_returned_in_fault_case": true,
+      "native_fault_equivalence": "FAIL_NATIVE_RETURNED_WHILE_INTERPRETER_FAULTED",
+      "official_stack": [
+        "  thread 0, in signedlib::mix at [3, 1]: an assignment",
+        "  thread 0, in listall::main at [1]: a call"
+      ],
+      "call_sites": 1
+    },
+    "overflow_pos": {
+      "source": "ea4e075a04acbd5a4d2aceb6681b44f22fc61f14a85eeddecb100f03cdbf254b",
+      "mir": "9b68617fa846cd1400107b51508c8154b522d6bde38071c32051ec6f9a9bec57",
+      "typed": "9987431aa5427a759f36f1bb8a091be2fecbe88bf090f290b6159e8f5b53462e",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 11,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 21,
+      "statements": 6,
+      "native": "be4613e888544d8b49eaf31a5f0e6a154595220468ab749e5799ad1f5c890d3e",
+      "native_exit": 43,
+      "official_interpreter": "faulted: Overflow",
+      "native_returned_in_fault_case": true,
+      "native_fault_equivalence": "FAIL_NATIVE_RETURNED_WHILE_INTERPRETER_FAULTED",
+      "official_stack": [
+        "  thread 0, in signedlib::mix at [5, 2]: an assignment",
+        "  thread 0, in listall::main at [1]: a call"
+      ],
+      "call_sites": 1
+    },
+    "overflow_neg": {
+      "source": "cb95c7c74a5e95f71e7681e32e5d107730a04bd28efdaac18cbdd891c335bed1",
+      "mir": "85084e6e9c6aa6f8bc8ccb9769a5324123e6d69fed4b53a9d7b25ec97f665b22",
+      "typed": "834caeba06743530b7c31b9123b163eeab1ae0773ef9f0d83b5c0e3972a32102",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 11,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 21,
+      "statements": 6,
+      "native": "b6a47747d0b7ee8228e402409f09f9198dcd9b58b8218ee46b2ea7c0e8493801",
+      "native_exit": 43,
+      "official_interpreter": "faulted: Overflow",
+      "native_returned_in_fault_case": true,
+      "native_fault_equivalence": "FAIL_NATIVE_RETURNED_WHILE_INTERPRETER_FAULTED",
+      "official_stack": [
+        "  thread 0, in signedlib::mix at [5, 2]: an assignment",
+        "  thread 0, in listall::main at [1]: a call"
+      ],
+      "call_sites": 1
+    }
+  },
+  "source_witness_verified": true,
+  "native_fault_equivalence": "FAIL",
+  "archive": "5922dd4d213d7d6b0d7d1f967145d78a9542dbb5848b7b276153517fa7298179",
+  "candidate": "b174220ba4fcd3bdec2ffef139e31caa2bcde7ed"
+}
