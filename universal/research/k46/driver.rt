@@ -1,0 +1,19 @@
+fn main() -> u8 {
+    let mut a = -128i16;
+    while a < 128i16 {
+        let mut b = -8i16;
+        while b < 9i16 {
+            let actual = signedlib::mix(a as i8, b);
+            let expected = if a < b { a * 3i16 - b * 2i16 } else { a * 5i16 + b * 3i16 };
+            if actual != expected { return 4; }
+            b += 1i16;
+        }
+        if signedlib::mix(a as i8, -128i16) != a * 5i16 - 384i16 { return 7; }
+        let e = if a < 127i16 { a * 3i16 - 254i16 } else { 1016i16 };
+        if signedlib::mix(a as i8, 127i16) != e { return 8; }
+        a += 1i16;
+    }
+    if signedlib::mix(1i8, 1000i16) != -1997i16 { return 5; }
+    if signedlib::mix(-1i8, -1000i16) != -3005i16 { return 6; }
+    42
+}
