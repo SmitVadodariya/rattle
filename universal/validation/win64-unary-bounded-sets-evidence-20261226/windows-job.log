@@ -1,0 +1,686 @@
+﻿2026-12-25T20:36:42.2925176Z Current runner version: '2.338.2'
+2026-12-25T20:36:42.2962318Z ##[group]Runner Image Provisioner
+2026-12-25T20:36:42.2963657Z Hosted Compute Agent
+2026-12-25T20:36:42.2964662Z Version: 20261207.648
+2026-12-25T20:36:42.2966190Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-25T20:36:42.2967484Z Build Date: 2026-12-07T12:11:09Z
+2026-12-25T20:36:42.2968634Z Worker ID: {b3ffe49e-1efc-4b20-a21e-889d5d691cbd}
+2026-12-25T20:36:42.2969850Z Region: eastus
+2026-12-25T20:36:42.2970657Z Cloud: Azure
+2026-12-25T20:36:42.2971466Z ##[endgroup]
+2026-12-25T20:36:42.2973863Z ##[group]Operating System
+2026-12-25T20:36:42.2974930Z Microsoft Windows Server 2025
+2026-12-25T20:36:42.2975968Z 10.0.26100
+2026-12-25T20:36:42.2976756Z Datacenter
+2026-12-25T20:36:42.2977521Z ##[endgroup]
+2026-12-25T20:36:42.2978494Z ##[group]Runner Image
+2026-12-25T20:36:42.2979478Z Image: windows-2025-vs2026
+2026-12-25T20:36:42.2980416Z Version: 20261213.340.1
+2026-12-25T20:36:42.2982796Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-25T20:36:42.2986189Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+2026-12-25T20:36:42.2988138Z ##[endgroup]
+2026-12-25T20:36:42.2989918Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T20:36:42.2992901Z Contents: read
+2026-12-25T20:36:42.2994006Z Metadata: read
+2026-12-25T20:36:42.2994886Z ##[endgroup]
+2026-12-25T20:36:42.2997768Z Secret source: Actions
+2026-12-25T20:36:42.2999308Z Cache mode: write
+2026-12-25T20:36:42.3000388Z Prepare workflow directory
+2026-12-25T20:36:42.3346951Z Prepare all required actions
+2026-12-25T20:36:42.3394587Z Getting action download info
+2026-12-25T20:36:42.5956189Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-25T20:36:42.7253917Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-25T20:36:43.0762277Z Complete job name: judge (windows-2025)
+2026-12-25T20:36:43.2344835Z ##[group]Run git config --global core.autocrlf false
+2026-12-25T20:36:43.2345668Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-25T20:36:43.2950725Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T20:36:43.2951963Z ##[endgroup]
+2026-12-25T20:36:44.1801820Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-25T20:36:44.1803475Z with:
+2026-12-25T20:36:44.1804320Z   persist-credentials: false
+2026-12-25T20:36:44.1805974Z   sparse-checkout: antt
+rattle/logic
+x86-model
+universal/validation/win64-remaining
+
+2026-12-25T20:36:44.1807763Z   repository: SmitVadodariya/rattle
+2026-12-25T20:36:44.1818042Z   token: ***
+2026-12-25T20:36:44.1818959Z   ssh-strict: true
+2026-12-25T20:36:44.1819838Z   ssh-user: git
+2026-12-25T20:36:44.1820672Z   clean: true
+2026-12-25T20:36:44.1821544Z   sparse-checkout-cone-mode: true
+2026-12-25T20:36:44.1822627Z   fetch-depth: 1
+2026-12-25T20:36:44.1823464Z   fetch-tags: false
+2026-12-25T20:36:44.1824334Z   show-progress: true
+2026-12-25T20:36:44.1825210Z   lfs: false
+2026-12-25T20:36:44.1826021Z   submodules: false
+2026-12-25T20:36:44.1826920Z   set-safe-directory: true
+2026-12-25T20:36:44.1827924Z ##[endgroup]
+2026-12-25T20:36:44.3271703Z Syncing repository: SmitVadodariya/rattle
+2026-12-25T20:36:44.3274412Z ##[group]Getting Git version info
+2026-12-25T20:36:44.3275628Z Working directory is 'D:\a\rattle\rattle'
+2026-12-25T20:36:44.4116442Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-25T20:36:44.4514100Z git version 2.56.1.windows.2
+2026-12-25T20:36:44.4566649Z ##[endgroup]
+2026-12-25T20:36:44.4581985Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\ce5fb8d3-f111-4190-bf4f-528d43f9f8e5\.gitconfig'
+2026-12-25T20:36:44.4607134Z Temporarily overriding HOME='D:\a\_temp\ce5fb8d3-f111-4190-bf4f-528d43f9f8e5' before making global git config changes
+2026-12-25T20:36:44.4614003Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T20:36:44.4617901Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\rattle\rattle
+2026-12-25T20:36:44.4991934Z Deleting the contents of 'D:\a\rattle\rattle'
+2026-12-25T20:36:44.4998344Z ##[group]Initializing the repository
+2026-12-25T20:36:44.5007409Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\rattle\rattle
+2026-12-25T20:36:44.5943428Z Initialized empty Git repository in D:/a/rattle/rattle/.git/
+2026-12-25T20:36:44.5990888Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-25T20:36:44.6701114Z ##[endgroup]
+2026-12-25T20:36:44.6702506Z ##[group]Disabling automatic garbage collection
+2026-12-25T20:36:44.6710703Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-25T20:36:44.7089730Z ##[endgroup]
+2026-12-25T20:36:44.7090537Z ##[group]Setting up auth
+2026-12-25T20:36:44.7103828Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T20:36:44.7459152Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-25T20:36:46.2010549Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T20:36:46.2361466Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-25T20:36:46.7647185Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-25T20:36:46.8019284Z ##[endgroup]
+2026-12-25T20:36:46.8020185Z ##[group]Fetching the repository
+2026-12-25T20:36:46.8033436Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +7098f438c5bbbedc54748eb3fd8a187c13d131b2:refs/remotes/origin/review/win64-unary-bounded-sets-20261226
+2026-12-25T20:36:47.9531103Z From https://github.com/SmitVadodariya/rattle
+2026-12-25T20:36:47.9536473Z  * [new ref]         7098f438c5bbbedc54748eb3fd8a187c13d131b2 -> origin/review/win64-unary-bounded-sets-20261226
+2026-12-25T20:36:47.9570073Z ##[endgroup]
+2026-12-25T20:36:47.9570841Z ##[group]Determining the checkout info
+2026-12-25T20:36:47.9574435Z ##[endgroup]
+2026-12-25T20:36:47.9575508Z ##[group]Setting up sparse checkout
+2026-12-25T20:36:47.9583548Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout set antt rattle/logic x86-model universal/validation/win64-remaining
+2026-12-25T20:36:48.0093998Z ##[endgroup]
+2026-12-25T20:36:48.0094482Z ##[group]Checking out the ref
+2026-12-25T20:36:48.0102366Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B review/win64-unary-bounded-sets-20261226 refs/remotes/origin/review/win64-unary-bounded-sets-20261226
+2026-12-25T20:43:14.8407862Z Updating files:   0% (1/27622)
+2026-12-25T20:43:14.9836581Z Updating files:   1% (277/27622)
+2026-12-25T20:43:15.0985052Z Updating files:   2% (553/27622)
+2026-12-25T20:43:15.1276719Z Updating files:   3% (829/27622)
+2026-12-25T20:43:15.1814285Z Updating files:   3% (938/27622)
+2026-12-25T20:43:15.2846788Z Updating files:   4% (1105/27622)
+2026-12-25T20:43:15.3783486Z Updating files:   5% (1382/27622)
+2026-12-25T20:43:15.4687240Z Updating files:   6% (1658/27622)
+2026-12-25T20:43:15.5543242Z Updating files:   7% (1934/27622)
+2026-12-25T20:43:15.6176635Z Updating files:   8% (2210/27622)
+2026-12-25T20:43:15.6854840Z Updating files:   9% (2486/27622)
+2026-12-25T20:43:15.7516423Z Updating files:  10% (2763/27622)
+2026-12-25T20:43:15.9479644Z Updating files:  11% (3039/27622)
+2026-12-25T20:43:16.0138138Z Updating files:  12% (3315/27622)
+2026-12-25T20:43:16.0813101Z Updating files:  13% (3591/27622)
+2026-12-25T20:43:16.1374677Z Updating files:  14% (3868/27622)
+2026-12-25T20:43:16.1451766Z Updating files:  14% (4109/27622)
+2026-12-25T20:43:16.2039122Z Updating files:  15% (4144/27622)
+2026-12-25T20:43:16.2656905Z Updating files:  16% (4420/27622)
+2026-12-25T20:43:16.3314489Z Updating files:  17% (4696/27622)
+2026-12-25T20:43:16.4132490Z Updating files:  18% (4972/27622)
+2026-12-25T20:43:16.4821272Z Updating files:  19% (5249/27622)
+2026-12-25T20:43:16.5473783Z Updating files:  20% (5525/27622)
+2026-12-25T20:43:16.6093806Z Updating files:  21% (5801/27622)
+2026-12-25T20:43:16.6773323Z Updating files:  22% (6077/27622)
+2026-12-25T20:43:16.7396127Z Updating files:  23% (6354/27622)
+2026-12-25T20:43:16.8029337Z Updating files:  24% (6630/27622)
+2026-12-25T20:43:16.8633195Z Updating files:  25% (6906/27622)
+2026-12-25T20:43:16.9251955Z Updating files:  26% (7182/27622)
+2026-12-25T20:43:16.9858735Z Updating files:  27% (7458/27622)
+2026-12-25T20:43:17.0647342Z Updating files:  28% (7735/27622)
+2026-12-25T20:43:17.1271462Z Updating files:  29% (8011/27622)
+2026-12-25T20:43:17.1507803Z Updating files:  30% (8287/27622)
+2026-12-25T20:43:17.3129760Z Updating files:  30% (8385/27622)
+2026-12-25T20:43:17.3785016Z Updating files:  31% (8563/27622)
+2026-12-25T20:43:17.4466077Z Updating files:  32% (8840/27622)
+2026-12-25T20:43:17.5178895Z Updating files:  33% (9116/27622)
+2026-12-25T20:43:17.5847121Z Updating files:  34% (9392/27622)
+2026-12-25T20:43:17.6490245Z Updating files:  35% (9668/27622)
+2026-12-25T20:43:17.7232737Z Updating files:  36% (9944/27622)
+2026-12-25T20:43:17.8186849Z Updating files:  37% (10221/27622)
+2026-12-25T20:43:18.0165452Z Updating files:  38% (10497/27622)
+2026-12-25T20:43:18.1122027Z Updating files:  39% (10773/27622)
+2026-12-25T20:43:18.1643374Z Updating files:  40% (11049/27622)
+2026-12-25T20:43:18.2110840Z Updating files:  40% (11190/27622)
+2026-12-25T20:43:18.3090475Z Updating files:  41% (11326/27622)
+2026-12-25T20:43:18.4234486Z Updating files:  42% (11602/27622)
+2026-12-25T20:43:18.5154353Z Updating files:  43% (11878/27622)
+2026-12-25T20:43:18.7885993Z Updating files:  44% (12154/27622)
+2026-12-25T20:43:18.9137485Z Updating files:  45% (12430/27622)
+2026-12-25T20:43:19.0244165Z Updating files:  46% (12707/27622)
+2026-12-25T20:43:19.1281611Z Updating files:  47% (12983/27622)
+2026-12-25T20:43:19.1658370Z Updating files:  48% (13259/27622)
+2026-12-25T20:43:19.2330515Z Updating files:  48% (13354/27622)
+2026-12-25T20:43:19.3321904Z Updating files:  49% (13535/27622)
+2026-12-25T20:43:19.4392899Z Updating files:  50% (13811/27622)
+2026-12-25T20:43:19.5427699Z Updating files:  51% (14088/27622)
+2026-12-25T20:43:19.6538121Z Updating files:  52% (14364/27622)
+2026-12-25T20:43:19.7569971Z Updating files:  53% (14640/27622)
+2026-12-25T20:43:19.8706852Z Updating files:  54% (14916/27622)
+2026-12-25T20:43:20.2702705Z Updating files:  55% (15193/27622)
+2026-12-25T20:43:20.3275281Z Updating files:  55% (15333/27622)
+2026-12-25T20:43:20.4191557Z Updating files:  56% (15469/27622)
+2026-12-25T20:43:20.5205663Z Updating files:  57% (15745/27622)
+2026-12-25T20:43:20.6115653Z Updating files:  58% (16021/27622)
+2026-12-25T20:43:20.7170352Z Updating files:  59% (16297/27622)
+2026-12-25T20:43:20.8297074Z Updating files:  60% (16574/27622)
+2026-12-25T20:43:20.9262592Z Updating files:  61% (16850/27622)
+2026-12-25T20:43:21.0307647Z Updating files:  62% (17126/27622)
+2026-12-25T20:43:21.1436276Z Updating files:  63% (17402/27622)
+2026-12-25T20:43:21.1887745Z Updating files:  64% (17679/27622)
+2026-12-25T20:43:21.2513729Z Updating files:  64% (17791/27622)
+2026-12-25T20:43:21.3260419Z Updating files:  65% (17955/27622)
+2026-12-25T20:43:21.5319305Z Updating files:  66% (18231/27622)
+2026-12-25T20:43:21.6111848Z Updating files:  67% (18507/27622)
+2026-12-25T20:43:21.6871767Z Updating files:  68% (18783/27622)
+2026-12-25T20:43:21.7932477Z Updating files:  69% (19060/27622)
+2026-12-25T20:43:21.9002627Z Updating files:  70% (19336/27622)
+2026-12-25T20:43:22.0051509Z Updating files:  71% (19612/27622)
+2026-12-25T20:43:22.1265413Z Updating files:  72% (19888/27622)
+2026-12-25T20:43:22.1905175Z Updating files:  73% (20165/27622)
+2026-12-25T20:43:22.2393773Z Updating files:  73% (20323/27622)
+2026-12-25T20:43:22.3565955Z Updating files:  74% (20441/27622)
+2026-12-25T20:43:22.4526487Z Updating files:  75% (20717/27622)
+2026-12-25T20:43:22.5414529Z Updating files:  76% (20993/27622)
+2026-12-25T20:43:22.6363087Z Updating files:  77% (21269/27622)
+2026-12-25T20:43:22.9048393Z Updating files:  78% (21546/27622)
+2026-12-25T20:43:23.0091379Z Updating files:  79% (21822/27622)
+2026-12-25T20:43:23.1361324Z Updating files:  80% (22098/27622)
+2026-12-25T20:43:23.2015018Z Updating files:  81% (22374/27622)
+2026-12-25T20:43:23.2534996Z Updating files:  81% (22518/27622)
+2026-12-25T20:43:23.3387314Z Updating files:  82% (22651/27622)
+2026-12-25T20:43:23.4179199Z Updating files:  83% (22927/27622)
+2026-12-25T20:43:23.5137149Z Updating files:  84% (23203/27622)
+2026-12-25T20:43:23.5863976Z Updating files:  85% (23479/27622)
+2026-12-25T20:43:23.6808123Z Updating files:  86% (23755/27622)
+2026-12-25T20:43:23.7662395Z Updating files:  87% (24032/27622)
+2026-12-25T20:43:23.8495097Z Updating files:  88% (24308/27622)
+2026-12-25T20:43:23.9306596Z Updating files:  89% (24584/27622)
+2026-12-25T20:43:24.0042471Z Updating files:  90% (24860/27622)
+2026-12-25T20:43:24.0779376Z Updating files:  91% (25137/27622)
+2026-12-25T20:43:24.3251183Z Updating files:  92% (25413/27622)
+2026-12-25T20:43:24.4091208Z Updating files:  92% (25425/27622)
+2026-12-25T20:43:24.4847734Z Updating files:  93% (25689/27622)
+2026-12-25T20:43:24.5672379Z Updating files:  94% (25965/27622)
+2026-12-25T20:43:24.6433938Z Updating files:  95% (26241/27622)
+2026-12-25T20:43:24.7204245Z Updating files:  96% (26518/27622)
+2026-12-25T20:43:24.7994533Z Updating files:  97% (26794/27622)
+2026-12-25T20:43:24.8744368Z Updating files:  98% (27070/27622)
+2026-12-25T20:43:24.9461499Z Updating files:  99% (27346/27622)
+2026-12-25T20:43:24.9462148Z Updating files: 100% (27622/27622)
+2026-12-25T20:43:24.9462685Z Updating files: 100% (27622/27622), done.
+2026-12-25T20:43:25.0457704Z Switched to a new branch 'review/win64-unary-bounded-sets-20261226'
+2026-12-25T20:43:25.0515455Z branch 'review/win64-unary-bounded-sets-20261226' set up to track 'origin/review/win64-unary-bounded-sets-20261226'.
+2026-12-25T20:43:25.0724378Z ##[endgroup]
+2026-12-25T20:43:25.1262760Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-25T20:43:25.1597346Z 7098f438c5bbbedc54748eb3fd8a187c13d131b2
+2026-12-25T20:43:25.1639840Z ##[group]Removing auth
+2026-12-25T20:43:25.1655309Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T20:43:25.2016910Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-25T20:43:25.8384349Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T20:43:25.8707153Z http.https://github.com/.extraheader
+2026-12-25T20:43:25.8747077Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-25T20:43:25.9106377Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-25T20:43:26.4452494Z ##[endgroup]
+2026-12-25T20:43:26.4779638Z ##[group]Run cargo test --release --locked -p antt-judge --lib -- --test-threads=1
+2026-12-25T20:43:26.4780404Z [36;1mcargo test --release --locked -p antt-judge --lib -- --test-threads=1[0m
+2026-12-25T20:43:26.4860087Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T20:43:26.4860500Z ##[endgroup]
+2026-12-25T20:43:27.3289610Z info: syncing channel updates for nightly-2026-08-15-x86_64-pc-windows-msvc
+2026-12-25T20:43:28.3291566Z info: latest update on 2026-08-15 for version 1.99.0-nightly (d453bdd8f 2026-08-14)
+2026-12-25T20:43:28.3412977Z info: downloading 5 components
+2026-12-25T20:43:37.3723559Z warn: the missing active toolchain `nightly-2026-08-15-x86_64-pc-windows-msvc` has been auto-installed
+2026-12-25T20:43:37.3724651Z warn: this might cause rustup commands to take longer time to finish than expected
+2026-12-25T20:43:37.3725570Z info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+2026-12-25T20:43:37.5191197Z     Updating crates.io index
+2026-12-25T20:43:37.7758285Z  Downloading crates ...
+2026-12-25T20:43:37.8354318Z   Downloaded autocfg v1.5.0
+2026-12-25T20:43:37.8594376Z   Downloaded num-integer v0.1.47
+2026-12-25T20:43:37.8732030Z   Downloaded num-traits v0.2.19
+2026-12-25T20:43:37.9028365Z   Downloaded num-bigint v0.4.6
+2026-12-25T20:43:37.9477772Z   Downloaded libc v0.2.189
+2026-12-25T20:43:38.4695745Z    Compiling autocfg v1.5.0
+2026-12-25T20:43:38.4696573Z    Compiling libc v0.2.189
+2026-12-25T20:43:38.7953752Z    Compiling num-traits v0.2.19
+2026-12-25T20:43:41.2789369Z    Compiling num-integer v0.1.47
+2026-12-25T20:43:41.5234079Z    Compiling num-bigint v0.4.6
+2026-12-25T20:43:43.8709680Z    Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+2026-12-25T20:43:46.3317982Z warning: method `zeros_unwritten` is never used
+2026-12-25T20:43:46.3318676Z     --> kernels\judge\src\machine.rs:1108:19
+2026-12-25T20:43:46.3319260Z      |
+2026-12-25T20:43:46.3319679Z  394 | impl<'h> Machine<'h> {
+2026-12-25T20:43:46.3320215Z      | -------------------- method in this implementation
+2026-12-25T20:43:46.3320799Z ...
+2026-12-25T20:43:46.3321266Z 1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {
+2026-12-25T20:43:46.3321883Z      |                   ^^^^^^^^^^^^^^^
+2026-12-25T20:43:46.3322341Z      |
+2026-12-25T20:43:46.3322802Z      = note: requested on the command line with `-W dead-code`
+2026-12-25T20:43:46.3323267Z 
+2026-12-25T20:44:35.9578604Z warning: `antt-judge` (lib test) generated 1 warning
+2026-12-25T20:44:35.9580989Z     Finished `release` profile [optimized] target(s) in 58.56s
+2026-12-25T20:44:35.9634563Z      Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)
+2026-12-25T20:44:35.9740028Z 
+2026-12-25T20:44:35.9740805Z running 34 tests
+2026-12-25T20:44:35.9754399Z test conv::tests::a_full_room_begins_the_other_runs_if_it_is_the_last ... ok
+2026-12-25T20:44:35.9765953Z test door::tests::the_built_in_definitions_are_typed ... ok
+2026-12-25T20:44:35.9767209Z test door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery ... ignored, must run alone; consumes most of the 256 MiB process backing ceiling
+2026-12-25T20:44:35.9768456Z test door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers ... ignored, must run in its own disposable test process because Job membership is permanent
+2026-12-25T20:44:35.9769613Z test door::windows_entry_tests::ordinary_public_job_refusal_and_recovery ... ignored, must run in a separate process; sets a real Win32 Job cap
+2026-12-25T20:44:35.9770796Z test door::windows_entry_tests::ordinary_public_sessions_refuse_without_poisoning_existing_or_future_owners ... ignored, must run alone; holds multiple public sessions against the process-wide ceiling
+2026-12-25T20:44:35.9773782Z test door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session ... ignored, must run alone; asserts exact process-wide BACKED ledger delta
+2026-12-25T20:44:35.9775535Z test door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest ... ignored, run alone; consumes most of the 256 MiB process backing ceiling
+2026-12-25T20:44:35.9780645Z test held::tests::no_number_of_a_symbol_is_given_twice ... ok
+2026-12-25T20:44:36.6413030Z test limit::tests::no_list_passes_32_bits ... ok
+2026-12-25T20:44:36.6419746Z test load::tests::no_count_passes_its_bits ... ok
+2026-12-25T20:44:36.6428031Z test machine::closed_scrutinee_tests::only_already_known_closed_constructor_scrutinees_are_shared ... ok
+2026-12-25T20:44:36.6429087Z test machine::near_backing_tests::bounded_near_preserves_lookup_sentinel_and_saves_real_backing ... ignored, run in a fresh process to measure the actual Windows backing ledger
+2026-12-25T20:44:36.6430465Z test machine::unary_anchor_tests::fixed_exact_anchor_capacity_and_no_contrary_overwrite ... ok
+2026-12-25T20:44:36.6445011Z test machine::unary_anchor_tests::optional_anchor_is_fully_charged_refuses_small_room_and_resets ... ok
+2026-12-25T20:44:36.6455142Z test native::closed_literal_tail_tests::exact_normalized_closed_nat_tail_is_shared_without_new_forcing ... ok
+2026-12-25T20:44:36.8686582Z test native::tests::parts_of_texts_agree_with_copies ... ok
+2026-12-25T20:44:38.0654995Z test native::tests::the_limbs_agree_with_the_library ... ok
+2026-12-25T20:44:38.0658290Z test raw::tests::a_draft_is_mended_taken_back_and_written_again ... ok
+2026-12-25T20:44:38.0670418Z test raw::tests::a_machine_outlives_all_other_holders_of_its_tables ... ok
+2026-12-25T20:44:38.0673389Z test raw::tests::a_window_begins_in_its_room - should panic ... ok
+2026-12-25T20:44:38.0675943Z test raw::tests::a_window_reaches_past_the_last_cell ... ok
+2026-12-25T20:44:38.0678798Z test raw::tests::an_exact_room_cannot_lend_an_overhanging_window - should panic ... ok
+2026-12-25T20:44:38.0682247Z test raw::tests::an_exact_room_preserves_scalar_wrap_and_final_range ... ok
+2026-12-25T20:44:38.0685911Z test raw::tests::chunks_lie_apart_and_end ... ok
+2026-12-25T20:44:38.0687387Z test raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal ... ignored, run by itself; uses the disposable test process's raw backing ceiling
+2026-12-25T20:44:38.0692153Z test raw::tests::threads_find_what_others_wrote ... ok
+2026-12-25T20:44:38.0697690Z test raw::tests::threads_give_back_beside_readers ... ok
+2026-12-25T20:44:38.0702386Z test raw::tests::what_is_released_is_zero_and_no_more ... ok
+2026-12-25T20:44:38.0705360Z test raw::tests::what_lies_before_the_mark_is_not_mended - should panic ... ok
+2026-12-25T20:44:38.0708054Z test raw::tests::words_read_as_written_and_any_place_is_mapped ... ok
+2026-12-25T20:44:38.0781828Z test term::tests::a_draft_that_comes_again_takes_no_more_room ... ok
+2026-12-25T20:44:38.1456817Z test term::tests::the_room_of_a_dropped_draft_serves_all ... ok
+2026-12-25T20:44:38.2066381Z test term::tests::threads_find_one_id_while_the_table_grows ... ok
+2026-12-25T20:44:38.2066819Z 
+2026-12-25T20:44:38.2068248Z test result: ok. 26 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 2.23s
+2026-12-25T20:44:38.2068695Z 
+2026-12-25T20:44:38.3274176Z ##[group]Run cargo test --release --locked -p antt-judge --test antt_judge_cheap -- --nocapture --test-threads=1
+2026-12-25T20:44:38.3275084Z [36;1mcargo test --release --locked -p antt-judge --test antt_judge_cheap -- --nocapture --test-threads=1[0m
+2026-12-25T20:44:38.3346782Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T20:44:38.3347204Z ##[endgroup]
+2026-12-25T20:44:38.7030153Z    Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+2026-12-25T20:45:30.4157387Z     Finished `release` profile [optimized] target(s) in 51.76s
+2026-12-25T20:45:30.4168785Z      Running tests\cheap.rs (target\release\build\antt-judge/9b7f40a01e28089d\out\antt_judge_cheap-9b7f40a01e28089d.exe)
+2026-12-25T20:45:30.4281291Z 
+2026-12-25T20:45:30.4281631Z running 3 tests
+2026-12-25T20:45:30.4298244Z test a_held_public_door_uses_the_known_level_on_subsequent_frames ... ok
+2026-12-25T20:45:31.4151438Z shared-hypothesis original: 12 verdicts; claim=0
+2026-12-25T20:45:32.3785745Z shared-hypothesis mutation: 12 verdicts; claim=2
+2026-12-25T20:45:32.3788176Z test bounded_unrolling_accepts_the_original_but_rejects_a_changed_conclusion ... ok
+2026-12-25T20:45:33.1451539Z test sessions_and_doors_in_turn_use_nothing_up ... ok
+2026-12-25T20:45:33.1451936Z 
+2026-12-25T20:45:33.1452263Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.72s
+2026-12-25T20:45:33.1452670Z 
+2026-12-25T20:45:33.2715611Z ##[group]Run cargo test --release --locked -p antt-judge --test unary_nat_fold -- --nocapture --test-threads=1
+2026-12-25T20:45:33.2716566Z [36;1mcargo test --release --locked -p antt-judge --test unary_nat_fold -- --nocapture --test-threads=1[0m
+2026-12-25T20:45:33.2786523Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T20:45:33.2786958Z ##[endgroup]
+2026-12-25T20:45:33.6537098Z    Compiling antt-judge v0.0.0 (D:\a\rattle\rattle\antt\kernels\judge)
+2026-12-25T20:45:59.3389208Z     Finished `release` profile [optimized] target(s) in 25.73s
+2026-12-25T20:45:59.3400659Z      Running tests\unary_nat_fold.rs (target\release\build\antt-judge/da9396ccf7ba531a\out\unary_nat_fold-da9396ccf7ba531a.exe)
+2026-12-25T20:45:59.3511073Z 
+2026-12-25T20:45:59.3514006Z running 2 tests
+2026-12-25T20:45:59.3551447Z test distinct_case_methods_and_captures_keep_their_exact_typed_results ... ok
+2026-12-25T20:45:59.3600979Z test unary_nat_fold_accepts_only_exact_typed_hypothesis_shape ... ok
+2026-12-25T20:45:59.3601346Z 
+2026-12-25T20:45:59.3601706Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-12-25T20:45:59.3602179Z 
+2026-12-25T20:45:59.4897380Z ##[group]Run $ErrorActionPreference = "Stop"
+2026-12-25T20:45:59.4897813Z [36;1m$ErrorActionPreference = "Stop"[0m
+2026-12-25T20:45:59.4898195Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-12-25T20:45:59.4898614Z [36;1m$dir = Join-Path $env:GITHUB_WORKSPACE "guard-evidence"[0m
+2026-12-25T20:45:59.4899028Z [36;1mNew-Item -ItemType Directory -Force $dir | Out-Null[0m
+2026-12-25T20:45:59.4899348Z [36;1mSet-Location antt[0m
+2026-12-25T20:45:59.4899564Z [36;1m$failed = @()[0m
+2026-12-25T20:45:59.4899775Z [36;1mforeach ($test in @([0m
+2026-12-25T20:45:59.4900206Z [36;1m  "machine::near_backing_tests::bounded_near_preserves_lookup_sentinel_and_saves_real_backing",[0m
+2026-12-25T20:45:59.4900798Z [36;1m  "raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal",[0m
+2026-12-25T20:45:59.4901619Z [36;1m  "door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session",[0m
+2026-12-25T20:45:59.4902522Z [36;1m  "door::windows_entry_tests::ordinary_public_sessions_refuse_without_poisoning_existing_or_future_owners",[0m
+2026-12-25T20:45:59.4903140Z [36;1m  "door::windows_entry_tests::ordinary_public_job_refusal_and_recovery",[0m
+2026-12-25T20:45:59.4903684Z [36;1m  "door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers",[0m
+2026-12-25T20:45:59.4904311Z [36;1m  "door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest",[0m
+2026-12-25T20:45:59.4904905Z [36;1m  "door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery")) {[0m
+2026-12-25T20:45:59.4905395Z [36;1m    $path = Join-Path $dir (($test -replace "::", "-") + ".log")[0m
+2026-12-25T20:45:59.4906026Z [36;1m    cargo test --release --locked -p antt-judge --lib $test -- --exact --ignored --nocapture 2>&1 | Tee-Object -FilePath $path[0m
+2026-12-25T20:45:59.4907108Z [36;1m    if (($LASTEXITCODE -ne 0) -or !(Select-String -Quiet -SimpleMatch "test $test ... ok" -Path $path) -or !(Select-String -Quiet -SimpleMatch '1 passed; 0 failed' -Path $path)) { $failed += $test }[0m
+2026-12-25T20:45:59.4907851Z [36;1m}[0m
+2026-12-25T20:45:59.4908198Z [36;1mif ($failed.Count -gt 0) { throw ("Failed native resource checks: " + ($failed -join ", ")) }[0m
+2026-12-25T20:45:59.4979857Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T20:45:59.4980685Z ##[endgroup]
+2026-12-25T20:46:00.1174689Z [31;1mwarning: method `zeros_unwritten` is never used[0m
+2026-12-25T20:46:00.1181983Z [31;1m    --> kernels\judge\src\machine.rs:1108:19[0m
+2026-12-25T20:46:00.1206015Z [31;1m     |[0m
+2026-12-25T20:46:00.1212700Z [31;1m 394 | impl<'h> Machine<'h> {[0m
+2026-12-25T20:46:00.1218818Z [31;1m     | -------------------- method in this implementation[0m
+2026-12-25T20:46:00.1224739Z [31;1m...[0m
+2026-12-25T20:46:00.1231095Z [31;1m1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {[0m
+2026-12-25T20:46:00.1237646Z [31;1m     |                   ^^^^^^^^^^^^^^^[0m
+2026-12-25T20:46:00.1243549Z [31;1m     |[0m
+2026-12-25T20:46:00.1249735Z [31;1m     = note: requested on the command line with `-W dead-code`[0m
+2026-12-25T20:46:00.1255997Z [31;1m[0m
+2026-12-25T20:46:00.1262274Z [31;1mwarning: `antt-judge` (lib test) generated 1 warning[0m
+2026-12-25T20:46:00.1268204Z [31;1m    Finished `release` profile [optimized] target(s) in 0.05s[0m
+2026-12-25T20:46:00.1277504Z [31;1m     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)[0m
+2026-12-25T20:46:00.1279611Z 
+2026-12-25T20:46:00.1281783Z running 1 test
+2026-12-25T20:46:00.1288233Z [31;1mwords=8388608 table_cells=[8388608, 2097152, 524288, 65536, 1048576, 1048576] actual_charge=106954752 near_saved=7864320 compact_saved=1572864[0m
+2026-12-25T20:46:00.1289891Z test machine::near_backing_tests::bounded_near_preserves_lookup_sentinel_and_saves_real_backing ... ok
+2026-12-25T20:46:00.1291465Z 
+2026-12-25T20:46:00.1296866Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T20:46:00.1297309Z 
+2026-12-25T20:46:00.2536998Z [31;1mwarning: method `zeros_unwritten` is never used[0m
+2026-12-25T20:46:00.2625727Z [31;1m    --> kernels\judge\src\machine.rs:1108:19[0m
+2026-12-25T20:46:00.2636343Z [31;1m     |[0m
+2026-12-25T20:46:00.2657604Z [31;1m 394 | impl<'h> Machine<'h> {[0m
+2026-12-25T20:46:00.2662966Z [31;1m     | -------------------- method in this implementation[0m
+2026-12-25T20:46:00.2671539Z [31;1m...[0m
+2026-12-25T20:46:00.2681787Z [31;1m1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {[0m
+2026-12-25T20:46:00.2690539Z [31;1m     |                   ^^^^^^^^^^^^^^^[0m
+2026-12-25T20:46:00.2700611Z [31;1m     |[0m
+2026-12-25T20:46:00.2710584Z [31;1m     = note: requested on the command line with `-W dead-code`[0m
+2026-12-25T20:46:00.2726518Z [31;1m[0m
+2026-12-25T20:46:00.2738335Z [31;1mwarning: `antt-judge` (lib test) generated 1 warning[0m
+2026-12-25T20:46:00.2750176Z [31;1m    Finished `release` profile [optimized] target(s) in 0.05s[0m
+2026-12-25T20:46:00.2762541Z [31;1m     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)[0m
+2026-12-25T20:46:00.2763802Z 
+2026-12-25T20:46:00.2765888Z running 1 test
+2026-12-25T20:46:00.2768896Z native_words_stable_growth=true old_reader_preserved=true refused_growth_uncharged=true initial_backed=4259840 grown_backed=8454144 final_backed=0
+2026-12-25T20:46:00.2770866Z test raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal ... ok
+2026-12-25T20:46:00.2772294Z 
+2026-12-25T20:46:00.2775526Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T20:46:00.2778530Z 
+2026-12-25T20:46:00.3977025Z [31;1mwarning: method `zeros_unwritten` is never used[0m
+2026-12-25T20:46:00.3989709Z [31;1m    --> kernels\judge\src\machine.rs:1108:19[0m
+2026-12-25T20:46:00.3999342Z [31;1m     |[0m
+2026-12-25T20:46:00.4011603Z [31;1m 394 | impl<'h> Machine<'h> {[0m
+2026-12-25T20:46:00.4022865Z [31;1m     | -------------------- method in this implementation[0m
+2026-12-25T20:46:00.4067422Z [31;1m...[0m
+2026-12-25T20:46:00.4075242Z [31;1m1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {[0m
+2026-12-25T20:46:00.4078652Z [31;1m     |                   ^^^^^^^^^^^^^^^[0m
+2026-12-25T20:46:00.4080184Z [31;1m     |[0m
+2026-12-25T20:46:00.4085803Z [31;1m     = note: requested on the command line with `-W dead-code`[0m
+2026-12-25T20:46:00.4089176Z [31;1m[0m
+2026-12-25T20:46:00.4099847Z [31;1mwarning: `antt-judge` (lib test) generated 1 warning[0m
+2026-12-25T20:46:00.4111480Z [31;1m    Finished `release` profile [optimized] target(s) in 0.05s[0m
+2026-12-25T20:46:00.4114715Z [31;1m     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)[0m
+2026-12-25T20:46:00.4116580Z 
+2026-12-25T20:46:00.4119166Z running 1 test
+2026-12-25T20:46:00.4122088Z test door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session ... ok
+2026-12-25T20:46:00.4123676Z 
+2026-12-25T20:46:00.4126431Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T20:46:00.4128553Z 
+2026-12-25T20:46:00.5415997Z [31;1mwarning: method `zeros_unwritten` is never used[0m
+2026-12-25T20:46:00.5425528Z [31;1m    --> kernels\judge\src\machine.rs:1108:19[0m
+2026-12-25T20:46:00.5433994Z [31;1m     |[0m
+2026-12-25T20:46:00.5443109Z [31;1m 394 | impl<'h> Machine<'h> {[0m
+2026-12-25T20:46:00.5450796Z [31;1m     | -------------------- method in this implementation[0m
+2026-12-25T20:46:00.5459601Z [31;1m...[0m
+2026-12-25T20:46:00.5467291Z [31;1m1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {[0m
+2026-12-25T20:46:00.5475588Z [31;1m     |                   ^^^^^^^^^^^^^^^[0m
+2026-12-25T20:46:00.5484493Z [31;1m     |[0m
+2026-12-25T20:46:00.5492928Z [31;1m     = note: requested on the command line with `-W dead-code`[0m
+2026-12-25T20:46:00.5500286Z [31;1m[0m
+2026-12-25T20:46:00.5507935Z [31;1mwarning: `antt-judge` (lib test) generated 1 warning[0m
+2026-12-25T20:46:00.5515842Z [31;1m    Finished `release` profile [optimized] target(s) in 0.05s[0m
+2026-12-25T20:46:00.5526635Z [31;1m     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)[0m
+2026-12-25T20:46:00.5528455Z 
+2026-12-25T20:46:00.5531043Z running 1 test
+2026-12-25T20:46:00.5748297Z [31;1mpublic_capacity attempted=200 admitted=17 refused=183 initial_frame=[99, 128, 128, 64, 5, 1, 4, 0, 0, 0, 0, 0, 1, 0, 0] held_frame=[99, 128, 128, 64, 5, 1, 4, 0, 0, 0, 1, 0, 0] outputs=[[0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0], [3, 7, 0, 0, 0, 0, 0, 0, 0]] recovered=[0, 0, 1, 0, 0] old_refused=[3, 7, 0, 0, 0, 0, 0, 0, 0] survivor=[0, 0, 1, 0, 0][0m
+2026-12-25T20:46:00.5760825Z test door::windows_entry_tests::ordinary_public_sessions_refuse_without_poisoning_existing_or_future_owners ... ok
+2026-12-25T20:46:00.5761546Z 
+2026-12-25T20:46:00.5761935Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.03s
+2026-12-25T20:46:00.5762478Z 
+2026-12-25T20:46:00.6999743Z [31;1mwarning: method `zeros_unwritten` is never used[0m
+2026-12-25T20:46:00.7007150Z [31;1m    --> kernels\judge\src\machine.rs:1108:19[0m
+2026-12-25T20:46:00.7014799Z [31;1m     |[0m
+2026-12-25T20:46:00.7023519Z [31;1m 394 | impl<'h> Machine<'h> {[0m
+2026-12-25T20:46:00.7031949Z [31;1m     | -------------------- method in this implementation[0m
+2026-12-25T20:46:00.7038981Z [31;1m...[0m
+2026-12-25T20:46:00.7046263Z [31;1m1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {[0m
+2026-12-25T20:46:00.7054583Z [31;1m     |                   ^^^^^^^^^^^^^^^[0m
+2026-12-25T20:46:00.7062634Z [31;1m     |[0m
+2026-12-25T20:46:00.7070163Z [31;1m     = note: requested on the command line with `-W dead-code`[0m
+2026-12-25T20:46:00.7076940Z [31;1m[0m
+2026-12-25T20:46:00.7084211Z [31;1mwarning: `antt-judge` (lib test) generated 1 warning[0m
+2026-12-25T20:46:00.7090919Z [31;1m    Finished `release` profile [optimized] target(s) in 0.04s[0m
+2026-12-25T20:46:00.7101081Z [31;1m     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)[0m
+2026-12-25T20:46:00.7102359Z 
+2026-12-25T20:46:00.7104130Z running 1 test
+2026-12-25T20:46:00.7111890Z [31;1mpublic_or_fixture_job before=802816 low_cap=6045696 high_cap=106708992 backed=14811136 private_commit=16572416 input=[255, 255, 255, 255, 255, 255, 255, 255, 255, 1, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1, 1, 9, 1, 4, 0, 0, 0, 0, 0, 1, 0] refused=[3, 7, 0, 0, 0, 0, 0, 0, 0] recovered=[0, 0, 1, 0, 0][0m
+2026-12-25T20:46:00.7114422Z test door::windows_entry_tests::ordinary_public_job_refusal_and_recovery ... ok
+2026-12-25T20:46:00.7115112Z 
+2026-12-25T20:46:00.7118366Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T20:46:00.7120120Z 
+2026-12-25T20:46:00.8596085Z [31;1mwarning: method `zeros_unwritten` is never used[0m
+2026-12-25T20:46:00.8604264Z [31;1m    --> kernels\judge\src\machine.rs:1108:19[0m
+2026-12-25T20:46:00.8612000Z [31;1m     |[0m
+2026-12-25T20:46:00.8620387Z [31;1m 394 | impl<'h> Machine<'h> {[0m
+2026-12-25T20:46:00.8628522Z [31;1m     | -------------------- method in this implementation[0m
+2026-12-25T20:46:00.8635608Z [31;1m...[0m
+2026-12-25T20:46:00.8642892Z [31;1m1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {[0m
+2026-12-25T20:46:00.8651298Z [31;1m     |                   ^^^^^^^^^^^^^^^[0m
+2026-12-25T20:46:00.8658735Z [31;1m     |[0m
+2026-12-25T20:46:00.8667897Z [31;1m     = note: requested on the command line with `-W dead-code`[0m
+2026-12-25T20:46:00.8675044Z [31;1m[0m
+2026-12-25T20:46:00.8681824Z [31;1mwarning: `antt-judge` (lib test) generated 1 warning[0m
+2026-12-25T20:46:00.8689140Z [31;1m    Finished `release` profile [optimized] target(s) in 0.07s[0m
+2026-12-25T20:46:00.8698987Z [31;1m     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)[0m
+2026-12-25T20:46:00.8700358Z 
+2026-12-25T20:46:00.8702250Z running 1 test
+2026-12-25T20:46:00.8710515Z [31;1mpublic_or_fixture_job before=798720 low_cap=6041600 high_cap=106704896 backed=19005440 private_commit=20824064 input=[255, 255, 255, 255, 255, 255, 255, 255, 255, 1, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1, 1, 9, 1, 4, 0, 0, 0, 0, 0, 1, 0] refused=[3, 7, 0, 0, 0, 0, 0, 0, 0] recovered=[0, 0, 1, 0, 0][0m
+2026-12-25T20:46:00.8712690Z test door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers ... ok
+2026-12-25T20:46:00.8713820Z 
+2026-12-25T20:46:00.8715894Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T20:46:00.8717466Z 
+2026-12-25T20:46:00.9896897Z [31;1mwarning: method `zeros_unwritten` is never used[0m
+2026-12-25T20:46:00.9904817Z [31;1m    --> kernels\judge\src\machine.rs:1108:19[0m
+2026-12-25T20:46:00.9912449Z [31;1m     |[0m
+2026-12-25T20:46:00.9920625Z [31;1m 394 | impl<'h> Machine<'h> {[0m
+2026-12-25T20:46:00.9928321Z [31;1m     | -------------------- method in this implementation[0m
+2026-12-25T20:46:00.9935514Z [31;1m...[0m
+2026-12-25T20:46:00.9945371Z [31;1m1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {[0m
+2026-12-25T20:46:00.9953430Z [31;1m     |                   ^^^^^^^^^^^^^^^[0m
+2026-12-25T20:46:00.9960142Z [31;1m     |[0m
+2026-12-25T20:46:00.9967863Z [31;1m     = note: requested on the command line with `-W dead-code`[0m
+2026-12-25T20:46:00.9974149Z [31;1m[0m
+2026-12-25T20:46:00.9980951Z [31;1mwarning: `antt-judge` (lib test) generated 1 warning[0m
+2026-12-25T20:46:00.9988323Z [31;1m    Finished `release` profile [optimized] target(s) in 0.05s[0m
+2026-12-25T20:46:00.9997764Z [31;1m     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)[0m
+2026-12-25T20:46:00.9999278Z 
+2026-12-25T20:46:01.0001362Z running 1 test
+2026-12-25T20:46:01.0003376Z test door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest ... ok
+2026-12-25T20:46:01.0004676Z 
+2026-12-25T20:46:01.0006802Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T20:46:01.0008641Z 
+2026-12-25T20:46:01.1338987Z [31;1mwarning: method `zeros_unwritten` is never used[0m
+2026-12-25T20:46:01.1344006Z [31;1m    --> kernels\judge\src\machine.rs:1108:19[0m
+2026-12-25T20:46:01.1350427Z [31;1m     |[0m
+2026-12-25T20:46:01.1357801Z [31;1m 394 | impl<'h> Machine<'h> {[0m
+2026-12-25T20:46:01.1365392Z [31;1m     | -------------------- method in this implementation[0m
+2026-12-25T20:46:01.1372101Z [31;1m...[0m
+2026-12-25T20:46:01.1379883Z [31;1m1108 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {[0m
+2026-12-25T20:46:01.1386537Z [31;1m     |                   ^^^^^^^^^^^^^^^[0m
+2026-12-25T20:46:01.1392891Z [31;1m     |[0m
+2026-12-25T20:46:01.1401389Z [31;1m     = note: requested on the command line with `-W dead-code`[0m
+2026-12-25T20:46:01.1408767Z [31;1m[0m
+2026-12-25T20:46:01.1417416Z [31;1mwarning: `antt-judge` (lib test) generated 1 warning[0m
+2026-12-25T20:46:01.1424291Z [31;1m    Finished `release` profile [optimized] target(s) in 0.04s[0m
+2026-12-25T20:46:01.1434018Z [31;1m     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)[0m
+2026-12-25T20:46:01.1436056Z 
+2026-12-25T20:46:01.1438583Z running 1 test
+2026-12-25T20:46:01.1440717Z test door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery ... ok
+2026-12-25T20:46:01.1442363Z 
+2026-12-25T20:46:01.1444679Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T20:46:01.1446466Z 
+2026-12-25T20:46:01.2305864Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-25T20:46:01.2306324Z with:
+2026-12-25T20:46:01.2306564Z   name: win64-public-admission-51844566574-1
+2026-12-25T20:46:01.2306854Z   path: guard-evidence/
+2026-12-25T20:46:01.2307075Z   retention-days: 30
+2026-12-25T20:46:01.2307279Z   if-no-files-found: error
+2026-12-25T20:46:01.2307500Z   compression-level: 6
+2026-12-25T20:46:01.2307695Z   overwrite: false
+2026-12-25T20:46:01.2307891Z   include-hidden-files: false
+2026-12-25T20:46:01.2308110Z ##[endgroup]
+2026-12-25T20:46:01.4286926Z (node:8700) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T20:46:01.4287930Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T20:46:01.4386584Z With the provided path, there will be 8 files uploaded
+2026-12-25T20:46:01.4395259Z Artifact name is valid!
+2026-12-25T20:46:01.4397435Z Root directory input is valid!
+2026-12-25T20:46:01.6579866Z Beginning upload of artifact content to blob storage
+2026-12-25T20:46:01.6932901Z (node:8700) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T20:46:01.7180864Z Uploaded bytes 6541
+2026-12-25T20:46:01.7314462Z Finished uploading artifact content to blob storage!
+2026-12-25T20:46:01.7315809Z SHA256 digest of uploaded artifact zip is fe48a4f79d93777d8008e8456d07945db6d10c1a4944dfccf7817c6e7047ec35
+2026-12-25T20:46:01.7319467Z Finalizing artifact upload
+2026-12-25T20:46:02.0656537Z Artifact win64-public-admission-51844566574-1.zip successfully finalized. Artifact ID 17871636744
+2026-12-25T20:46:02.0658454Z Artifact win64-public-admission-51844566574-1 has been successfully uploaded! Final size is 6541 bytes. Artifact ID is 17871636744
+2026-12-25T20:46:02.0670156Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51844566574/artifacts/17871636744
+2026-12-25T20:46:02.1042695Z ##[group]Run python universal/validation/win64-remaining/capture.py evidence
+2026-12-25T20:46:02.1043324Z [36;1mpython universal/validation/win64-remaining/capture.py evidence[0m
+2026-12-25T20:46:02.1113528Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T20:46:02.1113878Z ##[endgroup]
+2026-12-25T20:47:40.3457191Z {
+2026-12-25T20:47:40.3458117Z   "revision": "7098f438c5bbbedc54748eb3fd8a187c13d131b2",
+2026-12-25T20:47:40.3458735Z   "host": "Windows-2025Server-10.0.26100-SP0",
+2026-12-25T20:47:40.3460094Z   "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+2026-12-25T20:47:40.3460890Z   "cases": {
+2026-12-25T20:47:40.3461289Z     "shared::arguments_that_apply_the_hypothesis": {
+2026-12-25T20:47:40.3461796Z       "args": [
+2026-12-25T20:47:40.3462069Z         "cargo",
+2026-12-25T20:47:40.3462356Z         "test",
+2026-12-25T20:47:40.3462630Z         "--release",
+2026-12-25T20:47:40.3463006Z         "--locked",
+2026-12-25T20:47:40.3463292Z         "-p",
+2026-12-25T20:47:40.3463572Z         "antt-judge",
+2026-12-25T20:47:40.3463876Z         "--test",
+2026-12-25T20:47:40.3464127Z         "antt_judge_runs",
+2026-12-25T20:47:40.3464412Z         "shared::arguments_that_apply_the_hypothesis",
+2026-12-25T20:47:40.3465087Z         "--",
+2026-12-25T20:47:40.3465288Z         "--exact",
+2026-12-25T20:47:40.3465479Z         "--nocapture",
+2026-12-25T20:47:40.3465684Z         "--test-threads=1"
+2026-12-25T20:47:40.3465886Z       ],
+2026-12-25T20:47:40.3466049Z       "exit": 0,
+2026-12-25T20:47:40.3466238Z       "frames": 15,
+2026-12-25T20:47:40.3466446Z       "complete_io": true,
+2026-12-25T20:47:40.3466674Z       "executed": true
+2026-12-25T20:47:40.3466861Z     },
+2026-12-25T20:47:40.3467111Z     "the_length_of_each_tail_of_a_long_list_is_found_once": {
+2026-12-25T20:47:40.3467416Z       "args": [
+2026-12-25T20:47:40.3467592Z         "cargo",
+2026-12-25T20:47:40.3467778Z         "test",
+2026-12-25T20:47:40.3467972Z         "--release",
+2026-12-25T20:47:40.3468167Z         "--locked",
+2026-12-25T20:47:40.3468348Z         "-p",
+2026-12-25T20:47:40.3468535Z         "antt-judge",
+2026-12-25T20:47:40.3468719Z         "--test",
+2026-12-25T20:47:40.3468906Z         "antt_judge_runs",
+2026-12-25T20:47:40.3469184Z         "the_length_of_each_tail_of_a_long_list_is_found_once",
+2026-12-25T20:47:40.3469487Z         "--",
+2026-12-25T20:47:40.3469658Z         "--exact",
+2026-12-25T20:47:40.3469836Z         "--nocapture",
+2026-12-25T20:47:40.3470036Z         "--test-threads=1"
+2026-12-25T20:47:40.3470232Z       ],
+2026-12-25T20:47:40.3470403Z       "exit": 101,
+2026-12-25T20:47:40.3470579Z       "frames": 31,
+2026-12-25T20:47:40.3470767Z       "complete_io": true,
+2026-12-25T20:47:40.3471245Z       "executed": true
+2026-12-25T20:47:40.3471437Z     }
+2026-12-25T20:47:40.3471588Z   },
+2026-12-25T20:47:40.3471749Z   "toolchain_exit": 0,
+2026-12-25T20:47:40.3471945Z   "baseline_exit": 101,
+2026-12-25T20:47:40.3472160Z   "baseline_full_pass": false
+2026-12-25T20:47:40.3472378Z }
+2026-12-25T20:47:40.4513050Z ##[error]Process completed with exit code 1.
+2026-12-25T20:47:40.4706845Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-25T20:47:40.4707316Z with:
+2026-12-25T20:47:40.4707556Z   name: judge-remaining-windows-2025-51844566574-1
+2026-12-25T20:47:40.4707852Z   path: evidence/
+2026-12-25T20:47:40.4708047Z   retention-days: 30
+2026-12-25T20:47:40.4708264Z   if-no-files-found: error
+2026-12-25T20:47:40.4708488Z   compression-level: 6
+2026-12-25T20:47:40.4708690Z   overwrite: false
+2026-12-25T20:47:40.4708890Z   include-hidden-files: false
+2026-12-25T20:47:40.4709126Z ##[endgroup]
+2026-12-25T20:47:40.6640332Z (node:1984) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T20:47:40.6641071Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T20:47:40.7152669Z With the provided path, there will be 148 files uploaded
+2026-12-25T20:47:40.7158594Z Artifact name is valid!
+2026-12-25T20:47:40.7159930Z Root directory input is valid!
+2026-12-25T20:47:40.9377390Z Beginning upload of artifact content to blob storage
+2026-12-25T20:47:41.1063471Z (node:1984) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T20:47:41.1410115Z Uploaded bytes 42294
+2026-12-25T20:47:41.1573866Z Finished uploading artifact content to blob storage!
+2026-12-25T20:47:41.1575261Z SHA256 digest of uploaded artifact zip is 241551d338f39647b6790f133ad6d75ab68d2ff09062229f5fc15258d1ecc597
+2026-12-25T20:47:41.1577669Z Finalizing artifact upload
+2026-12-25T20:47:41.4974414Z Artifact judge-remaining-windows-2025-51844566574-1.zip successfully finalized. Artifact ID 17871936131
+2026-12-25T20:47:41.4975600Z Artifact judge-remaining-windows-2025-51844566574-1 has been successfully uploaded! Final size is 42294 bytes. Artifact ID is 17871936131
+2026-12-25T20:47:41.4985077Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51844566574/artifacts/17871936131
+2026-12-25T20:47:41.5287018Z ##[group]Run git restore --source=HEAD --worktree -- antt/kernels/judge/src/machine.rs antt/kernels/judge/src/door.rs antt/kernels/judge/tests/common/mod.rs
+2026-12-25T20:47:41.5288162Z [36;1mgit restore --source=HEAD --worktree -- antt/kernels/judge/src/machine.rs antt/kernels/judge/src/door.rs antt/kernels/judge/tests/common/mod.rs[0m
+2026-12-25T20:47:41.5288867Z [36;1mgit diff --exit-code -- antt/kernels/judge[0m
+2026-12-25T20:47:41.5358870Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T20:47:41.5359256Z ##[endgroup]
+2026-12-25T20:47:42.2429250Z ##[group]Run python universal/validation/win64-remaining/heap_unary_bounded_sets.py logical-heap-evidence
+2026-12-25T20:47:42.2430117Z [36;1mpython universal/validation/win64-remaining/heap_unary_bounded_sets.py logical-heap-evidence[0m
+2026-12-25T20:47:42.2501836Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T20:47:42.2502200Z ##[endgroup]
+2026-12-25T20:49:36.4287714Z {
+2026-12-25T20:49:36.4288364Z   "revision": "7098f438c5bbbedc54748eb3fd8a187c13d131b2",
+2026-12-25T20:49:36.4289079Z   "host": "Windows-2025Server-10.0.26100-SP0",
+2026-12-25T20:49:36.4290005Z   "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+2026-12-25T20:49:36.4291397Z   "scope": "allocation and HYP key/active-run sampled record counters only; no strict-corpus completion claim",
+2026-12-25T20:49:36.4292270Z   "toolchain_exit": 0,
+2026-12-25T20:49:36.4292587Z   "baseline_exit": 101,
+2026-12-25T20:49:36.4293300Z   "profile_exit": 101,
+2026-12-25T20:49:36.4293626Z   "frames": 31,
+2026-12-25T20:49:36.4293894Z   "complete_io": true,
+2026-12-25T20:49:36.4294250Z   "profile_records": 4,
+2026-12-25T20:49:36.4294568Z   "all_reconciled": true,
+2026-12-25T20:49:36.4294877Z   "all_selected_sites_reconciled": true,
+2026-12-25T20:49:36.4295243Z   "unary_counts_valid": true,
+2026-12-25T20:49:36.4295597Z   "hyp_site_reconciled": true,
+2026-12-25T20:49:36.4295985Z   "sampled_run_spines_valid": true,
+2026-12-25T20:49:36.4296386Z   "consistent_unchanged_fixture_outcome": true
+2026-12-25T20:49:36.4297198Z }
+2026-12-25T20:49:36.5502366Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-25T20:49:36.5503148Z with:
+2026-12-25T20:49:36.5503626Z   name: unary-bounded-sets-census-windows-2025-51844566574-1
+2026-12-25T20:49:36.5504278Z   path: logical-heap-evidence/
+2026-12-25T20:49:36.5504717Z   retention-days: 30
+2026-12-25T20:49:36.5505099Z   if-no-files-found: error
+2026-12-25T20:49:36.5505526Z   compression-level: 6
+2026-12-25T20:49:36.5505912Z   overwrite: false
+2026-12-25T20:49:36.5506278Z   include-hidden-files: false
+2026-12-25T20:49:36.5506701Z ##[endgroup]
+2026-12-25T20:49:36.7423606Z (node:5420) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T20:49:36.7424346Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T20:49:36.7755652Z With the provided path, there will be 102 files uploaded
+2026-12-25T20:49:36.7761712Z Artifact name is valid!
+2026-12-25T20:49:36.7763027Z Root directory input is valid!
+2026-12-25T20:49:36.9867118Z Beginning upload of artifact content to blob storage
+2026-12-25T20:49:37.1135295Z (node:5420) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T20:49:37.1438148Z Uploaded bytes 39742
+2026-12-25T20:49:37.1567009Z Finished uploading artifact content to blob storage!
+2026-12-25T20:49:37.1568572Z SHA256 digest of uploaded artifact zip is a751928e7b1cf12344de8c9073aa28b060572f9e22de1a8682a0c8d49544d104
+2026-12-25T20:49:37.1570918Z Finalizing artifact upload
+2026-12-25T20:49:37.4627496Z Artifact unary-bounded-sets-census-windows-2025-51844566574-1.zip successfully finalized. Artifact ID 17871244712
+2026-12-25T20:49:37.4629085Z Artifact unary-bounded-sets-census-windows-2025-51844566574-1 has been successfully uploaded! Final size is 39742 bytes. Artifact ID is 17871244712
+2026-12-25T20:49:37.4638145Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51844566574/artifacts/17871244712
+2026-12-25T20:49:37.5048636Z Post job cleanup.
+2026-12-25T20:49:37.7080425Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-25T20:49:37.7454146Z git version 2.56.1.windows.2
+2026-12-25T20:49:37.7510544Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\550417a9-b73a-4df0-abee-38d7c268e897\.gitconfig'
+2026-12-25T20:49:37.7531758Z Temporarily overriding HOME='D:\a\_temp\550417a9-b73a-4df0-abee-38d7c268e897' before making global git config changes
+2026-12-25T20:49:37.7532847Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T20:49:37.7543001Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\rattle\rattle
+2026-12-25T20:49:37.7908771Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T20:49:37.8268045Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-25T20:49:38.3860709Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T20:49:38.4225362Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-25T20:49:39.0098959Z Cleaning up orphan processes
+2026-12-25T20:49:39.0424336Z Terminate orphan process: pid (3372) (vctip)
+2026-12-25T20:49:39.0556602Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
