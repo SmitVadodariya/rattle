@@ -115,9 +115,15 @@ mod tests {
         }
     }
 
-    #[link(name = "ucrt")]
+    // `atexit` is defined locally in `msvcrt.lib(utility.obj)` rather than
+    // imported from `ucrt`, so declaring it under `#[link(name = "ucrt")]`
+    // triggers MSVC warning LNK4217.
     unsafe extern "C" {
         fn atexit(callback: extern "C" fn()) -> i32;
+    }
+
+    #[link(name = "ucrt")]
+    unsafe extern "C" {
         #[link_name = "exit"]
         fn crt_exit(status: i32) -> !;
     }

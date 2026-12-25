@@ -25,6 +25,7 @@ jobs:
             skills
             rattle/antt
             rattle/logic
+            rattle/third_party
             x86-model
       - name: Materialize rattle/antt directory junctions for Windows symlink stubs
         shell: pwsh
@@ -41,6 +42,50 @@ jobs:
               Remove-Item -Force $full
               New-Item -ItemType Junction -Path $full -Target $target | Out-Null
             }
+          }
+      - name: Materialize rattle/logic symlinks as regular files for Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $root = (Get-Location).Path
+          $materialized = 0
+          $lines = @(git -c core.quotepath=false ls-files -s -- rattle/logic)
+          foreach ($line in $lines) {
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            $parts = $line -split "`t", 2
+            if ($parts.Length -ne 2) { continue }
+            $meta = $parts[0] -split "\s+"
+            if ($meta.Length -lt 2 -or $meta[0] -ne "120000") { continue }
+            $sha = $meta[1]
+            $linkRel = $parts[1].Replace("/", "\")
+            $linkFull = Join-Path $root $linkRel
+            $item = Get-Item -LiteralPath $linkFull -Force -ErrorAction Stop
+            if ($item.PSIsContainer) {
+              throw "Expected file symlink or stub under rattle/logic, found directory: $linkRel"
+            }
+            $targetRaw = (git cat-file -p $sha | Out-String).Trim()
+            if ([string]::IsNullOrWhiteSpace($targetRaw)) {
+              throw "Empty symlink target for $linkRel (blob $sha)"
+            }
+            $targetNorm = $targetRaw.Replace("/", "\")
+            $parentDir = [System.IO.Path]::GetDirectoryName($linkFull)
+            $targetCandidate = if ([System.IO.Path]::IsPathRooted($targetNorm)) {
+              $targetNorm
+            } else {
+              Join-Path $parentDir $targetNorm
+            }
+            $targetFull = [System.IO.Path]::GetFullPath($targetCandidate)
+            if (-not (Test-Path -LiteralPath $targetFull -PathType Leaf)) {
+              throw "Missing or non-file symlink target for $linkRel -> $targetRaw (resolved: $targetFull)"
+            }
+            Remove-Item -LiteralPath $linkFull -Force
+            Copy-Item -LiteralPath $targetFull -Destination $linkFull -Force
+            $materialized++
+          }
+          Write-Output "Materialized $materialized symlink(s) under rattle/logic"
+          if ($materialized -eq 0) {
+            throw "Expected symlinks under rattle/logic, found 0"
           }
       - name: Record host and toolchain
         shell: pwsh

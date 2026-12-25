@@ -170,7 +170,16 @@ fn a_stop_for_memory_names_what_was_being_checked() {
     let dir = Scratch::new("busy");
     let text = dir.put("t.core.antt", text);
     for kernel in ["proved", "new"] {
-        let limits = ["--step-limit", "900000000", "--process-memory", "256MiB"];
+        // Keep the session term arena's upfront MEM_COMMIT well below 256 MiB on Windows,
+        // where AtomicIndex commits all slots eagerly (614 MiB with the default LARGE arena).
+        let limits = [
+            "--arena-nodes",
+            "262144",
+            "--step-limit",
+            "900000000",
+            "--process-memory",
+            "256MiB",
+        ];
         let args = ["--allow-native-ext", "nat", "--kernel", kernel, &text];
         ends(
             &[&limits[..], &args].concat(),
