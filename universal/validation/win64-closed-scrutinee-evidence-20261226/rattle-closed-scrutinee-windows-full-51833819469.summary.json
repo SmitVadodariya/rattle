@@ -1,0 +1,52 @@
+{
+  "revision": "5e98536700c2b21fabb20c28201cc793f380cfe6",
+  "host": "Windows-2025Server-10.0.26100-SP0",
+  "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+  "cases": {
+    "shared::arguments_that_apply_the_hypothesis": {
+      "args": [
+        "cargo",
+        "test",
+        "--release",
+        "--locked",
+        "-p",
+        "antt-judge",
+        "--test",
+        "antt_judge_runs",
+        "shared::arguments_that_apply_the_hypothesis",
+        "--",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "frames": 15,
+      "complete_io": true,
+      "executed": true
+    },
+    "the_length_of_each_tail_of_a_long_list_is_found_once": {
+      "args": [
+        "cargo",
+        "test",
+        "--release",
+        "--locked",
+        "-p",
+        "antt-judge",
+        "--test",
+        "antt_judge_runs",
+        "the_length_of_each_tail_of_a_long_list_is_found_once",
+        "--",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 101,
+      "frames": 31,
+      "complete_io": true,
+      "executed": true
+    }
+  },
+  "toolchain_exit": 0,
+  "baseline_exit": 101,
+  "baseline_full_pass": false
+}
