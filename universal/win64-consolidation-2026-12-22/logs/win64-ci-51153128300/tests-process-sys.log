@@ -1,0 +1,26 @@
+=== antt-process-sys ===
+   Compiling antt-process-sys v0.0.0 (D:\a\rattle\rattle\antt\crates\antt-process-sys)
+warning: linker stdout: LINK : warning LNK4217: symbol 'atexit' defined in 'msvcrt.lib(utility.obj)' is imported by 'antt_process_sys-7f95db64c697e301.antt_process_sys.6031d5e2d11c70e5-cgu.0.rcgu.o' in function '_RNvYNCNvNtNtCs8g2BkM21tMT_16antt_process_sys16native_lifecycle5tests13fixture_child0INtNtNtCs8ZcMFWK6rs8_4core3ops8function6FnOnceuE9call_onceBa_'
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `antt-process-sys` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 9.12s
+     Running unittests src\lib.rs (target\release\build\antt-process-sys/7f95db64c697e301\out\antt_process_sys-7f95db64c697e301.exe)
+
+running 6 tests
+test directory_identity::tests::held_directory_is_not_equal_to_a_replacement_at_same_path ... ok
+test memory_telemetry::tests::observes_real_private_commit_and_resident_working_set ... ok
+test native_lifecycle::tests::alive_exited_and_unknown_never_authorize_stale_deletion ... ok
+test native_lifecycle::tests::exact_self_exit_skips_cleanup_but_numeric_status_does_not_label_oom ... ok
+test native_lifecycle::tests::fixture_child ... ignored, spawned only as a disposable child by the two real tests
+test tests::zero_pid_is_not_alive_and_current_process_is_alive ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests antt_process_sys
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

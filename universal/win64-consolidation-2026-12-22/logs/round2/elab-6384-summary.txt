@@ -1,0 +1,10 @@
+s1: (1807, 0, 14)
+s2_0_700: (690, 0, 10)
+s2_700_1403: (700, 0, 3)
+s3_0_900 (first 700): (699, 0, 1)
+s3_700_800 (98 fast + 1 ign): (98, 0, 1)
+s3_700_800 (the_prints_of_the_accepted_fixtures_and_the_library_read_back): (1, 0, 0) in 494.61s
+s3_800_1700: (898, 0, 2)
+s3_1700_2564: (854, 0, 10)
+s4 (tests::ide=116 [115 ok, 1 ign], tests::modules=480 [479 ok, 1 ign] from tests-elab-targeted.log): (594, 0, 2)
+TOTAL (disjoint partition): 6341 passed, 0 failed, 43 ignored (6384 total)

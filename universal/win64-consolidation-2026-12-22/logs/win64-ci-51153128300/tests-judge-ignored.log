@@ -1,0 +1,106 @@
+=== ignored: raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal ===
+warning: method `zeros_unwritten` is never used
+    --> kernels\judge\src\machine.rs:1008:19
+     |
+ 318 | impl<'h> Machine<'h> {
+     | -------------------- method in this implementation
+...
+1008 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {
+     |                   ^^^^^^^^^^^^^^^
+     |
+     = note: requested on the command line with `-W dead-code`
+
+warning: `antt-judge` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)
+
+running 1 test
+native_words_stable_growth=true old_reader_preserved=true refused_growth_uncharged=true initial_backed=4259840 grown_backed=8454144 final_backed=0
+test raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+=== ignored: door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session ===
+warning: method `zeros_unwritten` is never used
+    --> kernels\judge\src\machine.rs:1008:19
+     |
+ 318 | impl<'h> Machine<'h> {
+     | -------------------- method in this implementation
+...
+1008 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {
+     |                   ^^^^^^^^^^^^^^^
+     |
+     = note: requested on the command line with `-W dead-code`
+
+warning: `antt-judge` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)
+
+running 1 test
+test door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+=== ignored: door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest ===
+warning: method `zeros_unwritten` is never used
+    --> kernels\judge\src\machine.rs:1008:19
+     |
+ 318 | impl<'h> Machine<'h> {
+     | -------------------- method in this implementation
+...
+1008 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {
+     |                   ^^^^^^^^^^^^^^^
+     |
+     = note: requested on the command line with `-W dead-code`
+
+warning: `antt-judge` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)
+
+running 1 test
+test door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+=== ignored: door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers ===
+warning: method `zeros_unwritten` is never used
+    --> kernels\judge\src\machine.rs:1008:19
+     |
+ 318 | impl<'h> Machine<'h> {
+     | -------------------- method in this implementation
+...
+1008 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {
+     |                   ^^^^^^^^^^^^^^^
+     |
+     = note: requested on the command line with `-W dead-code`
+
+warning: `antt-judge` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)
+
+running 1 test
+test door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+=== ignored: door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery ===
+warning: method `zeros_unwritten` is never used
+    --> kernels\judge\src\machine.rs:1008:19
+     |
+ 318 | impl<'h> Machine<'h> {
+     | -------------------- method in this implementation
+...
+1008 |     pub(crate) fn zeros_unwritten(&mut self, n: usize) {
+     |                   ^^^^^^^^^^^^^^^
+     |
+     = note: requested on the command line with `-W dead-code`
+
+warning: `antt-judge` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running unittests src\lib.rs (target\release\build\antt-judge/c20ea57aa9945d32\out\antt_judge-c20ea57aa9945d32.exe)
+
+running 1 test
+test door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+

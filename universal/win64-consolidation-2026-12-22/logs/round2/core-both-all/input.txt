@@ -1,0 +1,1 @@
+antt-core --kernel both -j 4 --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --hashes /tmp/win64-proof-fresh/cache (5157 .oantt files)

@@ -1,0 +1,9 @@
+RC=0 rattle/logic/linux/table :: rattle/logic/linux/table/antt-project.json: 3 libraries checked together: 148 module(s), 4591 declaration(s) admitted, 0 not, in 1.70 s
+RC=0 rattle/logic/linux/calls :: rattle/logic/linux/calls/antt-project.json: 9 libraries checked together: 235 module(s), 5891 declaration(s) admitted, 0 not, in 1.60 s
+RC=0 rattle/logic/linux/host :: rattle/logic/linux/host/antt-project.json: 28 libraries checked together: 1191 module(s), 21893 declaration(s) admitted, 0 not, in 3.99 s
+RC=0 rattle/logic/linux/host/tests :: rattle/logic/linux/host/tests/antt-project.json: 32 libraries checked together: 1250 module(s), 22953 declaration(s) admitted, 0 not, in 4.76 s
+RC=0 rattle/logic/checker/tests :: rattle/logic/checker/tests/antt-project.json: 39 libraries checked together: 2179 module(s), 39611 declaration(s) admitted, 0 not, in 36.35 s
+RC=0 rattle/logic/generated/tests :: rattle/logic/generated/tests/antt-project.json: 39 libraries checked together: 2177 module(s), 39538 declaration(s) admitted, 0 not, in 3.29 s
+RC=0 rattle/logic/guarantees/tests :: rattle/logic/guarantees/tests/antt-project.json: 17 libraries checked together: 329 module(s), 7429 declaration(s) admitted, 0 not, in 0.87 s
+RC=0 rattle/logic/reordering/tests :: rattle/logic/reordering/tests/antt-project.json: 16 libraries checked together: 301 module(s), 6883 declaration(s) admitted, 0 not, in 0.96 s
+RC=0 rattle/logic/statements/tests :: rattle/logic/statements/tests/antt-project.json: 34 libraries checked together: 1822 module(s), 32484 declaration(s) admitted, 0 not, in 2.22 s
