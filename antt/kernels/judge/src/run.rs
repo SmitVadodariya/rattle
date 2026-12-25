@@ -16,6 +16,7 @@ use crate::native::{self, COMPARE, MOD, short_answer};
 use crate::raw::Window;
 use crate::term::{self, Labels, Name, Tm};
 use crate::value::*;
+use std::cell::Cell;
 use std::cmp::Ordering::{Equal, Greater, Less};
 
 /// The work from which on a task is warm: it lowers texts sooner (code.rs `hot`).
@@ -946,10 +947,81 @@ impl<'h> Machine<'h> {
         self.put(v, pc, (n as u16).div_ceil(2) + 3, fp)
     }
 
+    /// Reuse the exact ordinary chosen-recursor memo, if its previously
+    /// computed closed result is already at hand. The same key is used by
+    /// came_to() and remember(): [actual Cases value, genuine data head],
+    /// Kind::Memo, and the Cases term id. This lookup demands no new value.
+    fn exact_cases_memo(&mut self, cases: Val, head: Val) -> Option<Val> {
+        if cfg!(antt_plain_way)
+            || cases.tag() != Tag::Lam
+            || cases.flags() != 0
+            || head.flags() != 0
+            || !matches!(head.tag(), Tag::Con | Tag::Con0)
+        {
+            return None;
+        }
+        self.tick();
+        // result_of takes a borrowed key without retaining it. These two
+        // transient words lie in this Rust frame, not the logical heap or
+        // lowered stack, and do not survive the lookup.
+        let key = [Cell::new(cases.0), Cell::new(head.0)];
+        let known = self.result_of(Kind::Memo, self.aux(cases), Run(&key));
+        self.at_hand(known).filter(|v| {
+            *v != Val::NONE
+                && v.flags() == 0
+                && matches!(v.tag(), Tag::Nat | Tag::Con0 | Tag::Con)
+        })
+    }
+
+    fn recalled_hyp(&mut self, sort: u32, on: Val, cases: Val) -> Option<Val> {
+        // Keep every unsupported/dependent/neutral case on the existing
+        // mk_frame path. No use of a source name, fixed case id or value.
+        if cfg!(antt_plain_way)
+            || sort != 0
+            || cases.tag() != Tag::Lam
+            || cases.flags() != 0
+            || self.kind(cases) != Kind::Cases
+            || on.flags() != 0
+            || on.as_unmade().is_some()
+        {
+            return None;
+        }
+        let head = self.at_hand(on)?;
+        if head.flags() != 0 {
+            return None;
+        }
+        let (c, fields) = match head.tag() {
+            Tag::Con0 => (head.payload() as u32, 0),
+            Tag::Con => (self.aux(head), self.header(head).len()),
+            _ => return None,
+        };
+        let (elim, shared) = self.terms.app(Tm(self.aux(cases)))?;
+        let term::Node::Elim(owner, 0, _, shared_n, 0) = self.terms.node(elim) else {
+            return None;
+        };
+        if shared.len() != shared_n as usize {
+            return None;
+        }
+        let data = self.g.data(owner);
+        let info = data.derived.get()?;
+        if data.sorts.len() != 1 || !info.plain || !info.closed {
+            return None;
+        }
+        let con = data.cons.get(c.checked_sub(data.first_con.0)? as usize)?;
+        if con.sort != 0 || con.dims != 0 || con.fields.len() != fields {
+            return None;
+        }
+        self.exact_cases_memo(cases, head)
+    }
+
     #[inline(never)]
     fn hyp(&mut self, pc: At, fp: &'h Window) -> Out<'h> {
         let [on, cases] = [pc.a(), self.w(pc, 1) as u32].map(|x| self.operand(fp, x));
-        let v = self.mk_frame(Kind::Elim, (self.w(pc, 1) >> 32) as u32, on, [cases]);
+        let sort = (self.w(pc, 1) >> 32) as u32;
+        if let Some(v) = self.recalled_hyp(sort, on, cases) {
+            return self.put(v, pc, 2, fp);
+        }
+        let v = self.mk_frame(Kind::Elim, sort, on, [cases]);
         self.put(v, pc, 2, fp)
     }
 
@@ -963,5 +1035,54 @@ impl<'h> Machine<'h> {
             return self.put(self.part(r, seen as u32 as usize), pc, 3, fp);
         }
         self.other(pc, fp)
+    }
+}
+
+
+// Synthetic table representation witnesses only. Genuine typed source
+// positive/negative corpus and plain-mode differential are separate gates.
+#[cfg(all(test, not(antt_plain_way), not(antt_lower_at_once)))]
+mod recalled_hyp_tests {
+    use super::*;
+    use crate::globals::Globals;
+    use crate::machine::Memory;
+    use crate::value::{self, Val};
+
+    #[test]
+    fn exact_closed_memo_lookup_does_not_make_or_demand_missing_values() {
+        let (g, memory) = (Globals::new(1 << 20), Memory::new(1 << 19).expect("memory"));
+        let mut m = Machine::new(&g, &memory);
+        m.begin(u64::MAX, u64::MAX, 0);
+        let cases = m.mk(Kind::Cases, 41, [Lenv::NONE.word()]);
+        let other = m.mk(Kind::Cases, 42, [Lenv::NONE.word()]);
+        let head = m.mk(Kind::Con, 71, [Val::nat(3)]);
+        let unequal = m.mk(Kind::Con, 71, [Val::nat(4)]);
+        let empty = m.mk(Kind::Memo, 41, [cases, unequal]);
+        let entry = m.mk(Kind::Memo, 41, [cases, head]);
+        assert_eq!(m.exact_cases_memo(cases, head), None, "unfilled result");
+        m.set_cell(entry, Val::nat(17));
+        assert_eq!(m.exact_cases_memo(cases, head), Some(Val::nat(17)));
+        assert_eq!(m.exact_cases_memo(other, head), None, "different exact case key");
+        assert_eq!(m.exact_cases_memo(cases, unequal), None, "different scrutinee and unfilled memo");
+        assert_eq!(m.cell(empty), Val::NONE, "missing result not forced");
+
+        let captured = m.mk(Kind::Cases, 41, [Lenv::NONE.word(), Val::nat(8)]);
+        let different_capture = m.mk(Kind::Memo, 41, [captured, head]);
+        m.set_cell(different_capture, Val::nat(19));
+        assert_eq!(m.exact_cases_memo(captured, head), Some(Val::nat(19)));
+        assert_eq!(m.exact_cases_memo(cases, head), Some(Val::nat(17)));
+
+        let delayed = m.mk(Kind::Elim, 0, [Val::nat(1), cases]);
+        m.set_cell(empty, delayed);
+        assert_eq!(m.exact_cases_memo(cases, unequal), None, "unresolved result not demanded");
+        assert_eq!(m.cell(delayed), Val::NONE);
+        m.set_cell(delayed, Val::nat(21));
+        assert_eq!(m.exact_cases_memo(cases, unequal), Some(Val::nat(21)));
+
+        let held = m.make(Kind::Cases, Tag::Lam, 41, value::SYM, [Lenv::NONE.word()]);
+        assert_eq!(m.exact_cases_memo(held, head), None);
+        assert_eq!(m.recalled_hyp(1, head, cases), None, "other sort not admitted");
+        assert_eq!(m.recalled_hyp(0, delayed, held), None, "context not admitted");
+        assert_eq!(m.recalled_hyp(0, Val::nat(0), Val::NONE), None, "invalid case not admitted");
     }
 }
