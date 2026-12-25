@@ -1,0 +1,42 @@
+name: Rattle native addition operand census
+on:
+  push:
+    branches: ['review/win64-nested-operand-census-20261226']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  profile:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    steps:
+      - name: Preserve canonical fixture bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            antt
+            rattle/logic
+            x86-model
+            universal/validation/win64-remaining
+      - name: Verify actual core source remains exact prior native-tested candidate
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD^)" = "264247dd906c741014baace4fea80464d93ea691"
+          git diff --exit-code HEAD^ HEAD -- antt rattle x86-model
+      - name: Original unchanged long-list baseline and disposable nested stack observer
+        run: python universal/validation/win64-remaining/heap_nested_operands.py logical-heap-evidence
+      - name: Preserve both actual baseline and observer receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nest-operand-census-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: logical-heap-evidence/
+          retention-days: 30
+          if-no-files-found: error
