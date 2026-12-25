@@ -1,0 +1,29 @@
+name: K52 exact archived storage def-use witness recheck
+on:
+  push:
+    branches: [universal/wasm-k52-geometry-recheck]
+    paths: ['.github/workflows/k52-geometry-recheck.yml','universal/research/k52/gate_geometry.py','universal/research/k52/recheck.py']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  verify-original-geometry:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal/research/k52
+          persist-credentials: false
+      - shell: bash
+        run: |
+          set -euo pipefail
+          python3 universal/research/k52/recheck.py evidence
+          (cd evidence; sha256sum -- *) > sums
+          mv sums evidence/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: k52-exact-geometry-recheck
+          path: evidence/
+          retention-days: 30
