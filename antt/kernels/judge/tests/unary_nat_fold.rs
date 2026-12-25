@@ -124,3 +124,69 @@ yes_raw_field = ⟨_⟩ \nat 130
     std::thread::Builder::new().stack_size(1 << 28).spawn(ask)
         .expect("native test worker").join().expect("typed verdicts");
 }
+
+
+/// Separate source program, no fixed syntax identifiers, sizes or cached result
+/// from the original Tails harness. The subtraction, changed hypothesis body,
+/// and captured-base cases must not be recognized as closed additive folds.
+#[test]
+fn right_fold_on_actual_operands_preserves_contrary_and_fallback_verdicts() {
+    let below = include_str!("long_runs.core.antt").split("\n\n-- ").next().unwrap();
+    let source = below.to_owned() + r#"
+
+data Rope : Type 0 where
+  empty : Rope
+  link : Rope → Rope
+
+rope : N → Rope
+rope = λ n. elim N {0} (λ _. Rope) empty (λ _ r. link r) n
+
+extent : Rope → N
+extent = λ t. elim Rope {0} (λ _. N) zero (λ _ r. suc r) t
+
+ticks : Rope → N
+ticks = λ t. elim Rope {0} (λ _. N) zero (λ tail h. plus (suc (extent tail)) h) t
+
+difference : Rope → N
+difference = λ t. elim Rope {0} (λ _. N) zero (λ tail h. minus (suc (extent tail)) h) t
+
+twice_hyp : Rope → N
+twice_hyp = λ t. elim Rope {0} (λ _. N) zero (λ tail h. plus (suc h) h) t
+
+carry : N → Rope → N
+carry = λ start t. elim Rope {0} (λ _. N) start (λ tail h. plus (suc (extent tail)) h) t
+
+yes_empty : Path N (ticks empty) zero
+yes_empty = ⟨_⟩ zero
+
+yes_arbitrary : Path N (ticks (rope (\nat 93))) (\nat 4371)
+yes_arbitrary = ⟨_⟩ \nat 4371
+
+no_arbitrary : Path N (ticks (rope (\nat 93))) (\nat 4370)
+no_arbitrary = ⟨_⟩ \nat 4370
+
+yes_minus : Path N (difference (rope (\nat 6))) (\nat 3)
+yes_minus = ⟨_⟩ \nat 3
+
+no_minus : Path N (difference (rope (\nat 6))) (\nat 21)
+no_minus = ⟨_⟩ \nat 21
+
+yes_twice : Path N (twice_hyp (rope (\nat 6))) (\nat 63)
+yes_twice = ⟨_⟩ \nat 63
+
+yes_carry : Path N (carry (\nat 11) (rope (\nat 6))) (\nat 32)
+yes_carry = ⟨_⟩ \nat 32
+"#;
+    let ask = move || {
+        let answers = common::answers(&source, 1 << 25, 1 << 28);
+        let mut checked = 0;
+        for (name, result) in answers {
+            let want = if name.starts_with("no_") { 2 } else { 0 };
+            assert_eq!(result, want, "{name}");
+            if name.starts_with("no_") || name.starts_with("yes_") { checked += 1; }
+        }
+        assert_eq!(checked, 7);
+    };
+    std::thread::Builder::new().stack_size(1 << 28).spawn(ask)
+        .expect("native test worker").join().expect("typed verdicts");
+}

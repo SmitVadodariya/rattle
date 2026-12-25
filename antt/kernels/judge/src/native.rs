@@ -471,7 +471,7 @@ impl<'h> Machine<'h> {
     /// spine in a demanded Nat normal form. No source names/fixture ids,
     /// method unfolding, dependent motive, parameters, indices, dimensions,
     /// captured values, alternate hypotheses or other operators are admitted.
-    fn unary_nat_cases(&mut self, cases: Val) -> Option<(ConId, ConId, u64)> {
+    fn closed_unary_nat_method(&mut self, cases: Val) -> Option<(ConId, ConId, Tm)> {
         if cfg!(antt_plain_way)
             || cases.tag() != Tag::Lam
             || cases.flags() != 0
@@ -523,7 +523,12 @@ impl<'h> Machine<'h> {
         {
             return None;
         }
-        let (two, mut method) = self.terms.lams(shared[2]);
+        Some((data.first_con, ConId(data.first_con.0 + 1), shared[2]))
+    }
+
+    fn unary_nat_cases(&mut self, cases: Val) -> Option<(ConId, ConId, u64)> {
+        let (zero, suc, step) = self.closed_unary_nat_method(cases)?;
+        let (two, mut method) = self.terms.lams(step);
         if two != 2 {
             return None;
         }
@@ -539,7 +544,7 @@ impl<'h> Machine<'h> {
         if many == 0 || !matches!(self.terms.node(method), Node::Var(0)) {
             return None;
         }
-        Some((data.first_con, ConId(data.first_con.0 + 1), many))
+        Some((zero, suc, many))
     }
 
     /// None of the outer option means an unsupported head. The inner None
@@ -651,11 +656,86 @@ impl<'h> Machine<'h> {
 
     fn literal_head(&mut self, x: Extension, v: Val) -> Val {
         if matches!(x, Extension::Nat) {
-            if let Some(literal) = self.unary_nat_literal(v) {
+            if let Some(literal) = self.unary_nat_literal(v).or_else(|| self.additive_nat_literal(v)) {
                 return literal;
             }
         }
         self.force(v)
+    }
+
+    /// A closed, nondependent right fold at Nat: zero; then ADD(f(tail), hyp).
+    /// Keep demand left-to-right; fallback does not fabricate a head or a zero.
+    /// Only exact, bound native addition at monomorphic NO-level arguments.
+    fn add_fold_shape(&mut self, cases: Val) -> Option<(ConId, ConId, DefId, Tm)> {
+        let (nil, cons, step) = self.closed_unary_nat_method(cases)?;
+        let (binders, body) = self.terms.lams(step);
+        if binders != 2 { return None; }
+        let (f, &[left, right]) = self.terms.app(body)? else { return None };
+        let (add, levels) = self.terms.def(f)?;
+        if !self.terms.levels(levels).is_empty() || self.g.def(add).levels != 0
+            || self.terms.var(right) != Some(0) || self.terms.mask(left) & 1 != 0
+            || self.terms.loose(left) > 2
+        { return None; }
+
+        // Only a direct monomorphic closed function of the actual tail, with
+        // optional bound Nat successor constructors. Do not look through user
+        // code, invert calls, compute a formula or depend on names/fixture IDs.
+        let mut term = left;
+        let mut depth = 0;
+        while let Node::Con(c, [arg]) = self.terms.node(term) {
+            self.tick();
+            if c.0 != self.zero.0 + 1 || depth == 64 { return None; }
+            term = *arg;
+            depth += 1;
+        }
+        let (fun, &[arg]) = self.terms.app(term)? else { return None };
+        let (fun, ls) = self.terms.def(fun)?;
+        if !self.terms.levels(ls).is_empty() || self.g.def(fun).levels != 0
+            || self.terms.var(arg) != Some(1)
+            || self.g.def(add).native.load(std::sync::atomic::Ordering::Relaxed) != ADD
+        { return None; }
+        Some((nil, cons, add, left))
+    }
+
+    /// The caller is already demanding an actual Nat literal; the left term
+    /// is run normally on the actual field, then exactly the right hypothesis
+    /// is demanded. At a neutral, non-narrow value or missing evidence, hand
+    /// the untouched outer elimination back to the ordinary evaluator.
+    fn additive_nat_literal(&mut self, v: Val) -> Option<Val> {
+        if cfg!(antt_plain_way) || v.tag() != Tag::Flex || v.flags() != 0
+            || v.as_unmade().is_some() || self.kind(v) != Kind::Elim || self.header(v).len() != 2
+            || self.aux(v) != 0 || self.cell(v) != Val::NONE
+        { return None; }
+        let cases = self.part(v, 1);
+        let (nil, cons, add, left) = self.add_fold_shape(cases)?;
+        let first = self.part(v, 0);
+        if first.flags() != 0 || first.as_unmade().is_some() { return None; }
+        let lv = Lenv::of(self.part(cases, 0));
+        let mut current = first;
+        let mut sum = 0u64;
+        let mut did_add = false;
+        loop {
+            self.meter.probe();
+            self.tick();
+            let head = self.force(current);
+            let Some(tail) = self.unary_nat_link(head, nil, cons)? else { break };
+            // Index 1 is tail; index 0 has been statically proved unused.
+            // Use the regular term evaluator and Nat literal conversion. No
+            // alternate evaluation of an unavailable left or eager next tail.
+            let mark = self.sp;
+            let env = self.frame(lv, [tail, Val::NONE]);
+            let suspended = self.eval(env, left);
+            self.sp = mark;
+            let n = self.literal(Extension::Nat, suspended)?.as_nat()?;
+            sum = sum.checked_add(n).filter(|n| *n <= Val::MAX_NAT)?;
+            did_add = true;
+            current = tail;
+        }
+        if self.cell(v) != Val::NONE { return None; }
+        if did_add { self.answered(add); }
+        let result = Val::nat(sum);
+        self.set_cell(v, result);
+        Some(result)
     }
 
     /// The literal that a value of a bound sort equals, if any.
