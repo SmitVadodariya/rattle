@@ -60,7 +60,7 @@ def run(stage,arch):
             n=k+("-observe" if obs else "");p=stage/(n+".elf");raw=p.read_bytes()
             need(raw[:6]==b"\x7fELF\x02\x01" and struct.unpack_from("<HH",raw,16)==(2,machine),"native ELF")
             z=subprocess.run([str(p.resolve())],capture_output=True,timeout=20);want=trace if obs else b""
-            (stage/(n+".stdout")).write_bytes(z.stdout);(stage/(n+".stderr")).write_bytes(z.stderr);(stage/(n+".status")).write_text(str(z.returncode)+"\n")
+            (stage/(n+".execution.stdout")).write_bytes(z.stdout);(stage/(n+".execution.stderr")).write_bytes(z.stderr);(stage/(n+".execution.status")).write_text(str(z.returncode)+"\n")
             need((z.returncode,z.stdout,z.stderr)==(code,b"",want),"actual machine trace mismatch "+n)
             r={"observed":obs,"argv":[],"sha256":h(raw),"size":len(raw),"machine":machine,"rc":z.returncode,"stdout":z.stdout.hex(),"stderr_sha256":h(z.stderr),"stderr_length":len(z.stderr)}
             if k!="wrong-exit":
@@ -79,7 +79,7 @@ def run(stage,arch):
     # Negative compiled target leaves code 33, so only full trace catches
     # mispatched structured exit versus original complete nested iteration.
     need(out["wrong-exit"]["results"][0]["rc"]==out["exact"]["results"][1]["rc"]==33,"wrong-exit positive-return negative")
-    need((stage/"wrong-exit-observe.stderr").read_bytes()!=(stage/"exact-observe.stderr").read_bytes(),"wrong-exit trace was not detected")
+    need((stage/"wrong-exit-observe.execution.stderr").read_bytes()!=(stage/"exact-observe.execution.stderr").read_bytes(),"wrong-exit trace was not detected")
     (stage/"results.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps({"native_primary_roots":3,"native_observer_roots":3,"typed_refusal_observations":37,"actual_helper_counts":[4610,2,4609],"actual_loop_headers":[4865,3,4865],"actual_structured_exits":[257,0,257],"wrong_exit_return_still33":True,"wrong_exit_helpers":19,"wrong_exit_trace_detected":True},sort_keys=True))
 if __name__=="__main__":run(Path(sys.argv[1]),sys.argv[2])
