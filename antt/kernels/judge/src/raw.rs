@@ -528,7 +528,7 @@ impl Drop for Words {
 pub type Window = [Cell<u64>; 1 << 16];
 
 /// Words for one thread at a time, zero at first; a power of two of them.
-pub struct Cells(*mut Cell<u64>, usize);
+pub struct Cells(*mut Cell<u64>, usize, usize);
 
 // SAFETY: it owns its mapping, and a `Room` cannot leave the thread that borrows it.
 unsafe impl Send for Cells {}
@@ -539,20 +539,32 @@ pub struct Room<'h> {
     base: *const Cell<u64>,
     /// their number, less one
     mask: usize,
+    /// Number of cells in the actual mapping, including any window padding.
+    mapped: usize,
     of: PhantomData<&'h Cell<u64>>,
 }
 
 impl Cells {
     /// None: the address space is not to be had.
     pub fn new(len: usize) -> Option<Cells> {
+        Self::with_padding(len, size_of::<Window>() / 8)
+    }
+
+    /// A scalar/range-only room has no need to map a whole window past its end.
+    pub fn new_exact(len: usize) -> Option<Cells> {
+        Self::with_padding(len, 0)
+    }
+
+    fn with_padding(len: usize, padding: usize) -> Option<Cells> {
         assert!(len.is_power_of_two());
-        reserve(len + size_of::<Window>() / 8).map(|base| Cells(base, len))
+        reserve(len.checked_add(padding)?).map(|base| Cells(base, len, padding))
     }
 
     pub fn room(&self) -> Room<'_> {
         Room {
             base: self.0,
             mask: self.1 - 1,
+            mapped: self.1 + self.2,
             of: PhantomData,
         }
     }
@@ -567,7 +579,9 @@ impl<'h> Room<'h> {
 
     #[inline(always)]
     pub fn at(self, place: usize) -> &'h Cell<u64> {
-        &self.window(place)[0]
+        // SAFETY: the masked index is inside the logical room, hence mapped.
+        // A scalar access does not create a borrow of the following window.
+        unsafe { &*self.base.add(place & self.mask) }
     }
 
     #[inline(always)]
@@ -597,8 +611,13 @@ impl<'h> Room<'h> {
 
     #[inline(always)]
     fn window(self, place: usize) -> &'h Window {
-        // SAFETY: the same; the place is cut to the room, and a window more is mapped.
-        unsafe { &*self.base.add(place & self.mask).cast() }
+        let at = place & self.mask;
+        assert!(
+            size_of::<Window>() / 8 <= self.mapped - at,
+            "window exceeds mapped room"
+        );
+        // SAFETY: the checked complete window is mapped for this same-thread borrow.
+        unsafe { &*self.base.add(at).cast() }
     }
 
     /// From a place that needs no cutting, unless the caller is wrong.
@@ -689,7 +708,7 @@ pub fn release(words: &[Cell<u64>]) {
 impl Drop for Cells {
     fn drop(&mut self) {
         // SAFETY: the mapping is this value's own, and no borrow of it is left.
-        unsafe { unmap(self.0, self.1 * 8 + size_of::<Window>()) };
+        unsafe { unmap(self.0, (self.1 + self.2) * 8) };
     }
 }
 

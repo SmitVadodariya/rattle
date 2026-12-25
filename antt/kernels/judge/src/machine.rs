@@ -206,14 +206,17 @@ impl Memory {
         let near_rows = table_rows.min(1 << (NEAR + 2));
         #[cfg(not(target_os = "windows"))]
         let near_rows = table_rows;
+        // Heap and code use Window borrows; stack and all three memo tables
+        // use only scalar or checked in-range accesses. Keep their logical
+        // capacities but do not charge four unused 512 KiB padding regions.
         Some(Memory {
             heap: Cells::new(words)?,
-            stack: Cells::new((words / 4).clamp(1 << 18, STACK))?,
+            stack: Cells::new_exact((words / 4).clamp(1 << 18, STACK))?,
             code: Cells::new((words / 16).clamp(1 << 17, STACK / 4))?,
             rows: [
-                Cells::new(near_rows)?,
-                Cells::new(table_rows)?,
-                Cells::new(table_rows)?,
+                Cells::new_exact(near_rows)?,
+                Cells::new_exact(table_rows)?,
+                Cells::new_exact(table_rows)?,
             ],
         })
     }
@@ -1197,15 +1200,19 @@ mod near_backing_tests {
         assert_eq!(near.at(last).get(), 73);
         assert_eq!(near.at(0).get(), 0);
         assert!(last + 16 < near.len());
-        let planned: usize = sizes
+        let padded_before: usize = sizes
             .iter()
             .map(|&n| n * 8 + size_of::<crate::raw::Window>())
             .sum();
         let charged = crate::raw::fixture_backed_bytes() - baseline;
-        assert_eq!(charged, planned);
+        let compact_saved = 4 * size_of::<crate::raw::Window>();
+        assert_eq!(compact_saved, 2 << 20);
+        assert_eq!(charged, padded_before - compact_saved);
         let saved = 8 * ((words / 8) - near.len());
         assert_eq!(saved, 7_864_320);
-        eprintln!("words={words} table_cells={sizes:?} actual_charge={charged} saved={saved}");
+        eprintln!(
+            "words={words} table_cells={sizes:?} actual_charge={charged} near_saved={saved} compact_saved={compact_saved}"
+        );
         drop(memory);
         assert_eq!(crate::raw::fixture_backed_bytes(), baseline);
     }
