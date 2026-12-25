@@ -1,0 +1,70 @@
+name: K38 exact two-call Wasm lowering with observed call multiplicity
+on:
+  push:
+    branches: [universal/wasm-k38-dual-loan-runtime]
+    paths: ['.github/workflows/k38-dual-loan-runtime.yml','universal/research/k38/**']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  wasm:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - name: Compile authentic typed MIR with source admission and exact native oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends wabt
+          python3 universal/research/k38/build.py evidence
+          for case in dual observer; do
+            wat2wasm --debug-names "evidence/$case.wat" -o "evidence/$case.wasm"
+            wasm-validate "evidence/$case.wasm"
+            wasm-objdump -d "evidence/$case.wasm" > "evidence/$case.disasm"
+          done
+          node universal/research/k38/run.cjs evidence
+          { uname -smr; wat2wasm --version; node --version; } | tee evidence/host.txt
+          (cd evidence; find . -maxdepth 1 -type f -printf '%P\n' | LC_ALL=C sort | xargs -d '\n' sha256sum) > input.sha256
+          mv input.sha256 evidence/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: k38-wasm-${{ matrix.arch }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
+  compare:
+    needs: wasm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: k38-wasm-x86_64
+          path: x64
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: k38-wasm-aarch64
+          path: arm
+      - shell: bash
+        run: |
+          set -euo pipefail
+          (cd x64; sha256sum -c input.sha256)
+          (cd arm; sha256sum -c input.sha256)
+          for f in dual.wat dual.wasm observer.wat observer.wasm observations.json variants.rt variants.mir lent.jsonl change.jsonl dual-loans.jsonl source-proof.json controls.json provenance.json; do
+            cmp "x64/$f" "arm/$f"
+          done
+          sha256sum x64/dual.wasm x64/observer.wasm x64/observations.json
+          printf 'two_hosts_exact=true direct_call_observer=true native_full_domain_bound=true\n'
