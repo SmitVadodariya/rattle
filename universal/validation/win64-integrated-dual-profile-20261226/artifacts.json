@@ -1,0 +1,74 @@
+[
+  {
+    "id": 17875671561,
+    "name": "integrated-corpus-compatibility-768-51854078041-1",
+    "bytes": 75933,
+    "digest": "sha256:446305b598309ce683482796fb6cc5e6ef11aaeb7975693a93c26375977123ee"
+  },
+  {
+    "id": 17875626505,
+    "name": "integrated-corpus-native-linux-51854078041-1",
+    "bytes": 75683,
+    "digest": "sha256:ef95040961fb1c125da0a95079b83406461d550ebab079a0ff1516c5aff835db"
+  },
+  {
+    "id": 17875263267,
+    "name": "integrated-typed-compatibility-768-51854078041-1",
+    "bytes": 85308,
+    "digest": "sha256:8d780f73720c8b6863498c632f8ce67fa3082d2eaf85b9e699c0a2080852ec5d"
+  },
+  {
+    "id": 17875216994,
+    "name": "integrated-typed-strict-256-51854078041-1",
+    "bytes": 85311,
+    "digest": "sha256:60211e302681f6a7c799af9ddc8489e99d6aaa9d7f031c2b6efb7313db0770f0"
+  },
+  {
+    "id": 17875211179,
+    "name": "integrated-native-native-linux-51854078041-1",
+    "bytes": 4438,
+    "digest": "sha256:99ea7b20c0c37526fe8ba478e4f848d67fff15b35484c0501e22843e169dc0fb"
+  },
+  {
+    "id": 17875054160,
+    "name": "integrated-census-native-linux-51854078041-1",
+    "bytes": 74661,
+    "digest": "sha256:f852e1901ae8f3ff6949b4d56ceb6023dda55e743a999d86edca5c31f3aa9ba3"
+  },
+  {
+    "id": 17874877514,
+    "name": "integrated-census-strict-256-51854078041-1",
+    "bytes": 75839,
+    "digest": "sha256:6d4fa48b922bf0b759e1458ed10a06d76dfa7b3e270ee425cbc97f47452ff989"
+  },
+  {
+    "id": 17874777661,
+    "name": "integrated-native-compatibility-768-51854078041-1",
+    "bytes": 10891,
+    "digest": "sha256:5d99365c00f2d54c072ab2a8cb41f368b41c9dbbaeac6224fc6147ac736db222"
+  },
+  {
+    "id": 17874777487,
+    "name": "integrated-native-strict-256-51854078041-1",
+    "bytes": 12770,
+    "digest": "sha256:0e46e8cc78f8483a037949e194a8da9654a151f94b06a677d07427774b1d7a3e"
+  },
+  {
+    "id": 17874722845,
+    "name": "integrated-typed-native-linux-51854078041-1",
+    "bytes": 246114,
+    "digest": "sha256:b60804ae44803fdcc801e37901071acb835ed764b602f5a7c4b41de1381b388c"
+  },
+  {
+    "id": 17874464667,
+    "name": "integrated-corpus-strict-256-51854078041-1",
+    "bytes": 75930,
+    "digest": "sha256:53e6cabf60fe2b60a031b8091a93767f2cb9bc1be1106f4c2155897f456d661e"
+  },
+  {
+    "id": 17874279514,
+    "name": "integrated-census-compatibility-768-51854078041-1",
+    "bytes": 75826,
+    "digest": "sha256:4c1f542b57648a1b6434fa49854b3ea1ca727ba99a24da13d97ffa600b7dd104"
+  }
+]
