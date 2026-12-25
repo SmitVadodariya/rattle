@@ -1,0 +1,276 @@
+﻿2026-12-25T19:57:17.0699475Z Current runner version: '2.338.2'
+2026-12-25T19:57:17.0718130Z ##[group]Runner Image Provisioner
+2026-12-25T19:57:17.0718761Z Hosted Compute Agent
+2026-12-25T19:57:17.0719157Z Version: 20261207.648
+2026-12-25T19:57:17.0719573Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-25T19:57:17.0720090Z Build Date: 2026-12-07T12:11:09Z
+2026-12-25T19:57:17.0720559Z Worker ID: {4278115e-dd73-44b8-a7b8-89c24daec380}
+2026-12-25T19:57:17.0721084Z Region: eastus
+2026-12-25T19:57:17.0721442Z Cloud: Azure
+2026-12-25T19:57:17.0721779Z ##[endgroup]
+2026-12-25T19:57:17.0722661Z ##[group]Operating System
+2026-12-25T19:57:17.0723726Z Microsoft Windows Server 2025
+2026-12-25T19:57:17.0724197Z 10.0.26100
+2026-12-25T19:57:17.0724556Z Datacenter
+2026-12-25T19:57:17.0724911Z ##[endgroup]
+2026-12-25T19:57:17.0725277Z ##[group]Runner Image
+2026-12-25T19:57:17.0725687Z Image: windows-2025-vs2026
+2026-12-25T19:57:17.0726248Z Version: 20261213.340.1
+2026-12-25T19:57:17.0727767Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-25T19:57:17.0729016Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+2026-12-25T19:57:17.0729721Z ##[endgroup]
+2026-12-25T19:57:17.0730472Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T19:57:17.0732179Z Contents: read
+2026-12-25T19:57:17.0732547Z Metadata: read
+2026-12-25T19:57:17.0732919Z ##[endgroup]
+2026-12-25T19:57:17.0734554Z Secret source: Actions
+2026-12-25T19:57:17.0735244Z Cache mode: write
+2026-12-25T19:57:17.0735752Z Prepare workflow directory
+2026-12-25T19:57:17.1638182Z Prepare all required actions
+2026-12-25T19:57:17.1675641Z Getting action download info
+2026-12-25T19:57:17.3936134Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-25T19:57:17.4763669Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-25T19:57:17.7126191Z Complete job name: census (windows-2025)
+2026-12-25T19:57:17.8573828Z ##[group]Run git config --global core.autocrlf false
+2026-12-25T19:57:17.8574687Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-25T19:57:17.9068858Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T19:57:17.9069611Z ##[endgroup]
+2026-12-25T19:57:18.8786971Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-25T19:57:18.8787981Z with:
+2026-12-25T19:57:18.8788378Z   persist-credentials: false
+2026-12-25T19:57:18.8789138Z   sparse-checkout: antt
+rattle/logic
+x86-model
+universal/validation/win64-remaining
+
+2026-12-25T19:57:18.8789887Z   repository: SmitVadodariya/rattle
+2026-12-25T19:57:18.8793045Z   token: ***
+2026-12-25T19:57:18.8793446Z   ssh-strict: true
+2026-12-25T19:57:18.8793852Z   ssh-user: git
+2026-12-25T19:57:18.8794279Z   clean: true
+2026-12-25T19:57:18.8794677Z   sparse-checkout-cone-mode: true
+2026-12-25T19:57:18.8795157Z   fetch-depth: 1
+2026-12-25T19:57:18.8795556Z   fetch-tags: false
+2026-12-25T19:57:18.8795993Z   show-progress: true
+2026-12-25T19:57:18.8796402Z   lfs: false
+2026-12-25T19:57:18.8796769Z   submodules: false
+2026-12-25T19:57:18.8797168Z   set-safe-directory: true
+2026-12-25T19:57:18.8797630Z ##[endgroup]
+2026-12-25T19:57:18.9934959Z Syncing repository: SmitVadodariya/rattle
+2026-12-25T19:57:18.9937005Z ##[group]Getting Git version info
+2026-12-25T19:57:18.9937562Z Working directory is 'D:\a\rattle\rattle'
+2026-12-25T19:57:19.0575532Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-25T19:57:19.0834602Z git version 2.56.1.windows.2
+2026-12-25T19:57:19.0869319Z ##[endgroup]
+2026-12-25T19:57:19.0880761Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\b3f7ed30-9959-4152-8501-e45b481ba222\.gitconfig'
+2026-12-25T19:57:19.0898354Z Temporarily overriding HOME='D:\a\_temp\b3f7ed30-9959-4152-8501-e45b481ba222' before making global git config changes
+2026-12-25T19:57:19.0901442Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T19:57:19.0905979Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\rattle\rattle
+2026-12-25T19:57:19.1215915Z Deleting the contents of 'D:\a\rattle\rattle'
+2026-12-25T19:57:19.1220469Z ##[group]Initializing the repository
+2026-12-25T19:57:19.1226759Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\rattle\rattle
+2026-12-25T19:57:19.1977705Z Initialized empty Git repository in D:/a/rattle/rattle/.git/
+2026-12-25T19:57:19.2010511Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-25T19:57:19.2670695Z ##[endgroup]
+2026-12-25T19:57:19.2671360Z ##[group]Disabling automatic garbage collection
+2026-12-25T19:57:19.2677604Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-25T19:57:19.2945464Z ##[endgroup]
+2026-12-25T19:57:19.2946141Z ##[group]Setting up auth
+2026-12-25T19:57:19.2954061Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:57:19.3220436Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-25T19:57:20.7437326Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:57:20.7735832Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-25T19:57:21.2147054Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-25T19:57:21.2425033Z ##[endgroup]
+2026-12-25T19:57:21.2425945Z ##[group]Fetching the repository
+2026-12-25T19:57:21.2435644Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +bc7eb53530c5b9cff684052c179662995042b3a9:refs/remotes/origin/review/win64-hyp-continuation-census-20261226
+2026-12-25T19:57:22.2593915Z From https://github.com/SmitVadodariya/rattle
+2026-12-25T19:57:22.2596668Z  * [new ref]         bc7eb53530c5b9cff684052c179662995042b3a9 -> origin/review/win64-hyp-continuation-census-20261226
+2026-12-25T19:57:22.2630753Z ##[endgroup]
+2026-12-25T19:57:22.2631298Z ##[group]Determining the checkout info
+2026-12-25T19:57:22.2633117Z ##[endgroup]
+2026-12-25T19:57:22.2633775Z ##[group]Setting up sparse checkout
+2026-12-25T19:57:22.2653555Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout set antt rattle/logic x86-model universal/validation/win64-remaining
+2026-12-25T19:57:22.3107007Z ##[endgroup]
+2026-12-25T19:57:22.3107679Z ##[group]Checking out the ref
+2026-12-25T19:57:22.3115311Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B review/win64-hyp-continuation-census-20261226 refs/remotes/origin/review/win64-hyp-continuation-census-20261226
+2026-12-25T19:57:27.2660928Z Updating files:   0% (1/27617)
+2026-12-25T19:57:27.3661531Z Updating files:   1% (277/27617)
+2026-12-25T19:57:27.4348063Z Updating files:   2% (553/27617)
+2026-12-25T19:57:27.4534043Z Updating files:   3% (829/27617)
+2026-12-25T19:57:27.4796309Z Updating files:   3% (985/27617)
+2026-12-25T19:57:27.5429417Z Updating files:   4% (1105/27617)
+2026-12-25T19:57:27.5988008Z Updating files:   5% (1381/27617)
+2026-12-25T19:57:27.6495260Z Updating files:   6% (1658/27617)
+2026-12-25T19:57:27.6924714Z Updating files:   7% (1934/27617)
+2026-12-25T19:57:27.7206972Z Updating files:   8% (2210/27617)
+2026-12-25T19:57:27.7497417Z Updating files:   9% (2486/27617)
+2026-12-25T19:57:27.7757633Z Updating files:  10% (2762/27617)
+2026-12-25T19:57:27.8017179Z Updating files:  11% (3038/27617)
+2026-12-25T19:57:27.8299878Z Updating files:  12% (3315/27617)
+2026-12-25T19:57:27.8592326Z Updating files:  13% (3591/27617)
+2026-12-25T19:57:27.8839244Z Updating files:  14% (3867/27617)
+2026-12-25T19:57:27.9075885Z Updating files:  15% (4143/27617)
+2026-12-25T19:57:27.9326493Z Updating files:  16% (4419/27617)
+2026-12-25T19:57:27.9615010Z Updating files:  17% (4695/27617)
+2026-12-25T19:57:27.9888480Z Updating files:  18% (4972/27617)
+2026-12-25T19:57:28.0162179Z Updating files:  19% (5248/27617)
+2026-12-25T19:57:28.0433566Z Updating files:  20% (5524/27617)
+2026-12-25T19:57:28.0705404Z Updating files:  21% (5800/27617)
+2026-12-25T19:57:28.0975606Z Updating files:  22% (6076/27617)
+2026-12-25T19:57:28.1244354Z Updating files:  23% (6352/27617)
+2026-12-25T19:57:28.1502538Z Updating files:  24% (6629/27617)
+2026-12-25T19:57:28.1749647Z Updating files:  25% (6905/27617)
+2026-12-25T19:57:28.2007131Z Updating files:  26% (7181/27617)
+2026-12-25T19:57:28.2258889Z Updating files:  27% (7457/27617)
+2026-12-25T19:57:28.2549446Z Updating files:  28% (7733/27617)
+2026-12-25T19:57:28.2824746Z Updating files:  29% (8009/27617)
+2026-12-25T19:57:28.3116070Z Updating files:  30% (8286/27617)
+2026-12-25T19:57:28.3410175Z Updating files:  31% (8562/27617)
+2026-12-25T19:57:28.3711094Z Updating files:  32% (8838/27617)
+2026-12-25T19:57:28.4000849Z Updating files:  33% (9114/27617)
+2026-12-25T19:57:28.4307370Z Updating files:  34% (9390/27617)
+2026-12-25T19:57:28.4627503Z Updating files:  35% (9666/27617)
+2026-12-25T19:57:28.9034298Z Updating files:  35% (9720/27617)
+2026-12-25T19:57:28.9388532Z Updating files:  36% (9943/27617)
+2026-12-25T19:57:28.9785577Z Updating files:  37% (10219/27617)
+2026-12-25T19:57:29.1312047Z Updating files:  38% (10495/27617)
+2026-12-25T19:57:29.1855507Z Updating files:  39% (10771/27617)
+2026-12-25T19:57:29.2407781Z Updating files:  40% (11047/27617)
+2026-12-25T19:57:29.2952834Z Updating files:  41% (11323/27617)
+2026-12-25T19:57:29.3605834Z Updating files:  42% (11600/27617)
+2026-12-25T19:57:29.4092878Z Updating files:  43% (11876/27617)
+2026-12-25T19:57:29.4630632Z Updating files:  44% (12152/27617)
+2026-12-25T19:57:29.4704904Z Updating files:  45% (12428/27617)
+2026-12-25T19:57:29.5409759Z Updating files:  45% (12456/27617)
+2026-12-25T19:57:29.6087128Z Updating files:  46% (12704/27617)
+2026-12-25T19:57:29.6739698Z Updating files:  47% (12980/27617)
+2026-12-25T19:57:29.7358260Z Updating files:  48% (13257/27617)
+2026-12-25T19:57:29.7909024Z Updating files:  49% (13533/27617)
+2026-12-25T19:57:29.9411984Z Updating files:  50% (13809/27617)
+2026-12-25T19:57:30.0045249Z Updating files:  51% (14085/27617)
+2026-12-25T19:57:30.0733737Z Updating files:  52% (14361/27617)
+2026-12-25T19:57:30.1401937Z Updating files:  53% (14638/27617)
+2026-12-25T19:57:30.2102885Z Updating files:  54% (14914/27617)
+2026-12-25T19:57:30.3034535Z Updating files:  55% (15190/27617)
+2026-12-25T19:57:30.3561150Z Updating files:  56% (15466/27617)
+2026-12-25T19:57:30.4089643Z Updating files:  57% (15742/27617)
+2026-12-25T19:57:30.4594185Z Updating files:  58% (16018/27617)
+2026-12-25T19:57:30.4713020Z Updating files:  59% (16295/27617)
+2026-12-25T19:57:30.5161672Z Updating files:  59% (16360/27617)
+2026-12-25T19:57:30.5849401Z Updating files:  60% (16571/27617)
+2026-12-25T19:57:30.6426103Z Updating files:  61% (16847/27617)
+2026-12-25T19:57:30.7016262Z Updating files:  62% (17123/27617)
+2026-12-25T19:57:30.7627909Z Updating files:  63% (17399/27617)
+2026-12-25T19:57:30.8262445Z Updating files:  64% (17675/27617)
+2026-12-25T19:57:30.8618309Z Updating files:  65% (17952/27617)
+2026-12-25T19:57:30.8952819Z Updating files:  66% (18228/27617)
+2026-12-25T19:57:30.9326048Z Updating files:  67% (18504/27617)
+2026-12-25T19:57:30.9741118Z Updating files:  68% (18780/27617)
+2026-12-25T19:57:31.0385464Z Updating files:  69% (19056/27617)
+2026-12-25T19:57:31.1035114Z Updating files:  70% (19332/27617)
+2026-12-25T19:57:31.2295030Z Updating files:  71% (19609/27617)
+2026-12-25T19:57:31.3074780Z Updating files:  72% (19885/27617)
+2026-12-25T19:57:31.3701178Z Updating files:  73% (20161/27617)
+2026-12-25T19:57:31.4275242Z Updating files:  74% (20437/27617)
+2026-12-25T19:57:31.4752063Z Updating files:  75% (20713/27617)
+2026-12-25T19:57:31.4852694Z Updating files:  75% (20928/27617)
+2026-12-25T19:57:31.5353782Z Updating files:  76% (20989/27617)
+2026-12-25T19:57:31.5938826Z Updating files:  77% (21266/27617)
+2026-12-25T19:57:31.6513502Z Updating files:  78% (21542/27617)
+2026-12-25T19:57:31.7177617Z Updating files:  79% (21818/27617)
+2026-12-25T19:57:31.7756361Z Updating files:  80% (22094/27617)
+2026-12-25T19:57:31.8292594Z Updating files:  81% (22370/27617)
+2026-12-25T19:57:31.8712610Z Updating files:  82% (22646/27617)
+2026-12-25T19:57:31.9081339Z Updating files:  83% (22923/27617)
+2026-12-25T19:57:31.9549793Z Updating files:  84% (23199/27617)
+2026-12-25T19:57:31.9886080Z Updating files:  85% (23475/27617)
+2026-12-25T19:57:32.0308166Z Updating files:  86% (23751/27617)
+2026-12-25T19:57:32.0731553Z Updating files:  87% (24027/27617)
+2026-12-25T19:57:32.1123481Z Updating files:  88% (24303/27617)
+2026-12-25T19:57:32.1519466Z Updating files:  89% (24580/27617)
+2026-12-25T19:57:32.1854162Z Updating files:  90% (24856/27617)
+2026-12-25T19:57:32.2204540Z Updating files:  91% (25132/27617)
+2026-12-25T19:57:32.4374664Z Updating files:  92% (25408/27617)
+2026-12-25T19:57:32.4766861Z Updating files:  93% (25684/27617)
+2026-12-25T19:57:32.4811699Z Updating files:  94% (25960/27617)
+2026-12-25T19:57:32.5195999Z Updating files:  94% (25991/27617)
+2026-12-25T19:57:32.6348628Z Updating files:  95% (26237/27617)
+2026-12-25T19:57:32.6738596Z Updating files:  96% (26513/27617)
+2026-12-25T19:57:32.7133869Z Updating files:  97% (26789/27617)
+2026-12-25T19:57:32.7487636Z Updating files:  98% (27065/27617)
+2026-12-25T19:57:32.7812578Z Updating files:  99% (27341/27617)
+2026-12-25T19:57:32.7813133Z Updating files: 100% (27617/27617)
+2026-12-25T19:57:32.7813443Z Updating files: 100% (27617/27617), done.
+2026-12-25T19:57:32.8635474Z Switched to a new branch 'review/win64-hyp-continuation-census-20261226'
+2026-12-25T19:57:32.8697816Z branch 'review/win64-hyp-continuation-census-20261226' set up to track 'origin/review/win64-hyp-continuation-census-20261226'.
+2026-12-25T19:57:32.8854419Z ##[endgroup]
+2026-12-25T19:57:32.9262971Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-25T19:57:32.9521459Z bc7eb53530c5b9cff684052c179662995042b3a9
+2026-12-25T19:57:32.9557126Z ##[group]Removing auth
+2026-12-25T19:57:32.9568452Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:57:32.9850653Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-25T19:57:33.4681566Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:57:33.4960622Z http.https://github.com/.extraheader
+2026-12-25T19:57:33.4998106Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-25T19:57:33.5299208Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-25T19:57:34.0072036Z ##[endgroup]
+2026-12-25T19:57:34.0713406Z ##[group]Run python universal/validation/win64-remaining/heap_continuations.py logical-heap-evidence
+2026-12-25T19:57:34.0714038Z [36;1mpython universal/validation/win64-remaining/heap_continuations.py logical-heap-evidence[0m
+2026-12-25T19:57:34.0773588Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-25T19:57:34.0773863Z ##[endgroup]
+2026-12-25T19:59:14.9411681Z {
+2026-12-25T19:59:14.9412062Z   "revision": "bc7eb53530c5b9cff684052c179662995042b3a9",
+2026-12-25T19:59:14.9412387Z   "host": "Windows-2025Server-10.0.26100-SP0",
+2026-12-25T19:59:14.9412816Z   "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+2026-12-25T19:59:14.9413455Z   "scope": "allocation and HYP key/active-run sampled record counters only; no strict-corpus completion claim",
+2026-12-25T19:59:14.9413905Z   "toolchain_exit": 0,
+2026-12-25T19:59:14.9414111Z   "baseline_exit": 101,
+2026-12-25T19:59:14.9414315Z   "profile_exit": 101,
+2026-12-25T19:59:14.9414904Z   "frames": 31,
+2026-12-25T19:59:14.9415130Z   "complete_io": true,
+2026-12-25T19:59:14.9415334Z   "profile_records": 4,
+2026-12-25T19:59:14.9415533Z   "all_reconciled": true,
+2026-12-25T19:59:14.9415817Z   "all_selected_sites_reconciled": true,
+2026-12-25T19:59:14.9416044Z   "hyp_site_reconciled": true,
+2026-12-25T19:59:14.9416237Z   "sampled_run_spines_valid": true,
+2026-12-25T19:59:14.9416490Z   "consistent_unchanged_fixture_outcome": true
+2026-12-25T19:59:14.9416690Z }
+2026-12-25T19:59:15.0570823Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-25T19:59:15.0571213Z with:
+2026-12-25T19:59:15.0571425Z   name: strict-hyp-continuations-windows-2025-51839885855-1
+2026-12-25T19:59:15.0571681Z   path: logical-heap-evidence/
+2026-12-25T19:59:15.0571861Z   retention-days: 30
+2026-12-25T19:59:15.0572020Z   if-no-files-found: error
+2026-12-25T19:59:15.0572191Z   compression-level: 6
+2026-12-25T19:59:15.0572351Z   overwrite: false
+2026-12-25T19:59:15.0572507Z   include-hidden-files: false
+2026-12-25T19:59:15.0572698Z ##[endgroup]
+2026-12-25T19:59:15.2153378Z (node:9036) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T19:59:15.2154063Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T19:59:15.2401407Z With the provided path, there will be 102 files uploaded
+2026-12-25T19:59:15.2406320Z Artifact name is valid!
+2026-12-25T19:59:15.2407792Z Root directory input is valid!
+2026-12-25T19:59:15.4373203Z Beginning upload of artifact content to blob storage
+2026-12-25T19:59:15.5345839Z (node:9036) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T19:59:15.5846398Z Uploaded bytes 38741
+2026-12-25T19:59:15.6087031Z Finished uploading artifact content to blob storage!
+2026-12-25T19:59:15.6087666Z SHA256 digest of uploaded artifact zip is b66e30a29cc0c3a2ab51d3a30573cef54e3ef599fa36a0b9a72771aa64779a87
+2026-12-25T19:59:15.6089437Z Finalizing artifact upload
+2026-12-25T19:59:15.9233424Z Artifact strict-hyp-continuations-windows-2025-51839885855-1.zip successfully finalized. Artifact ID 17869429053
+2026-12-25T19:59:15.9234337Z Artifact strict-hyp-continuations-windows-2025-51839885855-1 has been successfully uploaded! Final size is 38741 bytes. Artifact ID is 17869429053
+2026-12-25T19:59:15.9243169Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51839885855/artifacts/17869429053
+2026-12-25T19:59:15.9824564Z Post job cleanup.
+2026-12-25T19:59:16.1345152Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-25T19:59:16.1611509Z git version 2.56.1.windows.2
+2026-12-25T19:59:16.1666883Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\7886b7df-20ac-4666-b076-b56b94fa7031\.gitconfig'
+2026-12-25T19:59:16.1686435Z Temporarily overriding HOME='D:\a\_temp\7886b7df-20ac-4666-b076-b56b94fa7031' before making global git config changes
+2026-12-25T19:59:16.1687354Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T19:59:16.1695902Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\rattle\rattle
+2026-12-25T19:59:16.2051657Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:59:16.2345464Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-25T19:59:16.6960040Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:59:16.7231643Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-25T19:59:17.2035644Z Cleaning up orphan processes
+2026-12-25T19:59:17.2432554Z Terminate orphan process: pid (8932) (vctip)
+2026-12-25T19:59:17.2535692Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

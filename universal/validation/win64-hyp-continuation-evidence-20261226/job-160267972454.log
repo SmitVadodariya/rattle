@@ -1,0 +1,285 @@
+﻿2026-12-25T19:57:17.4288579Z Current runner version: '2.338.2'
+2026-12-25T19:57:17.4314066Z ##[group]Runner Image Provisioner
+2026-12-25T19:57:17.4315146Z Hosted Compute Agent
+2026-12-25T19:57:17.4315764Z Version: 20261111.635
+2026-12-25T19:57:17.4316361Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-25T19:57:17.4317302Z Build Date: 2026-11-11T01:49:01Z
+2026-12-25T19:57:17.4317959Z Worker ID: {0b3bb4a8-268b-49b0-9aad-215631ac122c}
+2026-12-25T19:57:17.4318637Z Region: eastus3
+2026-12-25T19:57:17.4319400Z Cloud: Azure
+2026-12-25T19:57:17.4320001Z ##[endgroup]
+2026-12-25T19:57:17.4321888Z ##[group]Operating System
+2026-12-25T19:57:17.4322829Z Ubuntu
+2026-12-25T19:57:17.4323596Z 24.04.5
+2026-12-25T19:57:17.4324383Z LTS
+2026-12-25T19:57:17.4325032Z ##[endgroup]
+2026-12-25T19:57:17.4325770Z ##[group]Runner Image
+2026-12-25T19:57:17.4326583Z Image: ubuntu-24.04
+2026-12-25T19:57:17.4327321Z Version: 20261129.29.1
+2026-12-25T19:57:17.4329381Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-25T19:57:17.4332204Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-25T19:57:17.4333679Z ##[endgroup]
+2026-12-25T19:57:17.4335336Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T19:57:17.4338504Z Contents: read
+2026-12-25T19:57:17.4339475Z Metadata: read
+2026-12-25T19:57:17.4340334Z ##[endgroup]
+2026-12-25T19:57:17.4342923Z Secret source: Actions
+2026-12-25T19:57:17.4344346Z Cache mode: write
+2026-12-25T19:57:17.4345466Z Prepare workflow directory
+2026-12-25T19:57:17.5577777Z Prepare all required actions
+2026-12-25T19:57:17.5648847Z Getting action download info
+2026-12-25T19:57:17.8590615Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-25T19:57:17.9875948Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-25T19:57:18.3294768Z Complete job name: census (ubuntu-24.04)
+2026-12-25T19:57:18.4410557Z ##[group]Run git config --global core.autocrlf false
+2026-12-25T19:57:18.4413255Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-25T19:57:18.4460020Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:57:18.4461012Z ##[endgroup]
+2026-12-25T19:57:18.6217613Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-25T19:57:18.6218605Z with:
+2026-12-25T19:57:18.6219748Z   persist-credentials: false
+2026-12-25T19:57:18.6220710Z   sparse-checkout: antt
+rattle/logic
+x86-model
+universal/validation/win64-remaining
+
+2026-12-25T19:57:18.6221711Z   repository: SmitVadodariya/rattle
+2026-12-25T19:57:18.6226886Z   token: ***
+2026-12-25T19:57:18.6227678Z   ssh-strict: true
+2026-12-25T19:57:18.6228424Z   ssh-user: git
+2026-12-25T19:57:18.6229519Z   clean: true
+2026-12-25T19:57:18.6230336Z   sparse-checkout-cone-mode: true
+2026-12-25T19:57:18.6231247Z   fetch-depth: 1
+2026-12-25T19:57:18.6232019Z   fetch-tags: false
+2026-12-25T19:57:18.6232796Z   show-progress: true
+2026-12-25T19:57:18.6233624Z   lfs: false
+2026-12-25T19:57:18.6234349Z   submodules: false
+2026-12-25T19:57:18.6235161Z   set-safe-directory: true
+2026-12-25T19:57:18.6236038Z ##[endgroup]
+2026-12-25T19:57:18.8650183Z Syncing repository: SmitVadodariya/rattle
+2026-12-25T19:57:18.8653396Z ##[group]Getting Git version info
+2026-12-25T19:57:18.8654498Z Working directory is '/home/runner/work/rattle/rattle'
+2026-12-25T19:57:18.8656185Z [command]/usr/bin/git version
+2026-12-25T19:57:18.8657022Z git version 2.56.1
+2026-12-25T19:57:18.8676194Z ##[endgroup]
+2026-12-25T19:57:18.8690943Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/4d7ff687-9041-4fc3-84e3-76b16b702ea2/.gitconfig'
+2026-12-25T19:57:18.8701527Z Temporarily overriding HOME='/home/runner/work/_temp/4d7ff687-9041-4fc3-84e3-76b16b702ea2' before making global git config changes
+2026-12-25T19:57:18.8703928Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T19:57:18.8706015Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle
+2026-12-25T19:57:18.8747648Z Deleting the contents of '/home/runner/work/rattle/rattle'
+2026-12-25T19:57:18.8755741Z ##[group]Initializing the repository
+2026-12-25T19:57:18.8756732Z [command]/usr/bin/git init /home/runner/work/rattle/rattle
+2026-12-25T19:57:18.8866997Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-25T19:57:18.8868625Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-25T19:57:18.8870621Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-25T19:57:18.8871566Z hint: call:
+2026-12-25T19:57:18.8872126Z hint:
+2026-12-25T19:57:18.8873069Z hint: 	git config --global init.defaultBranch <name>
+2026-12-25T19:57:18.8874135Z hint:
+2026-12-25T19:57:18.8875472Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-25T19:57:18.8877165Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-25T19:57:18.8878150Z hint:
+2026-12-25T19:57:18.8879110Z hint: 	git branch -m <name>
+2026-12-25T19:57:18.8880017Z hint:
+2026-12-25T19:57:18.8881088Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-25T19:57:18.8882441Z Initialized empty Git repository in /home/runner/work/rattle/rattle/.git/
+2026-12-25T19:57:18.8886196Z [command]/usr/bin/git remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-25T19:57:18.8938736Z ##[endgroup]
+2026-12-25T19:57:18.8940159Z ##[group]Disabling automatic garbage collection
+2026-12-25T19:57:18.8942159Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-25T19:57:18.8975864Z ##[endgroup]
+2026-12-25T19:57:18.8976921Z ##[group]Setting up auth
+2026-12-25T19:57:18.8983885Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:57:18.9020363Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T19:57:18.9410975Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:57:18.9444255Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T19:57:18.9671193Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-25T19:57:18.9713680Z ##[endgroup]
+2026-12-25T19:57:18.9714729Z ##[group]Fetching the repository
+2026-12-25T19:57:18.9726279Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +bc7eb53530c5b9cff684052c179662995042b3a9:refs/remotes/origin/review/win64-hyp-continuation-census-20261226
+2026-12-25T19:57:19.4903908Z From https://github.com/SmitVadodariya/rattle
+2026-12-25T19:57:19.4907921Z  * [new ref]         bc7eb53530c5b9cff684052c179662995042b3a9 -> origin/review/win64-hyp-continuation-census-20261226
+2026-12-25T19:57:19.4916194Z ##[endgroup]
+2026-12-25T19:57:19.4919260Z ##[group]Determining the checkout info
+2026-12-25T19:57:19.4922412Z ##[endgroup]
+2026-12-25T19:57:19.4924934Z ##[group]Setting up sparse checkout
+2026-12-25T19:57:19.4928371Z [command]/usr/bin/git sparse-checkout set antt rattle/logic x86-model universal/validation/win64-remaining
+2026-12-25T19:57:19.4983556Z ##[endgroup]
+2026-12-25T19:57:19.4985967Z ##[group]Checking out the ref
+2026-12-25T19:57:19.4989748Z [command]/usr/bin/git checkout --progress --force -B review/win64-hyp-continuation-census-20261226 refs/remotes/origin/review/win64-hyp-continuation-census-20261226
+2026-12-25T19:57:25.5572380Z Updating files:   0% (1/27617)
+2026-12-25T19:57:25.5791992Z Updating files:   0% (168/27617)
+2026-12-25T19:57:25.6509586Z Updating files:   1% (277/27617)
+2026-12-25T19:57:25.6954955Z Updating files:   2% (553/27617)
+2026-12-25T19:57:25.7149906Z Updating files:   3% (829/27617)
+2026-12-25T19:57:25.7496005Z Updating files:   4% (1105/27617)
+2026-12-25T19:57:25.7795159Z Updating files:   5% (1381/27617)
+2026-12-25T19:57:25.8084831Z Updating files:   6% (1658/27617)
+2026-12-25T19:57:25.8284055Z Updating files:   7% (1934/27617)
+2026-12-25T19:57:25.8350119Z Updating files:   8% (2210/27617)
+2026-12-25T19:57:25.8420930Z Updating files:   9% (2486/27617)
+2026-12-25T19:57:25.8484710Z Updating files:  10% (2762/27617)
+2026-12-25T19:57:25.8553363Z Updating files:  11% (3038/27617)
+2026-12-25T19:57:25.8614232Z Updating files:  12% (3315/27617)
+2026-12-25T19:57:25.8665310Z Updating files:  13% (3591/27617)
+2026-12-25T19:57:25.8723267Z Updating files:  14% (3867/27617)
+2026-12-25T19:57:25.8799981Z Updating files:  15% (4143/27617)
+2026-12-25T19:57:25.8859549Z Updating files:  16% (4419/27617)
+2026-12-25T19:57:25.8923296Z Updating files:  17% (4695/27617)
+2026-12-25T19:57:25.8980530Z Updating files:  18% (4972/27617)
+2026-12-25T19:57:25.9039510Z Updating files:  19% (5248/27617)
+2026-12-25T19:57:25.9096100Z Updating files:  20% (5524/27617)
+2026-12-25T19:57:25.9145555Z Updating files:  21% (5800/27617)
+2026-12-25T19:57:25.9195820Z Updating files:  22% (6076/27617)
+2026-12-25T19:57:25.9253821Z Updating files:  23% (6352/27617)
+2026-12-25T19:57:25.9319618Z Updating files:  24% (6629/27617)
+2026-12-25T19:57:25.9381253Z Updating files:  25% (6905/27617)
+2026-12-25T19:57:25.9440697Z Updating files:  26% (7181/27617)
+2026-12-25T19:57:25.9499537Z Updating files:  27% (7457/27617)
+2026-12-25T19:57:25.9580430Z Updating files:  28% (7733/27617)
+2026-12-25T19:57:25.9655180Z Updating files:  29% (8009/27617)
+2026-12-25T19:57:25.9736213Z Updating files:  30% (8286/27617)
+2026-12-25T19:57:25.9809332Z Updating files:  31% (8562/27617)
+2026-12-25T19:57:25.9880814Z Updating files:  32% (8838/27617)
+2026-12-25T19:57:25.9959124Z Updating files:  33% (9114/27617)
+2026-12-25T19:57:26.0031172Z Updating files:  34% (9390/27617)
+2026-12-25T19:57:26.0114239Z Updating files:  35% (9666/27617)
+2026-12-25T19:57:26.0244343Z Updating files:  36% (9943/27617)
+2026-12-25T19:57:26.0398458Z Updating files:  37% (10219/27617)
+2026-12-25T19:57:26.1614272Z Updating files:  38% (10495/27617)
+2026-12-25T19:57:26.1934188Z Updating files:  39% (10771/27617)
+2026-12-25T19:57:26.2243715Z Updating files:  40% (11047/27617)
+2026-12-25T19:57:26.2555593Z Updating files:  41% (11323/27617)
+2026-12-25T19:57:26.2960065Z Updating files:  42% (11600/27617)
+2026-12-25T19:57:26.3215297Z Updating files:  43% (11876/27617)
+2026-12-25T19:57:26.3499623Z Updating files:  44% (12152/27617)
+2026-12-25T19:57:26.3948795Z Updating files:  45% (12428/27617)
+2026-12-25T19:57:26.4343811Z Updating files:  46% (12704/27617)
+2026-12-25T19:57:26.4722503Z Updating files:  47% (12980/27617)
+2026-12-25T19:57:26.5100104Z Updating files:  48% (13257/27617)
+2026-12-25T19:57:26.5397595Z Updating files:  49% (13533/27617)
+2026-12-25T19:57:26.5569862Z Updating files:  50% (13809/27617)
+2026-12-25T19:57:26.5725408Z Updating files:  50% (13990/27617)
+2026-12-25T19:57:26.6054843Z Updating files:  51% (14085/27617)
+2026-12-25T19:57:26.6415490Z Updating files:  52% (14361/27617)
+2026-12-25T19:57:26.6745359Z Updating files:  53% (14638/27617)
+2026-12-25T19:57:26.7132987Z Updating files:  54% (14914/27617)
+2026-12-25T19:57:26.7499636Z Updating files:  55% (15190/27617)
+2026-12-25T19:57:26.7736738Z Updating files:  56% (15466/27617)
+2026-12-25T19:57:26.8001631Z Updating files:  57% (15742/27617)
+2026-12-25T19:57:26.8270622Z Updating files:  58% (16018/27617)
+2026-12-25T19:57:26.8606735Z Updating files:  59% (16295/27617)
+2026-12-25T19:57:26.9061704Z Updating files:  60% (16571/27617)
+2026-12-25T19:57:26.9394432Z Updating files:  61% (16847/27617)
+2026-12-25T19:57:26.9759899Z Updating files:  62% (17123/27617)
+2026-12-25T19:57:27.0141673Z Updating files:  63% (17399/27617)
+2026-12-25T19:57:27.0538014Z Updating files:  64% (17675/27617)
+2026-12-25T19:57:27.0704838Z Updating files:  65% (17952/27617)
+2026-12-25T19:57:27.0859207Z Updating files:  66% (18228/27617)
+2026-12-25T19:57:27.1029914Z Updating files:  67% (18504/27617)
+2026-12-25T19:57:27.1221512Z Updating files:  68% (18780/27617)
+2026-12-25T19:57:27.1586181Z Updating files:  69% (19056/27617)
+2026-12-25T19:57:27.1934595Z Updating files:  70% (19332/27617)
+2026-12-25T19:57:27.2271224Z Updating files:  71% (19609/27617)
+2026-12-25T19:57:27.2743442Z Updating files:  72% (19885/27617)
+2026-12-25T19:57:27.3102152Z Updating files:  73% (20161/27617)
+2026-12-25T19:57:27.3458594Z Updating files:  74% (20437/27617)
+2026-12-25T19:57:27.3780659Z Updating files:  75% (20713/27617)
+2026-12-25T19:57:27.4016166Z Updating files:  76% (20989/27617)
+2026-12-25T19:57:27.4332917Z Updating files:  77% (21266/27617)
+2026-12-25T19:57:27.4659683Z Updating files:  78% (21542/27617)
+2026-12-25T19:57:27.5054489Z Updating files:  79% (21818/27617)
+2026-12-25T19:57:27.5124450Z Updating files:  80% (22094/27617)
+2026-12-25T19:57:27.5193611Z Updating files:  81% (22370/27617)
+2026-12-25T19:57:27.5334053Z Updating files:  82% (22646/27617)
+2026-12-25T19:57:27.5460296Z Updating files:  83% (22923/27617)
+2026-12-25T19:57:27.5566999Z Updating files:  84% (23199/27617)
+2026-12-25T19:57:27.5645122Z Updating files:  84% (23346/27617)
+2026-12-25T19:57:27.5754784Z Updating files:  85% (23475/27617)
+2026-12-25T19:57:27.5953656Z Updating files:  86% (23751/27617)
+2026-12-25T19:57:27.6156790Z Updating files:  87% (24027/27617)
+2026-12-25T19:57:27.6325868Z Updating files:  88% (24303/27617)
+2026-12-25T19:57:27.6501978Z Updating files:  89% (24580/27617)
+2026-12-25T19:57:27.6632000Z Updating files:  90% (24856/27617)
+2026-12-25T19:57:27.6762810Z Updating files:  91% (25132/27617)
+2026-12-25T19:57:27.6905610Z Updating files:  92% (25408/27617)
+2026-12-25T19:57:27.7071025Z Updating files:  93% (25684/27617)
+2026-12-25T19:57:27.7248431Z Updating files:  94% (25960/27617)
+2026-12-25T19:57:27.7383921Z Updating files:  95% (26237/27617)
+2026-12-25T19:57:27.7553868Z Updating files:  96% (26513/27617)
+2026-12-25T19:57:27.7731902Z Updating files:  97% (26789/27617)
+2026-12-25T19:57:27.7862790Z Updating files:  98% (27065/27617)
+2026-12-25T19:57:27.8003884Z Updating files:  99% (27341/27617)
+2026-12-25T19:57:27.8005012Z Updating files: 100% (27617/27617)
+2026-12-25T19:57:27.8005942Z Updating files: 100% (27617/27617), done.
+2026-12-25T19:57:27.8664768Z Switched to a new branch 'review/win64-hyp-continuation-census-20261226'
+2026-12-25T19:57:27.8668474Z branch 'review/win64-hyp-continuation-census-20261226' set up to track 'origin/review/win64-hyp-continuation-census-20261226'.
+2026-12-25T19:57:27.8698132Z ##[endgroup]
+2026-12-25T19:57:27.8740667Z [command]/usr/bin/git log -1 --format=%H
+2026-12-25T19:57:27.8766784Z bc7eb53530c5b9cff684052c179662995042b3a9
+2026-12-25T19:57:27.8779583Z ##[group]Removing auth
+2026-12-25T19:57:27.8788358Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:57:27.8814760Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T19:57:27.9110047Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:57:27.9139293Z http.https://github.com/.extraheader
+2026-12-25T19:57:27.9146402Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-25T19:57:27.9181314Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T19:57:27.9457710Z ##[endgroup]
+2026-12-25T19:57:28.0115871Z ##[group]Run python universal/validation/win64-remaining/heap_continuations.py logical-heap-evidence
+2026-12-25T19:57:28.0116543Z [36;1mpython universal/validation/win64-remaining/heap_continuations.py logical-heap-evidence[0m
+2026-12-25T19:57:28.0146307Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:57:28.0146770Z ##[endgroup]
+2026-12-25T19:58:57.4987358Z {
+2026-12-25T19:58:57.4989611Z   "revision": "bc7eb53530c5b9cff684052c179662995042b3a9",
+2026-12-25T19:58:57.4990428Z   "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+2026-12-25T19:58:57.4991261Z   "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+2026-12-25T19:58:57.4992108Z   "scope": "allocation and HYP key/active-run sampled record counters only; no strict-corpus completion claim",
+2026-12-25T19:58:57.4992556Z   "toolchain_exit": 0,
+2026-12-25T19:58:57.4992790Z   "baseline_exit": 0,
+2026-12-25T19:58:57.4993009Z   "profile_exit": 0,
+2026-12-25T19:58:57.4993220Z   "frames": 93,
+2026-12-25T19:58:57.4994828Z   "complete_io": true,
+2026-12-25T19:58:57.4995144Z   "profile_records": 6,
+2026-12-25T19:58:57.4995427Z   "all_reconciled": true,
+2026-12-25T19:58:57.4995707Z   "all_selected_sites_reconciled": true,
+2026-12-25T19:58:57.4996027Z   "hyp_site_reconciled": true,
+2026-12-25T19:58:57.4996354Z   "sampled_run_spines_valid": true,
+2026-12-25T19:58:57.4996703Z   "consistent_unchanged_fixture_outcome": true
+2026-12-25T19:58:57.4997056Z }
+2026-12-25T19:58:57.5268517Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-25T19:58:57.5269030Z with:
+2026-12-25T19:58:57.5269335Z   name: strict-hyp-continuations-ubuntu-24.04-51839885855-1
+2026-12-25T19:58:57.5269697Z   path: logical-heap-evidence/
+2026-12-25T19:58:57.5269956Z   retention-days: 30
+2026-12-25T19:58:57.5270191Z   if-no-files-found: error
+2026-12-25T19:58:57.5270434Z   compression-level: 6
+2026-12-25T19:58:57.5270661Z   overwrite: false
+2026-12-25T19:58:57.5270889Z   include-hidden-files: false
+2026-12-25T19:58:57.5271130Z ##[endgroup]
+2026-12-25T19:58:57.6950431Z (node:2510) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T19:58:57.6951072Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T19:58:57.7499124Z With the provided path, there will be 290 files uploaded
+2026-12-25T19:58:57.7500099Z Artifact name is valid!
+2026-12-25T19:58:57.7500716Z Root directory input is valid!
+2026-12-25T19:58:58.0296262Z Beginning upload of artifact content to blob storage
+2026-12-25T19:58:58.2445062Z (node:2510) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T19:58:58.3297694Z Uploaded bytes 75098
+2026-12-25T19:58:58.3553720Z Finished uploading artifact content to blob storage!
+2026-12-25T19:58:58.3554593Z SHA256 digest of uploaded artifact zip is 2dbc1247e2f0b7f0d313272d480697f89c533a8039128852d61524e27142e2ff
+2026-12-25T19:58:58.3557557Z Finalizing artifact upload
+2026-12-25T19:58:58.6848600Z Artifact strict-hyp-continuations-ubuntu-24.04-51839885855-1.zip successfully finalized. Artifact ID 17869483865
+2026-12-25T19:58:58.6850131Z Artifact strict-hyp-continuations-ubuntu-24.04-51839885855-1 has been successfully uploaded! Final size is 75098 bytes. Artifact ID is 17869483865
+2026-12-25T19:58:58.6855565Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51839885855/artifacts/17869483865
+2026-12-25T19:58:58.7365474Z Post job cleanup.
+2026-12-25T19:58:58.8224085Z [command]/usr/bin/git version
+2026-12-25T19:58:58.8264441Z git version 2.56.1
+2026-12-25T19:58:58.8292956Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/072cecaf-9668-4def-80ad-dbbdc67ded83/.gitconfig'
+2026-12-25T19:58:58.8303824Z Temporarily overriding HOME='/home/runner/work/_temp/072cecaf-9668-4def-80ad-dbbdc67ded83' before making global git config changes
+2026-12-25T19:58:58.8305315Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T19:58:58.8309042Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle
+2026-12-25T19:58:58.8351853Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:58:58.8385519Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T19:58:58.8746278Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:58:58.8795905Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T19:58:58.9383191Z Cleaning up orphan processes
+2026-12-25T19:58:58.9677281Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
