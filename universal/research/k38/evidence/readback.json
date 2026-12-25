@@ -1,0 +1,29 @@
+{
+  "hosts": [
+    [
+      "Linux 7.0.0-1020-azure aarch64",
+      "1.0.34",
+      "v22.24.0"
+    ],
+    [
+      "Linux 7.0.0-1018-aws x86_64",
+      "1.0.34",
+      "v22.23.5"
+    ]
+  ],
+  "manifest_verified": [
+    16,
+    16
+  ],
+  "zip_members": [
+    17,
+    17
+  ],
+  "cross_host_exact_files": 13,
+  "observations_per_host": 514,
+  "runtime_observer_calls_per_input": 2,
+  "plain_wasm_bytes": 377,
+  "observer_wasm_bytes": 435,
+  "local_wasm_replay": true,
+  "full_compiler_proof": false
+}

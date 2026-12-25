@@ -1,0 +1,13 @@
+# K38 actual two-call Wasm execution: source proof plus direct multiplicity witness
+
+[Verified run 51818359160](https://github.com/SmitVadodariya/rattle/actions/runs/51818359160), [tested source bf28f911](https://github.com/SmitVadodariya/rattle/tree/bf28f9111d25c192c37db35eabebc243a4e38941). All three jobs passed: x86-64 hosted Wasm, ARM64 hosted Wasm and independent cross-host compare. The two genuine target binaries were generated anew from the real K33 typed packets only after replaying the exact K37 original native/official solver evidence. Three explicit negative admission cases refused. Every input None and Some(0..255) passed both ordinary and observer execution on each host, so 514 full-domain observations per host (1,028 across hosts). Each observer call reported exactly two actual calls and reset correctly. Six invalid adapter control invocations per host trapped. The two module binaries and all 13 required source/proof/observation files matched across hosts.
+
+- Ordinary 377-byte Wasm, only `lent` export, SHA-256 fbd37a9601e90621a5211705139e6b0a6b540bfad29d08d030005d6c99c16425.
+- Separate validation-only observer 435-byte Wasm, SHA-256 48810cbd596d143787d668bc14bd0aeb909e2ea7091e46cba7a42a324ca68e4b. Its counter is evidence of actual direct call multiplicity, not a production runtime feature.
+- Raw `observations.json` SHA-256 c2b12933651ff272ec8b7b0a9f5348df64c19f1fba325f036b2113f4ad1a700c.
+- Both hosts used WABT 1.0.34; ARM64 Node v22.24.0, x64 Node v22.23.5.
+- Original ZIPs: [aarch64.zip](aarch64.zip), artifact 17861651246 (10,936 B); [x86_64.zip](x86_64.zip), artifact 17860154104 (10,934 B). Both CRC/path safe, all 16+16 internal manifest entries verified, total 34 ZIP members. Source and original packed MIR hashes bind to K37's original independently compiled source/MIR.
+
+The independent [replay.py](replay.py) validates exact ZIP and internal digests, 13 cross-host artifacts and all recorded observations, then locally executes only the two verified no-import Wasm modules, checking the complete input and negative-control domain. Actual local readback is [readback.json](readback.json); replay output matched the original hosted bytes exactly. `python3 replay.py` from this directory rechecks the durable artifacts (Node required).
+
+**Scope:** exact closed sequential two-call, private, non-reentrant `Option<u8>` cell. The source lease proof applies to that exact caller, not arbitrary aliases, imported/reentrant Wasm, generic borrowing, whole Rattle Std, general compiler porter, native ARM64 codegen or full compiler correctness theorem. Main and selected K36 baseline remain unchanged.
