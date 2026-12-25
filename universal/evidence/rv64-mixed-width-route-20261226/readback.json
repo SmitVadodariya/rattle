@@ -1,0 +1,89 @@
+{
+  "cross_zip_sha256": "6bc8c42e937e1d1abb82760f073774ffd3f8ad18494de7b6a132344f9ba6b9ba",
+  "physical_zip_sha256": "f969a2601c83f69d4f4329e4c7e31624bc33e75df7c47388a701c426bb413821",
+  "producer_zip_sha256": "eb4be1f933bfb91ce29f82f4fd3675a34c57288d205de89c65cb34d74475a758",
+  "cross_members": 245,
+  "physical_members": 5,
+  "manifest_entries": 244,
+  "original_producer_members": 108,
+  "hardware": [
+    "Linux riscv64",
+    "5.10.113-scw1",
+    "isa\t\t: rv64imafdcsu",
+    "mmu\t\t: sv39",
+    "Scaleway EM-RV1-C4M16S128-A",
+    "scaleway,em-rv1-c4m16s128-a",
+    "thead,th1520"
+  ],
+  "actual_primary_native_images": 6,
+  "actual_observer_images": 6,
+  "distinct_root_programs": 6,
+  "outcomes": {
+    "addok": {
+      "primary_return": 81,
+      "checked_failure": null,
+      "route_tag": 0,
+      "physical_sha256": {
+        "addok-rv64.elf": "7e3da02f61bd03262b64811b99e9a10f53ff3868ea96fbb3febd8fb43a5cd711",
+        "addok-rv64-observe.elf": "89341f09ab5ddbc81b237f911f115e41536f18ee90cb5b68a5e70afb2e83efdd"
+      },
+      "original_x64_elf_sha256": "7ec84383f8b58d93fd5a91fe9c15f4c0aa0c03f7cc040f39af606685bf4d1884",
+      "original_packed_mir_sha256": "1112d6255ffc56a3eff4c6a487de8005c522a5db8c83aa0e224e668ecd48988b"
+    },
+    "addfail": {
+      "primary_return": -4,
+      "checked_failure": "add",
+      "route_tag": 0,
+      "physical_sha256": {
+        "addfail-rv64.elf": "4f228865200743ca388d2a78b035605cc2e91af6c25e4d617f6db9370991d13f",
+        "addfail-rv64-observe.elf": "3713d22de3d72d0b6b27184b589467c1a3dca5494ee345d9f4daafecd110a8e7"
+      },
+      "original_x64_elf_sha256": "0298f98530b19fc0ea681bfc04496df5c8d983f32fcc9fd5a60da0a0bce74ef5",
+      "original_packed_mir_sha256": "8365a07cb6094c3b442772d2ca987cd79bbef44e1c4170f64c149f0d2f801fa8"
+    },
+    "subok": {
+      "primary_return": 83,
+      "checked_failure": null,
+      "route_tag": 1,
+      "physical_sha256": {
+        "subok-rv64.elf": "91110966b97fc16571fbdf2522b67159ef90d2a71e344af0e54e60aa2c5ca94e",
+        "subok-rv64-observe.elf": "9d2272af47602c8ae7f8cfea6f851e5e17487d30a62b15f4f83c80127ae75535"
+      },
+      "original_x64_elf_sha256": "1089003092c10a46c292af79828e76f30f98d5455eff1af5429b95ae86bab82d",
+      "original_packed_mir_sha256": "a353847763bfb98bccae9826e9c07a57d294422cbde10a96b1e3a716ab245b44"
+    },
+    "subfail": {
+      "primary_return": -4,
+      "checked_failure": "subtract",
+      "route_tag": 1,
+      "physical_sha256": {
+        "subfail-rv64.elf": "d5fd961312b8a7647c9a123a93235e06261ee36f2faf9a48329a11ed4647153e",
+        "subfail-rv64-observe.elf": "91f3a0a584a9d49e5d64174d68d7eb1655fd7d3dcbb17f1f9ffe8f3163497a50"
+      },
+      "original_x64_elf_sha256": "84ce7f8e1d7d943146ec6af27a817129e96fb49b030204736f7859e380c3a777",
+      "original_packed_mir_sha256": "2e25bf3fe280a9da08322b4e241ddbd359387370e390f4f3f4923153d4ecc6c8"
+    },
+    "tag2": {
+      "primary_return": 85,
+      "checked_failure": null,
+      "route_tag": 2,
+      "physical_sha256": {
+        "tag2-rv64.elf": "0d4e6777864f4715e87af52af6bdb1a870872d6c5a5e2eba6d0fa79b0083dfa7",
+        "tag2-rv64-observe.elf": "812c2792896eeb8cfb28dfaea39aa4d2f0304b9ac16470181f160075dd98ecf1"
+      },
+      "original_x64_elf_sha256": "20aba0d04c5c4436564f017a7a97cdfa6a89419cffe6ea477f95f60fd090218e",
+      "original_packed_mir_sha256": "90ef748ed264fa50f4c74f1478254a0c0d783a46d0db567ca6b2e017dfa4648b"
+    },
+    "tag255": {
+      "primary_return": 86,
+      "checked_failure": null,
+      "route_tag": 255,
+      "physical_sha256": {
+        "tag255-rv64.elf": "ddff93c83ee508dd1811f023a3bde9de889ac82a46672eea745e9df67ee3ec2a",
+        "tag255-rv64-observe.elf": "c48b49a99c25cf1361d4b0f13c2a23b1ecd402df5944680c2f45b819fa27ebc5"
+      },
+      "original_x64_elf_sha256": "b5fa17176f567a03f28d5ce2a5710ac9938b490835d1ca84edfd3c51270a6768",
+      "original_packed_mir_sha256": "753bd99093b778a225e21f8e759479126dba4a67ae89011594204845e0f36ccb"
+    }
+  }
+}
