@@ -34,7 +34,7 @@ fn ordinary_windows_startup_discloses_a_real_usable_session() {
 }
 
 #[test]
-#[ignore = "run alone; consumes most of the 256 MiB process backing ceiling"]
+#[ignore = "run alone; consumes most of the 768 MiB process backing ceiling"]
 fn real_windows_startup_capacity_refusal_then_real_door_and_rest() {
     let baseline = fixture_backed_bytes();
     let ballast_bytes = windows_managed_available() - (6 << 20);
@@ -127,7 +127,7 @@ fn actual_win32_job_limits_real_judge_admission_then_recovers() {
 }
 
 #[test]
-#[ignore = "must run alone; consumes most of the 256 MiB process backing ceiling"]
+#[ignore = "must run alone; consumes most of the 768 MiB process backing ceiling"]
 fn actual_machine_memory_retry_and_same_hand_recovery() {
     use std::cell::Cell;
     let n = LEAST + 101;
@@ -137,7 +137,7 @@ fn actual_machine_memory_retry_and_same_hand_recovery() {
     assert_eq!(hand.room, LEAST);
     let large = hand.most;
     let before = fixture_backed_bytes();
-    assert_eq!(large, 1 << 21);
+    assert_eq!(large, 1 << 23);
 
     let ballast_bytes = windows_managed_available() - (2 << 20);
     let ballast = fixture_ballast(ballast_bytes).expect("measured exclusive test backing");

@@ -843,7 +843,7 @@ mod win32 {
     const PROCESS_MEMORY_LIMIT: u32 = 0x0000_0100;
     const JOB_MEMORY_LIMIT: u32 = 0x0000_0200;
 
-    pub(super) const BACKING_CEILING: usize = 256 << 20;
+    pub(super) const BACKING_CEILING: usize = 768 << 20;
     static BACKED: AtomicUsize = AtomicUsize::new(0);
 
     #[repr(C)]

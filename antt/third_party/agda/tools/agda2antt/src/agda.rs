@@ -1144,8 +1144,9 @@ mod tests {
         assert!(error_message(&no_build).ends_with("copy of the library's sources)"));
     }
 
-    /// A stand-in for Agda: a shell script that notes each start in the file 'starts' beside it, and
+    /// A stand-in for Agda: a script that notes each start in the file 'starts' beside it, and
     /// then runs 'body' with each line of its input in $line. Returns the driver over it.
+    #[cfg(unix)]
     fn stand_in(test: &str, body: &str) -> Agda {
         let dir = std::env::temp_dir().join(format!("agda2antt-{}-{test}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
@@ -1177,16 +1178,61 @@ mod tests {
         }
     }
 
+    #[cfg(windows)]
+    fn stand_in(test: &str, body: &str) -> Agda {
+        let dir = std::env::temp_dir().join(format!("agda2antt-{}-{test}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let ps1 = dir.join("agda.ps1");
+        let cmd = dir.join("agda.cmd");
+        let ps_text = format!(
+            "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n\
+             Add-Content -Path (Join-Path $PSScriptRoot 'starts') -Value 'started'\n\
+             while ($null -ne ($line = [Console]::In.ReadLine())) {{\n{body}\n}}\n"
+        );
+        fs::write(&ps1, ps_text).unwrap();
+        fs::write(
+            &cmd,
+            "@echo off\r\npowershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"%~dp0agda.ps1\"\r\nexit /b %ERRORLEVEL%\r\n",
+        )
+        .unwrap();
+        Agda {
+            agda: cmd,
+            libraries: vec![],
+            flags: String::new(),
+            work: dir.join("work"),
+            own: false,
+        }
+    }
+
     /// The stand-in's answer to a load, and to a question about the module 'of'.
+    #[cfg(unix)]
     const LOADS: &str = r#"case "$line" in *Cmd_load*)
   echo '{"kind":"RunningInfo","message":"Checking M"}'
   echo 'JSON> {"kind":"DisplayInfo","info":{"kind":"AllGoalsWarnings"}}'
   echo '{"kind":"InteractionPoints","interactionPoints":[]}';; esac"#;
+    #[cfg(windows)]
+    const LOADS: &str = r#"if ($line.Contains('Cmd_load')) {
+  Write-Output '{"kind":"RunningInfo","message":"Checking M"}'
+  Write-Output 'JSON> {"kind":"DisplayInfo","info":{"kind":"AllGoalsWarnings"}}'
+  Write-Output '{"kind":"InteractionPoints","interactionPoints":[]}'
+}"#;
+
+    #[cfg(unix)]
     fn answers(of: &str, name: &str, modules: &str) -> String {
         format!(
             r#"case "$line" in *'AsIs "{of}")')
   echo 'JSON> {{"kind":"Status","status":{{}}}}'
   echo '{{"kind":"DisplayInfo","info":{{"kind":"ModuleContents","contents":[{{"name":"{name}","term":"T"}}],"names":[{modules}],"telescope":[]}}}}';; esac"#
+        )
+    }
+    #[cfg(windows)]
+    fn answers(of: &str, name: &str, modules: &str) -> String {
+        format!(
+            r#"if ($line.Contains('AsIs "{of}")')) {{
+  Write-Output 'JSON> {{"kind":"Status","status":{{}}}}'
+  Write-Output '{{"kind":"DisplayInfo","info":{{"kind":"ModuleContents","contents":[{{"name":"{name}","term":"T"}}],"names":[{modules}],"telescope":[]}}}}'
+}}"#
         )
     }
 
@@ -1211,8 +1257,13 @@ mod tests {
 
     #[test]
     fn a_submodule_that_agda_cannot_show_is_named_with_agda_s_words() {
+        #[cfg(unix)]
         let refuses = r#"case "$line" in *'AsIs "M.B")')
   echo '{"kind":"DisplayInfo","info":{"kind":"Error","error":{"message":"no such module"}}}';; esac"#;
+        #[cfg(windows)]
+        let refuses = r#"if ($line.Contains('AsIs "M.B")')) {
+  Write-Output '{"kind":"DisplayInfo","info":{"kind":"Error","error":{"message":"no such module"}}}'
+}"#;
         let body = [LOADS, &answers("M", "x", r#""A","B""#), refuses].join("\n");
         let said = stand_in("refused", &body).module_contents("M").unwrap_err();
         assert_eq!(
@@ -1223,7 +1274,10 @@ mod tests {
 
     #[test]
     fn how_agda_ended_is_said_with_its_last_words() {
+        #[cfg(unix)]
         let dies = "echo 'agda: Heap exhausted;' >&2; exit 251";
+        #[cfg(windows)]
+        let dies = "[Console]::Error.WriteLine('agda: Heap exhausted;'); exit 251";
         let said = stand_in("dies-loading", dies)
             .module_contents("M")
             .unwrap_err();
@@ -1231,7 +1285,11 @@ mod tests {
             said.to_string(),
             "agda could not show the contents of M: while it loaded what that needs, Agda ended with exit status 251: agda: Heap exhausted;"
         );
+        #[cfg(unix)]
         let later = r#"case "$line" in *'AsIs "M")') echo 'Error: no such option'; exit 1;; esac"#;
+        #[cfg(windows)]
+        let later =
+            r#"if ($line.Contains('AsIs "M")')) { Write-Output 'Error: no such option'; exit 1 }"#;
         let body = [LOADS, later].join("\n");
         let said = stand_in("dies-asked", &body)
             .module_contents("M")

@@ -109,10 +109,14 @@ fn plan(obs: &Observation, managed_available: usize) -> Option<StartupPlan> {
     if usable < MIN_INITIAL {
         return None;
     }
-    // Sizes up to 1 << 23 words (111 MiB eager Memory) leave room inside the 256 MiB
-    // process backing ceiling even while Hand::task overlaps old (9 MiB) and new Memory
-    // alongside Terms WordPages and Globals.
-    let largest_heap = if usable >= 160 * MIB {
+    // Sizes up to 1 << 25 words (~451 MiB eager Memory) leave room inside the 768 MiB
+    // process backing ceiling even while Hand::task overlaps old (1 << 23, ~115 MiB)
+    // and new Memory alongside Terms WordPages and Globals.
+    let largest_heap = if usable >= 640 * MIB {
+        1 << 25
+    } else if usable >= 320 * MIB {
+        1 << 24
+    } else if usable >= 160 * MIB {
         1 << 23
     } else if usable >= 96 * MIB {
         1 << 22

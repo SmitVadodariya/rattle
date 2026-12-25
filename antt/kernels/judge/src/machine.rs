@@ -1004,7 +1004,12 @@ impl<'h> Machine<'h> {
         Run(all)
     }
 
-    #[cfg(all(test, target_pointer_width = "64", not(antt_plain_way)))]
+    #[cfg(all(
+        test,
+        target_pointer_width = "64",
+        not(antt_plain_way),
+        not(target_os = "windows")
+    ))]
     pub(crate) fn zeros_unwritten(&mut self, n: usize) {
         self.top += n;
     }

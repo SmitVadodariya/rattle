@@ -66,11 +66,9 @@ jobs:
           Write-Output "=== antt-process-sys ===" | Tee-Object -Append -FilePath ../evidence/tests-process-sys.log
           cargo test --release --locked -p antt-process-sys --all-features -- --test-threads=1 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-process-sys.log
           if ($LASTEXITCODE -ne 0) { $failed += "antt-process-sys" }
-          Write-Output "=== agda2antt portable override & integration ===" | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
-          cargo test --release --locked -p agda2antt --test the_project_file_first --test deep_terms 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
-          if ($LASTEXITCODE -ne 0) { $failed += "agda2antt-integ" }
-          cargo test --release --locked -p agda2antt --bin agda2antt win32_ 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
-          if ($LASTEXITCODE -ne 0) { $failed += "agda2antt-win32" }
+          Write-Output "=== agda2antt full suite ===" | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
+          cargo test --release --locked -p agda2antt -- --test-threads=2 2>&1 | Tee-Object -Append -FilePath ../evidence/tests-agda2antt.log
+          if ($LASTEXITCODE -ne 0) { $failed += "agda2antt" }
           if ($failed.Count -gt 0) { Write-Error "Failed packages: $($failed -join ', ')"; exit 1 }
       - name: Run full antt-judge corpus (every test binary) and ignored Win64 tests
         if: ${{ !cancelled() }}
@@ -99,13 +97,14 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed += $t }
           }
           if ($failed.Count -gt 0) { Write-Error "Failed judge suites: $($failed -join ', ')"; exit 1 }
-      - name: Run native Win64 antt check on antt/lib*
+      - name: Run native Win64 antt check on antt/lib* and verify cache with antt-core --kernel both
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"
           $PSNativeCommandUseErrorActionPreference = $false
           $cache = Join-Path $env:RUNNER_TEMP "win64-antt-cache"
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $cache
           New-Item -ItemType Directory -Force -Path $cache | Out-Null
           $env:ANTT_CACHE_DIR = $cache
           $failed = @()
@@ -113,6 +112,22 @@ jobs:
             Write-Output "### $pkg" | Tee-Object -Append -FilePath evidence/win64-proofs.log
             ./antt/target/release/antt.exe check -j 4 $pkg 2>&1 | Tee-Object -Append -FilePath evidence/win64-proofs.log
             if ($LASTEXITCODE -ne 0) { $failed += $pkg }
+          }
+          $oantt = @(Get-ChildItem -Recurse -Filter "*.oantt" $cache)
+          Write-Output "oantt_count=$($oantt.Count)" | Tee-Object -FilePath evidence/win64-core-both.log
+          if (Select-String -Path evidence/win64-proofs.log -Pattern "cannot tell which build it is" -Quiet) {
+            Write-Output "cache_warning=present" | Tee-Object -Append -FilePath evidence/win64-core-both.log
+            $failed += "win64-cache-build-id"
+          } else {
+            Write-Output "cache_warning=absent" | Tee-Object -Append -FilePath evidence/win64-core-both.log
+          }
+          if ($oantt.Count -eq 0) {
+            $failed += "win64-cache-empty"
+          } else {
+            Write-Output "### antt-core --kernel both" | Tee-Object -Append -FilePath evidence/win64-core-both.log
+            ./antt/target/release/antt-core.exe --kernel both -j 1 --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --hashes $cache 2>&1 |
+              Tee-Object -Append -FilePath evidence/win64-core-both.log
+            if ($LASTEXITCODE -ne 0) { $failed += "antt-core-both" }
           }
           if ($failed.Count -gt 0) { Write-Error "Failed Win64 proof checks: $($failed -join ', ')"; exit 1 }
       - name: Upload verification logs
