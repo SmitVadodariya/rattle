@@ -1,0 +1,63 @@
+name: Native AArch64 checked mixed-width call and panic runtime
+on:
+  push:
+    branches: [exp/arm64-checked-panic-native-20261226]
+    paths: ['.github/workflows/arm64-checked-panic-native.yml','universal/ports/arm64/checked-panic/**']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  native:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/evidence/rv64-native-panic-20261225
+            universal/ports/arm64/checked-panic
+          persist-credentials: false
+      - name: Regenerate genuine typed bounded code and run direct native ELF
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          D=universal/ports/arm64/checked-panic
+          python3 -B "$D/build.py" evidence
+          cp "$D/"{build.py,run.py,linux-entry.S,abi.c} evidence/
+          cd evidence
+          { uname -smr; getconf LONG_BIT; cc --version | head -1; objdump --version | head -1; } > host.txt
+          git rev-parse HEAD > revision.txt
+          cc -Wall -Wextra -Werror abi.c -o abi.native
+          ./abi.native > abi.txt
+          flags=(-O2 -static -no-pie -ffreestanding -fno-builtin -fno-stack-protector -fno-pie -fno-tree-loop-distribute-patterns -mno-outline-atomics -nostdlib -Wl,--entry=_start,-z,noexecstack)
+          common=(linux-entry.S generated-lp64-stream.c generated-writer.c panic.c memory.c)
+          for mode in original mutant overflow relocated; do
+            for prefix in '' observe-; do
+              n="$prefix$mode"; extras=()
+              if [ -n "$prefix" ]; then extras=(-DRATTLE_OBSERVE); fi
+              cc "${flags[@]}" "${extras[@]}" "$mode-rattle_lowered_main.c" "$mode-original_leaf.c" "${common[@]}" -o "$n.elf"
+              objdump -d "$n.elf" > "$n.disasm"
+              readelf -h -l "$n.elf" > "$n.elf.info"
+              test -z "$(nm -u "$n.elf")"
+              ! grep -q INTERP "$n.elf.info"
+            done
+          done
+          cc "${flags[@]}" wrong-abi-main.c original-original_leaf.c "${common[@]}" -o wrong-abi.elf
+          objdump -d wrong-abi.elf > wrong-abi.disasm
+          python3 -B run.py . | tee readback.json
+      - name: Seal valid and incomplete results
+        if: always()
+        shell: bash
+        run: |
+          if [ -d evidence ]; then
+            (cd evidence; find . -type f ! -name SHA256SUMS -printf '%P\n' | LC_ALL=C sort | xargs -d '\n' sha256sum) > manifest
+            mv manifest evidence/SHA256SUMS
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: arm64-native-checked-panic-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
