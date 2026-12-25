@@ -1,0 +1,71 @@
+name: K45 closed scalar two-argument helper ABI lowering
+on:
+  push:
+    branches: [universal/wasm-k45-scalar-control]
+    paths: ['.github/workflows/k45-scalar-control.yml','universal/research/k45/build.py','universal/research/k45/check.cjs','universal/research/k45/pins.json']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/research/k37/evidence
+            universal/research/k38/evidence
+            universal/research/k39
+            universal/research/k40/evidence
+            universal/research/k41
+            universal/research/k42
+            universal/research/k43
+            universal/research/k44
+            universal/research/k45
+          persist-credentials: false
+      - shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          python3 universal/research/k45/build.py evidence
+          timeout 30s node universal/research/k45/check.cjs evidence
+          { uname -smr; python3 --version; node --version; } > evidence/host.txt
+          (cd evidence; sha256sum -- *) > sums
+          mv sums evidence/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: k45-${{ matrix.arch }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
+  compare:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with: {name: k45-x86_64, path: x64}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with: {name: k45-aarch64, path: arm}
+      - shell: bash
+        run: |
+          set -euo pipefail
+          (cd x64 && sha256sum -c SHA256SUMS)
+          (cd arm && sha256sum -c SHA256SUMS)
+          for p in arm/*; do
+            f="${p##*/}"
+            case "$f" in host.txt|SHA256SUMS) continue;; esac
+            cmp -- "$p" "x64/$f"
+          done
+          test -s x64/observations.json
+          for tag in exact swapped wrong_high; do test -s "x64/$tag.native-run.json"; test ! -e "arm/$tag.native-run.json"; done
+          sha256sum x64/*wasm x64/observations.json
+

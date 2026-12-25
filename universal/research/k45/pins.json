@@ -1,0 +1,79 @@
+{
+  "helper": {
+    "source": "96929305d8276b7d37c262a68e10cc2239a4e4d646e38b781c931681708cf6f2",
+    "mir": "6e72ccde319f42a812dcb89cce05bd9a2d9897b64fe907a1796fb981928035ba",
+    "typed": "aa7013cb16ff95f9f6326a0716d2d803460d7f24c7f32934bd4209a2d21b48cf",
+    "header": {
+      "kind": "source-only",
+      "name": "mixlib::mix",
+      "item": "12657741053890004266",
+      "variables": 15,
+      "terms": 0,
+      "result": "u16",
+      "target_authorized": false
+    },
+    "statements": 10,
+    "rows": 31
+  },
+  "cases": {
+    "exact": {
+      "source": "d8e21d79bfb657bb1ca6a177e02f19b68b37769695889768ebcc85710c9b3d6a",
+      "mir": "27e8275daff7f491a30f5eaab9e9699ef4dbc1d59122927741b21657512b0d6f",
+      "typed": "71b699383d17ae077ab428843668c85cc823b9bdcf2ceef90844fd46e5afedb5",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 31,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "statements": 44,
+      "rows": 95,
+      "native": "766db7039e4358c1878af97f160eb67e9cd0bf319ecf8fbbe97180a04a742b9c",
+      "result": 33,
+      "call_sites": 4
+    },
+    "swapped": {
+      "source": "34de0ddf9fbab4cbbc9000f774e712ea58f1f2a862f6a42c3205d09cc48c519f",
+      "mir": "7d3f9fa141b9d5cca61753cdf3041d442f05d560f7f6a35e849c84d133cba4d9",
+      "typed": "394c42c4f53f5f1aef7ff30b3941b1fba45508ef9722c0aba8ea2fd82aa8f21d",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 31,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "statements": 44,
+      "rows": 95,
+      "native": "894a7a88ac9192d95b383738da90cfe2b2151c257de5fae3f3e8a458be83feec",
+      "result": 4,
+      "call_sites": 4
+    },
+    "wrong_high": {
+      "source": "79a3f221b3078046b76060fdb8c792d9d8a86593e62bb2dc060cd037eb99cf88",
+      "mir": "176115d1d49c48d84be089177d3422be79200e0d09beec6ccf1f78e5b1e842f7",
+      "typed": "e4cd81a6aa362ba0b9984771ecb771b62234ac9fd280210d7324763b4c5ff484",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 31,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "statements": 44,
+      "rows": 95,
+      "native": "614edbd0111b083dc6d0b27d5274371488312c6f23499c6c95dcad5dde5cc453",
+      "result": 5,
+      "call_sites": 4
+    }
+  },
+  "archive": "516a2e5f5837041d76648ebe677fff86efc0e5a6d0b347cf97a0782a23c4c889",
+  "candidate": "5916492aaf3c2f98308aec4f0c56ce05b039ba3a"
+}
