@@ -1,0 +1,15 @@
+{
+  "revision": "6fabbc53383279a06601b8035ea5302765971b49",
+  "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+  "scope": "allocation site counters only for Elim/Con/Op/Memo, no strict-corpus completion claim",
+  "toolchain_exit": 0,
+  "baseline_exit": 0,
+  "profile_exit": 0,
+  "frames": 93,
+  "complete_io": true,
+  "profile_records": 6,
+  "all_reconciled": true,
+  "all_selected_sites_reconciled": true,
+  "consistent_unchanged_fixture_outcome": true
+}
