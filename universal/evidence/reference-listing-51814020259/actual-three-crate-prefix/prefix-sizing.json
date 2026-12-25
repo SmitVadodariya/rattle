@@ -1,0 +1,23 @@
+{
+  "actual_first_three_listing_crates": [
+    "core",
+    "os",
+    "access"
+  ],
+  "assembler_invoked": false,
+  "full_compiler_proof": false,
+  "full_listing_fit": "UNMEASURED",
+  "original_raw_bytes": 436136696,
+  "source": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "source_only_gzip_bytes": 15843113,
+  "source_only_gzip_sha": "9cb92e9af3b68dc5e356ad79a27d423b28e2d87bfdc5e1b715b786ac91653898",
+  "source_only_manifest_sha": "72ba401c81296c1ccbb5fd65d6a7c4f99e104266edc3dc07409b1ea35158cfe5",
+  "source_only_paths": 1299,
+  "source_only_raw_bytes": 172639518,
+  "source_only_restart_sufficiency": "UNTESTED",
+  "target_execution": false,
+  "whole_gzip_bytes": 37448844,
+  "whole_gzip_sha": "48d2af940b9705a72aae684909e08e7a9fa15d7b46d84fb98b08fd987bd76cab",
+  "whole_manifest_sha": "53e2d65d3ac0dcddcd5019211b4796efb0746f75b72f7324cf8677c3a03dc57b",
+  "whole_paths": 3056
+}

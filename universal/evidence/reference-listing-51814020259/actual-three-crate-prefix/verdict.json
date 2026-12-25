@@ -1,0 +1,10 @@
+{
+  "actual_pinned_listing_prefix_measured": true,
+  "fixture_main_only_for_frontend": true,
+  "full_compiler_proof": false,
+  "full_listing_fit": "UNMEASURED",
+  "full_listing_started": false,
+  "production_assembly_invoked": false,
+  "source_only_restart_sufficiency": "UNTESTED",
+  "target_execution": false
+}
