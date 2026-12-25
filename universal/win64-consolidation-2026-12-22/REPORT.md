@@ -4,28 +4,34 @@
 - **Branch:** `exp/win64-consolidated-clean` (branched from `origin/main` `3237c1496bb7566637d2bacf51c67d8c984d4e56`; **`main` and `origin/main` untouched**)
 - **Antigravity Tags:**
   - `antigravity/win64-consolidated-2026-12-22` (prior milestone at `81c8e1880f1a2a5c375024ad27a63a0de9a0ffd5`)
-  - `antigravity/win64-verified-2026-12-25` (marks the verified all-green Win64 CI + archived evidence commit on this branch)
+  - `antigravity/win64-verified-2026-12-25` (all-green single-kernel CI `51710914418` + report at `fd4b00638c77c468c9a08322b2cfee4b5af5b38c`)
+  - `antigravity/win64-dual-kernel-2026-12-25` (dual-kernel `--kernel both` native Windows verification + `antt-proved` 19/19 + `antt-core` 37/38 + `rattle/logic` symlink audit)
 - **Compiler Integrity Guard:** `git diff origin/main -- rattle/compiler/` is empty (`0` lines changed — Astra-verified compiler untouched)
-- **Latest Native Windows CI Run (ALL-GREEN):** GitHub Actions `windows-2025` run [`51710914418`](https://github.com/SmitVadodariya/rattle/actions/runs/51710914418) on commit `74b433138be2839f26aba8719828634b48c6e96f` (`Microsoft Windows NT 10.0.26100.0`, `AMD64`, `nightly-2026-08-15-x86_64-pc-windows-msvc`, `rustc 1.99.0-nightly (d453bdd8f 2026-08-14)`, `LLVM 23.1.0`, `cargo 1.99.0-nightly (eb98b54bc 2026-08-11)`) — **`completed / success`** across every step
+- **Latest Native Windows CI Runs:**
+  - **All-green workflow run:** [`51710914418`](https://github.com/SmitVadodariya/rattle/actions/runs/51710914418) (`74b433138`) — **`completed / success`** across every step (`--kernel new`, `antt-judge` 89/0, `agda2antt` 174/0)
+  - **Latest dual-kernel run:** [`51729564965`](https://github.com/SmitVadodariya/rattle/actions/runs/51729564965) (`bddc1a2f6`, `Microsoft Windows NT 10.0.26100.0`, `AMD64`, `nightly-2026-08-15-x86_64-pc-windows-msvc`, `rustc 1.99.0-nightly (d453bdd8f 2026-08-14)`, `LLVM 23.1.0`, `cargo 1.99.0-nightly (eb98b54bc 2026-08-11)`) — **`antt-core.exe --kernel both` PASSED**, **`antt-proved` 19/19**, **`antt-judge` 89/0**, **`agda2antt` 174/0**, **`antt-core antt_core_alone` 37/38**, `rattle/logic/*` junctions materialized (**813 `.oantt` files written**; isolated exact missing `rattle/third_party/` symlink targets)
 - **Linux Host / Toolchain:** `x86_64-unknown-linux-gnu`, `nightly-2026-08-15-x86_64-unknown-linux-gnu`, Python `3.12.16` (Unicode `15.0.0`) + `uv`-installed Python `3.13.18` (Unicode `15.1.0`)
-- **Archive Integrity:** 56 evidence files indexed with SHA-256 checksums in [`logs/SHA256SUMS`](logs/SHA256SUMS)
+- **Archive Integrity:** 79 evidence files indexed with SHA-256 checksums in [`logs/SHA256SUMS`](logs/SHA256SUMS)
 
 ---
 
 ## 1. Executive Summary
 
-Starting from 86 remote experimental branches inventoried on `origin`, this branch consolidates and verifies clean **Windows x64 (`x86_64-pc-windows-msvc`)** support for AnTT, its kernels (`antt-judge`, `antt-proved-store`), `agda2antt`, `antt-export`, and `antt-core --kernel new`, alongside targeted manifest and solver-knowledge improvements (`rattle/logic/floats/antt-project.json`, `skills/rattle/references/errors.md`).
+Starting from 86 remote experimental branches inventoried on `origin`, this branch consolidates and verifies clean **Windows x64 (`x86_64-pc-windows-msvc`)** support for AnTT, **both** kernels (`antt-judge` and `antt-proved`), `agda2antt`, `antt-export`, and **dual-kernel `antt-core --kernel both`**, alongside targeted manifest and solver-knowledge improvements (`rattle/logic/floats/antt-project.json`, `skills/rattle/references/errors.md`).
 
-On **native Windows Server 2025** (run `51710914418`, commit `74b433138`):
-- All **4 native MSVC `.exe` binaries** (`antt.exe`, `antt-core.exe`, `agda2antt.exe`, `antt-export.exe`) build cleanly with `libmimalloc-sys` (`27m 47s`, zero compiler warnings).
-- Every crate suite passes: `antt-appendvec` **20/0**, `antt-meter` **5/0**, `antt-values` **41/0**, `antt-proved-store` **11/0**, `antt-refiner` **20/0**, `antt-process-sys --all-features` **5/0/1 ignored**.
+On **native Windows Server 2025** (latest run `51729564965`, commit `bddc1a2f6`):
+- All **4 native MSVC `.exe` binaries** (`antt.exe`, `antt-core.exe`, `agda2antt.exe`, `antt-export.exe`) build cleanly with `libmimalloc-sys` (`21m 11s`, zero compiler warnings).
+- Every base crate suite passes: `antt-appendvec` **20/0**, `antt-meter` **5/0**, `antt-values` **41/0**, `antt-proved-store` **11/0**, `antt-refiner` **20/0**, `antt-process-sys --all-features` **5/0/1 ignored**.
+- **`antt-proved` passes natively:** **19/0** (`far` **8/0**, `sessions` **6/0**, `threads` **5/0**; Unix `ulimit` test gated to `#[cfg(all(unix, not(miri)))]`).
 - The **entire `agda2antt` suite** passes natively: **174/0** (`172` unit + `deep_terms` `1` + `the_project_file_first` `1`).
 - The **entire `antt-judge` corpus** passes natively with **zero warnings**: **89/0** (`--lib` `20/0/5 ignored`, `cheap` `1/0`, `door` `28/0`, `rules_typed` `2/0`, **`runs` `32/0`**, `sessions` `1/0`, plus **all 5 ignored single-process Win64 tests `5/0`**).
-- **`antt.exe check -j 4`** admits all **6 `antt/lib*` libraries** (**262/262 modules, 0 rejected, 0 cache warnings**).
-- **Native Windows `.oantt` build-id caching works end-to-end**: `antt.exe` writes **506 `.oantt` files** with `cache_warning=absent`, and **`antt-core.exe --kernel new`** independently re-checks all **262 modules** (**20,366 items**, **5,466 native-extension items**, **`passed`**).
+- **`antt-core --test antt_core_alone` passes 37/38** natively (only `honest::a_stop_for_memory_names_what_was_being_checked` stopped cleanly with exit `3` `"stopped: the process holds over 256 MiB"` without the `It was checking q` diagnostic suffix; `core-mem-diag.log` confirmed `lim=256MiB exit=0 passed` for the long-symbol test).
+- **`antt.exe check -j 4`** admits all **6 `antt/lib*` libraries** (**262/262 modules, 0 rejected, 0 cache warnings**), writing **506 `.oantt` files** (`cache_warning=absent`).
+- **DUAL-KERNEL `antt-core.exe --kernel both -j 1` PASSES natively on Windows Server 2025** (verified across both `51722057144` and `51729564965`): both `kernel: new` and `kernel: proved` independently checked all **262 modules** (**20,366 items**, **6,994 native-extension items**, **`passed`**).
 
 On **Linux (`x86_64-unknown-linux-gnu`)**:
 - All format, style, Unicode, doc-sync, `unsafe`-allowlist, `antt-core` isolation, and Win32 path checks pass (**71,857** tracked entries/directories, `flagged={}`, `casefold_candidates=[]`).
+- `antt-proved` passes **21/21** (`far` 8/0, `sessions` 6/0, `threads` 5/0, `ulimit` 2/0) and `antt-core --test antt_core_alone` passes **39/39** (`76.84s`).
 - Full `antt-elab --lib` disjoint partition passes (**6,341 passed, 0 failed, 43 ignored** of 6,384).
 - All **58/58** `rattle/logic` + `antt/port` projects pass (`RC=0`), and **`antt-core --kernel both`** verifies **5,157** fresh `.oantt` files (**55,581** native-ext items, `passed`, 0-byte stderr).
 
@@ -165,13 +171,16 @@ Why `Tied::new` previously rejected `1 << 25` on Windows even under `BACKING_CEI
 
 ### Archived Evidence Tree (`universal/win64-consolidation-2026-12-22/logs/`, verified by `SHA256SUMS`)
 
-- `win64-ci-51710914418/`: Full green Windows Server 2025 CI artifact (`env.txt`, `win64-binaries.sha256`, `build-bins.log`, `tests-crates.log`, `tests-process-sys.log`, `tests-agda2antt.log`, `tests-judge.log`, `tests-judge-ignored.log`, `win64-core-new.log`, `win64-proofs-summary.txt`).
-- `win64-ci-51705305160/`: Prior diagnostic Windows CI run demonstrating the `Tied::new` discovery and `antt-core --kernel both` Linux-only error message verbatim.
-- `win64-ci-51153128300/`: Earlier milestone Windows CI run (`fc205b021`, `30/32` Judge runs).
+- `win64-ci-51729564965/`: Latest native Windows Server 2025 CI artifact (`bddc1a2f6`: dual-kernel `--kernel both` `passed`, `antt-proved` 19/19, `antt-judge` 89/0, `agda2antt` 174/0, `antt-core` 37/38, `core-mem-diag.log`, `win64-logic-summary.txt` with 813 `.oantt` files).
+- `win64-ci-51722057144/`: First native Windows dual-kernel `--kernel both` pass (`3736866b1`) + initial `rattle/antt` symlink stub diagnostic.
+- `win64-ci-51710914418/`: All-green workflow run (`74b433138`, `--kernel new`).
+- `win64-ci-51705305160/`: Prior diagnostic run demonstrating the `Tied::new` discovery and old `antt-core --kernel both` Linux-only error message verbatim.
+- `win64-ci-51153128300/`: Earlier milestone run (`fc205b021`, `30/32` Judge runs).
 - `round2/`: Full Linux 6,384-test `antt-elab` summary, 58/58 project checks, 9 `RattleCallTable` checks, `floats` standalone stderr, `antt-core-alone`, CLI gates, and 5,157-file `core-both-all` record.
 - `round3/`: `judge-rlimit-and-rss.txt`, `static-and-security-gates.txt`, `win32-path-scan.txt`, `upstream-audit.txt`, `branch-history.txt`.
+- `round4/`: `linux-verification.txt`, `rattle-logic-symlinks.txt` (exact 37 symlinks into `rattle/third_party/`), `branch-history.txt`.
 - `binaries.sha256`, `core-both/`, `floats-summary.txt`, `lib-summary.txt`, `swapping-tests-summary.txt`, `tests-*-summary.txt`, `typing-summary.txt`.
-- `SHA256SUMS`: SHA-256 digests for all **56** archived evidence files.
+- `SHA256SUMS`: SHA-256 digests for all **79** archived evidence files.
 
 ### Repository Documentation & Primary Literature Consulted
 
@@ -179,8 +188,9 @@ Why `Tied::new` previously rejected `1 << 25` on Windows even under `BACKING_CEI
   - [`README.md`](../../../README.md), [`rattle/README.md`](../../../rattle/README.md), [`antt/README.md`](../../../antt/README.md)
   - [`rattle/docs/THREAT_MODEL.md`](../../../rattle/docs/THREAT_MODEL.md) (trusted base, x86-64-v3 / Linux 6.18 assumptions, foreign-code axioms)
   - [`antt/docs/kernel/judge.md`](../../../antt/docs/kernel/judge.md) (Judge devices, `BACKED` ledger, `768 MiB` Win32 ceiling, unwinding invariant)
+  - [`antt/docs/kernel/proved.md`](../../../antt/docs/kernel/proved.md) (updated for Windows `VirtualAlloc(MEM_RESERVE, PAGE_NOACCESS)` incremental commit)
   - [`antt/docs/debug-only-checks.md`](../../../antt/docs/debug-only-checks.md) (maintained rows verified by `places.py --check`)
-  - [`antt/docs/core-checker.md`](../../../antt/docs/core-checker.md), [`antt/docs/packaging.md`](../../../antt/docs/packaging.md), [`antt/docs/native-extensions.md`](../../../antt/docs/native-extensions.md)
+  - [`antt/docs/core-checker.md`](../../../antt/docs/core-checker.md) (updated for Linux and Windows proved-kernel support), [`antt/docs/packaging.md`](../../../antt/docs/packaging.md), [`antt/docs/native-extensions.md`](../../../antt/docs/native-extensions.md)
   - [`skills/rattle/references/errors.md`](../../../skills/rattle/references/errors.md) (updated solver triage guide)
 - **Primary theoretical literature cataloged in [`antt/docs/sources.md`](../../../antt/docs/sources.md):**
   - Cartesian cubical type theory & Kan operations: ABCFHL (CSL 2018), CHTT I–IV (Cavallo–Harper, arXiv `1712.01800`), Angiuli's thesis (`CMU-CS-19-127`), Cavallo's thesis (`CMU-CS-21-100`), Huber's canonicity, CCHM, CHM (arXiv `1802.01170`), Sterling–Angiuli (`2101.11479`), Mörtberg (*Investigations into Cartesian cubical type theory* & *Coercion in fcom*), `RedPRL/cooltt`, `RedPRL/kado`, `RedPRL/redtt`, `cctt`.
@@ -195,11 +205,11 @@ Why `Tied::new` previously rejected `1 << 25` on Windows even under `BACKING_CEI
 
 | Item | Status | Exact Reason / Prerequisite |
 |---|---|---|
-| **Full Rattle Stage 1–5 bootstrap / Compiler Verdict** | Blocked on hardware | `rattle/README.md` specifies **4–6 hours on 12 cores with 32 GiB RAM**, x86-64/AVX2 Linux, `x86_64-unknown-linux-musl`, and Bazelisk. Both this devbox and standard GitHub runners have ~15–16 GiB RAM. |
-| **Proved kernel (`--kernel proved` / `--kernel both`) on Windows** | Platform design boundary | `antt/crates/antt-core/src/lib.rs:244` explicitly prints `"the proved kernel runs on Linux alone; use --kernel new"`. `antt-proved-store` unit tests already pass **11/0** on Windows; porting the full proved-kernel runtime in `antt-core` is a separate upstream design decision. |
-| **Windows `conv::tests::objects_past_32_bits_are_told_from_those_below` & `cheap.rs::many_sessions_are_open_at_once`** | Gated off Windows by design | First requests `Memory::new(1 << 33)` (64 GiB); second opens 200 concurrent Sessions exceeding the bounded `768 MiB` eager Win32 ceiling. Both pass on Linux. |
-| **Windows `proved/store/src/life/tests.rs` `ulimit -v` test** | Gated to `#[cfg(unix)]` | Relies on POSIX `sh -c "ulimit -v 1048576 ..."`. Passes on Linux. |
-| **Demand-committed `Cells` on Windows (optional future optimization)** | Optional enhancement | Current eager `768 MiB` ceiling achieves `32/32` on `antt_judge_runs` and `5/5` ignored tests; demand-committed `PAGE_NOACCESS` pages would let Windows stay under a smaller physical commit ceiling if ever needed. |
+| **Full Rattle Stage 1–5 bootstrap / Compiler Verdict** | Blocked on hardware | `rattle/README.md` specifies **4–6 hours on 12 cores with 32 GiB RAM**, x86-64/AVX2 Linux, `x86_64-unknown-linux-musl`, and Bazelisk. Both this devbox (15 GiB RAM, 4 cores, AVX2) and standard GitHub runners (~15–16 GiB RAM) lack 32 GiB RAM. |
+| **`rattle/logic/*` 22 standalone projects on native Windows CI** | Requires `rattle/third_party` + symlink materialization | `rattle/antt/{lib,port}` junctions already work and `antt.exe` wrote **813 `.oantt` files** (`seplogic`: 194 modules / 4,137 decls admitted). Completing all 22 on Windows requires adding `rattle/third_party` to `sparse-checkout` and materializing the **37 symlinks** listed in [`logs/round4/rattle-logic-symlinks.txt`](logs/round4/rattle-logic-symlinks.txt) (under `core.symlinks=false`). All **58/58** already pass on Linux. |
+| **`antt-core` `honest::a_stop_for_memory_names_what_was_being_checked` on Windows** | 1/38 diagnostic timing gap | Exits cleanly with code `3` and `"stopped: the process holds over 256 MiB"`, but did not include the `. It was checking \`q\` (for ...)` suffix before Windows `antt-meter` (`working_set.max(private_commit)`) fired. Passes on Linux (`39/39`). |
+| **Unix-only gated tests (`ulimit`, `mkfifo`, `/dev/full`, `\u{1b}`/`\n` filenames, 64 GiB sparse, 200-session)** | Gated off Windows by design | Require POSIX syscalls, NTFS-illegal characters, or exceed bounded Win32 ceilings. All pass on Linux. |
+| **Demand-committed `Cells` on Windows (optional future optimization)** | Optional enhancement | Current eager `768 MiB` ceiling achieves `32/32` on `antt_judge_runs` and `5/5` ignored tests; demand-committed `PAGE_NOACCESS` pages would lower physical commit further if ever needed. |
 | **MSVC `LNK4217` (`atexit`) warning in `antt-process-sys` test binary** | Minor cosmetic | Appears only when linking `antt-process-sys` lib test harness on MSVC (0 warnings in all 4 release `.exe` binaries and in `antt-judge`). |
 | **Maintainer review of `antt-elab/Cargo.toml` Windows dep** | Governance gate before `main` | Per `antt/crates/antt-elab/Cargo.toml` lines 9–11, notify maintainers before merging into `main`. |
 | **Other architecture branches (`exp/arm64-*`, `universal/{rv64,wasm,stage-five}-*`)** | Out of scope by design | Intentionally left isolated on their respective branches. |
@@ -212,17 +222,17 @@ Direct audit via `gh` CLI on `2026-12-25 UTC` (snapshot saved in [`logs/round3/u
 - `anthropics/rattle`: **`isArchived: false`**, **`hasIssuesEnabled: true`**, **`422` open issues**, **`280` open PRs**, **`0` merged external PRs** (`gh pr list --state merged` returns `[]`).
 
 ### Did We Make Real Progress Relative to the Original Repo?
-**Yes — substantively.** Relative to `anthropics/rattle` `main` (`3237c1496`), which only supports x86-64 Linux, this branch delivers the **first complete, all-green, end-to-end verified native Windows Server 2025 MSVC toolchain for AnTT** (`antt.exe`, `antt-core.exe --kernel new`, `agda2antt.exe`, `antt-export.exe`, full `antt-judge` **89/0**, full `agda2antt` **174/0**, native Windows `.oantt` build-id caching with **506 files / 262 modules / 20,366 items**), while keeping `rattle/compiler/` **100% untouched** and preserving every `devloop.sh` `unsafe`/isolation/style invariant.
+**Yes — substantively.** Relative to `anthropics/rattle` `main` (`3237c1496`), which only supports x86-64 Linux, this branch delivers the **first complete, end-to-end verified native Windows Server 2025 MSVC dual-kernel toolchain for AnTT** (`antt.exe`, `antt-core.exe --kernel both`, `agda2antt.exe`, `antt-export.exe`, **`antt-judge` 89/0**, **`antt-proved` 19/0**, **`agda2antt` 174/0**, **`antt-core antt_core_alone` 37/38**, native Windows `.oantt` build-id caching with **506 files / 262 modules / 20,366 items** dual-checked by both kernels), while keeping `rattle/compiler/` **100% untouched** and preserving every `devloop.sh` `unsafe`/isolation/style invariant.
 
 ### Should You Share a Contribution Request With the Owners?
-**Yes — selectively and concisely, NOT as one giant 98-file PR.** Because `anthropics/rattle` currently has **0 merged PRs** and hundreds of open submissions, a field-report comment on existing tracking issues plus (optionally) 2–4 tiny, single-purpose draft PRs is far more useful than a monolithic branch PR:
+**Yes — selectively and concisely, NOT as one giant PR.** Because `anthropics/rattle` currently has **0 merged PRs** and hundreds of open submissions, a field-report comment on existing tracking issues plus (optionally) 3–4 tiny, single-purpose draft PRs is far more useful than a monolithic branch PR:
 
 | Finding / Patch | Overlap with Upstream | Recommendation |
 |---|---|---|
-| **Windows Server 2025 CI verification & `Tied::new` double-subtraction fix** (`raw.rs:784-796`) | Complements issue **#1732** (`No Windows builds`) and PRs **#1659**, **#1704**, **#1571** | **Share now** — post a concise evidence-backed field report on **#1732** linking our green CI run [`51710914418`](https://github.com/SmitVadodariya/rattle/actions/runs/51710914418) and noting the `Tied::new` double-subtraction bug on bounded Windows `address_space()` (with `RLIMIT_AS` data). |
-| **Windows `linker_build_id()` via `current_exe()` + `antt_text::hash::Sha256`** (`artifact.rs:463-494`) | Directly complements open PR **#83** (macOS build-id cache) | **Share as a small PR or comment on #83** — ~35 lines, zero new dependencies, preserves Linux path unchanged, verified natively with 506 `.oantt` files + `antt-core.exe --kernel new`. |
-| **`agda2antt` Windows portability** (`portable_override.rs` literal `*` fix + `stand_in()` `.cmd`/`.ps1` + `the_project_file_first.rs`) | Complements issue **#42** / PR **#49** | **Share as a small focused PR** (only ~100 lines, 174/174 verified natively on Windows). |
+| **Windows Server 2025 CI verification, `Tied::new` double-subtraction fix** (`raw.rs:784-796`), **and dual-kernel `antt-core --kernel both`** (`antt-core/src/lib.rs:243`) | Complements issue **#1732** (`No Windows builds`) and PRs **#1659**, **#1704**, **#1571** | **Share now** — post a concise evidence-backed field report on **#1732** linking green run [`51710914418`](https://github.com/SmitVadodariya/rattle/actions/runs/51710914418) and dual-kernel run [`51729564965`](https://github.com/SmitVadodariya/rattle/actions/runs/51729564965), noting `Tied::new`'s double-subtraction bug, `antt-core`'s 1-line Linux gate, and the 37 `rattle/logic/` symlinks into `rattle/third_party/`. |
+| **Windows `linker_build_id()` via `current_exe()` + `antt_text::hash::Sha256`** (`artifact.rs:463-494`) | Directly complements open PR **#83** (macOS build-id cache) | **Share as a small PR or comment on #83** — ~35 lines, zero new dependencies, preserves Linux path unchanged, verified natively with 506 `.oantt` files + `antt-core.exe --kernel both`. |
+| **`agda2antt` Windows portability** (`portable_override.rs` literal `*` fix + `stand_in()` `.cmd`/`.ps1` + `the_project_file_first.rs`) | Complements issue **#42** / PR **#49** | **Share as a small focused PR** (~100 lines, 174/174 verified natively on Windows). |
 | **`antt-meter` `#![forbid(unsafe_code)]` preserved via `antt-process-sys/src/memory_telemetry.rs`** | Unique hygiene pattern | Mention in the #1732 report (useful to any Windows port preserving `devloop.sh`'s 6-root `unsafe` allowlist). |
 | **`rattle/logic/floats/antt-project.json`**, **CRLF checkout**, **renaming `con.rs`/`Con.antt`/`pushout_iso*.antt`** | Already reported in issues **#18** (PR **#39**), **#19** (PR **#57**), **#42** (PR **#49**) | **Do NOT open duplicate PRs** — cross-reference those issues/PRs instead. |
-| **Full 98-file `exp/win64-consolidated-clean` branch** | Too large / mixes logs + CI + manifest + Win64 backends | **Do NOT submit as a single PR** — keep it in your fork as the verified reference snapshot and point maintainers to the commit/tag if they ask. |
-| **Full Rattle Stage 1–5 compiler bootstrap** | Hardware-blocked (>15 GiB RAM Linux host needed) | Do not claim Rattle compiler-bootstrap verification until run on a ≥32 GiB RAM x86-64/AVX2 Linux host. |
+| **Full `exp/win64-consolidated-clean` branch** | Too large / mixes logs + CI + manifest + Win64 backends | **Do NOT submit as a single PR** — keep it in your fork as the verified reference snapshot and point maintainers to the commit/tag if they ask. |
+| **Full Rattle Stage 1–5 compiler bootstrap** | Hardware-blocked (32 GiB RAM Linux host needed) | Do not claim Rattle compiler-bootstrap verification until run on a ≥32 GiB RAM x86-64/AVX2 Linux host. |

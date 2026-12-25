@@ -1,0 +1,9 @@
+# Verified on Linux x86_64-unknown-linux-gnu for proved-kernel Win64 enablement
+places.py --check: ok: all 104 lines that mention debug_assert or debug_assertions, in 95 items, have their rows
+words.py --check: words: ok, 29 samples
+american.py --check: exit 0
+cargo fmt --check: exit 0 (on bddc1a2f6)
+cargo check --target x86_64-pc-windows-msvc -p antt-proved --all-targets: exit 0 (0 warnings)
+cargo clippy -p antt-proved -p antt-core --all-targets -- -D warnings: exit 0
+cargo test --release -p antt-proved -- --test-threads=1: 21 passed, 0 failed (far 8/0, sessions 6/0, threads 5/0, ulimit 2/0)
+cargo test -p antt-core --test antt_core_alone -- --test-threads=2: 39 passed, 0 failed (76.84s)

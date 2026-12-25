@@ -1,0 +1,46 @@
+### rattle/logic/assembly
+antt: rattle/logic/assembly\antt-project.json: cannot mount rattle\logic\assembly\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/assertions
+antt: rattle/logic/assertions\antt-project.json: cannot mount rattle\logic\assertions\..\..\antt\port\collections at "collections": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/checker
+antt: rattle/logic/checker\antt-project.json: cannot mount rattle\logic\checker\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/contracts
+antt: rattle/logic/contracts\antt-project.json: cannot mount rattle\logic\contracts\..\..\antt\port\collections at "collections": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/coroutines
+antt: rattle/logic/coroutines\antt-project.json: cannot mount rattle\logic\coroutines\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/descriptions
+antt: rattle/logic/descriptions\antt-project.json: cannot mount rattle\logic\descriptions\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/floats
+antt: rattle/logic/floats\antt-project.json: cannot mount rattle\logic\floats\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/foreign
+antt: rattle/logic/foreign\antt-project.json: cannot mount rattle\logic\foreign\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/futures
+antt: rattle/logic/futures\antt-project.json: cannot mount rattle\logic\futures\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/generated
+antt: rattle/logic/generated\antt-project.json: cannot mount rattle\logic\generated\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/glue
+antt: rattle/logic/glue\antt-project.json: cannot mount rattle\logic\glue\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/guarantees
+antt: rattle/logic/guarantees\antt-project.json: cannot mount rattle\logic\guarantees\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/ownership
+antt: rattle/logic/ownership\antt-project.json: cannot mount rattle\logic\ownership\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/reordering
+antt: rattle/logic/reordering\antt-project.json: cannot mount rattle\logic\reordering\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/routines
+antt: rattle/logic/routines\antt-project.json: cannot mount rattle\logic\routines\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/sep
+antt: rattle/logic/sep\antt-project.json: cannot mount rattle\logic\sep\..\..\antt\port\collections at "collections": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/specs
+antt: rattle/logic/specs\antt-project.json: cannot mount rattle\logic\specs\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/statements
+antt: rattle/logic/statements\antt-project.json: cannot mount rattle\logic\statements\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/swapping
+antt: rattle/logic/swapping\antt-project.json: cannot mount rattle\logic\swapping\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/triples
+antt: rattle/logic/triples\antt-project.json: cannot mount rattle\logic\triples\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/types
+antt: rattle/logic/types\antt-project.json: cannot mount rattle\logic\types\..\..\antt\port\collections at "collections": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+### rattle/logic/typing
+antt: rattle/logic/typing\antt-project.json: cannot mount rattle\logic\typing\..\..\antt\lib\native at "native": cannot read its antt-project.json: The system cannot find the path specified. (os error 3)
+logic_ok=0 logic_fail=22
+logic_oantt_count=0
