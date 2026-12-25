@@ -1,7 +1,7 @@
 name: Native Judge integrated strict and compatibility validation
 on:
   push:
-    branches: ['review/win64-integrated-dual-profile-20261226']
+    branches: ['review/win64-read-before-closed-fold-20261226']
   workflow_dispatch:
 permissions:
   contents: read

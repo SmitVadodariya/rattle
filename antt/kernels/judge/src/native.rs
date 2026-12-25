@@ -663,6 +663,45 @@ impl<'h> Machine<'h> {
         self.force(v)
     }
 
+    /// A helper's body is not part of a speculative read. Only narrow the
+    /// fold after ordinary evaluation has already recorded that immutable body
+    /// in the current answer. Require the actual structural length function:
+    /// one closed lambda, a one-field same-inductive elimination to Nat,
+    /// zero at nil and one Nat successor of the recursive hypothesis at cons.
+    /// A named helper with a seal, late/unread body, symbol-dependent term,
+    /// arbitrary computation or other result remains on the ordinary path.
+    fn already_read_closed_nat_length(&self, fun: DefId, nil: ConId) -> Option<()> {
+        if !self.reads.has(Read::Body, fun.0) { return None; }
+        let def = self.g.def(fun);
+        let crate::globals::Body::Defined(helper) = def.body else { return None };
+        if def.levels != 0 || !self.terms.closed(helper) || self.terms.flags(helper) != 0 {
+            return None;
+        }
+        let (binders, body) = self.terms.lams(helper);
+        if binders != 1 { return None; }
+        let (cases, &[scrutinee]) = self.terms.app(body)? else { return None };
+        if self.terms.var(scrutinee) != Some(0) { return None; }
+        let (head, shared) = self.terms.app(cases)?;
+        let Node::Elim(owner, 0, ls, 3, 0) = self.terms.node(head) else { return None };
+        if shared.len() != 3 || !self.terms.levels(ls).is_empty()
+            || !self.reads.has(Read::Text, owner.0)
+            || self.g.data(owner).first_con != nil
+        { return None; }
+        let nat = self.g.sort_of(Extension::Nat)?;
+        if !self.reads.has(Read::Text, nat.0) { return None; }
+        let (one, motive) = self.terms.lams(shared[0]);
+        if one != 1 || !matches!(self.terms.node(motive), Node::Data(d, 0, _) if d == nat) {
+            return None;
+        }
+        if !matches!(self.terms.node(shared[1]), Node::Nat(0))
+            && !matches!(self.terms.node(shared[1]), Node::Con(c, xs) if c == self.zero && xs.is_empty())
+        { return None; }
+        let (two, method) = self.terms.lams(shared[2]);
+        if two != 2 { return None; }
+        let Node::Con(c, &[argument]) = self.terms.node(method) else { return None };
+        (c.0 == self.zero.0 + 1 && self.terms.var(argument) == Some(0)).then_some(())
+    }
+
     /// A closed, nondependent right fold at Nat: zero; then ADD(f(tail), hyp).
     /// Keep demand left-to-right; fallback does not fabricate a head or a zero.
     /// Only exact, bound native addition at monomorphic NO-level arguments.
@@ -690,9 +729,10 @@ impl<'h> Machine<'h> {
         }
         let (fun, &[arg]) = self.terms.app(term)? else { return None };
         let (fun, ls) = self.terms.def(fun)?;
-        if !self.terms.levels(ls).is_empty() || self.g.def(fun).levels != 0
-            || self.terms.var(arg) != Some(1)
-        { return None; }
+        if !self.terms.levels(ls).is_empty() || self.terms.var(arg) != Some(1) {
+            return None;
+        }
+        self.already_read_closed_nat_length(fun, nil)?;
         // call_anew checks a sealed alias before dispatching a native op.
         // Match only the ordinary non-alias path of an already-read sealed
         // definition. Do not create a new interface dependency to speculate.
