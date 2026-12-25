@@ -1,0 +1,54 @@
+name: Native AArch64 one dynamic checked-add ELF
+on:
+  push:
+    branches: [exp/arm64-dynamic-checked-native-20261226]
+    paths: ['.github/workflows/arm64-dynamic-checked-native.yml','universal/ports/arm64/dynamic-checked/**']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  native:
+    if: github.repository == 'SmitVadodariya/rattle' && !github.event.repository.private
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            universal/evidence/rv64-native-panic-20261225
+            universal/evidence/rv64-dynamic-arithmetic-20261226
+            universal/ports/arm64/dynamic-checked
+          persist-credentials: false
+      - name: Re-emit authentic checked function once; execute one native ELF on all inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+          D=universal/ports/arm64/dynamic-checked
+          python3 -B "$D/build.py" evidence
+          cp "$D/"{build.py,run.py,report.S} evidence/
+          cc -O2 -fno-lto -fno-optimize-sibling-calls -Wall -Wextra -Werror -static -no-pie evidence/driver.c evidence/leaf.c evidence/core.c evidence/report.S -o evidence/dynamic.elf
+          readelf -h -l evidence/dynamic.elf > evidence/dynamic.elf.info
+          ! grep -q INTERP evidence/dynamic.elf.info
+          for pair in 'main main' 'compiled_leaf leaf' 'rv64_linux_panic_abort abort' 'rv64_linux_report report'; do
+            read -r symbol name <<< "$pair"
+            objdump -d --disassemble="$symbol" evidence/dynamic.elf > "evidence/$name.disasm"
+          done
+          { uname -smr; getconf LONG_BIT; cc --version | head -1; } > evidence/host.txt
+          git rev-parse HEAD > evidence/revision.txt
+          python3 -B "$D/run.py" evidence aarch64 | tee evidence/run.log
+      - name: Seal complete or incomplete artifact
+        if: always()
+        shell: bash
+        run: |
+          if [ -d evidence ]; then
+            (cd evidence; find . -type f ! -name SHA256SUMS -printf '%P\n' | LC_ALL=C sort | xargs -d '\n' sha256sum) > manifest
+            mv manifest evidence/SHA256SUMS
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: arm64-native-dynamic-checked-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
