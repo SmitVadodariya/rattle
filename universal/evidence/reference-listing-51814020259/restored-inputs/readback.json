@@ -1,0 +1,25 @@
+{
+  "predecessor": {
+    "run": "51814020259",
+    "source": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "zip_sha256": "7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a",
+    "members_verified": 15,
+    "stage0_files_verified": 4,
+    "listing_exit": 124,
+    "listing_work_present": false,
+    "final_verified_mir_present": false,
+    "formal_theorem_tested": false
+  },
+  "listing_crates": 79,
+  "verified_crates": 190,
+  "union_rt_paths": 3547,
+  "actual_mir_tar_members": 3518,
+  "actual_mir_tar_unique_paths": 3518,
+  "exact_this_run_tar_bytes": 30740480,
+  "exact_this_run_tar_sha256": "f54026e11a40662302d4db6644651f1578cfc6e182c0408f7bb9e8abf33be25b",
+  "source_pin": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "final_listing_available": false,
+  "compiler_invoked": false,
+  "mir_emitted": false,
+  "proof_checked": false
+}
