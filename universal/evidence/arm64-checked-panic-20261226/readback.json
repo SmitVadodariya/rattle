@@ -1,0 +1,14 @@
+{
+  "native_archive_members": 130,
+  "native_direct_verdicts": 8,
+  "native_exact_reports": 4,
+  "native_manifest_entries": 129,
+  "native_negative_wrong_ninth_sigtrap": 1,
+  "native_real_report_error_sigill": 2,
+  "regenerated_body_count": 9,
+  "scope": "bounded original checked mixed-width caller, native AArch64 Linux; no general compiler proof",
+  "source_archive_members": 146,
+  "source_input_files_byte_exact": 55,
+  "source_manifest_entries": 145,
+  "typed_admission_refusals": 4
+}
