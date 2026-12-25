@@ -1,0 +1,10 @@
+{
+  "judge (windows-2025)": [
+    "2026-12-23T03:05:48.1194734Z shared-hypothesis original: 12 verdicts; claim=0",
+    "2026-12-23T03:05:48.6633466Z shared-hypothesis mutation: 12 verdicts; claim=2"
+  ],
+  "judge (ubuntu-24.04)": [
+    "2026-12-23T03:05:23.9578363Z shared-hypothesis original: 12 verdicts; claim=0",
+    "2026-12-23T03:05:24.2577733Z shared-hypothesis mutation: 12 verdicts; claim=2"
+  ]
+}

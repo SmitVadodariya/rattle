@@ -1,0 +1,83 @@
+   Compiling antt-judge v0.0.0 (<local-geometry-checkout>/kernels/judge)
+    Finished `release` profile [optimized] target(s) in 39.81s
+     Running tests/cheap.rs (target/release/build/antt-judge/3073183cc38cdbbc/out/antt_judge_cheap-3073183cc38cdbbc)
+
+running 4 tests
+test a_held_public_door_uses_the_known_level_on_subsequent_frames ... ok
+test bounded_unrolling_accepts_the_original_but_rejects_a_changed_conclusion ... shared-hypothesis original: 12 verdicts; claim=0
+shared-hypothesis mutation: 12 verdicts; claim=2
+ok
+test many_sessions_are_open_at_once ... ok
+test sessions_and_doors_in_turn_use_nothing_up ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+
+     Running tests/runs.rs (target/release/build/antt-judge/add5c185d7c3f5df/out/antt_judge_runs-add5c185d7c3f5df)
+
+running 32 tests
+test a_link_of_a_long_run_takes_nothing_from_dear_calls ... task-limit=None cost=(1607276, 67315664) room=8388608
+objects(count,words,kind)=[(1521174, 7605998, Some(Memo)), (55065, 330390, Some(Elim)), (55831, 167543, Some(Con)), (255, 1017, Some(Cases)), (134, 898, Some(Call)), (50, 350, Some(Op)), (22, 135, Some(App)), (3, 10, Some(Rec))] scratch(raw,zeros)=(150, 0) heap=8106549 stack_peak=441191 context=131072 charged=5982
+ok
+test a_logarithm_is_not_charged_the_width_of_its_argument ... ok
+test a_wide_frame_stays_in_its_room ... ok
+test an_argument_that_nothing_needs_is_not_forced ... ok
+test an_object_of_very_many_parts_keeps_them_all ... task-limit=None cost=(109250, 33651280) room=8388608
+objects(count,words,kind)=[(298, 2156600, Some(Call)), (19999, 119994, Some(Elim)), (20000, 60000, Some(Con)), (28, 49576, Some(Thunk)), (2, 16761, Some(Clo)), (285, 1995, Some(Asked)), (260, 1041, Some(Pi)), (16, 64, Some(Cases))] scratch(raw,zeros)=(0, 1775225) heap=4181451 stack_peak=163831 context=131072 charged=392
+task-limit=None cost=(148609, 34847824) room=8388608
+objects(count,words,kind)=[(1431, 2164531, Some(Call)), (2170, 191224, Some(Thunk)), (19999, 119994, Some(Elim)), (20000, 60000, Some(Con)), (2, 16761, Some(Clo)), (285, 1995, Some(Asked)), (260, 1041, Some(Pi)), (16, 64, Some(Cases))] scratch(raw,zeros)=(0, 1775225) heap=4331030 stack_peak=163831 context=131072 charged=381
+task-limit=None cost=(232961, 36040016) room=8388608
+objects(count,words,kind)=[(1432, 2214035, Some(Call)), (2170, 191224, Some(Thunk)), (20001, 120006, Some(Elim)), (20001, 60003, Some(Con)), (2, 16761, Some(Clo)), (285, 1995, Some(Asked)), (260, 1041, Some(Pi)), (17, 68, Some(Cases))] scratch(raw,zeros)=(0, 1775225) heap=4380578 stack_peak=163831 context=131072 charged=99857
+ok
+test code_for_few_arguments_is_not_run_at_many ... ok
+test each_long_run_has_its_two_answers ... ok
+test shared::a_call_that_makes_its_argument_again ... ok
+test shared::a_method_that_is_a_name ... ok
+test shared::a_pair_that_both_roads_come_to_in_vain ... ok
+test shared::a_tube_that_comes_to_a_numeral ... task-limit=None cost=(571431, 56003216) room=8388608
+objects(count,words,kind)=[(400000, 2400000, Some(Elim)), (200001, 1800009, Some(HCom)), (600000, 1800000, Some(Con)), (200002, 600006, Some(Delay)), (5, 25, Some(Subst)), (6, 22, Some(Rec)), (3, 21, Some(Asked)), (4, 20, Some(Entry))] scratch(raw,zeros)=(400078, 0) heap=7000258 stack_peak=139288 context=131072 charged=120
+ok
+test shared::a_yes_over_long_lists ... task-limit=None cost=(900801, 39229408) room=8388608
+objects(count,words,kind)=[(586649, 3519894, Some(Elim)), (358133, 1313465, Some(Con)), (16871, 67481, Some(Rec)), (206, 1419, Some(Call)), (156, 780, Some(Clo)), (23, 91, Some(Cases)), (20, 84, Some(Thunk)), (7, 28, Some(Var))] scratch(raw,zeros)=(0, 0) heap=4903306 stack_peak=131079 context=131072 charged=370
+ok
+test shared::an_argument_before_and_after_it_is_forced ... ok
+test shared::an_argument_that_the_last_case_forces_through_a_call ... ok
+test shared::arguments_that_apply_the_hypothesis ... ok
+test shared::functions_bound_by_lets ... ok
+test shared::hypotheses_of_a_field_with_a_domain ... ok
+test shared::many_arguments_of_fields_compared_in_vain ... ok
+test shared::many_fields_compared_in_vain ... ok
+test shared::many_pairs_of_recursions ... ok
+test shared::many_paths_take_little_room ... ok
+test shared::many_uses_of_arguments_that_are_dear ... ok
+test shared::many_uses_of_one_pair_of_recursions ... ok
+test shared::small_definitions ... ok
+test shared::the_base_case_of_a_recursion ... ok
+test the_length_of_each_tail_of_a_long_list_is_found_once ... task-limit=Some(Memory) cost=(882011, 67108696) room=8388608
+objects(count,words,kind)=[(882014, 5292084, Some(Elim)), (1032011, 3096033, Some(Con)), (5, 30, Some(Call)), (3, 21, Some(Op)), (5, 15, Some(Cases)), (3, 10, Some(Rec)), (2, 10, Some(Subst)), (2, 8, Some(Data))] scratch(raw,zeros)=(42, 0) heap=8388294 stack_peak=139308 context=131072 charged=249
+task-limit=Some(Memory) cost=(882011, 67108696) room=8388608
+objects(count,words,kind)=[(882014, 5292084, Some(Elim)), (1032011, 3096033, Some(Con)), (5, 30, Some(Call)), (3, 21, Some(Op)), (5, 15, Some(Cases)), (3, 10, Some(Rec)), (2, 10, Some(Subst)), (2, 8, Some(Data))] scratch(raw,zeros)=(42, 0) heap=8388294 stack_peak=139308 context=131072 charged=249
+
+thread '<unnamed>' (119) panicked at kernels/judge/tests/runs.rs:137:44:
+assertion `left == right` failed: yes: Some("Tails.")
+  left: 3
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'the_length_of_each_tail_of_a_long_list_is_found_once' (118) panicked at kernels/judge/tests/runs.rs:141:38:
+answers: Any { .. }
+FAILED
+test the_operations_answer_at_literals_alone ... ok
+test what_a_call_came_to_under_a_face_is_forced ... ok
+test what_a_task_found_again_ends_with_it ... ok
+test what_a_task_learned_of_a_text_ends_with_it ... ok
+test what_is_derived_is_typed_within_a_bound ... ok
+test what_passes_within_a_limit_passes_within_a_greater_one ... ok
+
+failures:
+
+failures:
+    the_length_of_each_tail_of_a_long_list_is_found_once
+
+test result: FAILED. 31 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.65s
+
+error: test failed, to rerun pass `-p antt-judge --test antt_judge_runs`

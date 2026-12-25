@@ -1,8 +1,8 @@
-name: Win64 consolidated verification (exp/win64-consolidated-clean)
+name: Win64 evidence-selected verification
 
 on:
   push:
-    branches: [exp/win64-consolidated-clean]
+    branches: [review/win64-evidence-selection-20261225]
   workflow_dispatch:
 
 permissions:
@@ -179,6 +179,8 @@ jobs:
             cargo test --release --locked -p antt-judge --lib $t -- --exact --ignored --nocapture 2>&1 |
               Tee-Object -Append -FilePath ../evidence/tests-judge-ignored.log
             if ($LASTEXITCODE -ne 0) { $failed += $t }
+            # libtest exits 0 when an exact name selects zero tests. Require the actual witness.
+            if (!(Select-String -LiteralPath ../evidence/tests-judge-ignored.log -SimpleMatch "test $t ... ok" -Quiet)) { $failed += "missing:$t" }
           }
           if ($failed.Count -gt 0) { Write-Error "Failed judge suites: $($failed -join ', ')"; exit 1 }
       - name: Run native Win64 antt check on antt/lib* + rattle/logic/* and verify cache with antt-core --kernel both
@@ -231,6 +233,7 @@ jobs:
           $cubicalRc = $LASTEXITCODE
           Write-Output "cubical_rc=$cubicalRc" | Tee-Object -Append -FilePath evidence/win64-logic.log
           if ($cubicalRc -ne 0) { $failed += "antt/port/cubical" }
+          if ($logicOk -lt 22) { $failed += "incomplete-logic-discovery" }
           if (Select-String -Path evidence/win64-logic.log -Pattern "cannot tell which build it is" -Quiet) {
             Write-Output "logic_cache_warning=present" | Tee-Object -FilePath evidence/win64-logic-core-both.log
             $failed += "win64-logic-cache-build-id"

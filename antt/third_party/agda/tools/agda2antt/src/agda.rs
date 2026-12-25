@@ -1144,33 +1144,39 @@ mod tests {
         assert!(error_message(&no_build).ends_with("copy of the library's sources)"));
     }
 
-    /// A stand-in for Agda: a script that notes each start in the file 'starts' beside it, and
-    /// then runs 'body' with each line of its input in $line. Returns the driver over it.
-    #[cfg(unix)]
+    /// A test peer, not Agda: a native child on Unix and Windows exercises the
+    /// same stdin, stdout, stderr, exit code and process-count contracts.
     fn stand_in(test: &str, body: &str) -> Agda {
+        static PEER: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+        let peer = PEER.get_or_init(|| {
+            let dir = std::env::temp_dir().join(format!("agda2antt-peer-{}", std::process::id()));
+            fs::create_dir_all(&dir).unwrap();
+            let exe = dir.join(format!("peer{}", std::env::consts::EXE_SUFFIX));
+            let source =
+                Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/support/interaction_peer.rs");
+            let compiler = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+            let output = Command::new(compiler)
+                .arg("--edition=2024")
+                .arg(source)
+                .arg("-o")
+                .arg(&exe)
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "compile native test peer: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            exe
+        });
         let dir = std::env::temp_dir().join(format!("agda2antt-{}-{test}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let script = dir.join("agda");
-        let text = format!(
-            "#!/bin/sh\necho started >> \"$(dirname \"$0\")/starts\"\nwhile IFS= read -r line; do\n{body}\ndone\n"
-        );
-        // A child process writes the script, so that this process never has it open for writing.
-        // The tests run on several threads. If one of them started a process while another had its
-        // script open, the new process would hold that script open too until it ran its own program,
-        // and the system starts no file that is open for writing ("Text file busy").
-        let mut writer = Command::new("sh")
-            .args(["-c", r#"cat > "$0" && chmod 755 "$0""#])
-            .arg(&script)
-            .stdin(Stdio::piped())
-            .spawn()
-            .unwrap();
-        let mut to_writer = writer.stdin.take().unwrap();
-        to_writer.write_all(text.as_bytes()).unwrap();
-        drop(to_writer);
-        assert!(writer.wait().unwrap().success());
+        let exe = dir.join(format!("agda{}", std::env::consts::EXE_SUFFIX));
+        fs::copy(peer, &exe).unwrap();
+        fs::write(dir.join("rules.txt"), body).unwrap();
         Agda {
-            agda: script,
+            agda: exe,
             libraries: vec![],
             flags: String::new(),
             work: dir.join("work"),
@@ -1178,61 +1184,16 @@ mod tests {
         }
     }
 
-    #[cfg(windows)]
-    fn stand_in(test: &str, body: &str) -> Agda {
-        let dir = std::env::temp_dir().join(format!("agda2antt-{}-{test}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        let ps1 = dir.join("agda.ps1");
-        let cmd = dir.join("agda.cmd");
-        let ps_text = format!(
-            "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n\
-             Add-Content -Path (Join-Path $PSScriptRoot 'starts') -Value 'started'\n\
-             while ($null -ne ($line = [Console]::In.ReadLine())) {{\n{body}\n}}\n"
-        );
-        fs::write(&ps1, ps_text).unwrap();
-        fs::write(
-            &cmd,
-            "@echo off\r\npowershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"%~dp0agda.ps1\"\r\nexit /b %ERRORLEVEL%\r\n",
-        )
-        .unwrap();
-        Agda {
-            agda: cmd,
-            libraries: vec![],
-            flags: String::new(),
-            work: dir.join("work"),
-            own: false,
-        }
-    }
-
-    /// The stand-in's answer to a load, and to a question about the module 'of'.
-    #[cfg(unix)]
-    const LOADS: &str = r#"case "$line" in *Cmd_load*)
-  echo '{"kind":"RunningInfo","message":"Checking M"}'
-  echo 'JSON> {"kind":"DisplayInfo","info":{"kind":"AllGoalsWarnings"}}'
-  echo '{"kind":"InteractionPoints","interactionPoints":[]}';; esac"#;
-    #[cfg(windows)]
-    const LOADS: &str = r#"if ($line.Contains('Cmd_load')) {
-  Write-Output '{"kind":"RunningInfo","message":"Checking M"}'
-  Write-Output 'JSON> {"kind":"DisplayInfo","info":{"kind":"AllGoalsWarnings"}}'
-  Write-Output '{"kind":"InteractionPoints","interactionPoints":[]}'
-}"#;
-
-    #[cfg(unix)]
+    /// A rule names the request pattern, the actual protocol lines to send, and optionally an exit.
+    const LOADS: &str = r#"?contains Cmd_load
++{"kind":"RunningInfo","message":"Checking M"}
++JSON> {"kind":"DisplayInfo","info":{"kind":"AllGoalsWarnings"}}
++{"kind":"InteractionPoints","interactionPoints":[]}"#;
     fn answers(of: &str, name: &str, modules: &str) -> String {
         format!(
-            r#"case "$line" in *'AsIs "{of}")')
-  echo 'JSON> {{"kind":"Status","status":{{}}}}'
-  echo '{{"kind":"DisplayInfo","info":{{"kind":"ModuleContents","contents":[{{"name":"{name}","term":"T"}}],"names":[{modules}],"telescope":[]}}}}';; esac"#
-        )
-    }
-    #[cfg(windows)]
-    fn answers(of: &str, name: &str, modules: &str) -> String {
-        format!(
-            r#"if ($line.Contains('AsIs "{of}")')) {{
-  Write-Output 'JSON> {{"kind":"Status","status":{{}}}}'
-  Write-Output '{{"kind":"DisplayInfo","info":{{"kind":"ModuleContents","contents":[{{"name":"{name}","term":"T"}}],"names":[{modules}],"telescope":[]}}}}'
-}}"#
+            r#"?suffix AsIs "{of}")
++JSON> {{"kind":"Status","status":{{}}}}
++{{"kind":"DisplayInfo","info":{{"kind":"ModuleContents","contents":[{{"name":"{name}","term":"T"}}],"names":[{modules}],"telescope":[]}}}}"#
         )
     }
 
@@ -1257,13 +1218,8 @@ mod tests {
 
     #[test]
     fn a_submodule_that_agda_cannot_show_is_named_with_agda_s_words() {
-        #[cfg(unix)]
-        let refuses = r#"case "$line" in *'AsIs "M.B")')
-  echo '{"kind":"DisplayInfo","info":{"kind":"Error","error":{"message":"no such module"}}}';; esac"#;
-        #[cfg(windows)]
-        let refuses = r#"if ($line.Contains('AsIs "M.B")')) {
-  Write-Output '{"kind":"DisplayInfo","info":{"kind":"Error","error":{"message":"no such module"}}}'
-}"#;
+        let refuses = r#"?suffix AsIs "M.B")
++{"kind":"DisplayInfo","info":{"kind":"Error","error":{"message":"no such module"}}}"#;
         let body = [LOADS, &answers("M", "x", r#""A","B""#), refuses].join("\n");
         let said = stand_in("refused", &body).module_contents("M").unwrap_err();
         assert_eq!(
@@ -1274,10 +1230,7 @@ mod tests {
 
     #[test]
     fn how_agda_ended_is_said_with_its_last_words() {
-        #[cfg(unix)]
-        let dies = "echo 'agda: Heap exhausted;' >&2; exit 251";
-        #[cfg(windows)]
-        let dies = "[Console]::Error.WriteLine('agda: Heap exhausted;'); exit 251";
+        let dies = "?any\n!agda: Heap exhausted;\n#251";
         let said = stand_in("dies-loading", dies)
             .module_contents("M")
             .unwrap_err();
@@ -1285,11 +1238,9 @@ mod tests {
             said.to_string(),
             "agda could not show the contents of M: while it loaded what that needs, Agda ended with exit status 251: agda: Heap exhausted;"
         );
-        #[cfg(unix)]
-        let later = r#"case "$line" in *'AsIs "M")') echo 'Error: no such option'; exit 1;; esac"#;
-        #[cfg(windows)]
-        let later =
-            r#"if ($line.Contains('AsIs "M")')) { Write-Output 'Error: no such option'; exit 1 }"#;
+        let later = r#"?suffix AsIs "M")
++Error: no such option
+#1"#;
         let body = [LOADS, later].join("\n");
         let said = stand_in("dies-asked", &body)
             .module_contents("M")
