@@ -1,0 +1,149 @@
+{
+  "helper": {
+    "source": "fad3ec5311047d0f2e158b7ce424bfe77348a379736e02a4ed6439cd1e355209",
+    "mir": "d1203db9b9d23c19abcd9678a4d83176da0d93ad2c3a5041f26b22c12a2661af",
+    "typed": "767c560b68d963acb689b58aacccd31769a30002777084b91ff0f2744ddea7b0",
+    "header": {
+      "kind": "source-only",
+      "name": "recfold::sum",
+      "item": "10120499857636372731",
+      "variables": 13,
+      "terms": 0,
+      "result": "u16",
+      "target_authorized": false
+    },
+    "rows": 27,
+    "statements": 8
+  },
+  "recurrence_observed": {
+    "item": "10120499857636372731",
+    "rank_parameter": 0,
+    "rank_local": 4,
+    "decrement_definition_row": 20,
+    "recursive_call_row": 21,
+    "bias_parameter_unchanged": true
+  },
+  "cases": {
+    "exact": {
+      "source": "31a476a09cd8a689ea4b653781d29914204a00537a1e3ea98f78c3233f70de58",
+      "mir": "13e585e9e43dd44a9b1e06cbf3c4ab8c2f1d3132a246c660ff5a1538d245d088",
+      "typed": "be678a15f455cf634b11c75da29828b4eac29c6dd7c29be01c9f4b2863578137",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 28,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 81,
+      "statements": 37,
+      "native": "6954f3af4676cbe824a07a2c14516060453797d09980dd66191aa3f4612013e5",
+      "native_exit": 61,
+      "official_interpreter": "returned 61",
+      "official_stack": [],
+      "native_fault_equivalence": "not_applicable",
+      "call_sites": 5
+    },
+    "wrong_first": {
+      "source": "2f202151ba9893a546e35942cd7d28e2f0f2395aa2e68244796ec08c6cee9e48",
+      "mir": "1bfe622d0d076a4d09a64a387a4e7a2a49923f3070f2d41c5f85bba08c89f308",
+      "typed": "e29c60782c1bf5ddfa9d42fc228f115e2acb660599103fb2e09c8bf5755dc8fb",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 28,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 81,
+      "statements": 37,
+      "native": "d253f329a133deec0913c2f794c9368f702d5f37afa68fc1d22f2313b6a5aacf",
+      "native_exit": 4,
+      "official_interpreter": "returned 4",
+      "official_stack": [],
+      "native_fault_equivalence": "not_applicable",
+      "call_sites": 5
+    },
+    "wrong_tail": {
+      "source": "29166fc3d26176b71cd4199b1530e060c1a48e7183ed07c510e7b26f51cacec9",
+      "mir": "97fe13df2eb2105b46a1d95eee03f9a8bab72139ca05b03941393bc4effb0e19",
+      "typed": "9b5e314e48625d6eb7a1807fb18964c6f0072d561d6f609859b6b229a04a759f",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 28,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 81,
+      "statements": 37,
+      "native": "a51016474650ca13af4f8f8414a478ec8322282a59ad265d898ebe0fdd94122d",
+      "native_exit": 8,
+      "official_interpreter": "returned 8",
+      "official_stack": [],
+      "native_fault_equivalence": "not_applicable",
+      "call_sites": 5
+    },
+    "overflow_max": {
+      "source": "173cda40b5f85308f6ef58814ba18e5b9340569eecf3dc95878d9e51a96f6b13",
+      "mir": "3d755f72411c159a3e837e9fb29342407ee5b6a2afa672dfac5ec255dffb1ad5",
+      "typed": "8729c9bbf290b3b51c85aaaacac57114eabe3bf8df54d9f5d376c51f1fdfff1b",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 11,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 21,
+      "statements": 6,
+      "native": "877ccb797bfa467f3dcaf67bb2a2cfc8c8cb8c044c19107ed4f07fae05644464",
+      "native_exit": 41,
+      "official_interpreter": "faulted: Overflow",
+      "official_stack": [
+        "  thread 0, in recfold::sum at [2, 4]: an assignment",
+        "  thread 0, in listall::main at [1]: a call"
+      ],
+      "native_fault_equivalence": "FAIL_NATIVE_RETURNED_WHILE_INTERPRETER_FAULTED",
+      "call_sites": 1
+    },
+    "overflow_inner": {
+      "source": "6f82311827fb668e9422dc60107dd0d3b68abd300ef12aa25706a1133273a9e1",
+      "mir": "27495519cb08fcde98b975dbb1f0857ae6ee9834d1a5151b5179df9277a013a8",
+      "typed": "64f4b5ec20f06819de4af850ed3d49bf72ad4723a66d667b688e68995f7fe065",
+      "header": {
+        "kind": "source-only",
+        "name": "listall::main",
+        "item": "5209923313332352725",
+        "variables": 11,
+        "terms": 0,
+        "result": "u8",
+        "target_authorized": false
+      },
+      "rows": 21,
+      "statements": 6,
+      "native": "517fe0eb48ea204308767e1b5e04d35b46dd42583cded823ddb99abbf3035ef2",
+      "native_exit": 43,
+      "official_interpreter": "faulted: Overflow",
+      "official_stack": [
+        "  thread 0, in recfold::sum at [2, 4]: an assignment",
+        "  thread 0, in recfold::sum at [2, 2]: a call",
+        "  thread 0, in listall::main at [1]: a call"
+      ],
+      "native_fault_equivalence": "FAIL_NATIVE_RETURNED_WHILE_INTERPRETER_FAULTED",
+      "call_sites": 1
+    }
+  },
+  "source_witness_verified": true,
+  "native_fault_equivalence": "FAIL_OR_UNPROVEN",
+  "archive": "7d4b2154b8933a50c607b5be162cf546f2e97753178c9262b1bfc843102a6fca",
+  "candidate": "bd15142a52355c608fce1cf8e0bc8b188081163c"
+}
