@@ -1,0 +1,104 @@
+{
+  "fresh_x64_members": 200,
+  "fresh_x86_exact_runtime_rows": 8,
+  "native_arm64_members": 188,
+  "native_observer_roots": 4,
+  "native_primary_roots": 4,
+  "original_compiler_members": 76,
+  "original_core_members": 146,
+  "original_source_input_files_byte_exact": 40,
+  "outcomes": {
+    "edge": {
+      "arguments": [
+        18446744073709551615,
+        9223372036854775806,
+        9223372036854775808
+      ],
+      "first_failing_call": 0,
+      "runs": {
+        "edge": {
+          "fresh_x64_sha256": "4360ce714e3f73d772bbb187a838fc1c9170259411168d7bb575e815922dd202",
+          "native_arm_sha256": "f70e38eb844a1d463f0c4aad88cec373ae82aade074dcb1f35b85e177db4c453",
+          "rc": 73,
+          "stderr_bytes": 0
+        },
+        "edge-observe": {
+          "fresh_x64_sha256": "aa5483f3c3a6da2ea52e0fccb4ef10f04fb34254347b15df276b7f33118db720",
+          "native_arm_sha256": "f7885ff8c23896932fffa90adde3715e90e8afaca48dae79645c375067032ebb",
+          "rc": 73,
+          "stderr_bytes": 265
+        }
+      }
+    },
+    "first": {
+      "arguments": [
+        0,
+        1,
+        0
+      ],
+      "first_failing_call": 1,
+      "runs": {
+        "first": {
+          "fresh_x64_sha256": "65f2d0ff924adc024803e83c4e3b2eaa0d8bb35236fbbfe8f902e3d3d6d7a74e",
+          "native_arm_sha256": "2e2ed790008a03225da06da06f54bc11afcf54d4bdc31f674cdb456ce418aa59",
+          "rc": -4,
+          "stderr_bytes": 82
+        },
+        "first-observe": {
+          "fresh_x64_sha256": "35e9a4a0de72df273dc226afdfae9067735190fa7641892abf671bfbb40d50bc",
+          "native_arm_sha256": "dbe0ca8c4218a186bef78ac9de5c51fd5ee6b95e48afb9c31e105f0ed656c777",
+          "rc": -4,
+          "stderr_bytes": 241
+        }
+      }
+    },
+    "normal": {
+      "arguments": [
+        9223372036854775826,
+        9223372036854775825,
+        1
+      ],
+      "first_failing_call": 0,
+      "runs": {
+        "normal": {
+          "fresh_x64_sha256": "43e4fbfa14a99b205d23120cea74c376890e64e0f698bb0bb64623bbd57554d2",
+          "native_arm_sha256": "be14ba75e52686767a468b15d01ec7835485f227757a261b98349e5ffeb87e78",
+          "rc": 71,
+          "stderr_bytes": 0
+        },
+        "normal-observe": {
+          "fresh_x64_sha256": "8584efbcb151fbf75e4a2fa05a77d873d10e84ca8a185bdd7332b91899f7bbf6",
+          "native_arm_sha256": "a4fd7eb0230104bb8c6d60a2b02aa51b4a67adb0a23ad4dc0b06ca2f2c681e04",
+          "rc": 71,
+          "stderr_bytes": 265
+        }
+      }
+    },
+    "second": {
+      "arguments": [
+        9223372036854775826,
+        9223372036854775825,
+        2
+      ],
+      "first_failing_call": 2,
+      "runs": {
+        "second": {
+          "fresh_x64_sha256": "f4f89658da69f5666e00699d5223a28da0dbecc817b388ad3d41844728d0f42f",
+          "native_arm_sha256": "147a3b69147bd544f7e9c730ed824a278f01554b09fac30a0c97059626d02991",
+          "rc": -4,
+          "stderr_bytes": 83
+        },
+        "second-observe": {
+          "fresh_x64_sha256": "b8061a2aefb09c45fecae00136914b3b8fc5b435817fb1616dc355bd68772843",
+          "native_arm_sha256": "021ed94e2b89011003f862b03af161dfae5da1224759616038835334b703b6e0",
+          "rc": -4,
+          "stderr_bytes": 295
+        }
+      }
+    }
+  },
+  "prior_cross_members": 153,
+  "regenerated_source_functions": 12,
+  "typed_function_packets": 12,
+  "typed_refusal_observations": 44
+}
