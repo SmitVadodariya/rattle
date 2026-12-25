@@ -1,0 +1,13 @@
+# Ordinary typed mathematical dependency baseline: discriminator
+Pinned original production tree 2cc62e4c6173dd9abad70bbe476d6b3f50c0515a; test-only branch 3d90c428b4eeea50f06a0a3e092c1f33a98de78e. [Native Linux run 51855319823](https://github.com/SmitVadodariya/rattle/actions/runs/51855319823), actual final result failure solely because exact cross-mode dependency comparator was red. Production Judge sources unchanged from parent, and identical typed proof cases/observer from integration 3d32215589e5d6f85f76b8e2666fc93cfba8d0d3. No session protocol test was added, altered or reproduced.
+
+All native, plain and always-lowered audit typed source assertions passed, each 137 actual request/open/verdict exchanges. Pre-integration normal/plain: 137/137 exact full verdict and dependency suffix. Pre-integration normal/audit: 135/137, with two differing dependency suffixes on already rejected outside-assumption direct and late fallback mathematical queries. Full rejection reason agrees. Audit has the additional recorded native/body consultation of the already declared Plus (wire definition record index 11).
+
+Independent paired-source comparison of actual input files, every request and every open receipt verifies identity. Within-mode verdict and read suffix:
+* Plain: 137/137, entire raw responses 137/137.
+* Always-lowered audit: 137/137; entire raw responses125/137, 12 cost-only.
+* Normal: 136/137; entire raw responses112/137, 24 cost-only and one differing read suffix on the rejected late-fallback proof. The integration recorded the additional existing Plus native/body consultation, exactly the dependency suffix already reported by the pre-integration audit on that same fixture. Native underlying verdict/reason identical. No missing read dependency observed in this comparison.
+
+These results establish which differences existed before integration and which single read-set extension appeared in normal evaluation. They do not establish a formal equivalence theorem, a license to erase differences, or a fix for the independent Windows sessions blocker. Keep the integration held. The appropriate next ordinary verification is independent review of the expected read-tracking contract, preserving exact known baselines and new differences as evidence; no expected verdict changed.
+
+Raw original artifact ordinary-typed-baseline-51855319823-1.zip (246444 B, 1,249 members / 1,248 internal manifests, GitHub SHA256 in SHA256SUMS-archives). Compare to the exact [integration archive](https://github.com/SmitVadodariya/rattle/tree/8c8defe6d80a30af8da1a939502916456c383010/universal/validation/win64-integrated-dual-profile-20261226) with compare_baseline.py. Main remains unchanged.

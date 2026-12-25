@@ -1,0 +1,31 @@
+{
+  "normal": {
+    "frames": 137,
+    "identical_replies": 112,
+    "exact_verdict_and_deps": 136,
+    "cost_only": 24,
+    "mismatches": [
+      {
+        "frame": "normal/session-001/00049.out",
+        "baseline_verdict": "0210426f756e646172794d69736d61746368",
+        "integrated_verdict": "0210426f756e646172794d69736d61746368",
+        "baseline_dependencies": "04040604002f012f041a001b011b000b012e0028",
+        "integrated_dependencies": "04040604002f012f041a001b011b000b010b020b012e0028"
+      }
+    ]
+  },
+  "plain": {
+    "frames": 137,
+    "identical_replies": 137,
+    "exact_verdict_and_deps": 137,
+    "cost_only": 0,
+    "mismatches": []
+  },
+  "audit": {
+    "frames": 137,
+    "identical_replies": 125,
+    "exact_verdict_and_deps": 137,
+    "cost_only": 12,
+    "mismatches": []
+  }
+}
