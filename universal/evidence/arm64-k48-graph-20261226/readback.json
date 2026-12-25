@@ -1,0 +1,369 @@
+{
+  "native_members": 356,
+  "fresh_x64_members": 399,
+  "initial_partial_members": 80,
+  "original_members": 169,
+  "prior_cross_members": 231,
+  "wasm_members": 50,
+  "source_inputs": 92,
+  "wasm_source_inputs": 24,
+  "typed_refusals": 81,
+  "arm_sha256": "585b5510eb59ee96610467e80e84f195a995695a7f27493a84acef90ccaa2ddf",
+  "fresh_x64_sha256": "6875952d575de124e4e0b5bc59c69b175349e053279f250a3ffeba694e64fccb",
+  "initial_partial_sha256": "b3fd461b9d3174286657be667a37b7c3274dbe68d189570f7d9d2aca779497bb",
+  "actual": {
+    "exact": {
+      "return": 51,
+      "counts": {
+        "leaf_entries": 4610,
+        "leaf_returns": 4610,
+        "bridge_entries": 4609,
+        "bridge_returns": 4609,
+        "complete_edges": 9219,
+        "loop_headers": 4865,
+        "structured_exits": 257
+      },
+      "faults": [],
+      "fault_diagnostics": [],
+      "probe_rows": [],
+      "trace_bytes": 1248786,
+      "completed_edges_sha256": "551dcfb3c3c41f81a2c80d9c907c00ef1db468a05ec469ab689fc8274045406b",
+      "arm_actual_direct_call_sites": [
+        3,
+        1,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 7
+    },
+    "wrong_route": {
+      "return": 4,
+      "counts": {
+        "leaf_entries": 1,
+        "leaf_returns": 1,
+        "bridge_entries": 1,
+        "bridge_returns": 1,
+        "complete_edges": 2,
+        "loop_headers": 2,
+        "structured_exits": 0
+      },
+      "faults": [],
+      "fault_diagnostics": [],
+      "probe_rows": [],
+      "trace_bytes": 424,
+      "completed_edges_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+      "arm_actual_direct_call_sites": [
+        3,
+        1,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 7
+    },
+    "wrong_tail": {
+      "return": 5,
+      "counts": {
+        "leaf_entries": 4609,
+        "leaf_returns": 4609,
+        "bridge_entries": 4609,
+        "bridge_returns": 4609,
+        "complete_edges": 9218,
+        "loop_headers": 4865,
+        "structured_exits": 257
+      },
+      "faults": [],
+      "fault_diagnostics": [],
+      "probe_rows": [],
+      "trace_bytes": 1248680,
+      "completed_edges_sha256": "cedbe480be4dc2a24d03d30545be11f77ca80d468635b6f2946bb5d41ca09352",
+      "arm_actual_direct_call_sites": [
+        3,
+        1,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 7
+    },
+    "cast_fault": {
+      "return": -4,
+      "counts": {
+        "leaf_entries": 1,
+        "leaf_returns": 1,
+        "bridge_entries": 1,
+        "bridge_returns": 0,
+        "complete_edges": 1,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          1,
+          35003
+        ]
+      ],
+      "fault_diagnostics": [
+        "typed-fault LossyCast route::adjust@5 cast_u16_to_i16"
+      ],
+      "probe_rows": [],
+      "trace_bytes": 319,
+      "completed_edges_sha256": "a9c33908a67058b38fca7f4927848f69ba22b70e08ede2da320dd9d517849814",
+      "arm_actual_direct_call_sites": [
+        1,
+        0,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 0
+    },
+    "leaf_overflow": {
+      "return": -4,
+      "counts": {
+        "leaf_entries": 1,
+        "leaf_returns": 0,
+        "bridge_entries": 1,
+        "bridge_returns": 0,
+        "complete_edges": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          2,
+          70000
+        ]
+      ],
+      "fault_diagnostics": [
+        "typed-fault Overflow mixlib::mix@3.2 mul_strict_u16"
+      ],
+      "probe_rows": [],
+      "trace_bytes": 264,
+      "completed_edges_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "arm_actual_direct_call_sites": [
+        1,
+        0,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 0
+    },
+    "bridge_overflow": {
+      "return": -4,
+      "counts": {
+        "leaf_entries": 1,
+        "leaf_returns": 1,
+        "bridge_entries": 1,
+        "bridge_returns": 0,
+        "complete_edges": 1,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          2,
+          33147
+        ]
+      ],
+      "fault_diagnostics": [
+        "typed-fault Overflow route::adjust@7.2 add_strict_i16"
+      ],
+      "probe_rows": [],
+      "trace_bytes": 319,
+      "completed_edges_sha256": "8993b1d209da7d57a974acedcc9ff376c940ebc8b8f6d0437dc348b0834902e4",
+      "arm_actual_direct_call_sites": [
+        1,
+        0,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 0
+    },
+    "signed-probe": {
+      "return": 51,
+      "counts": {
+        "leaf_entries": 32,
+        "leaf_returns": 32,
+        "bridge_entries": 32,
+        "bridge_returns": 32,
+        "complete_edges": 64,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [],
+      "fault_diagnostics": [],
+      "probe_rows": [
+        [
+          0,
+          -3205,
+          -3205
+        ],
+        [
+          1,
+          -1152,
+          -1152
+        ],
+        [
+          2,
+          1270,
+          1270
+        ],
+        [
+          3,
+          3327,
+          3327
+        ],
+        [
+          4,
+          32506,
+          32506
+        ],
+        [
+          5,
+          -32505,
+          -32505
+        ],
+        [
+          6,
+          32765,
+          32765
+        ],
+        [
+          7,
+          -32640,
+          -32640
+        ],
+        [
+          8,
+          30762,
+          30762
+        ],
+        [
+          9,
+          -2575,
+          -2575
+        ],
+        [
+          10,
+          2577,
+          2577
+        ],
+        [
+          11,
+          2565,
+          2565
+        ],
+        [
+          12,
+          10,
+          10
+        ],
+        [
+          13,
+          -9,
+          -9
+        ],
+        [
+          14,
+          0,
+          0
+        ],
+        [
+          15,
+          -1269,
+          -1269
+        ]
+      ],
+      "trace_bytes": 7738,
+      "completed_edges_sha256": "5b2947e968d23bb029862ad08a3e5e1c54d302105d90739c866f81303897565d",
+      "arm_actual_direct_call_sites": [
+        0,
+        0,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 3
+    },
+    "signed-probe-sign-erased": {
+      "return": 95,
+      "counts": {
+        "leaf_entries": 2,
+        "leaf_returns": 2,
+        "bridge_entries": 2,
+        "bridge_returns": 2,
+        "complete_edges": 4,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [],
+      "fault_diagnostics": [],
+      "probe_rows": [
+        [
+          0,
+          -3205,
+          2565
+        ]
+      ],
+      "trace_bytes": 583,
+      "completed_edges_sha256": "dfd01db5d990a135184fa39f397233e00a0d67ff3745ef19f809f89a264046da",
+      "arm_actual_direct_call_sites": [
+        0,
+        0,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 3
+    },
+    "signed-probe-high-clean": {
+      "return": -4,
+      "counts": {
+        "leaf_entries": 1,
+        "leaf_returns": 0,
+        "bridge_entries": 1,
+        "bridge_returns": 0,
+        "complete_edges": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          2,
+          200000
+        ]
+      ],
+      "fault_diagnostics": [
+        "typed-fault Overflow mixlib::mix@3.2 mul_strict_u16"
+      ],
+      "probe_rows": [],
+      "trace_bytes": 264,
+      "completed_edges_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "arm_actual_direct_call_sites": [
+        0,
+        0,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 0
+    },
+    "signed-probe-high-dirty": {
+      "return": -4,
+      "counts": {
+        "leaf_entries": 1,
+        "leaf_returns": 0,
+        "bridge_entries": 1,
+        "bridge_returns": 0,
+        "complete_edges": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          2,
+          200000
+        ]
+      ],
+      "fault_diagnostics": [
+        "typed-fault Overflow mixlib::mix@3.2 mul_strict_u16"
+      ],
+      "probe_rows": [],
+      "trace_bytes": 264,
+      "completed_edges_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "arm_actual_direct_call_sites": [
+        0,
+        0,
+        2
+      ],
+      "arm_actual_backwards_branch_count": 0
+    }
+  },
+  "scope": "valid graph roots original native x64/interpreter and native ARM64 exact outputs, actual completed edges byte-identical independently observed Wasm, separate guard faults outside original IsSafe; no generalized port/theorem"
+}
