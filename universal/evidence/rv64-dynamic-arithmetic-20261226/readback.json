@@ -1,0 +1,27 @@
+{
+  "cross_members": 302,
+  "native_members": 5,
+  "verified_manifest_files": 301,
+  "cases": 198,
+  "distinct_arguments": 194,
+  "success": 139,
+  "sigill": 59,
+  "invalid_inputs": 8,
+  "typed_mutations": 7,
+  "rv64_elf_sha256": "cbe5fca904513f108c7c6a78e73df23b4fdb130bf53f97b36ef947465f31a8a8",
+  "normal_fixture_x64_and_interpreter": [
+    73,
+    91
+  ],
+  "candidate": "candidate=7806df30c5b1125d52f4c8c855d84972de7dbacc",
+  "host": [
+    "Linux riscv64",
+    "5.10.113-scw1",
+    "isa\t\t: rv64imafdcsu",
+    "mmu\t\t: sv39",
+    "Scaleway EM-RV1-C4M16S128-A",
+    "scaleway,em-rv1-c4m16s128-a",
+    "thead,th1520"
+  ],
+  "dynamic_lowered_source": "5c7cd8e13a520d84e6953a97bb1458bbf6452b89090007378afd90bf6dc712c1"
+}
