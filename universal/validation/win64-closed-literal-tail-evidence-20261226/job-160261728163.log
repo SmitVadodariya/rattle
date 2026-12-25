@@ -1,0 +1,440 @@
+﻿2026-12-25T19:40:26.9191460Z Current runner version: '2.338.2'
+2026-12-25T19:40:26.9217365Z ##[group]Runner Image Provisioner
+2026-12-25T19:40:26.9218212Z Hosted Compute Agent
+2026-12-25T19:40:26.9219206Z Version: 20261111.635
+2026-12-25T19:40:26.9219843Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-25T19:40:26.9220559Z Build Date: 2026-11-11T01:49:01Z
+2026-12-25T19:40:26.9221341Z Worker ID: {ac6ef9c2-77da-4105-a008-49aec535b465}
+2026-12-25T19:40:26.9222101Z Region: northcentralus
+2026-12-25T19:40:26.9222720Z Cloud: Azure
+2026-12-25T19:40:26.9223255Z ##[endgroup]
+2026-12-25T19:40:26.9224726Z ##[group]Operating System
+2026-12-25T19:40:26.9225493Z Ubuntu
+2026-12-25T19:40:26.9226011Z 24.04.5
+2026-12-25T19:40:26.9226973Z LTS
+2026-12-25T19:40:26.9227530Z ##[endgroup]
+2026-12-25T19:40:26.9228086Z ##[group]Runner Image
+2026-12-25T19:40:26.9228773Z Image: ubuntu-24.04
+2026-12-25T19:40:26.9229383Z Version: 20261129.29.1
+2026-12-25T19:40:26.9230637Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-25T19:40:26.9232196Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-25T19:40:26.9233264Z ##[endgroup]
+2026-12-25T19:40:26.9234369Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T19:40:26.9236824Z Contents: read
+2026-12-25T19:40:26.9237446Z Metadata: read
+2026-12-25T19:40:26.9238095Z ##[endgroup]
+2026-12-25T19:40:26.9240183Z Secret source: Actions
+2026-12-25T19:40:26.9241201Z Cache mode: write
+2026-12-25T19:40:26.9242148Z Prepare workflow directory
+2026-12-25T19:40:26.9678299Z Prepare all required actions
+2026-12-25T19:40:26.9749046Z Getting action download info
+2026-12-25T19:40:27.3112409Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-25T19:40:27.5025313Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-25T19:40:27.8645893Z Complete job name: judge (ubuntu-24.04)
+2026-12-25T19:40:27.9474843Z ##[group]Run git config --global core.autocrlf false
+2026-12-25T19:40:27.9475748Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-25T19:40:27.9522594Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:40:27.9523464Z ##[endgroup]
+2026-12-25T19:40:28.0220844Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-25T19:40:28.0221697Z with:
+2026-12-25T19:40:28.0222150Z   persist-credentials: false
+2026-12-25T19:40:28.0222997Z   sparse-checkout: antt
+rattle/logic
+x86-model
+universal/validation/win64-remaining
+
+2026-12-25T19:40:28.0223909Z   repository: SmitVadodariya/rattle
+2026-12-25T19:40:28.0228379Z   token: ***
+2026-12-25T19:40:28.0228877Z   ssh-strict: true
+2026-12-25T19:40:28.0229350Z   ssh-user: git
+2026-12-25T19:40:28.0229813Z   clean: true
+2026-12-25T19:40:28.0230291Z   sparse-checkout-cone-mode: true
+2026-12-25T19:40:28.0230864Z   fetch-depth: 1
+2026-12-25T19:40:28.0231325Z   fetch-tags: false
+2026-12-25T19:40:28.0231823Z   show-progress: true
+2026-12-25T19:40:28.0232296Z   lfs: false
+2026-12-25T19:40:28.0232731Z   submodules: false
+2026-12-25T19:40:28.0233209Z   set-safe-directory: true
+2026-12-25T19:40:28.0233720Z ##[endgroup]
+2026-12-25T19:40:28.6468326Z Syncing repository: SmitVadodariya/rattle
+2026-12-25T19:40:28.6472100Z ##[group]Getting Git version info
+2026-12-25T19:40:28.6474047Z Working directory is '/home/runner/work/rattle/rattle'
+2026-12-25T19:40:28.6477179Z [command]/usr/bin/git version
+2026-12-25T19:40:28.6478663Z git version 2.56.1
+2026-12-25T19:40:28.6497787Z ##[endgroup]
+2026-12-25T19:40:28.6508478Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/887e1fa3-f278-4972-bacd-a3c6ea21c75c/.gitconfig'
+2026-12-25T19:40:28.6523864Z Temporarily overriding HOME='/home/runner/work/_temp/887e1fa3-f278-4972-bacd-a3c6ea21c75c' before making global git config changes
+2026-12-25T19:40:28.6529392Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T19:40:28.6533936Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle
+2026-12-25T19:40:28.6571847Z Deleting the contents of '/home/runner/work/rattle/rattle'
+2026-12-25T19:40:28.6577802Z ##[group]Initializing the repository
+2026-12-25T19:40:28.6582217Z [command]/usr/bin/git init /home/runner/work/rattle/rattle
+2026-12-25T19:40:28.7021329Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-25T19:40:28.7025423Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-25T19:40:28.7029385Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-25T19:40:28.7032404Z hint: call:
+2026-12-25T19:40:28.7034049Z hint:
+2026-12-25T19:40:28.7036127Z hint: 	git config --global init.defaultBranch <name>
+2026-12-25T19:40:28.7038316Z hint:
+2026-12-25T19:40:28.7040657Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-25T19:40:28.7044160Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-25T19:40:28.7047471Z hint:
+2026-12-25T19:40:28.7048905Z hint: 	git branch -m <name>
+2026-12-25T19:40:28.7050268Z hint:
+2026-12-25T19:40:28.7051986Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-25T19:40:28.7054728Z Initialized empty Git repository in /home/runner/work/rattle/rattle/.git/
+2026-12-25T19:40:28.7061385Z [command]/usr/bin/git remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-25T19:40:28.7117916Z ##[endgroup]
+2026-12-25T19:40:28.7120104Z ##[group]Disabling automatic garbage collection
+2026-12-25T19:40:28.7122542Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-25T19:40:28.7169758Z ##[endgroup]
+2026-12-25T19:40:28.7172298Z ##[group]Setting up auth
+2026-12-25T19:40:28.7177524Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:40:28.7222658Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T19:40:28.7938655Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:40:28.7986788Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T19:40:28.8225469Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-25T19:40:28.8389196Z ##[endgroup]
+2026-12-25T19:40:28.8391039Z ##[group]Fetching the repository
+2026-12-25T19:40:28.8404928Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +694667913d285c925aa55c64ecb32aa5ace08a3e:refs/remotes/origin/review/win64-closed-literal-tail-20261226
+2026-12-25T19:40:29.3932548Z From https://github.com/SmitVadodariya/rattle
+2026-12-25T19:40:29.3936465Z  * [new ref]         694667913d285c925aa55c64ecb32aa5ace08a3e -> origin/review/win64-closed-literal-tail-20261226
+2026-12-25T19:40:29.3943185Z ##[endgroup]
+2026-12-25T19:40:29.4031575Z ##[group]Determining the checkout info
+2026-12-25T19:40:29.4035147Z ##[endgroup]
+2026-12-25T19:40:29.4038034Z ##[group]Setting up sparse checkout
+2026-12-25T19:40:29.4041702Z [command]/usr/bin/git sparse-checkout set antt rattle/logic x86-model universal/validation/win64-remaining
+2026-12-25T19:40:29.4048116Z ##[endgroup]
+2026-12-25T19:40:29.4049749Z ##[group]Checking out the ref
+2026-12-25T19:40:29.4052879Z [command]/usr/bin/git checkout --progress --force -B review/win64-closed-literal-tail-20261226 refs/remotes/origin/review/win64-closed-literal-tail-20261226
+2026-12-25T19:40:34.6970243Z Updating files:   0% (1/27614)
+2026-12-25T19:40:34.7641934Z Updating files:   1% (277/27614)
+2026-12-25T19:40:34.8082872Z Updating files:   2% (553/27614)
+2026-12-25T19:40:34.8313872Z Updating files:   3% (829/27614)
+2026-12-25T19:40:34.8667605Z Updating files:   4% (1105/27614)
+2026-12-25T19:40:34.8981409Z Updating files:   5% (1381/27614)
+2026-12-25T19:40:34.9300168Z Updating files:   6% (1657/27614)
+2026-12-25T19:40:34.9528151Z Updating files:   7% (1933/27614)
+2026-12-25T19:40:34.9643089Z Updating files:   8% (2210/27614)
+2026-12-25T19:40:34.9756078Z Updating files:   9% (2486/27614)
+2026-12-25T19:40:34.9863917Z Updating files:  10% (2762/27614)
+2026-12-25T19:40:34.9976779Z Updating files:  11% (3038/27614)
+2026-12-25T19:40:35.0085651Z Updating files:  12% (3314/27614)
+2026-12-25T19:40:35.0187479Z Updating files:  13% (3590/27614)
+2026-12-25T19:40:35.0294573Z Updating files:  14% (3866/27614)
+2026-12-25T19:40:35.0400949Z Updating files:  15% (4143/27614)
+2026-12-25T19:40:35.0508323Z Updating files:  16% (4419/27614)
+2026-12-25T19:40:35.0620051Z Updating files:  17% (4695/27614)
+2026-12-25T19:40:35.0726821Z Updating files:  18% (4971/27614)
+2026-12-25T19:40:35.0835621Z Updating files:  19% (5247/27614)
+2026-12-25T19:40:35.0941398Z Updating files:  20% (5523/27614)
+2026-12-25T19:40:35.1043693Z Updating files:  21% (5799/27614)
+2026-12-25T19:40:35.1145739Z Updating files:  22% (6076/27614)
+2026-12-25T19:40:35.1249008Z Updating files:  23% (6352/27614)
+2026-12-25T19:40:35.1357572Z Updating files:  24% (6628/27614)
+2026-12-25T19:40:35.1467726Z Updating files:  25% (6904/27614)
+2026-12-25T19:40:35.1572548Z Updating files:  26% (7180/27614)
+2026-12-25T19:40:35.1676561Z Updating files:  27% (7456/27614)
+2026-12-25T19:40:35.1798398Z Updating files:  28% (7732/27614)
+2026-12-25T19:40:35.1914466Z Updating files:  29% (8009/27614)
+2026-12-25T19:40:35.2037147Z Updating files:  30% (8285/27614)
+2026-12-25T19:40:35.2152017Z Updating files:  31% (8561/27614)
+2026-12-25T19:40:35.2272696Z Updating files:  32% (8837/27614)
+2026-12-25T19:40:35.2400798Z Updating files:  33% (9113/27614)
+2026-12-25T19:40:35.2514808Z Updating files:  34% (9389/27614)
+2026-12-25T19:40:35.2628105Z Updating files:  35% (9665/27614)
+2026-12-25T19:40:35.2792058Z Updating files:  36% (9942/27614)
+2026-12-25T19:40:35.2979698Z Updating files:  37% (10218/27614)
+2026-12-25T19:40:35.4111295Z Updating files:  38% (10494/27614)
+2026-12-25T19:40:35.4453337Z Updating files:  39% (10770/27614)
+2026-12-25T19:40:35.4639312Z Updating files:  40% (11046/27614)
+2026-12-25T19:40:35.4787397Z Updating files:  40% (11183/27614)
+2026-12-25T19:40:35.5119757Z Updating files:  41% (11322/27614)
+2026-12-25T19:40:35.5535943Z Updating files:  42% (11598/27614)
+2026-12-25T19:40:35.5818298Z Updating files:  43% (11875/27614)
+2026-12-25T19:40:35.6124765Z Updating files:  44% (12151/27614)
+2026-12-25T19:40:35.6585705Z Updating files:  45% (12427/27614)
+2026-12-25T19:40:35.6991542Z Updating files:  46% (12703/27614)
+2026-12-25T19:40:35.7379428Z Updating files:  47% (12979/27614)
+2026-12-25T19:40:35.7772507Z Updating files:  48% (13255/27614)
+2026-12-25T19:40:35.8094555Z Updating files:  49% (13531/27614)
+2026-12-25T19:40:35.8441752Z Updating files:  50% (13807/27614)
+2026-12-25T19:40:35.8801519Z Updating files:  51% (14084/27614)
+2026-12-25T19:40:35.9178411Z Updating files:  52% (14360/27614)
+2026-12-25T19:40:35.9535167Z Updating files:  53% (14636/27614)
+2026-12-25T19:40:35.9937640Z Updating files:  54% (14912/27614)
+2026-12-25T19:40:36.0316750Z Updating files:  55% (15188/27614)
+2026-12-25T19:40:36.0587122Z Updating files:  56% (15464/27614)
+2026-12-25T19:40:36.0873003Z Updating files:  57% (15740/27614)
+2026-12-25T19:40:36.1168773Z Updating files:  58% (16017/27614)
+2026-12-25T19:40:36.1527606Z Updating files:  59% (16293/27614)
+2026-12-25T19:40:36.1994479Z Updating files:  60% (16569/27614)
+2026-12-25T19:40:36.2341799Z Updating files:  61% (16845/27614)
+2026-12-25T19:40:36.2720707Z Updating files:  62% (17121/27614)
+2026-12-25T19:40:36.3121467Z Updating files:  63% (17397/27614)
+2026-12-25T19:40:36.3531156Z Updating files:  64% (17673/27614)
+2026-12-25T19:40:36.3738495Z Updating files:  65% (17950/27614)
+2026-12-25T19:40:36.3937207Z Updating files:  66% (18226/27614)
+2026-12-25T19:40:36.4152334Z Updating files:  67% (18502/27614)
+2026-12-25T19:40:36.4379352Z Updating files:  68% (18778/27614)
+2026-12-25T19:40:36.4640587Z Updating files:  69% (19054/27614)
+2026-12-25T19:40:36.4761408Z Updating files:  69% (19258/27614)
+2026-12-25T19:40:36.5129375Z Updating files:  70% (19330/27614)
+2026-12-25T19:40:36.5481002Z Updating files:  71% (19606/27614)
+2026-12-25T19:40:36.5958534Z Updating files:  72% (19883/27614)
+2026-12-25T19:40:36.6331894Z Updating files:  73% (20159/27614)
+2026-12-25T19:40:36.6702581Z Updating files:  74% (20435/27614)
+2026-12-25T19:40:36.7033182Z Updating files:  75% (20711/27614)
+2026-12-25T19:40:36.7300419Z Updating files:  76% (20987/27614)
+2026-12-25T19:40:36.7635449Z Updating files:  77% (21263/27614)
+2026-12-25T19:40:36.7983491Z Updating files:  78% (21539/27614)
+2026-12-25T19:40:36.8382114Z Updating files:  79% (21816/27614)
+2026-12-25T19:40:36.8503298Z Updating files:  80% (22092/27614)
+2026-12-25T19:40:36.8626546Z Updating files:  81% (22368/27614)
+2026-12-25T19:40:36.8824958Z Updating files:  82% (22644/27614)
+2026-12-25T19:40:36.9008027Z Updating files:  83% (22920/27614)
+2026-12-25T19:40:36.9257932Z Updating files:  84% (23196/27614)
+2026-12-25T19:40:36.9413619Z Updating files:  85% (23472/27614)
+2026-12-25T19:40:36.9645828Z Updating files:  86% (23749/27614)
+2026-12-25T19:40:36.9878285Z Updating files:  87% (24025/27614)
+2026-12-25T19:40:37.0083324Z Updating files:  88% (24301/27614)
+2026-12-25T19:40:37.0295563Z Updating files:  89% (24577/27614)
+2026-12-25T19:40:37.0463534Z Updating files:  90% (24853/27614)
+2026-12-25T19:40:37.0660409Z Updating files:  91% (25129/27614)
+2026-12-25T19:40:37.0863981Z Updating files:  92% (25405/27614)
+2026-12-25T19:40:37.1058736Z Updating files:  93% (25682/27614)
+2026-12-25T19:40:37.1266570Z Updating files:  94% (25958/27614)
+2026-12-25T19:40:37.1443351Z Updating files:  95% (26234/27614)
+2026-12-25T19:40:37.1646730Z Updating files:  96% (26510/27614)
+2026-12-25T19:40:37.1853673Z Updating files:  97% (26786/27614)
+2026-12-25T19:40:37.2020608Z Updating files:  98% (27062/27614)
+2026-12-25T19:40:37.2191236Z Updating files:  99% (27338/27614)
+2026-12-25T19:40:37.2191696Z Updating files: 100% (27614/27614)
+2026-12-25T19:40:37.2192156Z Updating files: 100% (27614/27614), done.
+2026-12-25T19:40:37.2869232Z Switched to a new branch 'review/win64-closed-literal-tail-20261226'
+2026-12-25T19:40:37.2874915Z branch 'review/win64-closed-literal-tail-20261226' set up to track 'origin/review/win64-closed-literal-tail-20261226'.
+2026-12-25T19:40:37.2921549Z ##[endgroup]
+2026-12-25T19:40:37.2975330Z [command]/usr/bin/git log -1 --format=%H
+2026-12-25T19:40:37.3009959Z 694667913d285c925aa55c64ecb32aa5ace08a3e
+2026-12-25T19:40:37.3023714Z ##[group]Removing auth
+2026-12-25T19:40:37.3024374Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:40:37.3065868Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T19:40:37.3404187Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:40:37.3444339Z http.https://github.com/.extraheader
+2026-12-25T19:40:37.3452616Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-25T19:40:37.3494018Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T19:40:37.3825710Z ##[endgroup]
+2026-12-25T19:40:37.3973017Z ##[group]Run cargo test --release --locked -p antt-judge --lib -- --test-threads=1
+2026-12-25T19:40:37.3973670Z [36;1mcargo test --release --locked -p antt-judge --lib -- --test-threads=1[0m
+2026-12-25T19:40:37.4018760Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:40:37.4019024Z ##[endgroup]
+2026-12-25T19:40:37.4568948Z info: syncing channel updates for nightly-2026-08-15-x86_64-unknown-linux-gnu
+2026-12-25T19:40:37.9534576Z info: latest update on 2026-08-15 for version 1.99.0-nightly (d453bdd8f 2026-08-14)
+2026-12-25T19:40:37.9537721Z info: downloading 5 components
+2026-12-25T19:40:46.3080099Z warn: the missing active toolchain `nightly-2026-08-15-x86_64-unknown-linux-gnu` has been auto-installed
+2026-12-25T19:40:46.3080888Z warn: this might cause rustup commands to take longer time to finish than expected
+2026-12-25T19:40:46.3081494Z info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+2026-12-25T19:40:46.3699528Z     Updating crates.io index
+2026-12-25T19:40:46.4445203Z  Downloading crates ...
+2026-12-25T19:40:46.4699053Z   Downloaded num-traits v0.2.19
+2026-12-25T19:40:46.4728528Z   Downloaded autocfg v1.5.0
+2026-12-25T19:40:46.4751641Z   Downloaded num-integer v0.1.47
+2026-12-25T19:40:46.4771826Z   Downloaded num-bigint v0.4.6
+2026-12-25T19:40:46.4816486Z   Downloaded libc v0.2.189
+2026-12-25T19:40:46.5336882Z    Compiling autocfg v1.5.0
+2026-12-25T19:40:46.5337557Z    Compiling libc v0.2.189
+2026-12-25T19:40:46.6861568Z    Compiling num-traits v0.2.19
+2026-12-25T19:40:47.2318986Z    Compiling num-integer v0.1.47
+2026-12-25T19:40:47.3933746Z    Compiling num-bigint v0.4.6
+2026-12-25T19:40:48.8719115Z    Compiling antt-judge v0.0.0 (/home/runner/work/rattle/rattle/antt/kernels/judge)
+2026-12-25T19:41:15.7759694Z     Finished `release` profile [optimized] target(s) in 29.44s
+2026-12-25T19:41:15.7811014Z      Running unittests src/lib.rs (target/release/build/antt-judge/353234f70ffbb340/out/antt_judge-353234f70ffbb340)
+2026-12-25T19:41:15.7830775Z 
+2026-12-25T19:41:15.7830981Z running 26 tests
+2026-12-25T19:41:15.7845077Z test conv::tests::a_full_room_begins_the_other_runs_if_it_is_the_last ... ok
+2026-12-25T19:41:15.7851149Z test conv::tests::objects_past_32_bits_are_told_from_those_below ... ok
+2026-12-25T19:41:15.7866095Z test door::tests::the_built_in_definitions_are_typed ... ok
+2026-12-25T19:41:15.7869384Z test held::tests::no_number_of_a_symbol_is_given_twice ... ok
+2026-12-25T19:41:15.7872124Z test limit::tests::no_list_passes_32_bits ... ok
+2026-12-25T19:41:15.7877813Z test load::tests::no_count_passes_its_bits ... ok
+2026-12-25T19:41:15.7887048Z test machine::closed_scrutinee_tests::only_already_known_closed_constructor_scrutinees_are_shared ... ok
+2026-12-25T19:41:15.7888738Z test native::closed_literal_tail_tests::exact_normalized_closed_nat_tail_is_shared_without_new_forcing ... ok
+2026-12-25T19:41:15.9751996Z test native::tests::parts_of_texts_agree_with_copies ... ok
+2026-12-25T19:41:16.7557926Z test native::tests::the_limbs_agree_with_the_library ... ok
+2026-12-25T19:41:16.7559071Z test raw::tests::a_draft_is_mended_taken_back_and_written_again ... ok
+2026-12-25T19:41:16.7567049Z test raw::tests::a_machine_outlives_all_other_holders_of_its_tables ... ok
+2026-12-25T19:41:16.7567848Z test raw::tests::a_window_begins_in_its_room - should panic ... ok
+2026-12-25T19:41:16.7569059Z test raw::tests::a_window_reaches_past_the_last_cell ... ok
+2026-12-25T19:41:16.7570276Z test raw::tests::an_exact_room_cannot_lend_an_overhanging_window - should panic ... ok
+2026-12-25T19:41:16.7571270Z test raw::tests::an_exact_room_preserves_scalar_wrap_and_final_range ... ok
+2026-12-25T19:41:16.7572149Z test raw::tests::chunks_lie_apart_and_end ... ok
+2026-12-25T19:41:16.7575188Z test raw::tests::threads_find_what_others_wrote ... ok
+2026-12-25T19:41:16.7577723Z test raw::tests::threads_give_back_beside_readers ... ok
+2026-12-25T19:41:16.7582338Z test raw::tests::what_is_released_is_zero_and_no_more ... ok
+2026-12-25T19:41:16.7584095Z test raw::tests::what_lies_before_the_mark_is_not_mended - should panic ... ok
+2026-12-25T19:41:16.7597057Z test raw::tests::words_grow_in_place_under_readers ... ok
+2026-12-25T19:41:16.7597997Z test raw::tests::words_read_as_written_and_any_place_is_mapped ... ok
+2026-12-25T19:41:16.7663366Z test term::tests::a_draft_that_comes_again_takes_no_more_room ... ok
+2026-12-25T19:41:16.8282465Z test term::tests::the_room_of_a_dropped_draft_serves_all ... ok
+2026-12-25T19:41:16.8731015Z test term::tests::threads_find_one_id_while_the_table_grows ... ok
+2026-12-25T19:41:16.8731439Z 
+2026-12-25T19:41:16.8731774Z test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+2026-12-25T19:41:16.8732248Z 
+2026-12-25T19:41:16.8836097Z ##[group]Run cargo test --release --locked -p antt-judge --test antt_judge_cheap -- --nocapture --test-threads=1
+2026-12-25T19:41:16.8837353Z [36;1mcargo test --release --locked -p antt-judge --test antt_judge_cheap -- --nocapture --test-threads=1[0m
+2026-12-25T19:41:16.8879809Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:41:16.8880076Z ##[endgroup]
+2026-12-25T19:41:16.9436432Z    Compiling antt-judge v0.0.0 (/home/runner/work/rattle/rattle/antt/kernels/judge)
+2026-12-25T19:41:47.5244244Z     Finished `release` profile [optimized] target(s) in 30.59s
+2026-12-25T19:41:47.5250174Z      Running tests/cheap.rs (target/release/build/antt-judge/3073183cc38cdbbc/out/antt_judge_cheap-3073183cc38cdbbc)
+2026-12-25T19:41:47.5261813Z 
+2026-12-25T19:41:47.5264039Z running 4 tests
+2026-12-25T19:41:47.5277871Z test a_held_public_door_uses_the_known_level_on_subsequent_frames ... ok
+2026-12-25T19:41:48.0075468Z shared-hypothesis original: 12 verdicts; claim=0
+2026-12-25T19:41:48.4852238Z shared-hypothesis mutation: 12 verdicts; claim=2
+2026-12-25T19:41:48.4858941Z test bounded_unrolling_accepts_the_original_but_rejects_a_changed_conclusion ... ok
+2026-12-25T19:41:48.6707489Z test many_sessions_are_open_at_once ... ok
+2026-12-25T19:41:49.3932563Z test sessions_and_doors_in_turn_use_nothing_up ... ok
+2026-12-25T19:41:49.3933014Z 
+2026-12-25T19:41:49.3933430Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
+2026-12-25T19:41:49.3934045Z 
+2026-12-25T19:41:49.4033785Z ##[group]Run python universal/validation/win64-remaining/capture.py evidence
+2026-12-25T19:41:49.4034407Z [36;1mpython universal/validation/win64-remaining/capture.py evidence[0m
+2026-12-25T19:41:49.4075762Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:41:49.4076026Z ##[endgroup]
+2026-12-25T19:42:52.4378692Z {
+2026-12-25T19:42:52.4379338Z   "revision": "694667913d285c925aa55c64ecb32aa5ace08a3e",
+2026-12-25T19:42:52.4380131Z   "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+2026-12-25T19:42:52.4380923Z   "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+2026-12-25T19:42:52.4381515Z   "cases": {
+2026-12-25T19:42:52.4381916Z     "shared::arguments_that_apply_the_hypothesis": {
+2026-12-25T19:42:52.4382304Z       "args": [
+2026-12-25T19:42:52.4382545Z         "cargo",
+2026-12-25T19:42:52.4382780Z         "test",
+2026-12-25T19:42:52.4383018Z         "--release",
+2026-12-25T19:42:52.4383274Z         "--locked",
+2026-12-25T19:42:52.4383618Z         "-p",
+2026-12-25T19:42:52.4383866Z         "antt-judge",
+2026-12-25T19:42:52.4384120Z         "--test",
+2026-12-25T19:42:52.4384368Z         "antt_judge_runs",
+2026-12-25T19:42:52.4384723Z         "shared::arguments_that_apply_the_hypothesis",
+2026-12-25T19:42:52.4385104Z         "--",
+2026-12-25T19:42:52.4385342Z         "--exact",
+2026-12-25T19:42:52.4385590Z         "--nocapture",
+2026-12-25T19:42:52.4385862Z         "--test-threads=1"
+2026-12-25T19:42:52.4386142Z       ],
+2026-12-25T19:42:52.4386706Z       "exit": 0,
+2026-12-25T19:42:52.4386974Z       "frames": 15,
+2026-12-25T19:42:52.4387187Z       "complete_io": true,
+2026-12-25T19:42:52.4387414Z       "executed": true
+2026-12-25T19:42:52.4387617Z     },
+2026-12-25T19:42:52.4387869Z     "the_length_of_each_tail_of_a_long_list_is_found_once": {
+2026-12-25T19:42:52.4388195Z       "args": [
+2026-12-25T19:42:52.4388385Z         "cargo",
+2026-12-25T19:42:52.4388576Z         "test",
+2026-12-25T19:42:52.4388767Z         "--release",
+2026-12-25T19:42:52.4388976Z         "--locked",
+2026-12-25T19:42:52.4389180Z         "-p",
+2026-12-25T19:42:52.4389373Z         "antt-judge",
+2026-12-25T19:42:52.4389582Z         "--test",
+2026-12-25T19:42:52.4389784Z         "antt_judge_runs",
+2026-12-25T19:42:52.4390340Z         "the_length_of_each_tail_of_a_long_list_is_found_once",
+2026-12-25T19:42:52.4390663Z         "--",
+2026-12-25T19:42:52.4390853Z         "--exact",
+2026-12-25T19:42:52.4391056Z         "--nocapture",
+2026-12-25T19:42:52.4391274Z         "--test-threads=1"
+2026-12-25T19:42:52.4391495Z       ],
+2026-12-25T19:42:52.4391676Z       "exit": 0,
+2026-12-25T19:42:52.4391879Z       "frames": 93,
+2026-12-25T19:42:52.4392085Z       "complete_io": true,
+2026-12-25T19:42:52.4392308Z       "executed": true
+2026-12-25T19:42:52.4392515Z     }
+2026-12-25T19:42:52.4392687Z   },
+2026-12-25T19:42:52.4392870Z   "toolchain_exit": 0,
+2026-12-25T19:42:52.4393085Z   "baseline_exit": 0,
+2026-12-25T19:42:52.4393306Z   "baseline_full_pass": true
+2026-12-25T19:42:52.4393534Z }
+2026-12-25T19:42:52.4562143Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-25T19:42:52.4562595Z with:
+2026-12-25T19:42:52.4562856Z   name: judge-remaining-ubuntu-24.04-51837928485-1
+2026-12-25T19:42:52.4563187Z   path: evidence/
+2026-12-25T19:42:52.4563396Z   retention-days: 30
+2026-12-25T19:42:52.4582313Z   if-no-files-found: error
+2026-12-25T19:42:52.4582594Z   compression-level: 6
+2026-12-25T19:42:52.4582838Z   overwrite: false
+2026-12-25T19:42:52.4583068Z   include-hidden-files: false
+2026-12-25T19:42:52.4583328Z ##[endgroup]
+2026-12-25T19:42:52.6312468Z (node:2774) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T19:42:52.6313344Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T19:42:52.6976536Z With the provided path, there will be 336 files uploaded
+2026-12-25T19:42:52.6983716Z Artifact name is valid!
+2026-12-25T19:42:52.6984449Z Root directory input is valid!
+2026-12-25T19:42:53.0109559Z Beginning upload of artifact content to blob storage
+2026-12-25T19:42:53.2614745Z (node:2774) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T19:42:53.4030220Z Uploaded bytes 75729
+2026-12-25T19:42:53.4381655Z Finished uploading artifact content to blob storage!
+2026-12-25T19:42:53.4382725Z SHA256 digest of uploaded artifact zip is 9638fe190be5986c1364171c23f59e6ed18166289ec4be5c49cfb1626fa17874
+2026-12-25T19:42:53.4387213Z Finalizing artifact upload
+2026-12-25T19:42:53.7616056Z Artifact judge-remaining-ubuntu-24.04-51837928485-1.zip successfully finalized. Artifact ID 17867849149
+2026-12-25T19:42:53.7617899Z Artifact judge-remaining-ubuntu-24.04-51837928485-1 has been successfully uploaded! Final size is 75729 bytes. Artifact ID is 17867849149
+2026-12-25T19:42:53.7623908Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51837928485/artifacts/17867849149
+2026-12-25T19:42:53.7797221Z ##[group]Run git restore --source=HEAD --worktree -- antt/kernels/judge/src/machine.rs antt/kernels/judge/src/door.rs antt/kernels/judge/tests/common/mod.rs
+2026-12-25T19:42:53.7798436Z [36;1mgit restore --source=HEAD --worktree -- antt/kernels/judge/src/machine.rs antt/kernels/judge/src/door.rs antt/kernels/judge/tests/common/mod.rs[0m
+2026-12-25T19:42:53.7799170Z [36;1mgit diff --exit-code -- antt/kernels/judge[0m
+2026-12-25T19:42:53.7840174Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:42:53.7840441Z ##[endgroup]
+2026-12-25T19:42:53.8850217Z ##[group]Run python universal/validation/win64-remaining/heap_profile.py logical-heap-evidence
+2026-12-25T19:42:53.8851518Z [36;1mpython universal/validation/win64-remaining/heap_profile.py logical-heap-evidence[0m
+2026-12-25T19:42:53.8913521Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:42:53.8913988Z ##[endgroup]
+2026-12-25T19:44:03.7347587Z {
+2026-12-25T19:44:03.7348197Z   "revision": "694667913d285c925aa55c64ecb32aa5ace08a3e",
+2026-12-25T19:44:03.7348800Z   "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+2026-12-25T19:44:03.7349445Z   "assertions_sha256": "70c1e1af0a2a3e089c54ad214e3f9d6cf2c46bcdd05117dd8c87325fe6cf8462",
+2026-12-25T19:44:03.7350504Z   "scope": "allocation count only, no strict-corpus completion claim",
+2026-12-25T19:44:03.7350971Z   "toolchain_exit": 0,
+2026-12-25T19:44:03.7351258Z   "baseline_exit": 0,
+2026-12-25T19:44:03.7351528Z   "profile_exit": 0,
+2026-12-25T19:44:03.7351800Z   "frames": 93,
+2026-12-25T19:44:03.7352063Z   "complete_io": true,
+2026-12-25T19:44:03.7352400Z   "profile_records": 6,
+2026-12-25T19:44:03.7352690Z   "all_reconciled": true,
+2026-12-25T19:44:03.7353026Z   "consistent_unchanged_fixture_outcome": true
+2026-12-25T19:44:03.7353391Z }
+2026-12-25T19:44:03.7520573Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-25T19:44:03.7521348Z with:
+2026-12-25T19:44:03.7521865Z   name: closed-literal-tail-census-ubuntu-24.04-51837928485-1
+2026-12-25T19:44:03.7522448Z   path: logical-heap-evidence/
+2026-12-25T19:44:03.7522867Z   retention-days: 30
+2026-12-25T19:44:03.7523307Z   if-no-files-found: error
+2026-12-25T19:44:03.7523798Z   compression-level: 6
+2026-12-25T19:44:03.7524190Z   overwrite: false
+2026-12-25T19:44:03.7524610Z   include-hidden-files: false
+2026-12-25T19:44:03.7525063Z ##[endgroup]
+2026-12-25T19:44:03.9265471Z (node:2980) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T19:44:03.9266603Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T19:44:03.9830287Z With the provided path, there will be 290 files uploaded
+2026-12-25T19:44:03.9855785Z Artifact name is valid!
+2026-12-25T19:44:03.9856717Z Root directory input is valid!
+2026-12-25T19:44:04.2787168Z Beginning upload of artifact content to blob storage
+2026-12-25T19:44:04.5016428Z (node:2980) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T19:44:04.6464444Z Uploaded bytes 68556
+2026-12-25T19:44:04.6819137Z Finished uploading artifact content to blob storage!
+2026-12-25T19:44:04.6819925Z SHA256 digest of uploaded artifact zip is b1e6711b842eafc3098589b544fdcfc4657e141c72c59067b7026655c3f1312f
+2026-12-25T19:44:04.6821804Z Finalizing artifact upload
+2026-12-25T19:44:05.0100390Z Artifact closed-literal-tail-census-ubuntu-24.04-51837928485-1.zip successfully finalized. Artifact ID 17869102619
+2026-12-25T19:44:05.0101502Z Artifact closed-literal-tail-census-ubuntu-24.04-51837928485-1 has been successfully uploaded! Final size is 68556 bytes. Artifact ID is 17869102619
+2026-12-25T19:44:05.0106837Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51837928485/artifacts/17869102619
+2026-12-25T19:44:05.0328502Z Post job cleanup.
+2026-12-25T19:44:05.1196434Z [command]/usr/bin/git version
+2026-12-25T19:44:05.1245363Z git version 2.56.1
+2026-12-25T19:44:05.1282736Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/324746e6-0555-4a6e-bf22-9439b62bd611/.gitconfig'
+2026-12-25T19:44:05.1294724Z Temporarily overriding HOME='/home/runner/work/_temp/324746e6-0555-4a6e-bf22-9439b62bd611' before making global git config changes
+2026-12-25T19:44:05.1296579Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T19:44:05.1299104Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle
+2026-12-25T19:44:05.1339934Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:44:05.1377044Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T19:44:05.1838888Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:44:05.1880745Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T19:44:05.2428089Z Cleaning up orphan processes
+2026-12-25T19:44:05.2871502Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
