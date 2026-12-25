@@ -1,0 +1,5 @@
+# K40: official typed wrapper MIR visitor
+- [Successful upstream-compiler/reader run](https://github.com/SmitVadodariya/rattle/actions/runs/51832465904), candidate eae1acc810ceb1f606b2411fdabacd38f12fc4c1, job 160244226868, artifact 17867145292 (22 members, 10,563 bytes, SHA-256 7dd872d633f3d732b30dc89528a3e8eb4644d4f93cac9f85beda7a25382448f5).
+- Both independently pinned 1317-byte K37 driver MIRs were opened with the upstream compiler library. Source, binary MIRs, visitor, native output logs, status, complete typed JSONL, recursive debug and the machine-checked delta are inside `original.zip`. Both command statuses are zero; both typed stderr streams are empty.
+- Each original listall::main: 21 locals, 2 terms, 41 statements, represented by 88 serialized rows. Exact/wrong exports differ only at row index 63, comparison RHS, from 1 to 2. Their JSONL SHA-256 values are 7106813319db6e149ee3caeccdd87d0c115d59bb2b285d7fe17ff58f42585d7d and 3e3976ae78dec59aee4a763ff10895cb8c62310a102060ecc3ca3b8f82521487.
+- Source-side evidence only. No target execution or general compiler proof is claimed by K40.
