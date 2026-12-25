@@ -6,6 +6,7 @@
 use crate::eval::{Args, Mode, Next, done};
 use crate::globals::{ConId, DefId, Extension};
 use crate::machine::Machine;
+use crate::reads::Read;
 use crate::term::{Labels, Node, Tm};
 use crate::value::*;
 use num_bigint::BigUint;
@@ -466,10 +467,202 @@ impl<'h> Machine<'h> {
         }
     }
 
+    /// The exact narrow typed shape for counting a closed unary constructor
+    /// spine in a demanded Nat normal form. No source names/fixture ids,
+    /// method unfolding, dependent motive, parameters, indices, dimensions,
+    /// captured values, alternate hypotheses or other operators are admitted.
+    fn unary_nat_cases(&mut self, cases: Val) -> Option<(ConId, ConId, u64)> {
+        if cfg!(antt_plain_way)
+            || cases.tag() != Tag::Lam
+            || cases.flags() != 0
+            || self.kind(cases) != Kind::Cases
+            || self.header(cases).len() != 1
+            || Lenv::of(self.part(cases, 0)).held().0 != 0
+        {
+            return None;
+        }
+        let t = Tm(self.aux(cases));
+        if !self.terms.closed(t) {
+            return None;
+        }
+        let (elim, shared) = self.terms.app(t)?;
+        let Node::Elim(owner, 0, _, 3, 0) = self.terms.node(elim) else {
+            return None;
+        };
+        if shared.len() != 3 {
+            return None;
+        }
+        let nat = self.g.sort_of(Extension::Nat)?;
+        // This specialization does not introduce new declaration reads.
+        // The original evaluation has already read both data declarations.
+        if !self.reads.has(Read::Text, owner.0) || !self.reads.has(Read::Text, nat.0) {
+            return None;
+        }
+        let data = self.g.data(owner);
+        let native = self.g.data(nat);
+        if data.levels != 0 || !data.params.is_empty()
+            || data.sorts.len() != 1 || !data.sorts[0].indices.is_empty()
+            || data.cons.len() != 2 || !data.derived.get()?.plain
+            || native.first_con != self.zero
+            || data.cons[0].sort != 0 || data.cons[1].sort != 0
+            || data.cons[0].dims != 0 || data.cons[1].dims != 0
+            || !data.cons[0].fields.is_empty() || data.cons[1].fields.len() != 1
+        {
+            return None;
+        }
+        let rec = data.info().cons[1].recs.first()?.as_ref()?;
+        if rec.sort != 0 || rec.doms != 0 || !rec.indices.is_empty() {
+            return None;
+        }
+        let (one, motive) = self.terms.lams(shared[0]);
+        if one != 1 || !matches!(self.terms.node(motive), Node::Data(d, 0, _) if d == nat) {
+            return None;
+        }
+        if !matches!(self.terms.node(shared[1]), Node::Nat(0))
+            && !matches!(self.terms.node(shared[1]), Node::Con(c, xs) if c == self.zero && xs.is_empty())
+        {
+            return None;
+        }
+        let (two, mut method) = self.terms.lams(shared[2]);
+        if two != 2 {
+            return None;
+        }
+        let mut many = 0;
+        while let Node::Con(c, [argument]) = self.terms.node(method) {
+            self.tick();
+            if c.0 != self.zero.0 + 1 || many == 64 {
+                return None;
+            }
+            many += 1;
+            method = *argument;
+        }
+        if many == 0 || !matches!(self.terms.node(method), Node::Var(0)) {
+            return None;
+        }
+        Some((data.first_con, ConId(data.first_con.0 + 1), many))
+    }
+
+    /// None of the outer option means an unsupported head. The inner None
+    /// means the actual admitted nullary constructor.
+    fn unary_nat_link(&self, head: Val, zero: ConId, suc: ConId) -> Option<Option<Val>> {
+        if head.flags() != 0 {
+            return None;
+        }
+        if head.tag() == Tag::Con0 && head.payload() == zero.0 as usize {
+            return Some(None);
+        }
+        if head.tag() != Tag::Con || self.aux(head) != suc.0 || self.header(head).len() != 1 {
+            return None;
+        }
+        let tail = self.part(head, 0);
+        if tail.flags() != 0 || tail.as_unmade().is_some() {
+            return None;
+        }
+        Some(Some(tail))
+    }
+
+    /// The exact ordinary memo key is the same as run.rs remember/came_to.
+    /// Touch only previously computed immediate values on the first pass.
+    fn unary_nat_suffix(&mut self, cases: Val, head: Val) -> Option<u64> {
+        let key = [Cell::new(cases.0), Cell::new(head.0)];
+        let known = self.result_of(Kind::Memo, self.aux(cases), Run(&key));
+        self.at_hand(known)?.as_nat()
+    }
+
+    /// Demand-preserving reduction of this exact unary structurally recursive
+    /// typed Nat method. The caller already demands full Nat normalization.
+    /// Evaluate real constructor heads in the same order with existing force,
+    /// keep no path vector, reject any other actual form. Publish exact
+    /// suffix memos only after a completed immediate result.
+    fn unary_nat_literal(&mut self, v: Val) -> Option<Val> {
+        if cfg!(antt_plain_way)
+            || v.tag() != Tag::Flex
+            || v.flags() != 0
+            || v.as_unmade().is_some()
+            || self.kind(v) != Kind::Elim
+            || self.header(v).len() != 2
+            || self.aux(v) != 0
+            || self.cell(v) != Val::NONE
+        {
+            return None;
+        }
+        self.meter.probe();
+        self.tick();
+        let cases = self.part(v, 1);
+        let (zero, suc, many) = self.unary_nat_cases(cases)?;
+        let first = self.part(v, 0);
+        if first.flags() != 0 || first.as_unmade().is_some() {
+            return None;
+        }
+        let mut head = self.force(first);
+        let root = head;
+        let mut seen = 0u64;
+        let mut n = 0u64;
+        let result = loop {
+            self.tick();
+            let link = self.unary_nat_link(head, zero, suc)?;
+            let Some(tail) = link else { break n };
+            if let Some(known) = self.unary_nat_suffix(cases, head) {
+                if known < many {
+                    return None;
+                }
+                break n.checked_add(known).filter(|n| *n <= Val::MAX_NAT)?;
+            }
+            n = n.checked_add(many).filter(|n| *n <= Val::MAX_NAT)?;
+            seen += 1;
+            head = self.force(tail);
+        };
+
+        // Before installing any memo, independently inspect the available
+        // original spine prefix and any already known immediate suffixes.
+        // A contrary cached value causes no experimental write at all.
+        let (mut head, mut n, mut available) = (root, result, 0u64);
+        for _ in 0..seen {
+            self.tick();
+            let Some(Some(tail)) = self.unary_nat_link(head, zero, suc) else { break };
+            if self.unary_nat_suffix(cases, head).is_some_and(|known| known != n) {
+                return None;
+            }
+            available += 1;
+            let Some(next) = self.at_hand(tail) else { break };
+            let Some(remaining) = n.checked_sub(many) else { break };
+            (head, n) = (next, remaining);
+        }
+        if self.cell(v) != Val::NONE {
+            return None;
+        }
+
+        // Replay only the already validated prefix, with unchanged original
+        // constructor-head cells and no new force. All allocations are
+        // ordinary charged exact-key memo objects and their filled result.
+        let (mut head, mut n) = (root, result);
+        for _ in 0..available {
+            self.tick();
+            let Some(Some(tail)) = self.unary_nat_link(head, zero, suc) else { break };
+            let memo = self.mk(Kind::Memo, self.aux(cases), [cases, head]);
+            self.set_cell(memo, Val::nat(n));
+            let Some(next) = self.at_hand(tail) else { break };
+            let Some(remaining) = n.checked_sub(many) else { break };
+            (head, n) = (next, remaining);
+        }
+        let answer = Val::nat(result);
+        self.set_cell(v, answer);
+        Some(answer)
+    }
+
+    fn literal_head(&mut self, x: Extension, v: Val) -> Val {
+        if matches!(x, Extension::Nat) {
+            if let Some(literal) = self.unary_nat_literal(v) {
+                return literal;
+            }
+        }
+        self.force(v)
+    }
+
     /// The literal that a value of a bound sort equals, if any.
     pub fn literal(&mut self, x: Extension, v: Val) -> Option<Val> {
         self.meter.probe();
-        let (mut v, mut sucs, mut text) = (self.force(v), 0u64, String::new());
+        let (mut v, mut sucs, mut text) = (self.literal_head(x, v), 0u64, String::new());
         let start = v;
         let (mut marks, mut rests, mut links) = (Vec::new(), Vec::new(), 0u64);
         let mut makers = Vec::new();
@@ -490,7 +683,7 @@ impl<'h> Machine<'h> {
                         makers.push(fields.get(0));
                     }
                     sucs += 1;
-                    self.force(fields.get(0))
+                    self.literal_head(x, fields.get(0))
                 }
                 (Extension::Char, _) => {
                     let n = self.literal(Extension::Nat, fields.get(0))?.as_nat()?;
