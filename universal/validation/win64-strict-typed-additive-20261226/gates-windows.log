@@ -1,0 +1,67 @@
+2026-12-25T21:46:05.8812806Z running 34 tests
+2026-12-25T21:46:05.8824686Z test conv::tests::a_full_room_begins_the_other_runs_if_it_is_the_last ... ok
+2026-12-25T21:46:05.8830851Z test door::tests::the_built_in_definitions_are_typed ... ok
+2026-12-25T21:46:05.8831289Z test door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery ... ignored, must run alone; consumes most of the 256 MiB process backing ceiling
+2026-12-25T21:46:05.8831903Z test door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers ... ignored, must run in its own disposable test process because Job membership is permanent
+2026-12-25T21:46:05.8832488Z test door::windows_entry_tests::ordinary_public_job_refusal_and_recovery ... ignored, must run in a separate process; sets a real Win32 Job cap
+2026-12-25T21:46:05.8833088Z test door::windows_entry_tests::ordinary_public_sessions_refuse_without_poisoning_existing_or_future_owners ... ignored, must run alone; holds multiple public sessions against the process-wide ceiling
+2026-12-25T21:46:05.8834973Z test door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session ... ignored, must run alone; asserts exact process-wide BACKED ledger delta
+2026-12-25T21:46:05.8835567Z test door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest ... ignored, run alone; consumes most of the 256 MiB process backing ceiling
+2026-12-25T21:46:05.8840205Z test held::tests::no_number_of_a_symbol_is_given_twice ... ok
+2026-12-25T21:46:06.4538191Z test limit::tests::no_list_passes_32_bits ... ok
+2026-12-25T21:46:06.4542666Z test load::tests::no_count_passes_its_bits ... ok
+2026-12-25T21:46:06.4547823Z test machine::closed_scrutinee_tests::only_already_known_closed_constructor_scrutinees_are_shared ... ok
+2026-12-25T21:46:06.4548605Z test machine::near_backing_tests::bounded_near_preserves_lookup_sentinel_and_saves_real_backing ... ignored, run in a fresh process to measure the actual Windows backing ledger
+2026-12-25T21:46:06.4549399Z test machine::unary_anchor_tests::fixed_exact_anchor_capacity_and_no_contrary_overwrite ... ok
+2026-12-25T21:46:06.4557506Z test machine::unary_anchor_tests::optional_anchor_is_fully_charged_refuses_small_room_and_resets ... ok
+2026-12-25T21:46:06.4561860Z test native::closed_literal_tail_tests::exact_normalized_closed_nat_tail_is_shared_without_new_forcing ... ok
+2026-12-25T21:46:06.5897946Z test native::tests::parts_of_texts_agree_with_copies ... ok
+2026-12-25T21:46:07.3984492Z test native::tests::the_limbs_agree_with_the_library ... ok
+2026-12-25T21:46:07.3986743Z test raw::tests::a_draft_is_mended_taken_back_and_written_again ... ok
+2026-12-25T21:46:07.3993550Z test raw::tests::a_machine_outlives_all_other_holders_of_its_tables ... ok
+2026-12-25T21:46:07.3996577Z test raw::tests::a_window_reaches_past_the_last_cell ... ok
+2026-12-25T21:46:07.3998990Z test raw::tests::an_exact_room_preserves_scalar_wrap_and_final_range ... ok
+2026-12-25T21:46:07.4000217Z test raw::tests::chunks_lie_apart_and_end ... ok
+2026-12-25T21:46:07.4000855Z test raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal ... ignored, run by itself; uses the disposable test process's raw backing ceiling
+2026-12-25T21:46:07.4003226Z test raw::tests::threads_find_what_others_wrote ... ok
+2026-12-25T21:46:07.4005924Z test raw::tests::threads_give_back_beside_readers ... ok
+2026-12-25T21:46:07.4008142Z test raw::tests::what_is_released_is_zero_and_no_more ... ok
+2026-12-25T21:46:07.4010496Z test raw::tests::words_read_as_written_and_any_place_is_mapped ... ok
+2026-12-25T21:46:07.4056098Z test term::tests::a_draft_that_comes_again_takes_no_more_room ... ok
+2026-12-25T21:46:07.4474626Z test term::tests::the_room_of_a_dropped_draft_serves_all ... ok
+2026-12-25T21:46:07.4881870Z test term::tests::threads_find_one_id_while_the_table_grows ... ok
+2026-12-25T21:46:07.4882600Z test result: ok. 26 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 1.61s
+2026-12-25T21:46:41.6921711Z running 3 tests
+2026-12-25T21:46:41.6933314Z test a_held_public_door_uses_the_known_level_on_subsequent_frames ... ok
+2026-12-25T21:46:42.7237983Z test bounded_unrolling_accepts_the_original_but_rejects_a_changed_conclusion ... ok
+2026-12-25T21:46:43.1730748Z test sessions_and_doors_in_turn_use_nothing_up ... ok
+2026-12-25T21:46:43.1731333Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+2026-12-25T21:47:00.1589687Z running 3 tests
+2026-12-25T21:47:00.1600025Z test distinct_case_methods_and_captures_keep_their_exact_typed_results ... ok
+2026-12-25T21:47:00.1624416Z test right_fold_on_actual_operands_preserves_contrary_and_fallback_verdicts ... ok
+2026-12-25T21:47:00.1651123Z test unary_nat_fold_accepts_only_exact_typed_hypothesis_shape ... ok
+2026-12-25T21:47:00.1651636Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-12-25T21:47:00.6625058Z running 1 test
+2026-12-25T21:47:00.6628730Z test machine::near_backing_tests::bounded_near_preserves_lookup_sentinel_and_saves_real_backing ... ok
+2026-12-25T21:47:00.6632006Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T21:47:00.7477050Z running 1 test
+2026-12-25T21:47:00.7478895Z test raw::tests::native_growing_words_hold_live_reads_and_recover_after_refusal ... ok
+2026-12-25T21:47:00.7479405Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T21:47:00.8291578Z running 1 test
+2026-12-25T21:47:00.8294181Z test door::windows_entry_tests::ordinary_windows_startup_discloses_a_real_usable_session ... ok
+2026-12-25T21:47:00.8294971Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T21:47:00.9112837Z running 1 test
+2026-12-25T21:47:00.9247359Z test door::windows_entry_tests::ordinary_public_sessions_refuse_without_poisoning_existing_or_future_owners ... ok
+2026-12-25T21:47:00.9247749Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.02s
+2026-12-25T21:47:01.0087488Z running 1 test
+2026-12-25T21:47:01.0093812Z test door::windows_entry_tests::ordinary_public_job_refusal_and_recovery ... ok
+2026-12-25T21:47:01.0094421Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T21:47:01.0879579Z running 1 test
+2026-12-25T21:47:01.0884335Z test door::windows_entry_tests::actual_win32_job_limits_real_judge_admission_then_recovers ... ok
+2026-12-25T21:47:01.0885489Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T21:47:01.1937961Z running 1 test
+2026-12-25T21:47:01.1939140Z test door::windows_entry_tests::real_windows_startup_capacity_refusal_then_real_door_and_rest ... ok
+2026-12-25T21:47:01.1940939Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+2026-12-25T21:47:01.2763232Z running 1 test
+2026-12-25T21:47:01.2764243Z test door::windows_entry_tests::actual_machine_memory_retry_and_same_hand_recovery ... ok
+2026-12-25T21:47:01.2765890Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s

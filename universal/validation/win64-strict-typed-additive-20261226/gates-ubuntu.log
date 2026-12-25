@@ -1,0 +1,48 @@
+2026-12-25T21:45:48.1478324Z running 28 tests
+2026-12-25T21:45:48.1490505Z test conv::tests::a_full_room_begins_the_other_runs_if_it_is_the_last ... ok
+2026-12-25T21:45:48.1494126Z test conv::tests::objects_past_32_bits_are_told_from_those_below ... ok
+2026-12-25T21:45:48.1510066Z test door::tests::the_built_in_definitions_are_typed ... ok
+2026-12-25T21:45:48.1513113Z test held::tests::no_number_of_a_symbol_is_given_twice ... ok
+2026-12-25T21:45:48.1514919Z test limit::tests::no_list_passes_32_bits ... ok
+2026-12-25T21:45:48.1519007Z test load::tests::no_count_passes_its_bits ... ok
+2026-12-25T21:45:48.1524333Z test machine::closed_scrutinee_tests::only_already_known_closed_constructor_scrutinees_are_shared ... ok
+2026-12-25T21:45:48.1526070Z test machine::unary_anchor_tests::fixed_exact_anchor_capacity_and_no_contrary_overwrite ... ok
+2026-12-25T21:45:48.1549250Z test machine::unary_anchor_tests::optional_anchor_is_fully_charged_refuses_small_room_and_resets ... ok
+2026-12-25T21:45:48.1554898Z test native::closed_literal_tail_tests::exact_normalized_closed_nat_tail_is_shared_without_new_forcing ... ok
+2026-12-25T21:45:48.3363447Z test native::tests::parts_of_texts_agree_with_copies ... ok
+2026-12-25T21:45:49.1667853Z test native::tests::the_limbs_agree_with_the_library ... ok
+2026-12-25T21:45:49.1670525Z test raw::tests::a_draft_is_mended_taken_back_and_written_again ... ok
+2026-12-25T21:45:49.1674939Z test raw::tests::a_machine_outlives_all_other_holders_of_its_tables ... ok
+2026-12-25T21:45:49.1676875Z test raw::tests::a_window_reaches_past_the_last_cell ... ok
+2026-12-25T21:45:49.1679070Z test raw::tests::an_exact_room_preserves_scalar_wrap_and_final_range ... ok
+2026-12-25T21:45:49.1679947Z test raw::tests::chunks_lie_apart_and_end ... ok
+2026-12-25T21:45:49.1682153Z test raw::tests::threads_find_what_others_wrote ... ok
+2026-12-25T21:45:49.1688828Z test raw::tests::threads_give_back_beside_readers ... ok
+2026-12-25T21:45:49.1689598Z test raw::tests::what_is_released_is_zero_and_no_more ... ok
+2026-12-25T21:45:49.1695916Z test raw::tests::words_grow_in_place_under_readers ... ok
+2026-12-25T21:45:49.1697258Z test raw::tests::words_read_as_written_and_any_place_is_mapped ... ok
+2026-12-25T21:45:49.1756586Z test term::tests::a_draft_that_comes_again_takes_no_more_room ... ok
+2026-12-25T21:45:49.2336031Z test term::tests::the_room_of_a_dropped_draft_serves_all ... ok
+2026-12-25T21:45:49.2860463Z test term::tests::threads_find_one_id_while_the_table_grows ... ok
+2026-12-25T21:45:49.2862018Z test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+2026-12-25T21:46:23.6685247Z running 4 tests
+2026-12-25T21:46:23.6698932Z test a_held_public_door_uses_the_known_level_on_subsequent_frames ... ok
+2026-12-25T21:46:24.4730478Z test bounded_unrolling_accepts_the_original_but_rejects_a_changed_conclusion ... ok
+2026-12-25T21:46:24.6384025Z test many_sessions_are_open_at_once ... ok
+2026-12-25T21:46:25.1998793Z test sessions_and_doors_in_turn_use_nothing_up ... ok
+2026-12-25T21:46:25.1999568Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+2026-12-25T21:46:42.6798298Z running 3 tests
+2026-12-25T21:46:42.6841224Z test distinct_case_methods_and_captures_keep_their_exact_typed_results ... ok
+2026-12-25T21:46:42.6900736Z test right_fold_on_actual_operands_preserves_contrary_and_fallback_verdicts ... ok
+2026-12-25T21:46:42.6933392Z test unary_nat_fold_accepts_only_exact_typed_hypothesis_shape ... ok
+2026-12-25T21:46:42.6935230Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-12-25T21:47:17.0564138Z running 3 tests
+2026-12-25T21:47:17.0655126Z test distinct_case_methods_and_captures_keep_their_exact_typed_results ... ok
+2026-12-25T21:47:17.0695698Z test right_fold_on_actual_operands_preserves_contrary_and_fallback_verdicts ... ok
+2026-12-25T21:47:17.0836766Z test unary_nat_fold_accepts_only_exact_typed_hypothesis_shape ... ok
+2026-12-25T21:47:17.0837607Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+2026-12-25T21:47:53.3841693Z running 3 tests
+2026-12-25T21:47:53.3878519Z test distinct_case_methods_and_captures_keep_their_exact_typed_results ... ok
+2026-12-25T21:47:53.3937910Z test right_fold_on_actual_operands_preserves_contrary_and_fallback_verdicts ... ok
+2026-12-25T21:47:53.3967740Z test unary_nat_fold_accepts_only_exact_typed_hypothesis_shape ... ok
+2026-12-25T21:47:53.3968894Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

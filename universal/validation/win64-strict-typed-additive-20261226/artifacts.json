@@ -1,0 +1,32 @@
+[
+  {
+    "name": "exact-env-additive-census-windows-2025-51852499879-1",
+    "id": 17874472696,
+    "bytes": 75849,
+    "digest": "sha256:461e80376390173040ec8b9b18e97d2d392349d9724218a91d499af900abf389"
+  },
+  {
+    "name": "exact-env-additive-census-ubuntu-24.04-51852499879-1",
+    "id": 17874282402,
+    "bytes": 74652,
+    "digest": "sha256:62e31c9f32c11bf018fcd75104d66bad2746ae6b3ba482f62ef110b06f11a985"
+  },
+  {
+    "name": "judge-remaining-ubuntu-24.04-51852499879-1",
+    "id": 17873814979,
+    "bytes": 75692,
+    "digest": "sha256:a3317b7593f6d42174f4f64dbce86bcfb05757570d901017409ec226511721bb"
+  },
+  {
+    "name": "judge-remaining-windows-2025-51852499879-1",
+    "id": 17873633758,
+    "bytes": 75934,
+    "digest": "sha256:45f78d7f22979e2cb29c8d3e2b2e5615fb49025a8ab35bfe73d640ce78c60df0"
+  },
+  {
+    "name": "win64-public-admission-51852499879-1",
+    "id": 17873159904,
+    "bytes": 6539,
+    "digest": "sha256:97a635de908051adb40ec36d8b0fdbe56c782866207a455a9b01ed5e067db177"
+  }
+]
