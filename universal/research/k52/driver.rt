@@ -1,0 +1,18 @@
+fn main() -> u8 {
+    let mut i = 0u8;
+    while i < 4u8 {
+        let mut seed = 0u16;
+        let weight = i as u16 + 1u16;
+        let old = weight * 11u16;
+        while seed < 256u16 {
+            let expected = 330u16 - old * weight + seed * weight;
+            if arraylib::edit(i, seed) != expected { return 4; }
+            seed += 1u16;
+        }
+        i += 1u8;
+    }
+    if arraylib::edit(4u8, 0u16) != 999u16 { return 5; }
+    if arraylib::edit(255u8, 9u16) != 999u16 { return 6; }
+    if arraylib::edit(3u8, 1000u16) != 4154u16 { return 7; }
+    71
+}

@@ -1,0 +1,235 @@
+// K40: official typed MIR visitor for the two sealed listall::main driver packets.
+// Not a target wire, capability, host pointer, or Wasm runtime. No output is admitted as target code.
+#![dialect(Rust)]
+use cli::{disk, header::Kind};
+use codegen::Unit;
+use limits::CompilationConfig;
+use mir::{BinaryOp, Body, Declaration, Entry, FunctionRef, IntTy, List, Mode, Operand, Place, Projection, Rvalue, Statement, Term, Ty};
+use mir_library::Foreign;
+
+#[unconfined]
+fn ty(t: Ty) -> Result<String,String> {
+    match t {
+        Ty::Term(i)=>Ok(format!("{{\"term\":{i}}}")),
+        _=>{
+            let n=match t {
+                Ty::Unit=>"unit", Ty::Bool=>"bool", Ty::Int(IntTy::U8)=>"u8",
+                Ty::Int(IntTy::U16)=>"u16", Ty::Int(IntTy::I8)=>"i8", Ty::Int(IntTy::I16)=>"i16", Ty::Int(IntTy::U32)=>"u32", Ty::Usize=>"uword",
+                Ty::NonNull=>"nonnull", Ty::RawPointer=>"raw_pointer",
+                _=>return Err(String::from("K52 excludes scalar type")),
+            };
+            Ok(format!("\"{n}\""))
+        }
+    }
+}
+
+#[unconfined]
+fn term(t: Term<'_>) -> Result<String,String> {
+    match t {
+        Term::Type(t)=>{let t=ty(t)?;Ok(format!("{{\"type\":{t}}}"))},
+        Term::Named(id,args) if args.len()<=2=>{
+            let id=id.to_bits();let mut terms=String::new();
+            for a in args {if !terms.is_empty(){terms.push(',');}terms.push_str(format!("{a}").as_str());}
+            Ok(format!("{{\"named\":\"{id}\",\"args\":[{terms}]}}"))
+        },
+        Term::Const(n) if n<=16=>Ok(format!("{{\"extent\":{n}}}")),
+        Term::Array(t,n)=>Ok(format!("{{\"array\":[{t},{n}]}}")),
+        _=>Err(String::from("v2 excludes generic/aggregate term")),
+    }
+}
+
+#[unconfined]
+fn operand(op: Operand) -> Result<String,String> {
+    match op {
+        Operand::Copy(i)=>Ok(format!("{{\"copy\":{i}}}")),
+        Operand::Constant(t, b) if b<=4294967295=>{
+            if !matches!(t,Ty::Unit | Ty::Bool | Ty::Int(IntTy::U8) | Ty::Int(IntTy::U16) | Ty::Int(IntTy::I8) | Ty::Int(IntTy::I16) | Ty::Int(IntTy::U32) | Ty::Usize) {
+                return Err(String::from("v2 excludes operand type"));
+            }
+            let t=ty(t)?;
+            Ok(format!("{{\"const\":{{\"type\":{t},\"bits\":{b}}}}}"))
+        }
+        _=>Err(String::from("v2 excludes operand")),
+    }
+}
+
+#[unconfined]
+fn operands(l: List<'_,Operand>) -> Result<String,String> {
+    if l.len()>16 {return Err(String::from("v2 excludes operand count"));}
+    let mut s=String::new();
+    for el in l {
+        if !s.is_empty(){s.push(',');}
+        s.push_str(operand(el)?.as_str());
+    }
+    Ok(s)
+}
+
+#[unconfined]
+fn place(p: Place<'_>) -> Result<String,String> {
+    let Operand::Copy(i)=p.pointer else {return Err(String::from("v2 excludes Place root"));};
+    if p.projections.len()>1 {return Err(String::from("v2 excludes multi-projection Place"));}
+    let mut q=String::new();
+    for proj in p.projections {
+        q=match proj {
+            Projection::Field(v,f)=>format!("{{\"field\":[{v},{f}]}}"),
+            Projection::Element(i)=>{let o=operand(i)?;format!("{{\"element\":{o}}}")},
+            _=>return Err(String::from("v2 excludes projection")),
+        };
+    }
+    let t=ty(p.ty)?;
+    Ok(format!("{{\"local\":{i},\"type\":{t},\"project\":[{q}]}}"))
+}
+
+#[unconfined]
+fn value(x: Rvalue<'_>) -> Result<String,String> {
+    match x {
+        Rvalue::Operand(o)=>{let o=operand(o)?;Ok(format!("{{\"op\":\"operand\",\"value\":{o}}}"))},
+        Rvalue::AddressOf(p)=>{let p=place(p)?;Ok(format!("{{\"op\":\"address_of\",\"place\":{p}}}"))},
+        Rvalue::Load(p)=>{let p=place(p)?;Ok(format!("{{\"op\":\"load\",\"place\":{p}}}"))},
+        Rvalue::Construct(t,v,a) if v<=1=>{let t=ty(t)?;let a=operands(a)?;Ok(format!("{{\"op\":\"construct\",\"variant\":{v},\"type\":{t},\"args\":[{a}]}}"))},
+        Rvalue::Binary(o,t,l,r)=>{
+            let op=match o {
+                BinaryOp::Add(Mode::Strict)=>"add_strict",
+                BinaryOp::Mul(Mode::Strict)=>"mul_strict", BinaryOp::Sub(Mode::Strict)=>"sub_strict",
+                BinaryOp::Add(Mode::Wrapping)=>"add_wrap",
+                BinaryOp::Lt=>"lt", BinaryOp::Ne=>"ne", BinaryOp::Eq=>"eq", BinaryOp::Le=>"le", BinaryOp::Gt=>"gt", BinaryOp::Ge=>"ge",
+                _=>return Err(String::from("v2 excludes binary operation")),
+            };
+            let t=ty(t)?;let l=operand(l)?;let r=operand(r)?;
+            Ok(format!("{{\"op\":\"{op}\",\"type\":{t},\"lhs\":{l},\"rhs\":{r}}}"))
+        }
+        Rvalue::Cast(s,t,v)=>{let s=ty(s)?;let t=ty(t)?;let a=operand(v)?;Ok(format!("{{\"op\":\"cast\",\"from\":{s},\"to\":{t},\"value\":{a}}}"))},
+        Rvalue::TruncatingCast(s,t,v)=>{let s=ty(s)?;let t=ty(t)?;let a=operand(v)?;Ok(format!("{{\"op\":\"truncating_cast\",\"from\":{s},\"to\":{t},\"value\":{a}}}"))},
+        Rvalue::Extract(o,v,i)=>{let a=operand(o)?;Ok(format!("{{\"op\":\"extract\",\"variant\":{v},\"field\":{i},\"base\":{a}}}"))},
+        Rvalue::VariantOf(o)=>{let a=operand(o)?;Ok(format!("{{\"op\":\"variant_of\",\"base\":{a}}}"))},
+        Rvalue::VariantAt(p)=>{let a=place(p)?;Ok(format!("{{\"op\":\"variant_at\",\"place\":{a}}}"))},
+        _=>Err(format!("K40 unsupported rvalue: {x:?}"))
+    }
+}
+
+#[unconfined]
+fn body(items: Body<'_>, depth: u32, count: &mut u32) -> Result<(),String> {
+    if depth>16 { return Err(String::from("v2 scope depth")); }
+    for st in items {
+        *count += 1;
+        if *count>512 { return Err(String::from("v2 statement budget")); }
+        match st {
+            Statement::Assign(d,v)=>{let v=value(v)?;println!("{{\"op\":\"assign\",\"dst\":{d},\"value\":{v}}}");}
+            Statement::Store(p,v)=>{let p=place(p)?;let v=operand(v)?;println!("{{\"op\":\"store\",\"place\":{p},\"value\":{v}}}");}
+            Statement::Call(d,FunctionRef::Function(f,g),a) if g.len()==0 && (a.len()==1 || a.len()==2)=>{
+                let id=f.to_bits();let a=operands(a)?;
+                println!("{{\"op\":\"direct_call\",\"dst\":{d},\"callee\":\"{id}\",\"args\":[{a}],\"generic_args\":[]}}");
+            },
+            Statement::WithStorage(d,t,b)=>{let t=ty(t)?;println!("{{\"op\":\"storage\",\"dst\":{d},\"type\":{t}}}");body(b,depth+1,count)?;println!("{{\"op\":\"end_storage\"}}");}
+            Statement::Block(b)=>{println!("{{\"op\":\"block\"}}");body(b,depth+1,count)?;println!("{{\"op\":\"end_block\"}}");}
+            Statement::Loop(b)=>{println!("{{\"op\":\"loop\"}}");body(b,depth+1,count)?;println!("{{\"op\":\"end_loop\"}}");}
+            Statement::Cond(v,a,b)=>{
+                let v=operand(v)?;
+                println!("{{\"op\":\"cond\",\"test\":{v}}}");
+                body(a,depth+1,count)?;
+                println!("{{\"op\":\"else\"}}");
+                body(b,depth+1,count)?;
+                println!("{{\"op\":\"end_cond\"}}");
+            },
+            Statement::Exit(d)=>println!("{{\"op\":\"exit\",\"depth\":{d}}}"),
+            Statement::Return(x)=>{let x=operand(x)?;println!("{{\"op\":\"return\",\"value\":{x}}}");}
+            Statement::Switch(test,arms,fallback)=>{
+                let t=operand(test)?;println!("{{\"op\":\"switch\",\"test\":{t}}}");
+                for arm in arms {
+                    let mut keys=String::new();
+                    for k in arm.keys {if !keys.is_empty(){keys.push(',');}keys.push_str(format!("{k}").as_str());}
+                    println!("{{\"op\":\"arm\",\"keys\":[{keys}]}}"); body(arm.body,depth+1,count)?;
+                }
+                println!("{{\"op\":\"default\"}}");body(fallback,depth+1,count)?;
+                println!("{{\"op\":\"end_switch\"}}");
+            }
+            Statement::Unreachable=>println!("{{\"op\":\"unreachable\"}}"),
+            _=>return Err(format!("K40 unsupported statement: {st:?}")),
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn print_body(body: Body<'_>, depth: u32, consumed: &mut u32) -> Result<(),String> {
+    if depth > 128 { return Err(String::from("entry MIR depth above I1 bounds")); }
+    for s in body {
+        *consumed += 1;
+        if *consumed>4096 { return Err(String::from("entry MIR count above I1 bounds")); }
+        match s {
+            Statement::Cond(test, yes, no) => {
+                println!("{depth}:Cond({test:?})");
+                println!("{depth}:Then");
+                print_body(yes,depth+1,consumed)?;
+                println!("{depth}:Else");
+                print_body(no,depth+1,consumed)?;
+                println!("{depth}:EndCond");
+            }
+            Statement::Block(inner) => {
+                println!("{depth}:Block");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndBlock");
+            }
+            Statement::Loop(inner) => {
+                println!("{depth}:Loop");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndLoop");
+            }
+            Statement::WithStorage(slot,ty,inner) => {
+                println!("{depth}:WithStorage({slot},{ty:?})");
+                print_body(inner,depth+1,consumed)?;
+                println!("{depth}:EndStorage");
+            }
+            Statement::WithWitness(_,_,_,_,inner) => {
+                println!("{depth}:WithWitness");
+                print_body(inner,depth+1,consumed)?;
+            }
+            Statement::Switch(test,arms,other) => {
+                println!("{depth}:Switch({test:?})");
+                for arm in arms {
+                    println!("{depth}:Arm({:?})",arm.keys);
+                    print_body(arm.body,depth+1,consumed)?;
+                }
+                println!("{depth}:Default");
+                print_body(other,depth+1,consumed)?;
+                println!("{depth}:EndSwitch");
+            }
+            Statement::Call(dst,fun,args) => {
+                if let FunctionRef::Function(id, _) = &fun { println!("DIRECT:{}",id.to_bits()); }
+                println!("{depth}:Call({dst:?}, {fun:?}, {args:?})");
+            }
+            other => println!("{depth}:{other:?}"),
+        }
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn run(args: &[String]) -> Result<(),String> {
+    if !matches!(args[1].as_str(),"source-facts-only" | "diagnostic-only") {return Err(String::from("not a target capability"));}
+    let selector=args[3].as_str();
+    if !matches!(selector,"listall::main" | "arraylib::edit") {return Err(String::from("only the K52 scalar helper and driver symbols are admitted"));}
+    let (_, (unit,foreign))=disk::read_with_limits::<(Unit,Foreign)>(args[2].as_str(),Kind::Mir,CompilationConfig::default())?;
+    if foreign.names().len()!=0{return Err(String::from("unexpected foreign symbols"));}
+    for found in unit.functions() {
+        if found.name().as_str()!=selector {continue;} let id=found.id().to_bits();
+        let f=found.item().get();
+        if args[1].as_str()=="diagnostic-only" {let mut seen=0u32;println!("params={:?} locals={:?} entry={:?} result={:?}",f.parameters,f.variables,f.entry,f.result);return print_body(f.body,0,&mut seen);}
+        let expected_params=if selector=="listall::main"{0}else{2};
+        if f.parameters.len()!=expected_params || f.variables.len()>96 || f.generics.parameter_count!=0 || f.generics.terms.len()>32 || !matches!(f.entry,Entry::Start) {return Err(String::from("not the admitted monomorphic shape"));}
+        let v=f.variables.len();let t=f.generics.terms.len();let result=ty(f.result)?;
+        println!("{{\"kind\":\"source-only\",\"name\":\"{selector}\",\"item\":\"{id}\",\"variables\":{v},\"terms\":{t},\"result\":{result},\"target_authorized\":false}}");
+        for p in f.parameters {let p=ty(p)?;println!("{{\"formal\":{p}}}");}
+        for x in f.generics.terms {let x=term(x)?;println!("{{\"term\":{x}}}");}
+        for x in f.variables {let x=ty(x)?;println!("{{\"local\":{x}}}");}
+        let mut count=0;body(f.body,0,&mut count)?;
+        println!("{{\"complete\":{count}}}");
+        return Ok(());
+    }
+    Err(String::from("identity/selector mismatch"))
+}
+#[unconfined]
+fn main()->u8{
+ let args:Vec<String>=std::env::args().collect();if args.len()!=4{return 2;}
+ match run(args.as_slice()){Ok(())=>0,Err(e)=>{eprintln!("{e}");2}}
+}

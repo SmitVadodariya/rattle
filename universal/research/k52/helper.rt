@@ -1,0 +1,14 @@
+// One finite private array: actual indexed store and all four indexed loads.
+pub fn edit(index: u8, seed: u16) -> u16 {
+    if index >= 4u8 { return 999u16; }
+    let mut row = [11u16, 22u16, 33u16, 44u16];
+    row[index as usize] = seed;
+    let mut j = 0u8;
+    let mut sum = 0u16;
+    while j < 4u8 {
+        let value = row[j as usize];
+        sum += value * (j as u16 + 1u16);
+        j += 1u8;
+    }
+    sum
+}
