@@ -1,0 +1,26 @@
+{
+  "four_actual_guard_sites": {
+    "1": 24,
+    "2": 27,
+    "3": 18,
+    "4": 10
+  },
+  "fresh_x64_ELF_sha256": "f3e307df2a0ae0e1d7230d0e78d9df66bc5430097c3bb998e75ae89ec2ed8cb2",
+  "fresh_x64_members": 50,
+  "generated_leaf_sha256": "5c7cd8e13a520d84e6953a97bb1458bbf6452b89090007378afd90bf6dc712c1",
+  "invalid_ABI_refusals": 8,
+  "native_aarch64_ELF_sha256": "826df9808a5823566c5b8db4a9b8cfb0a30695fad7926d378799ba0a700adac5",
+  "native_arm_members": 52,
+  "normal": 189,
+  "original_compiler_inputs_exact": 29,
+  "original_compiler_x64_interpreter_root_witnesses": [
+    73,
+    91
+  ],
+  "prior_dynamic_members": 302,
+  "runtime_vectors_cross_arch_exact": 268,
+  "sigill": 79,
+  "typed_mutations_refused": 7,
+  "typed_source_archive_members": 146,
+  "unique_tuples": 263
+}
