@@ -449,10 +449,14 @@ fn a_wrong_call_ends_with_2() {
     ends(&["-j", "1", "-j", "2", "x"], 2, &["given twice"]);
     ends(&[&dir.at("nothing")], 2, &["nothing"]);
     ends(&[&dir.at("")], 1, &["hold no item"]);
+    #[cfg(unix)]
     ends(&[&dir.put("\u{1b}", "")], 2, &["\\u{1b}\" is no folder"]);
     ends(&["-j", "\u{1b}"], 2, &["\\u{1b}"]);
-    let pipe = dir.at("pipe.core.antt");
-    let made = std::process::Command::new("mkfifo").arg(&pipe).status();
-    assert!(made.expect("it runs").success());
-    ends(&[&pipe], 2, &["not a regular file"]);
+    #[cfg(unix)]
+    {
+        let pipe = dir.at("pipe.core.antt");
+        let made = std::process::Command::new("mkfifo").arg(&pipe).status();
+        assert!(made.expect("it runs").success());
+        ends(&[&pipe], 2, &["not a regular file"]);
+    }
 }
