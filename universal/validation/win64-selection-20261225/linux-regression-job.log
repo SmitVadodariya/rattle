@@ -1,0 +1,557 @@
+﻿2026-12-25T15:41:33.2444287Z Current runner version: '2.338.2'
+2026-12-25T15:41:33.2462601Z ##[group]Runner Image Provisioner
+2026-12-25T15:41:33.2463227Z Hosted Compute Agent
+2026-12-25T15:41:33.2463685Z Version: 20261111.635
+2026-12-25T15:41:33.2464125Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-25T15:41:33.2464625Z Build Date: 2026-11-11T01:49:01Z
+2026-12-25T15:41:33.2465124Z Worker ID: {74612202-b7a0-41c9-a85a-0b33a3aaf608}
+2026-12-25T15:41:33.2465637Z Region: us-east-1
+2026-12-25T15:41:33.2466055Z Cloud: AWS
+2026-12-25T15:41:33.2466425Z ##[endgroup]
+2026-12-25T15:41:33.2468033Z ##[group]Operating System
+2026-12-25T15:41:33.2468494Z Ubuntu
+2026-12-25T15:41:33.2468869Z 24.04.5
+2026-12-25T15:41:33.2469279Z LTS
+2026-12-25T15:41:33.2469735Z ##[endgroup]
+2026-12-25T15:41:33.2470102Z ##[group]Runner Image
+2026-12-25T15:41:33.2470533Z Image: ubuntu-24.04
+2026-12-25T15:41:33.2470965Z Version: 20261129.29.1
+2026-12-25T15:41:33.2471897Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-25T15:41:33.2472957Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-25T15:41:33.2473629Z ##[endgroup]
+2026-12-25T15:41:33.2474754Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T15:41:33.2476708Z Contents: read
+2026-12-25T15:41:33.2477126Z Metadata: read
+2026-12-25T15:41:33.2477741Z ##[endgroup]
+2026-12-25T15:41:33.2479397Z Secret source: Actions
+2026-12-25T15:41:33.2480049Z Cache mode: write
+2026-12-25T15:41:33.2480649Z Prepare workflow directory
+2026-12-25T15:41:33.2708634Z Prepare all required actions
+2026-12-25T15:41:33.2744581Z Getting action download info
+2026-12-25T15:41:33.5200744Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-25T15:41:34.6356891Z Complete job name: linux-regression
+2026-12-25T15:41:34.6970588Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-25T15:41:34.6971424Z with:
+2026-12-25T15:41:34.6971908Z   persist-credentials: false
+2026-12-25T15:41:34.6972443Z   repository: SmitVadodariya/rattle
+2026-12-25T15:41:34.6975807Z   token: ***
+2026-12-25T15:41:34.6976253Z   ssh-strict: true
+2026-12-25T15:41:34.6976671Z   ssh-user: git
+2026-12-25T15:41:34.6977073Z   clean: true
+2026-12-25T15:41:34.6977754Z   sparse-checkout-cone-mode: true
+2026-12-25T15:41:34.6978257Z   fetch-depth: 1
+2026-12-25T15:41:34.6978706Z   fetch-tags: false
+2026-12-25T15:41:34.6979174Z   show-progress: true
+2026-12-25T15:41:34.6979710Z   lfs: false
+2026-12-25T15:41:34.6980169Z   submodules: false
+2026-12-25T15:41:34.6980631Z   set-safe-directory: true
+2026-12-25T15:41:34.6981316Z ##[endgroup]
+2026-12-25T15:41:37.5437426Z Syncing repository: SmitVadodariya/rattle
+2026-12-25T15:41:37.5439087Z ##[group]Getting Git version info
+2026-12-25T15:41:37.5439671Z Working directory is '/home/runner/work/rattle/rattle'
+2026-12-25T15:41:37.5440305Z [command]/usr/bin/git version
+2026-12-25T15:41:37.7725735Z git version 2.56.1
+2026-12-25T15:41:37.7739243Z ##[endgroup]
+2026-12-25T15:41:37.7748840Z Temporarily overriding HOME='/home/runner/work/_temp/5fe3a570-e7e2-48c2-a502-655038331d44' before making global git config changes
+2026-12-25T15:41:37.7749747Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T15:41:37.7752556Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle
+2026-12-25T15:41:37.7802380Z Deleting the contents of '/home/runner/work/rattle/rattle'
+2026-12-25T15:41:37.7804840Z ##[group]Initializing the repository
+2026-12-25T15:41:37.7808635Z [command]/usr/bin/git init /home/runner/work/rattle/rattle
+2026-12-25T15:41:37.7952523Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-25T15:41:37.7953277Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-25T15:41:37.7953861Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-25T15:41:37.7954277Z hint: call:
+2026-12-25T15:41:37.7954773Z hint:
+2026-12-25T15:41:37.7955145Z hint: 	git config --global init.defaultBranch <name>
+2026-12-25T15:41:37.7955630Z hint:
+2026-12-25T15:41:37.7955997Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-25T15:41:37.7956458Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-25T15:41:37.7956826Z hint:
+2026-12-25T15:41:37.7957109Z hint: 	git branch -m <name>
+2026-12-25T15:41:37.7957702Z hint:
+2026-12-25T15:41:37.7958086Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-25T15:41:37.7964431Z Initialized empty Git repository in /home/runner/work/rattle/rattle/.git/
+2026-12-25T15:41:37.7977902Z [command]/usr/bin/git remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-25T15:41:37.8024577Z ##[endgroup]
+2026-12-25T15:41:37.8025206Z ##[group]Disabling automatic garbage collection
+2026-12-25T15:41:37.8026845Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-25T15:41:37.8049771Z ##[endgroup]
+2026-12-25T15:41:37.8050398Z ##[group]Setting up auth
+2026-12-25T15:41:37.8054354Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T15:41:37.8081401Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T15:41:38.0446484Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T15:41:38.0470361Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T15:41:38.0621199Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-25T15:41:38.0652970Z ##[endgroup]
+2026-12-25T15:41:38.0653646Z ##[group]Fetching the repository
+2026-12-25T15:41:38.0665309Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2cc62e4c6173dd9abad70bbe476d6b3f50c0515a:refs/remotes/origin/review/win64-evidence-selection-20261225
+2026-12-25T15:41:42.5842825Z From https://github.com/SmitVadodariya/rattle
+2026-12-25T15:41:42.5843776Z  * [new ref]             2cc62e4c6173dd9abad70bbe476d6b3f50c0515a -> origin/review/win64-evidence-selection-20261225
+2026-12-25T15:41:42.5847113Z ##[endgroup]
+2026-12-25T15:41:42.5847858Z ##[group]Determining the checkout info
+2026-12-25T15:41:42.5850202Z ##[endgroup]
+2026-12-25T15:41:42.5854450Z [command]/usr/bin/git sparse-checkout disable
+2026-12-25T15:41:42.5928827Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-25T15:41:42.5949563Z ##[group]Checking out the ref
+2026-12-25T15:41:42.5953113Z [command]/usr/bin/git checkout --progress --force -B review/win64-evidence-selection-20261225 refs/remotes/origin/review/win64-evidence-selection-20261225
+2026-12-25T15:41:43.6925119Z Updating files:  28% (16709/59299)
+2026-12-25T15:41:43.7577976Z Updating files:  29% (17197/59299)
+2026-12-25T15:41:43.7951901Z Updating files:  30% (17790/59299)
+2026-12-25T15:41:43.8228968Z Updating files:  31% (18383/59299)
+2026-12-25T15:41:43.8761781Z Updating files:  32% (18976/59299)
+2026-12-25T15:41:43.9419192Z Updating files:  33% (19569/59299)
+2026-12-25T15:41:44.0005514Z Updating files:  34% (20162/59299)
+2026-12-25T15:41:44.0433885Z Updating files:  35% (20755/59299)
+2026-12-25T15:41:44.0993150Z Updating files:  36% (21348/59299)
+2026-12-25T15:41:44.1221224Z Updating files:  37% (21941/59299)
+2026-12-25T15:41:44.1411887Z Updating files:  38% (22534/59299)
+2026-12-25T15:41:44.1654708Z Updating files:  39% (23127/59299)
+2026-12-25T15:41:44.1934790Z Updating files:  40% (23720/59299)
+2026-12-25T15:41:44.2129251Z Updating files:  41% (24313/59299)
+2026-12-25T15:41:44.2307132Z Updating files:  42% (24906/59299)
+2026-12-25T15:41:44.2574246Z Updating files:  43% (25499/59299)
+2026-12-25T15:41:44.2802053Z Updating files:  44% (26092/59299)
+2026-12-25T15:41:44.3002370Z Updating files:  45% (26685/59299)
+2026-12-25T15:41:44.3256479Z Updating files:  46% (27278/59299)
+2026-12-25T15:41:44.3455961Z Updating files:  47% (27871/59299)
+2026-12-25T15:41:44.3787530Z Updating files:  48% (28464/59299)
+2026-12-25T15:41:44.3975622Z Updating files:  49% (29057/59299)
+2026-12-25T15:41:44.4196041Z Updating files:  50% (29650/59299)
+2026-12-25T15:41:44.4415681Z Updating files:  51% (30243/59299)
+2026-12-25T15:41:44.4585659Z Updating files:  52% (30836/59299)
+2026-12-25T15:41:44.4789952Z Updating files:  53% (31429/59299)
+2026-12-25T15:41:44.5049205Z Updating files:  54% (32022/59299)
+2026-12-25T15:41:44.5371919Z Updating files:  55% (32615/59299)
+2026-12-25T15:41:44.5595533Z Updating files:  56% (33208/59299)
+2026-12-25T15:41:44.5768606Z Updating files:  57% (33801/59299)
+2026-12-25T15:41:44.5938202Z Updating files:  58% (34394/59299)
+2026-12-25T15:41:44.6193372Z Updating files:  59% (34987/59299)
+2026-12-25T15:41:44.6402360Z Updating files:  60% (35580/59299)
+2026-12-25T15:41:44.6430025Z Updating files:  61% (36173/59299)
+2026-12-25T15:41:44.6658353Z Updating files:  61% (36221/59299)
+2026-12-25T15:41:44.6844915Z Updating files:  62% (36766/59299)
+2026-12-25T15:41:44.7098542Z Updating files:  63% (37359/59299)
+2026-12-25T15:41:44.7346809Z Updating files:  64% (37952/59299)
+2026-12-25T15:41:44.7516652Z Updating files:  65% (38545/59299)
+2026-12-25T15:41:44.7775155Z Updating files:  66% (39138/59299)
+2026-12-25T15:41:44.7941377Z Updating files:  67% (39731/59299)
+2026-12-25T15:41:44.8131823Z Updating files:  68% (40324/59299)
+2026-12-25T15:41:44.8305511Z Updating files:  69% (40917/59299)
+2026-12-25T15:41:44.8473446Z Updating files:  70% (41510/59299)
+2026-12-25T15:41:44.8842344Z Updating files:  71% (42103/59299)
+2026-12-25T15:41:44.8978499Z Updating files:  72% (42696/59299)
+2026-12-25T15:41:44.9136460Z Updating files:  73% (43289/59299)
+2026-12-25T15:41:44.9329771Z Updating files:  74% (43882/59299)
+2026-12-25T15:41:44.9514040Z Updating files:  75% (44475/59299)
+2026-12-25T15:41:44.9689521Z Updating files:  76% (45068/59299)
+2026-12-25T15:41:44.9903064Z Updating files:  77% (45661/59299)
+2026-12-25T15:41:45.0138577Z Updating files:  78% (46254/59299)
+2026-12-25T15:41:45.0399090Z Updating files:  79% (46847/59299)
+2026-12-25T15:41:45.0602802Z Updating files:  80% (47440/59299)
+2026-12-25T15:41:45.0747878Z Updating files:  81% (48033/59299)
+2026-12-25T15:41:45.1025038Z Updating files:  82% (48626/59299)
+2026-12-25T15:41:45.1236069Z Updating files:  83% (49219/59299)
+2026-12-25T15:41:45.1413212Z Updating files:  84% (49812/59299)
+2026-12-25T15:41:45.1694443Z Updating files:  85% (50405/59299)
+2026-12-25T15:41:45.1935305Z Updating files:  86% (50998/59299)
+2026-12-25T15:41:45.2154135Z Updating files:  87% (51591/59299)
+2026-12-25T15:41:45.2388928Z Updating files:  88% (52184/59299)
+2026-12-25T15:41:45.2501772Z Updating files:  89% (52777/59299)
+2026-12-25T15:41:45.2605474Z Updating files:  90% (53370/59299)
+2026-12-25T15:41:45.2708748Z Updating files:  91% (53963/59299)
+2026-12-25T15:41:45.2827547Z Updating files:  92% (54556/59299)
+2026-12-25T15:41:45.2927061Z Updating files:  93% (55149/59299)
+2026-12-25T15:41:45.3283398Z Updating files:  94% (55742/59299)
+2026-12-25T15:41:45.3428775Z Updating files:  95% (56335/59299)
+2026-12-25T15:41:45.3661896Z Updating files:  96% (56928/59299)
+2026-12-25T15:41:45.3917730Z Updating files:  97% (57521/59299)
+2026-12-25T15:41:45.4173116Z Updating files:  98% (58114/59299)
+2026-12-25T15:41:45.4406406Z Updating files:  99% (58707/59299)
+2026-12-25T15:41:45.4407067Z Updating files: 100% (59299/59299)
+2026-12-25T15:41:45.4408016Z Updating files: 100% (59299/59299), done.
+2026-12-25T15:41:45.4941036Z Switched to a new branch 'review/win64-evidence-selection-20261225'
+2026-12-25T15:41:45.4951462Z branch 'review/win64-evidence-selection-20261225' set up to track 'origin/review/win64-evidence-selection-20261225'.
+2026-12-25T15:41:45.4983687Z ##[endgroup]
+2026-12-25T15:41:45.5034812Z [command]/usr/bin/git log -1 --format=%H
+2026-12-25T15:41:45.5055570Z 2cc62e4c6173dd9abad70bbe476d6b3f50c0515a
+2026-12-25T15:41:45.5064216Z ##[group]Removing auth
+2026-12-25T15:41:45.5066836Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T15:41:45.5091063Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T15:41:45.5325175Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T15:41:45.5348805Z http.https://github.com/.extraheader
+2026-12-25T15:41:45.5353850Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-25T15:41:45.5377141Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T15:41:45.5599752Z ##[endgroup]
+2026-12-25T15:41:45.5761398Z ##[group]Run set -euo pipefail
+2026-12-25T15:41:45.5761730Z [36;1mset -euo pipefail[0m
+2026-12-25T15:41:45.5762009Z [36;1mgit rev-parse HEAD[0m
+2026-12-25T15:41:45.5762245Z [36;1mrustc -Vv[0m
+2026-12-25T15:41:45.5762458Z [36;1mcargo -V[0m
+2026-12-25T15:41:45.5762775Z [36;1mcargo test --release --locked -p agda2antt -- --test-threads=2[0m
+2026-12-25T15:41:45.5763242Z [36;1mcargo test --release --locked -p antt-judge --test antt_judge_runs -- --test-threads=1[0m
+2026-12-25T15:41:45.5763732Z [36;1mcargo test --release --locked -p antt-core --test antt_core_alone -- --test-threads=1[0m
+2026-12-25T15:41:45.9543911Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-25T15:41:45.9544535Z ##[endgroup]
+2026-12-25T15:41:45.9625721Z 2cc62e4c6173dd9abad70bbe476d6b3f50c0515a
+2026-12-25T15:41:46.2949923Z info: syncing channel updates for nightly-2026-08-15-x86_64-unknown-linux-gnu
+2026-12-25T15:41:47.0146412Z info: latest update on 2026-08-15 for version 1.99.0-nightly (d453bdd8f 2026-08-14)
+2026-12-25T15:41:47.0152272Z info: downloading 5 components
+2026-12-25T15:41:54.7203350Z warn: the missing active toolchain `nightly-2026-08-15-x86_64-unknown-linux-gnu` has been auto-installed
+2026-12-25T15:41:54.7204131Z warn: this might cause rustup commands to take longer time to finish than expected
+2026-12-25T15:41:54.7204852Z info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+2026-12-25T15:41:54.7331924Z rustc 1.99.0-nightly (d453bdd8f 2026-08-14)
+2026-12-25T15:41:54.7333090Z binary: rustc
+2026-12-25T15:41:54.7333577Z commit-hash: d453bdd8f092d099bc336f0bda4163f809ad18e0
+2026-12-25T15:41:54.7333992Z commit-date: 2026-08-14
+2026-12-25T15:41:54.7334326Z host: x86_64-unknown-linux-gnu
+2026-12-25T15:41:54.7334648Z release: 1.99.0-nightly
+2026-12-25T15:41:54.7334994Z LLVM version: 23.1.0
+2026-12-25T15:41:54.7568242Z cargo 1.99.0-nightly (eb98b54bc 2026-08-11)
+2026-12-25T15:41:54.8050576Z     Updating crates.io index
+2026-12-25T15:41:54.8788883Z  Downloading crates ...
+2026-12-25T15:41:54.9094127Z   Downloaded zmij v1.0.23
+2026-12-25T15:41:54.9109458Z   Downloaded serde_core v1.0.229
+2026-12-25T15:41:54.9128830Z   Downloaded cc v1.4.3
+2026-12-25T15:41:54.9144856Z   Downloaded itoa v1.0.18
+2026-12-25T15:41:54.9171490Z   Downloaded find-msvc-tools v0.1.11
+2026-12-25T15:41:54.9187359Z   Downloaded shlex v2.0.1
+2026-12-25T15:41:54.9200538Z   Downloaded memchr v2.8.3
+2026-12-25T15:41:54.9225651Z   Downloaded mimalloc v0.1.52
+2026-12-25T15:41:54.9586556Z   Downloaded libmimalloc-sys v0.1.49
+2026-12-25T15:41:54.9660903Z   Downloaded serde_json v1.0.151
+2026-12-25T15:41:54.9770605Z    Compiling find-msvc-tools v0.1.11
+2026-12-25T15:41:54.9776138Z    Compiling shlex v2.0.1
+2026-12-25T15:41:54.9787945Z    Compiling serde_core v1.0.229
+2026-12-25T15:41:54.9798862Z    Compiling zmij v1.0.23
+2026-12-25T15:41:55.0458114Z    Compiling cc v1.4.3
+2026-12-25T15:41:55.0646387Z    Compiling serde_json v1.0.151
+2026-12-25T15:41:55.2168381Z    Compiling itoa v1.0.18
+2026-12-25T15:41:55.3324461Z    Compiling memchr v2.8.3
+2026-12-25T15:41:55.6998809Z    Compiling libmimalloc-sys v0.1.49
+2026-12-25T15:42:06.9767740Z    Compiling mimalloc v0.1.52
+2026-12-25T15:42:06.9897885Z    Compiling agda2antt v0.0.0 (/home/runner/work/rattle/rattle/antt/tools/agda2antt)
+2026-12-25T15:43:08.5087854Z     Finished `release` profile [optimized] target(s) in 1m 13s
+2026-12-25T15:43:08.5142219Z      Running unittests src/main.rs (target/release/build/agda2antt/9039922ddcb5e147/out/agda2antt-9039922ddcb5e147)
+2026-12-25T15:43:08.5152733Z 
+2026-12-25T15:43:08.5153000Z running 174 tests
+2026-12-25T15:43:08.5175763Z test agda::former_driver_file_tests::only_an_older_driver_s_own_files_are_recognized ... ok
+2026-12-25T15:43:08.5176563Z test agda::tests::a_byte_order_mark_goes_and_agda_s_six_line_ends_end_lines ... ok
+2026-12-25T15:43:08.5177423Z test agda::tests::a_comment_is_two_dashes_followed_by_a_space_wherever_they_stand ... ok
+2026-12-25T15:43:08.5178349Z test agda::tests::a_dollar_sign_is_doubled_in_the_libraries_file ... ok
+2026-12-25T15:43:08.5178978Z test agda::tests::a_field_continues_on_indented_lines_and_an_absolute_path_stays ... ok
+2026-12-25T15:43:08.5179698Z test agda::tests::a_module_s_contents_are_heard_as_its_names_and_its_submodules ... ok
+2026-12-25T15:43:08.5967647Z test agda::tests::a_submodule_that_agda_cannot_show_is_named_with_agda_s_words ... ok
+2026-12-25T15:43:08.5968427Z test agda::tests::agda_s_error_message_is_found_in_both_shapes_of_the_protocol ... ok
+2026-12-25T15:43:08.5969132Z test agda::tests::agda_is_started_once_for_a_module_and_all_its_submodules ... ok
+2026-12-25T15:43:08.5969759Z test agda::tests::include_paths_split_at_spaces_with_agda_s_two_escapes ... ok
+2026-12-25T15:43:08.5970413Z test agda::tests::no_include_field_means_no_directory_as_for_agda ... ok
+2026-12-25T15:43:08.5971047Z test agda::tests::reads_name_and_include_from_the_cubical_library_s_file ... ok
+2026-12-25T15:43:08.5971722Z test agda::tests::the_first_seed_s_line_is_counted_from_the_generated_module ... ok
+2026-12-25T15:43:08.5972261Z test agda::tests::the_flags_that_hide_marks_are_known ... ok
+2026-12-25T15:43:08.5972828Z test agda::tests::what_agda_refuses_is_refused_and_a_missing_name_too ... ok
+2026-12-25T15:43:08.5973401Z test antt::tests::a_projection_of_a_literal_is_its_component ... ok
+2026-12-25T15:43:08.5974005Z test antt::tests::parenthesizes_heads_and_arguments ... ok
+2026-12-25T15:43:08.5974489Z test antt::tests::prints_levels_and_implicits ... ok
+2026-12-25T15:43:08.5974988Z test antt::tests::substituting_a_dimension_drops_the_faces_it_makes_false ... ok
+2026-12-25T15:43:08.5975618Z test antt_library::tests::a_line_is_read_in_both_spellings ... ok
+2026-12-25T15:43:08.5976216Z test antt_library::tests::a_use_path_begins_with_the_library_s_name ... ok
+2026-12-25T15:43:08.5976789Z test antt_library::tests::the_name_is_the_project_file_s ... ok
+2026-12-25T15:43:08.5977580Z test command_line_tests::what_agda_s_libraries_file_cannot_hold_is_found ... ok
+2026-12-25T15:43:08.5978428Z test copies::tests::a_constructor_term_of_another_length_than_parameters_and_fields_allow_refuses_the_copy ... ok
+2026-12-25T15:43:08.5979299Z test copies::tests::a_constructor_whose_type_is_not_the_original_s_refuses_the_copy ... ok
+2026-12-25T15:43:08.5980184Z test copies::tests::a_copied_data_type_becomes_the_original_at_the_module_s_argument ... ok
+2026-12-25T15:43:08.5980905Z test copies::tests::a_copied_record_and_its_fields_become_the_original_s ... ok
+2026-12-25T15:43:08.5981558Z test copies::tests::a_copy_inside_a_module_with_a_parameter_of_its_own_passes_it_on ... ok
+2026-12-25T15:43:08.5982457Z test copies::tests::a_copy_made_for_some_constructors_is_resolved_and_the_others_stay ... ok
+2026-12-25T15:43:08.5984845Z test copies::tests::a_copy_of_a_copy_is_reported_not_chased ... ok
+2026-12-25T15:43:08.5985819Z test copies::tests::a_copy_that_a_left_copy_names_is_left_too ... ok
+2026-12-25T15:43:08.5990414Z test copies::tests::a_copy_that_cannot_be_read_is_refused_with_its_reason ... ok
+2026-12-25T15:43:08.5991572Z test copies::tests::a_copy_used_short_of_its_parameters_is_eta_expanded_over_the_rest ... ok
+2026-12-25T15:43:08.5992412Z test copies::tests::a_field_two_records_list_is_the_declaring_record_s ... ok
+2026-12-25T15:43:08.5993287Z test copies::tests::a_function_that_is_a_field_stands_for_it_in_a_projection_pattern ... ok
+2026-12-25T15:43:08.5994128Z test copies::tests::a_higher_inductive_type_is_no_copy_for_its_path_constructor ... ok
+2026-12-25T15:43:08.5994889Z test copies::tests::a_library_without_copies_is_left_alone ... ok
+2026-12-25T15:43:08.5995693Z test copies::tests::a_module_applied_at_a_record_value_is_checked_with_its_projections_computed ... ok
+2026-12-25T15:43:08.5996537Z test copies::tests::a_second_constructor_name_that_matches_no_listed_one_refuses_the_copy ... ok
+2026-12-25T15:43:08.5997894Z test copies::tests::a_second_name_whose_type_is_not_the_original_s_refuses_the_copy ... ok
+2026-12-25T15:43:08.5999025Z test copies::tests::an_original_is_not_reported_whatever_its_other_constructors_end_in ... ok
+2026-12-25T15:43:08.5999964Z test copies::tests::constructors_named_otherwise_than_the_original_s_refuse_the_whole_type ... ok
+2026-12-25T15:43:08.6000823Z test copies::tests::two_empty_data_types_of_one_name_are_named_in_the_report ... ok
+2026-12-25T15:43:08.6007635Z test dropped::tests::a_copied_field_s_clause_binds_the_parameters_before_its_record_argument ... ok
+2026-12-25T15:43:08.6010450Z test dropped::tests::a_copy_whose_record_argument_comes_next_stays_as_stored ... ok
+2026-12-25T15:43:08.6013504Z test agda::tests::how_agda_ended_is_said_with_its_last_words ... ok
+2026-12-25T15:43:08.6014266Z test dropped::tests::a_parameter_of_the_record_s_type_before_the_record_is_not_taken_for_it ... ok
+2026-12-25T15:43:08.6020237Z test dropped::tests::an_older_dump_s_clause_that_may_leave_parameters_out_is_refused ... ok
+2026-12-25T15:43:08.6021146Z test emit::cover::tests::constructor_positions_are_listed_depth_first_and_record_constructors_do_not_split ... ok
+2026-12-25T15:43:08.6022130Z test emit::cover::tests::replacing_a_split_variable_renumbers_around_the_new_fields ... ok
+2026-12-25T15:43:08.6022853Z test emit::cubical::tests::other_shapes_are_spelled_out_without_a_lambda_in_head_position ... ok
+2026-12-25T15:43:08.6023672Z test emit::cubical::tests::three_variable_shapes_fill_along_a_fresh_dimension_with_two_variable_contractions ... ok
+2026-12-25T15:43:08.6024429Z test emit::cubical::tests::two_variable_shapes_take_the_named_fillers_in_the_right_order ... ok
+2026-12-25T15:43:08.6025025Z test emit::decl::tests::a_wrapper_s_variable_is_primed_where_its_label_s_spelling_is_taken ... ok
+2026-12-25T15:43:08.6025763Z test dropped::tests::the_dump_of_the_file_that_declares_the_inner_modules_is_not_needed ... ok
+2026-12-25T15:43:08.6026338Z test emit::decl::tests::the_dimension_moves_innermost_past_two_binders ... ok
+2026-12-25T15:43:08.6026991Z test emit::decl::tests::the_path_to_an_empty_field_is_found_only_when_emptiness_does_not_depend_on_the_record_value ... ok
+2026-12-25T15:43:08.6027955Z test emit::fold::tests::a_helper_is_worth_keeping_when_used_twice_beyond_its_own_text ... ok
+2026-12-25T15:43:08.6028490Z test emit::fold::tests::free_variables_are_counted_past_each_binder ... ok
+2026-12-25T15:43:08.6029148Z test emit::decl::tests::an_absurd_field_beside_a_path_dimension_eliminates_at_the_opened_path_type ... ok
+2026-12-25T15:43:08.6029860Z test emit::fold::tests::later_renderings_create_only_what_was_found_worth_keeping_and_print_in_mention_order ... ok
+2026-12-25T15:43:08.6030471Z test emit::fold::tests::name_suggestions_do_not_tell_terms_apart ... ok
+2026-12-25T15:43:08.6032295Z test emit::fold::tests::reindexing_keeps_the_chosen_positions_in_their_new_order ... ok
+2026-12-25T15:43:08.6033322Z test emit::fold::tests::surviving_helpers_are_renumbered_per_base_wherever_they_are_named ... ok
+2026-12-25T15:43:08.6033947Z test emit::share::tests::a_call_is_bound_from_sixty_characters_of_text_on ... ok
+2026-12-25T15:43:08.6034822Z test emit::share::tests::a_call_that_holds_a_placeholder_or_a_hole_is_not_bound ... ok
+2026-12-25T15:43:08.6035554Z test emit::share::tests::a_call_that_stands_twice_under_projections_is_bound_once_and_not_under_its_binder ... ok
+2026-12-25T15:43:08.6036290Z test emit::share::tests::a_pattern_binder_binds_every_name_in_it ... ok
+2026-12-25T15:43:08.6038118Z test emit::share::tests::a_record_pattern_s_variable_under_a_constructor_mentions_its_binder ... ok
+2026-12-25T15:43:08.6038988Z test emit::share::tests::of_two_calls_that_save_the_same_the_one_with_the_greater_text_is_bound_first ... ok
+2026-12-25T15:43:08.6039747Z test emit::share::tests::a_pi_s_and_a_sigma_s_binder_count_as_a_lambda_s_does ... ok
+2026-12-25T15:43:08.6040445Z test emit::term::tests::a_constructor_line_under_ins_takes_its_data_types_parameters_from_ins_type_argument ... ok
+2026-12-25T15:43:08.6041190Z test emit::term::tests::a_constructor_reversed_short_of_its_last_dimension_is_filled_at_the_later_path_type ... ok
+2026-12-25T15:43:08.6042024Z test emit::term::tests::a_double_composite_at_a_constant_first_line_is_printed_as_the_single_one ... ok
+2026-12-25T15:43:08.6042663Z test emit::term::tests::a_definition_at_a_reversed_dimension_its_result_depends_on_takes_the_later_arguments_inside_the_line ... ok
+2026-12-25T15:43:08.6044578Z test emit::term::tests::the_library_path_type_and_the_builtin_one_are_spelled_alike ... ok
+2026-12-25T15:43:08.6045296Z test emit::term::tests::when_the_later_endpoints_mention_the_reversed_dimension_the_line_is_dependent ... ok
+2026-12-25T15:43:08.6045927Z test emit::tests::a_bound_name_before_a_tuples_comma_is_renamed_like_any_other ... ok
+2026-12-25T15:43:08.6046482Z test emit::tests::a_constructor_two_types_list_belongs_to_the_one_its_entry_names ... ok
+2026-12-25T15:43:08.6047143Z test emit::tests::a_constructor_without_an_entry_is_kept_by_a_type_of_its_own_file_alone ... ok
+2026-12-25T15:43:08.6047935Z test emit::tests::a_copattern_definitions_own_redexes_reduce_by_its_clauses ... ok
+2026-12-25T15:43:08.6048541Z test emit::tests::a_cycle_s_members_are_placed_names_before_uses ... ok
+2026-12-25T15:43:08.6049151Z test emit::tests::a_formatted_override_still_matches_the_spaced_line_the_translator_generates ... ok
+2026-12-25T15:43:08.6049639Z test emit::tests::a_formatted_overrides_body_follows_its_marker_directly ... ok
+2026-12-25T15:43:08.6050058Z test emit::tests::a_header_note_wraps_at_the_width_of_a_line ... ok
+2026-12-25T15:43:08.6050477Z test emit::tests::a_known_name_is_told_by_its_file_as_well_as_its_text ... ok
+2026-12-25T15:43:08.6051038Z test emit::tests::a_qualified_name_goes_through_its_modules_alias ... ok
+2026-12-25T15:43:08.6051673Z test emit::tests::a_record_pattern_matches_any_argument_through_the_projections ... ok
+2026-12-25T15:43:08.6052331Z test emit::tests::an_invented_name_is_never_the_spelling_of_anything_else ... ok
+2026-12-25T15:43:08.6053061Z test emit::tests::an_override_may_fill_a_generated_signatures_holes_and_nothing_else ... ok
+2026-12-25T15:43:08.6053652Z test emit::tests::an_override_s_use_line_is_read_in_every_shape ... ok
+2026-12-25T15:43:08.6054271Z test emit::tests::the_constructor_lists_match_their_sources ... ok
+2026-12-25T15:43:08.6055182Z test emit::tests::the_first_matching_clause_wins_and_a_stuck_one_stops_the_search ... ok
+2026-12-25T15:43:08.6055620Z test emit::tests::what_the_formatter_broke_in_an_override_is_read_as_one_line ... ok
+2026-12-25T15:43:08.6056210Z test emit::tests::the_parameters_that_stay_parameters ... ok
+2026-12-25T15:43:08.6056795Z test emit::tests::win32_override_legacy_posix_spelling_is_accepted_but_duplicates_are_rejected ... ok
+2026-12-25T15:43:08.6059477Z test emit::trunc::tests::a_constructor_typed_through_the_h_level_definitions_is_read_as_the_truncation_it_states ... ok
+2026-12-25T15:43:08.6060645Z test emit::trunc::tests::beside_an_own_name_of_its_spelling_the_sphere_is_written_qualified ... ok
+2026-12-25T15:43:08.6062151Z test emit::trunc::tests::the_family_of_groupoids_evidence_is_read_off_the_squash_clause_like_the_set_one ... ok
+2026-12-25T15:43:08.6062978Z test emit::tests::win32_real_cubical_override_resolves_scans_and_splices_unchanged ... ok
+2026-12-25T15:43:08.6063796Z test emit::trunc::tests::the_groupoid_level_names_its_sphere_and_constructors_apart_from_the_set_level ... ok
+2026-12-25T15:43:08.6064702Z test emit::trunc::tests::the_support_names_list_holds_every_name_the_two_levels_write ... ok
+2026-12-25T15:43:08.6065436Z test emit::trunc::tests::the_spelled_out_groupoid_truncation_is_read_like_the_defined_one ... ok
+2026-12-25T15:43:08.6068480Z test eta::tests::a_copy_is_written_out_only_where_its_signature_and_the_original_s_differ ... ok
+2026-12-25T15:43:08.6078168Z test eta::tests::a_definition_given_as_a_lambda_binds_its_arguments_down_to_the_last_hidden_one ... ok
+2026-12-25T15:43:08.6084927Z test eta::tests::with_every_hidden_argument_written_explicit_no_lambda_moves ... ok
+2026-12-25T15:43:08.6109452Z test fixture_tests::a_copy_made_for_one_constructor_gives_agda_s_value_in_either_order ... ok
+2026-12-25T15:43:08.6110439Z test eta::tests::a_lambda_stays_where_it_may_not_be_the_type_s_next_binder ... ok
+2026-12-25T15:43:08.6111178Z test fixture_tests::a_flag_whose_marks_reflection_does_not_show_is_refused ... ok
+2026-12-25T15:43:08.6121323Z test fixture_tests::a_helper_s_type_that_names_a_call_is_stated_of_the_argument ... ok
+2026-12-25T15:43:08.6143833Z test fixture_tests::a_helper_that_only_names_a_call_is_written_out ... ok
+2026-12-25T15:43:08.6144766Z test fixture_tests::a_name_asked_of_a_file_is_dumped_from_the_exported_name_it_lies_under ... ok
+2026-12-25T15:43:08.6205978Z test fixture_tests::a_with_function_s_calls_are_passed_to_it_or_its_hole_says_why ... ok
+2026-12-25T15:43:08.6206811Z test fixture_tests::an_emitted_module_with_a_block_comment_opener_is_counted ... ok
+2026-12-25T15:43:08.6229003Z test fixture_tests::a_glue_face_that_is_merely_called_idequiv_is_a_hole ... ok
+2026-12-25T15:43:08.6239864Z test fixture_tests::an_own_name_that_a_nearer_one_hides_is_a_whole_path_or_a_hole ... ok
+2026-12-25T15:43:08.6259271Z test fixture_tests::own_dumps_that_lack_the_declaring_file_give_a_hole_and_no_value ... ok
+2026-12-25T15:43:08.6342118Z test fixture_tests::an_override_in_the_folder_of_the_other_form_fails_the_run ... ok
+2026-12-25T15:43:08.6489973Z test fixture_tests::the_cubical_slips_fixture_emits_the_library_antt_s_fixture_gate_admits ... ok
+2026-12-25T15:43:08.6498861Z test fixture_tests::the_copies_fixture_emits_the_library_antt_s_fixture_gate_admits ... ok
+2026-12-25T15:43:08.6557857Z test fixture_tests::the_modules_fixture_emits_the_library_antt_s_fixture_gate_admits ... ok
+2026-12-25T15:43:08.6934056Z test fixture_tests::the_passed_fixture_emits_the_library_antt_s_fixture_gate_admits ... ok
+2026-12-25T15:43:08.7966070Z test fixture_tests::the_slips_fixture_emits_the_library_antt_s_fixture_gate_admits ... ok
+2026-12-25T15:43:08.7970154Z test fixture_tests::what_a_file_s_definitions_mention_is_what_a_bounded_dump_follows ... ok
+2026-12-25T15:43:08.8070070Z test fixture_tests::what_antt_s_text_cannot_say_is_a_hole_and_never_left_out ... ok
+2026-12-25T15:43:08.8128273Z test fixture_tests::win32_portable_and_posix_legacy_overrides_emit_identical_real_converter_output ... ok
+2026-12-25T15:43:08.8160941Z test fixture_tests::with_qualified_labels_the_copies_fixture_emits_the_library_antt_s_fixture_gate_admits ... ok
+2026-12-25T15:43:08.8168666Z test lift::tests::a_call_on_a_copy_of_the_recursive_field_is_made_in_the_clause ... ok
+2026-12-25T15:43:08.8176474Z test lift::tests::a_with_clause_that_matches_on_the_field_itself_is_left_alone_and_the_summary_says_so ... ok
+2026-12-25T15:43:08.8177580Z test lifted::tests::a_where_block_s_contents_are_named_under_their_function_by_anonymous_segments ... ok
+2026-12-25T15:43:08.8178352Z test names::tests::a_binder_from_an_operator_never_begins_a_comment ... ok
+2026-12-25T15:43:08.8179934Z test names::tests::a_name_with_an_empty_part_belongs_to_the_module_before_it ... ok
+2026-12-25T15:43:08.8184833Z test names::tests::a_port_spells_names_and_modules_by_its_table ... ok
+2026-12-25T15:43:08.8185792Z test names::tests::sanitizes_generated_names ... ok
+2026-12-25T15:43:08.8186682Z test names::tests::the_words_and_delimiters_are_antts ... ok
+2026-12-25T15:43:08.8188206Z test params::tests::a_call_of_a_name_that_is_no_function_is_neither_rewritten_nor_counted ... ok
+2026-12-25T15:43:08.8188990Z test params::tests::dropped_arguments_come_from_an_applied_constructor_s_declared_type ... ok
+2026-12-25T15:43:08.8189705Z test params::tests::dropped_arguments_come_from_the_variable_s_type_in_the_current_frame ... ok
+2026-12-25T15:43:08.8195356Z test params::tests::the_principal_binder_stands_over_exactly_the_binders_before_it ... ok
+2026-12-25T15:43:08.8207070Z test passed::tests::a_call_is_passed_through_two_helpers_with_its_own_variables ... ok
+2026-12-25T15:43:08.8208101Z test passed::tests::a_group_that_cannot_be_finished_is_left_as_it_was_and_the_report_says_why ... ok
+2026-12-25T15:43:08.8210124Z test passed::tests::a_helper_that_only_names_a_call_is_gone ... ok
+2026-12-25T15:43:08.8228545Z test passed::tests::a_lambda_handed_to_a_field_gets_its_type_from_what_the_field_is_taken_of ... ok
+2026-12-25T15:43:08.8239505Z test passed::tests::a_place_is_made_general_only_where_a_helper_s_calls_differ_there ... ok
+2026-12-25T15:43:08.8243465Z test passed::tests::a_plain_with_is_matched_in_the_clause_that_has_it ... ok
+2026-12-25T15:43:08.8467378Z test passed::tests::every_call_ends_in_a_clause_of_the_parent ... ok
+2026-12-25T15:43:08.8468321Z test residue::tests::a_declaration_rejected_for_the_translator_s_hole_is_a_hole_with_its_reason ... ok
+2026-12-25T15:43:08.8472601Z test residue::tests::a_declaration_that_stops_being_admitted_after_round_0_is_an_error ... ok
+2026-12-25T15:43:08.8474457Z test residue::tests::a_generated_file_without_block_markers_is_an_error_not_a_deletion ... ok
+2026-12-25T15:43:08.8485640Z test residue::tests::a_module_with_nothing_left_goes_with_its_imports_and_directories ... ok
+2026-12-25T15:43:08.8490476Z test residue::tests::a_name_still_exported_by_a_kept_block_stays_in_importers ... ok
+2026-12-25T15:43:08.8499483Z test residue::tests::imports_are_recomputed_from_what_the_kept_blocks_mention ... ok
+2026-12-25T15:43:08.8505490Z test residue::tests::the_group_of_a_module_that_has_its_alias_is_trimmed_like_any_other ... ok
+2026-12-25T15:43:08.8526836Z test residue::tests::what_a_module_passes_on_goes_with_what_it_names ... ok
+2026-12-25T15:43:08.8527885Z test sample::tests::a_value_record_becomes_a_tree_of_full_names_and_numerals ... ok
+2026-12-25T15:43:08.8528480Z test sample::tests::sha256_of_the_standard_vectors ... ok
+2026-12-25T15:43:08.8532096Z test sample::tests::the_first_order_sample_applies_plain_functions_to_the_pools ... ok
+2026-12-25T15:43:08.8532762Z test sexp::tests::parses_names_strings_and_lists ... ok
+2026-12-25T15:43:08.8533284Z test sexp::tests::rejects_trailing_input ... ok
+2026-12-25T15:43:08.8533878Z test syntax::db::tests::a_short_call_is_eta_expanded_and_a_full_one_is_left_alone ... ok
+2026-12-25T15:43:08.8534552Z test syntax::db::tests::substitution_beta_reduces_and_shifts ... ok
+2026-12-25T15:43:08.8535290Z test tree::tests::the_lines_stand_after_the_last_use_line_or_above_the_first_declaration ... ok
+2026-12-25T15:43:08.8539236Z test tree::tests::the_tree_follows_the_files ... ok
+2026-12-25T15:43:08.8541614Z test uncurry::tests::a_field_at_two_indices_and_a_redex_over_a_field_keep_their_holes ... ok
+2026-12-25T15:43:08.8554980Z test uncurry::tests::a_function_that_is_not_private_keeps_its_argument_list_and_a_copy_is_taken_apart ... ok
+2026-12-25T15:43:08.8561250Z test uncurry::tests::a_where_helper_private_to_its_clause_is_taken_apart_like_a_with_function ... ok
+2026-12-25T15:43:08.8571779Z test uncurry::tests::a_with_function_takes_the_fields_of_a_record_it_matches_inside_of_or_says_why_not ... ok
+2026-12-25T15:43:08.8618888Z test uncurry::tests::every_function_the_pass_takes_apart_reaches_antt_as_an_exact_case_tree ... ok
+2026-12-25T15:43:08.8620261Z test users::tests::an_entry_written_again_is_listed_under_what_it_mentions_now ... ok
+2026-12-25T15:43:08.8621140Z test withs::tests::a_term_moves_with_its_binders ... ok
+2026-12-25T15:43:08.8628114Z test withs::tests::a_variable_stays_the_with_function_s_own_with_all_that_mention_it ... ok
+2026-12-25T15:43:08.8630020Z test withs::tests::a_with_function_takes_its_clause_s_variables_first_or_says_why_not ... ok
+2026-12-25T15:43:08.8637646Z test withs::tests::a_with_nested_in_a_with_clause_takes_the_outer_clause_s_variables_first ... ok
+2026-12-25T15:43:08.8773475Z test fixture_tests::the_name_table_goes_with_the_emitted_tree_and_prune_marks_what_went ... ok
+2026-12-25T15:43:08.8773844Z 
+2026-12-25T15:43:08.8774154Z test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+2026-12-25T15:43:08.8774531Z 
+2026-12-25T15:43:08.8791486Z      Running tests/deep_terms.rs (target/release/build/agda2antt/2f97f7fdb40ff81a/out/deep_terms-2f97f7fdb40ff81a)
+2026-12-25T15:43:08.8799227Z 
+2026-12-25T15:43:08.8799566Z running 1 test
+2026-12-25T15:43:09.0159057Z test a_numeral_twenty_thousand_deep_is_emitted ... ok
+2026-12-25T15:43:09.0159431Z 
+2026-12-25T15:43:09.0160021Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+2026-12-25T15:43:09.0160557Z 
+2026-12-25T15:43:09.0161116Z      Running tests/the_project_file_first.rs (target/release/build/agda2antt/bb9ec5ef505c41ad/out/the_project_file_first-bb9ec5ef505c41ad)
+2026-12-25T15:43:09.0168713Z 
+2026-12-25T15:43:09.0168813Z running 1 test
+2026-12-25T15:43:09.0217521Z test port_asks_for_the_project_file_before_it_runs_agda ... ok
+2026-12-25T15:43:09.0217984Z 
+2026-12-25T15:43:09.0218475Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-25T15:43:09.0218884Z 
+2026-12-25T15:43:09.0582725Z  Downloading crates ...
+2026-12-25T15:43:09.0902147Z   Downloaded num-integer v0.1.47
+2026-12-25T15:43:09.0908368Z   Downloaded autocfg v1.5.0
+2026-12-25T15:43:09.0925601Z   Downloaded num-bigint v0.4.6
+2026-12-25T15:43:09.0946697Z   Downloaded num-traits v0.2.19
+2026-12-25T15:43:09.0995343Z   Downloaded libc v0.2.189
+2026-12-25T15:43:09.1200290Z    Compiling autocfg v1.5.0
+2026-12-25T15:43:09.1201283Z    Compiling libc v0.2.189
+2026-12-25T15:43:09.2356289Z    Compiling num-traits v0.2.19
+2026-12-25T15:43:09.5850979Z    Compiling num-integer v0.1.47
+2026-12-25T15:43:09.7098954Z    Compiling num-bigint v0.4.6
+2026-12-25T15:43:10.3446103Z    Compiling antt-judge v0.0.0 (/home/runner/work/rattle/rattle/antt/kernels/judge)
+2026-12-25T15:43:37.1739449Z     Finished `release` profile [optimized] target(s) in 28.12s
+2026-12-25T15:43:37.1744645Z      Running tests/runs.rs (target/release/build/antt-judge/add5c185d7c3f5df/out/antt_judge_runs-add5c185d7c3f5df)
+2026-12-25T15:43:37.1751400Z 
+2026-12-25T15:43:37.1751692Z running 32 tests
+2026-12-25T15:43:37.4196989Z test a_link_of_a_long_run_takes_nothing_from_dear_calls ... ok
+2026-12-25T15:43:37.4213206Z test a_logarithm_is_not_charged_the_width_of_its_argument ... ok
+2026-12-25T15:43:38.0876014Z test a_wide_frame_stays_in_its_room ... ok
+2026-12-25T15:43:38.0916438Z test an_argument_that_nothing_needs_is_not_forced ... ok
+2026-12-25T15:43:38.9193918Z test an_object_of_very_many_parts_keeps_them_all ... ok
+2026-12-25T15:43:39.1394711Z test code_for_few_arguments_is_not_run_at_many ... ok
+2026-12-25T15:43:39.2234484Z test each_long_run_has_its_two_answers ... ok
+2026-12-25T15:43:39.2271832Z test shared::a_call_that_makes_its_argument_again ... ok
+2026-12-25T15:43:39.2320625Z test shared::a_method_that_is_a_name ... ok
+2026-12-25T15:43:39.3455693Z test shared::a_pair_that_both_roads_come_to_in_vain ... ok
+2026-12-25T15:43:39.4733708Z test shared::a_tube_that_comes_to_a_numeral ... ok
+2026-12-25T15:43:39.5719139Z test shared::a_yes_over_long_lists ... ok
+2026-12-25T15:43:39.5767598Z test shared::an_argument_before_and_after_it_is_forced ... ok
+2026-12-25T15:43:39.6205432Z test shared::an_argument_that_the_last_case_forces_through_a_call ... ok
+2026-12-25T15:43:39.9153286Z test shared::arguments_that_apply_the_hypothesis ... ok
+2026-12-25T15:43:39.9201825Z test shared::functions_bound_by_lets ... ok
+2026-12-25T15:43:39.9239330Z test shared::hypotheses_of_a_field_with_a_domain ... ok
+2026-12-25T15:43:39.9758044Z test shared::many_arguments_of_fields_compared_in_vain ... ok
+2026-12-25T15:43:40.1064953Z test shared::many_fields_compared_in_vain ... ok
+2026-12-25T15:43:40.2913575Z test shared::many_pairs_of_recursions ... ok
+2026-12-25T15:43:40.3084125Z test shared::many_paths_take_little_room ... ok
+2026-12-25T15:43:41.3440674Z test shared::many_uses_of_arguments_that_are_dear ... ok
+2026-12-25T15:43:41.6207165Z test shared::many_uses_of_one_pair_of_recursions ... ok
+2026-12-25T15:43:41.6268106Z test shared::small_definitions ... ok
+2026-12-25T15:43:41.6312424Z test shared::the_base_case_of_a_recursion ... ok
+2026-12-25T15:43:43.5866360Z test the_length_of_each_tail_of_a_long_list_is_found_once ... ok
+2026-12-25T15:43:43.7201726Z test the_operations_answer_at_literals_alone ... ok
+2026-12-25T15:43:43.7244541Z test what_a_call_came_to_under_a_face_is_forced ... ok
+2026-12-25T15:43:43.7565443Z test what_a_task_found_again_ends_with_it ... ok
+2026-12-25T15:43:43.7572802Z test what_a_task_learned_of_a_text_ends_with_it ... ok
+2026-12-25T15:43:43.7885440Z test what_is_derived_is_typed_within_a_bound ... ok
+2026-12-25T15:43:44.5182453Z test what_passes_within_a_limit_passes_within_a_greater_one ... ok
+2026-12-25T15:43:44.5183654Z 
+2026-12-25T15:43:44.5184555Z test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.34s
+2026-12-25T15:43:44.5185114Z 
+2026-12-25T15:43:44.6071639Z    Compiling antt-appendvec v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-appendvec)
+2026-12-25T15:43:44.6072538Z    Compiling antt-proved-wide v0.0.0 (/home/runner/work/rattle/rattle/antt/kernels/proved/wide)
+2026-12-25T15:43:44.6073355Z    Compiling antt-proved-store v0.0.0 (/home/runner/work/rattle/rattle/antt/kernels/proved/store)
+2026-12-25T15:43:44.6073973Z    Compiling antt-matches v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-matches)
+2026-12-25T15:43:44.7628966Z    Compiling antt-bytes v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-bytes)
+2026-12-25T15:43:44.7678642Z    Compiling antt-terms v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-terms)
+2026-12-25T15:43:45.0999070Z    Compiling antt-proved-kernel v0.0.0 (/home/runner/work/rattle/rattle/antt/kernels/proved/kernel)
+2026-12-25T15:43:48.0189134Z    Compiling antt-ide v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-ide)
+2026-12-25T15:43:48.1202520Z    Compiling antt-text v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-text)
+2026-12-25T15:43:49.1628906Z    Compiling antt-tree v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-tree)
+2026-12-25T15:43:51.5708881Z    Compiling antt-values v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-values)
+2026-12-25T15:43:55.4788906Z    Compiling antt-core v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-core)
+2026-12-25T15:43:55.5378830Z    Compiling antt-native v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-native)
+2026-12-25T15:43:55.7203560Z    Compiling antt-proved v0.0.0 (/home/runner/work/rattle/rattle/antt/kernels/proved)
+2026-12-25T15:43:56.0368572Z    Compiling antt-elab v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-elab)
+2026-12-25T15:43:56.3339044Z    Compiling antt-meter v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-meter)
+2026-12-25T15:43:58.8415171Z    Compiling antt-refiner v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-refiner)
+2026-12-25T15:44:09.3659123Z    Compiling antt-formats v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-formats)
+2026-12-25T15:44:17.3809721Z    Compiling antt-tactics v0.0.0 (/home/runner/work/rattle/rattle/antt/crates/antt-tactics)
+2026-12-25T15:51:20.1916854Z     Finished `release` profile [optimized] target(s) in 7m 35s
+2026-12-25T15:51:20.1942516Z      Running tests/core/main.rs (target/release/build/antt-core/000302e1b0aad3ee/out/antt_core_alone-000302e1b0aad3ee)
+2026-12-25T15:51:20.1949201Z 
+2026-12-25T15:51:20.1949318Z running 39 tests
+2026-12-25T15:51:21.0468297Z test forged::a_body_that_meets_a_limit_is_named_and_the_rest_is_checked ... ok
+2026-12-25T15:51:25.3630900Z test forged::a_damaged_file_is_not_passed_over ... ok
+2026-12-25T15:51:25.5044115Z test forged::a_false_body_under_a_seal_is_refused ... ok
+2026-12-25T15:51:28.2069582Z test forged::a_false_item_is_refused_in_every_form ... ok
+2026-12-25T15:51:30.9053933Z test forged::a_large_body_is_left_out_only_if_no_other_check_used_it ... ok
+2026-12-25T15:51:31.0247783Z test forged::an_axiom_that_is_too_large_to_print_is_a_limit ... ok
+2026-12-25T15:51:31.6372010Z test forged::no_axiom_hides_behind_its_name ... ok
+2026-12-25T15:51:33.0021113Z test forged::no_input_declares_a_name_under_prim ... ok
+2026-12-25T15:51:33.3738665Z test forged::what_lies_beside_whole_files_is_counted_and_passed_over ... ok
+2026-12-25T15:51:33.5085452Z test forged::what_only_a_session_takes_is_refused ... ok
+2026-12-25T15:51:33.7222399Z test honest::a_built_in_axiom_counts_at_any_depth ... ok
+2026-12-25T15:51:33.7768921Z test honest::a_composite_of_constructors_computes_at_a_field_that_is_a_function ... ok
+2026-12-25T15:51:34.2385087Z test honest::a_costly_declaration_passes_in_either_order ... ok
+2026-12-25T15:51:35.5894552Z test honest::a_face_may_apply_a_wide_head ... ok
+2026-12-25T15:51:36.4655633Z test honest::a_library_is_checked_again_and_a_theorem_is_shown ... ok
+2026-12-25T15:51:40.3984664Z test honest::a_long_chain_of_constructors_is_compared_to_its_end ... ok
+2026-12-25T15:51:42.9416149Z test honest::a_long_comparison_that_holds_is_made_in_the_second_run ... ok
+2026-12-25T15:51:42.9714707Z test honest::a_long_name_of_a_symbol_takes_little_memory ... ok
+2026-12-25T15:51:43.6881381Z test honest::a_stop_for_memory_names_what_was_being_checked ... ok
+2026-12-25T15:51:43.8116199Z test honest::a_wrong_call_ends_with_2 ... ok
+2026-12-25T15:51:44.8816281Z test honest::an_argument_of_a_sealed_function_is_not_computed ... ok
+2026-12-25T15:51:45.0719152Z test honest::an_axiom_is_printed_and_must_be_allowed ... ok
+2026-12-25T15:51:45.3696010Z test honest::each_face_of_an_extension_type_must_be_able_to_hold ... ok
+2026-12-25T15:51:48.8265704Z test honest::each_limit_ends_with_3 ... ok
+2026-12-25T15:51:49.0230362Z test honest::inputs_follow_those_that_they_use ... ok
+2026-12-25T15:51:49.6064119Z test honest::native_code_answers_only_where_it_is_enabled ... ok
+2026-12-25T15:51:49.6631640Z test honest::the_built_in_texts_are_the_print_of_what_the_kernel_holds ... ok
+2026-12-25T15:51:50.1783539Z test honest::the_kernel_that_was_asked_for_checks ... ok
+2026-12-25T15:51:53.3109682Z test honest::the_proved_kernel_compares_a_shared_tail_once ... ok
+2026-12-25T15:51:54.6102103Z test honest::the_stack_is_as_large_as_was_asked ... ok
+2026-12-25T15:51:55.6892109Z test literals::a_body_that_fills_a_table_is_named_and_the_rest_is_checked ... ok
+2026-12-25T15:51:56.8373491Z test literals::a_literal_is_read_as_it_is_printed ... ok
+2026-12-25T15:51:58.0769877Z test literals::native_code_agrees_with_the_built_in_definitions ... ok
+2026-12-25T15:52:01.0610561Z test literals::what_is_no_literal_is_refused ... ok
+2026-12-25T15:52:01.4282730Z test mixed::files_of_two_states_do_not_prove_false ... ok
+2026-12-25T15:52:01.5063966Z test shown::a_constructor_whose_name_another_shares_is_shown_with_its_sort ... ok
+2026-12-25T15:52:02.4370125Z test shown::a_file_is_shown_as_its_text_is ... ok
+2026-12-25T15:52:02.4506553Z antt-core: standard output: No space left on device (os error 28)
+2026-12-25T15:52:02.4518442Z test shown::a_print_that_cannot_be_written_is_no_yes ... ok
+2026-12-25T15:52:02.6045819Z test shown::a_statement_comes_after_all_that_it_mentions ... ok
+2026-12-25T15:52:02.6046103Z 
+2026-12-25T15:52:02.6046449Z test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.41s
+2026-12-25T15:52:02.6046756Z 
+2026-12-25T15:52:02.6238527Z Post job cleanup.
+2026-12-25T15:52:02.6908815Z [command]/usr/bin/git version
+2026-12-25T15:52:02.6932275Z git version 2.56.1
+2026-12-25T15:52:02.6958854Z Temporarily overriding HOME='/home/runner/work/_temp/5abe7814-6261-411b-9102-05b33fa1ae6d' before making global git config changes
+2026-12-25T15:52:02.6959953Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T15:52:02.6960832Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle
+2026-12-25T15:52:02.6990508Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T15:52:02.7015438Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T15:52:02.7279034Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T15:52:02.7309621Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T15:52:02.7772379Z Cleaning up orphan processes
+2026-12-25T15:52:02.8070186Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

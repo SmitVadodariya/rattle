@@ -1,0 +1,112 @@
+{
+  "run_id": 51808784631,
+  "revision": "2cc62e4c6173dd9abad70bbe476d6b3f50c0515a",
+  "jobs": [
+    {
+      "id": 160168706311,
+      "name": "win64-native",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve LF line endings on Windows checkout",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout repository with normal Windows Git protections",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Materialize rattle/antt directory junctions for Windows symlink stubs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Materialize rattle/logic symlinks as regular files for Windows",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record host and toolchain",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build all 4 binary crates with native MSVC (libmimalloc-sys)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run native Win64 crate tests (each package separately)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run full antt-judge corpus (every test binary) and ignored Win64 tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run native Win64 antt check on antt/lib* + rattle/logic/* and verify cache with antt-core --kernel both",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload verification logs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout repository with normal Windows Git protections",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 160168706540,
+      "name": "linux-regression",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout same candidate on Linux",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record toolchain and run unfiltered translator, Judge runs and native core integrations",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout same candidate on Linux",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}
