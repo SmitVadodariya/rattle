@@ -172,6 +172,54 @@ impl<const N: usize> Exact<N> {
     }
 }
 
+
+/// Fixed exact two-word keys for one task's sparse unary Nat anchors.
+/// Full original logical cache storage is charged by Machine before use.
+/// These functions never grow or clear the live table and meter every probe.
+impl Exact<2> {
+    fn metered_row(&self, key: [u64; 2], meter: &mut Meter) -> usize {
+        assert!(key[0] != 0);
+        let last = self.rows.len() - 1;
+        let h = key.into_iter().zip(self.by).fold(0u64, |h, (w, by)| h.wrapping_add(w.wrapping_mul(by)));
+        let mut at = (crate::hash::spread(h) >> (last as u64).leading_zeros()) as usize;
+        loop {
+            meter.tick(1);
+            let held = self.rows[at].0;
+            if held == key || held[0] == 0 {
+                return at;
+            }
+            at = (at + 1) & last;
+        }
+    }
+
+    fn fixed_get(&self, key: [u64; 2], meter: &mut Meter) -> u64 {
+        let at = self.metered_row(key, meter);
+        self.rows[at].1
+    }
+
+    /// Keep the first exact result. Refuse a contrary result or a new key
+    /// once half full; no eviction, widening or forgotten occupied slots.
+    fn fixed_put(&mut self, key: [u64; 2], value: u64, meter: &mut Meter) -> bool {
+        assert!(value != 0);
+        let at = self.metered_row(key, meter);
+        if self.rows[at].0 == key {
+            return self.rows[at].1 == value;
+        }
+        if self.taken >= self.rows.len() / 2 {
+            return false;
+        }
+        self.rows[at] = (key, value);
+        self.taken += 1;
+        true
+    }
+}
+
+/// Power-of-two anchor capacity, exact three words per row; charge an
+/// upper bound twice requested capacity plus cache bookkeeping before
+/// allocation, including any allocator capacity rounding. No cap increase.
+const UNARY_ROWS: usize = 1 << 16;
+const UNARY_RESERVED_WORDS: usize = 2 * UNARY_ROWS * 3 + 16;
+
 /// The room above a frame of lowered code, which is not charged.
 const FRAME: u64 = 2 * MOST_SLOTS as u64;
 
@@ -286,6 +334,9 @@ pub struct Machine<'h> {
     pub(crate) charged: usize,
     /// the values of closed texts and of constants
     pub(crate) closed_values: Exact<2>,
+    /// verified sparse unary Nat anchors for this task only; fully charged
+    unary_anchors: Option<Exact<2>>,
+    unary_anchor_reserved: usize,
     /// the literals that some constructors were found to equal, and the other way round
     pub(crate) literals: Exact<1>,
     /// of cases, what their values tell of the argument that is forced (shape.rs)
@@ -388,6 +439,8 @@ impl<'h> Machine<'h> {
             included: Exact::new(),
             loops: Exact::new(),
             literals: Exact::new(),
+            unary_anchors: None,
+            unary_anchor_reserved: 0,
             unrolling: 0,
             unrolled: (0, 0),
             last_kept: (0, 0, 0),
@@ -461,6 +514,8 @@ impl<'h> Machine<'h> {
         release(&self.stack.all()[(self.context + USUAL / 8).min(self.high)..self.high]);
         release(&self.text.all()[(USUAL / 8).min(self.code)..self.code]);
         self.lowered.reset();
+        self.unary_anchors = None;
+        self.unary_anchor_reserved = 0;
         self.ends[0].0 += std::mem::take(&mut self.charged);
         self.code = 0;
         self.put_code(&crate::code::FIXED);
@@ -1103,6 +1158,46 @@ impl<'h> Machine<'h> {
         self.charged += words;
     }
 
+    /// The optional fixed auxiliary table occupies the same logical heap
+    /// budget as values. Refuse storage if the entire conservative allocation
+    /// cannot fit; this is a cache miss, not a new limit or uncharged memory.
+    fn ensure_unary_anchors(&mut self) -> bool {
+        if self.unary_anchors.is_some() {
+            return true;
+        }
+        if self.ends[0].0.saturating_sub(self.top) < UNARY_RESERVED_WORDS {
+            return false;
+        }
+        self.charge(UNARY_RESERVED_WORDS);
+        let mut rows = Vec::new();
+        let allocated = rows.try_reserve_exact(UNARY_ROWS).is_ok()
+            && rows.capacity() <= 2 * UNARY_ROWS;
+        if !allocated {
+            drop(rows);
+            // No table survives this optional allocation refusal.
+            self.charged -= UNARY_RESERVED_WORDS;
+            self.ends[0].0 += UNARY_RESERVED_WORDS;
+            self.ready = self.committed.min(self.ends[0].0).min(self.paid[0]);
+            return false;
+        }
+        rows.resize(UNARY_ROWS, ([0; 2], 0));
+        self.unary_anchors = Some(Exact { rows, taken: 0, by: crate::hash::drawn() });
+        self.unary_anchor_reserved = UNARY_RESERVED_WORDS;
+        true
+    }
+
+    pub(crate) fn unary_anchor_get(&mut self, cases: Val, head: Val) -> Option<u64> {
+        let anchors = self.unary_anchors.as_ref()?;
+        Val(anchors.fixed_get([cases.0, head.0], &mut self.meter)).as_nat()
+    }
+
+    pub(crate) fn unary_anchor_put(&mut self, cases: Val, head: Val, n: u64) -> bool {
+        if !self.ensure_unary_anchors() {
+            return false;
+        }
+        self.unary_anchors.as_mut().unwrap().fixed_put([cases.0, head.0], Val::nat(n).0, &mut self.meter)
+    }
+
     pub(crate) fn put_code(&mut self, words: &[u64]) -> usize {
         let at = self.code;
         if at + words.len() > self.text.len() {
@@ -1283,5 +1378,56 @@ mod closed_scrutinee_tests {
         m.set_cell(waiting, rigid);
         let neutral = m.mk_frame(Kind::Elim, 0, waiting, [cases]);
         assert_eq!(m.part(neutral, 0), waiting, "neutral head retained");
+    }
+}
+
+
+#[cfg(all(test, not(antt_plain_way), not(antt_lower_at_once)))]
+mod unary_anchor_tests {
+    use super::*;
+
+    #[test]
+    fn fixed_exact_anchor_capacity_and_no_contrary_overwrite() {
+        let mut exact = Exact::<2> { rows: vec![([0; 2], 0); 4], taken: 0, by: [11, 17] };
+        let mut meter = Meter::default();
+        meter.begin(u64::MAX, 0);
+        assert!(exact.fixed_put([5, 7], Val::nat(11).0, &mut meter));
+        assert!(exact.fixed_put([5, 8], Val::nat(12).0, &mut meter));
+        assert_eq!(exact.fixed_get([5, 7], &mut meter), Val::nat(11).0);
+        assert_eq!(exact.fixed_get([5, 8], &mut meter), Val::nat(12).0);
+        assert_eq!(exact.fixed_get([7, 5], &mut meter), 0);
+        assert!(!exact.fixed_put([7, 5], Val::nat(13).0, &mut meter), "no growth/eviction");
+        assert!(!exact.fixed_put([5, 7], Val::nat(99).0, &mut meter), "no contrary replacement");
+        assert!(exact.fixed_put([5, 7], Val::nat(11).0, &mut meter));
+        assert_eq!(exact.rows.len(), 4);
+        assert_eq!(exact.taken, 2);
+        assert_eq!(exact.fixed_get([5, 7], &mut meter), Val::nat(11).0);
+    }
+
+    #[test]
+    fn optional_anchor_is_fully_charged_refuses_small_room_and_resets() {
+        let (g, mem) = (Globals::new(1 << 20), Memory::new(1 << 19).expect("room"));
+        let mut m = Machine::new(&g, &mem);
+        m.begin(u64::MAX, 1 << 16, 0);
+        assert!(!m.unary_anchor_put(Val::nat(1), Val::nat(2), 3));
+        assert_eq!(m.unary_anchor_reserved, 0);
+        assert!(m.unary_anchors.is_none(), "insufficient charged room: no storage");
+        m.begin(u64::MAX, u64::MAX, 0);
+        let before = m.ends[0].0;
+        assert!(m.unary_anchor_put(Val::nat(1), Val::nat(2), 3));
+        assert_eq!(m.unary_anchor_get(Val::nat(1), Val::nat(2)), Some(3));
+        assert_eq!(m.unary_anchor_get(Val::nat(2), Val::nat(1)), None);
+        let cache = m.unary_anchors.as_ref().unwrap();
+        assert_eq!(cache.rows.len(), UNARY_ROWS);
+        assert!(3 * cache.rows.capacity() + 16 <= m.unary_anchor_reserved);
+        assert_eq!(m.charged, UNARY_RESERVED_WORDS);
+        assert_eq!(before - m.ends[0].0, UNARY_RESERVED_WORDS);
+        assert!(m.unary_anchor_put(Val::nat(1), Val::nat(2), 3));
+        assert_eq!(m.charged, UNARY_RESERVED_WORDS, "one fixed allocation charge");
+        m.begin(u64::MAX, u64::MAX, 0);
+        assert!(m.unary_anchors.is_none());
+        assert_eq!(m.unary_anchor_reserved, 0);
+        assert_eq!(m.charged, 0);
+        assert_eq!(m.unary_anchor_get(Val::nat(1), Val::nat(2)), None);
     }
 }

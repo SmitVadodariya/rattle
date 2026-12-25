@@ -561,12 +561,10 @@ impl<'h> Machine<'h> {
         Some(Some(tail))
     }
 
-    /// The exact ordinary memo key is the same as run.rs remember/came_to.
-    /// Touch only previously computed immediate values on the first pass.
+    /// Only a previously verified exact sparse anchor from this task's
+    /// charged fixed cache. No ordinary fresh heap Memo allocation.
     fn unary_nat_suffix(&mut self, cases: Val, head: Val) -> Option<u64> {
-        let key = [Cell::new(cases.0), Cell::new(head.0)];
-        let known = self.result_of(Kind::Memo, self.aux(cases), Run(&key));
-        self.at_hand(known)?.as_nat()
+        self.unary_anchor_get(cases, head)
     }
 
     /// Demand-preserving reduction of this exact unary structurally recursive
@@ -632,15 +630,16 @@ impl<'h> Machine<'h> {
             return None;
         }
 
-        // Replay only the already validated prefix, with unchanged original
-        // constructor-head cells and no new force. All allocations are
-        // ordinary charged exact-key memo objects and their filled result.
+        // Replay only the validated prefix, with unchanged original data
+        // cells and no new force. Sample one exact rank per 16 links; the
+        // fully charged fixed cache may refuse optional storage, not grow.
         let (mut head, mut n) = (root, result);
         for _ in 0..available {
             self.tick();
             let Some(Some(tail)) = self.unary_nat_link(head, zero, suc) else { break };
-            let memo = self.mk(Kind::Memo, self.aux(cases), [cases, head]);
-            self.set_cell(memo, Val::nat(n));
+            if n % (many * 16) == 0 {
+                self.unary_anchor_put(cases, head, n);
+            }
             let Some(next) = self.at_hand(tail) else { break };
             let Some(remaining) = n.checked_sub(many) else { break };
             (head, n) = (next, remaining);
