@@ -13,9 +13,6 @@ jobs:
     if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 360
-    env:
-      SOURCE: "${{ github.workspace }}/source"
-      RECEIPT: "${{ runner.temp }}/verified-listing-receipt"
     steps:
       - name: Checkout only the review harness
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

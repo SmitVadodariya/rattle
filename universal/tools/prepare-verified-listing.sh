@@ -5,8 +5,9 @@ shopt -s inherit_errexit
 
 readonly BASE=3237c1496bb7566637d2bacf51c67d8c984d4e56
 readonly SELF="$(realpath "$0")"
-readonly SOURCE="$(realpath "${SOURCE:?set SOURCE to the pinned source checkout}")"
-readonly RECEIPT="${RECEIPT:?set RECEIPT to a new receipt directory}"
+readonly SOURCE="$(realpath "${SOURCE:-${GITHUB_WORKSPACE:?}/source}")"
+readonly RECEIPT="${RECEIPT:-${RUNNER_TEMP:?}/verified-listing-receipt}"
+export SOURCE RECEIPT
 export LC_ALL=C
 
 if [[ "${1:-}" == cage-exec ]]; then
