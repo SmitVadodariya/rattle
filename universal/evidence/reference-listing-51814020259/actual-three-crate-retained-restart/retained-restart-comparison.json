@@ -1,0 +1,25 @@
+{
+  "all_semantic_bytes_exact": true,
+  "assembly_invoked": false,
+  "cold_semantic_paths": 2409,
+  "full_compiler_proof": false,
+  "full_listing_fit": "UNMEASURED",
+  "original_raw_semantic_records_restored": 1110,
+  "resumed_semantic_paths": 2409,
+  "retained_only_initial_paths": 1299,
+  "retained_only_initial_raw_bytes": 172639518,
+  "semantic_added": [],
+  "semantic_mismatch": {},
+  "semantic_missing": [],
+  "source": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "target_execution": false,
+  "whole_checkpoint_materialized": false,
+  "whole_path_delta_names": [
+    "BuiltIn.log",
+    "Ends.log",
+    "Main.log",
+    "Mir18152.log",
+    "Syntax100_access.log",
+    "Syntax100_core.log"
+  ]
+}

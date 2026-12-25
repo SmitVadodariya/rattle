@@ -1,0 +1,25 @@
+{
+  "argc_flags": [
+    "--unproved"
+  ],
+  "cold_manifest_sha": "53e2d65d3ac0dcddcd5019211b4796efb0746f75b72f7324cf8677c3a03dc57b",
+  "initial_cache_absent": true,
+  "only_retained_checkpoint_restored": true,
+  "opts": {
+    "ANTT": "/home/runner/work/rattle/rattle/source/rattle/build/cargo/release/antt",
+    "ANTT_CACHE_DIR": "/home/runner/work/rattle/rattle/source/rattle/build/reference-fixture-cache",
+    "JOBS": "2",
+    "JOB_MEMORY": "4",
+    "SKIPPED": "/home/runner/work/rattle/rattle/source/rattle/bootstrap/skipped",
+    "UNCOMPILED": "/home/runner/work/rattle/rattle/source/rattle/bootstrap/uncompiled",
+    "WORK": "/home/runner/work/rattle/rattle/source/rattle/build/reference-fixture-work"
+  },
+  "pinned_source": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "retained_gzip_sha": "9cb92e9af3b68dc5e356ad79a27d423b28e2d87bfdc5e1b715b786ac91653898",
+  "retained_manifest_sha": "72ba401c81296c1ccbb5fd65d6a7c4f99e104266edc3dc07409b1ea35158cfe5",
+  "retained_paths": 1299,
+  "retained_raw_bytes": 172639518,
+  "retained_zip_sha": "c8bee3932d4d1c927c90e50e224f17a03f06e87c6c91c717e8457e095e93233b",
+  "source_and_dependency_manifest_identical": true,
+  "whole_checkpoint_materialized": false
+}
