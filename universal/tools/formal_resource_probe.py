@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Rattle resource probes, source revision 3237c1496bb7566637d2bacf51c67d8c984d4e56.
 Run only on a disposable, isolated, no-secret Linux x86-64 workspace. Nothing
 is called a compiler proof. All complete inputs remain required.
@@ -13,11 +13,11 @@ output base used to build only the action's prerequisites; no final build):
       --include_param_files --output=jsonproto \
       'mnemonic("Rattle(Contracts|Theorem|Typing|Verdict)",deps(//compiler/cli/verified))' \
       > action-graph.json
-  python3 resource_probe.py inventory action-graph.json
+  python3 formal_resource_probe.py inventory action-graph.json
 
 MEASURE ONE PROOF ACTION (select exact real action key from inventory;
 prebuilt action prerequisites must actually be materialized, not fetched):
-  python3 resource_probe.py action action-graph.json ACTION_KEY --checkout /pinned/rattle_repo \
+  python3 formal_resource_probe.py action action-graph.json ACTION_KEY --checkout /pinned/rattle_repo \
       --output-base /disposable/bazel_out --execroot /disposable/bazel_out/execroot/_main \
       --workers 1 --cap-mib 11000 --seconds 1800 --out /scratch/probe-one
   # repeat with --workers 2, a fresh output directory and the same graph/inputs
@@ -28,16 +28,26 @@ guess. Never point this at a shared writable original checkout.
 SCOPED EXISTING GENERIC BACKEND THEOREM (not the whole compiler). This is the
 same exact named targets and logical limits as run 50477866876, using actual
 pinned checker binary and its real complete generic cache, if available:
-  python3 resource_probe.py core --checker /pinned/build/antt-core \
+  python3 formal_resource_probe.py core --checker /pinned/build/antt-core \
       --cache /artifacts/backend-theorem/cache --expect-checker-sha SHA256 \
       --expect-theorem-file-sha SHA256 --expect-cache-tree-sha SHA256 --kernel both --workers 1 \
       --cap-mib 11000 --seconds 900 --out /scratch/scoped-both-one
 Repeat --kernel both workers 2 then --kernel new and proved independently.
-At the producer, record the complete cache manifest with `python3 resource_probe.py fingerprint-cache CACHE`. The digest must come from the actual authorized producer receipt; never fill it from an unknown cache just to make this pass.\nThese are cold attempts. `both` already runs sequential kernels. Only compare
+At the producer, record the complete cache manifest with `python3 formal_resource_probe.py fingerprint-cache CACHE`. The digest must come from the actual authorized producer receipt; never fill it from an unknown cache just to make this pass.
+These are cold attempts. `both` already runs sequential kernels. Only compare
 measurements with identical source/graph/input manifests; separate passes are
 not the exact program-linked final theorem. No network or payment is required.
+
+Preparation evidence: audited original Rattle sources (rules.bzl, checked.bzl,
+proofs.bzl, cli arguments, upstream core checker) at PIN and Bazel 9.3.1's
+analysis_v2.proto. The attached workspace had no actual checker/cache/action
+graph. Syntax and synthetic mechanics-only graph/path checks passed; no
+actual worker comparison has run. Do not report a proof or RAM threshold from
+the helper tests. The RSS watchdog is sampled, conservative, not a replacement
+for the disposable runner's system memory limit. Do not run alongside other
+memory-sensitive work; keep the declared copy cap and monitor output disk use.
 """
-import argparse, hashlib, json, os, re, resource, shutil, signal, stat
+import argparse, hashlib, json, os, re, shutil, signal, stat
 import struct, subprocess, sys, time
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
