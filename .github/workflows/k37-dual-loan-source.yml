@@ -1,0 +1,71 @@
+name: K37 exact sequential dual-borrow source gate and native oracle
+on:
+  push:
+    branches: [universal/wasm-k37-dual-loan-source]
+    paths: ['.github/workflows/k37-dual-loan-source.yml','universal/research/k37/**']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  exact-dual-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: universal/research
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: pinned
+          ref: 9956ed0e130650c6f55972c27ff627444f58354b
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare a separate dual-source observer, without changing original application semantics
+        run: |
+          set -eu
+          cp -r universal/research/k30 "$RUNNER_TEMP/k37-source"
+          cp universal/research/k37/trace-driver.rt "$RUNNER_TEMP/k37-source/trace-driver.rt"
+          cp universal/research/k37/oracle-tail.sh "$RUNNER_TEMP/k37-source/export-tail.sh"
+          python3 - "$RUNNER_TEMP/k37-source/borrow-observer.rt" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1]);s=p.read_text()
+          a='if selected!=1 || calls!=1 {return Err(String::from("not one closed packed direct call"));}'
+          b='if selected!=2 || calls!=2 {return Err(String::from("not two closed packed direct calls"));}'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,b))
+          PY
+          python3 "$RUNNER_TEMP/k37-source/prepare.py" pinned "$RUNNER_TEMP/k30" "$RUNNER_TEMP/k37-source/export-tail.sh"
+          bash -n "$RUNNER_TEMP/k30/export-run.sh"
+      - name: Fetch exact independently hashed Stage 5 inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$2"; }
+          get 17356074679 stage5-accepted.zip
+          get 17355488934 stage5-core.zip
+          get 17356094017 stage5-bodies.zip
+          get 17357225773 native040.zip
+          get 17357985120 n2-core.zip
+          while IFS=$'\t' read -r shard aid size sum; do
+            [[ "$shard" =~ ^([1-9]|1[0-9]|20)$ && "$aid" =~ ^[0-9]+$ ]]
+            get "$aid" "wasm-shard-$shard.zip"
+          done < pinned/universal/tools/stage-five-wasm-shards.tsv
+      - name: Ensure the original cage is installed
+        run: command -v bwrap || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends bubblewrap; }
+      - name: Rebuild exact two-call MIR, observe official source lifetimes, and run native and interpreter domain
+        run: |
+          export K30="$RUNNER_TEMP/k30"
+          export K37="$GITHUB_WORKSPACE/universal/research/k37"
+          cd pinned
+          timeout --kill-after=20s 50m bash "$K30/export-run.sh"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: k37-two-loan-native-${{ github.run_id }}
+          path: ${{ runner.temp }}/k30-export-receipt/
+          retention-days: 30

@@ -1,0 +1,135 @@
+
+#[unconfined]
+fn trace_exact_loan(
+    admitted: &Admission<'_>,
+    body: known::Body<'_>,
+    id: ItemId,
+) -> Option<()> {
+    // Proof and MIR are issued in this lowering pass. No second elaboration.
+    let known::Body::Function(handle) = body else { return None; };
+    if admitted.checked.len() != 1 { return None; }
+    let (same_id, checked) = admitted.checked.body(0);
+    let function = handle.body();
+    if same_id != id || !std::ptr::eq(checked.function(), function.function()) {
+        return None;
+    }
+    let mut all = borrowck::solve_item(
+        &mut Tested::new(handle.items()), handle.local(), &[(id, function.function())]
+    ).ok()?;
+    if all.len()!=1 { return None; }
+    let (slot, solution) = all.pop()?;
+    if slot != 0 || solution.depends_on_path() || solution.is_lenient()
+        || solution.varies_in_code().is_some() || function.has_freezes()
+        || function.parameter_count()!=1 || function.body().end().index()>128 {
+        return None;
+    }
+    let solved = borrowck::Solved::new(function, &solution)?;
+    if solution.local_lifetime_count()!=2 { return None; }
+    let (mut pending, mut calls) = (None,0u32);
+    let mut common_root=None;
+    for number in function.body().start().index()..function.body().end().index() {
+        let point = body::Point::from_index(number);
+        match *function.statement(point) {
+            body::Statement::Assign(to, body::Rvalue::Borrow(types::Access::Unique, place)) => {
+                if pending.is_some() { return None; }
+                let root = function.places().root(place);
+                let decl = function.declaration(root);
+                if !decl.is_mutable || decl.is_pinned || decl.home != body::Home::OnStack
+                    || function.places().split(place).is_some() { return None; }
+                if let Some(previous)=common_root {
+                    if previous!=root.index() { return None; }
+                }
+                common_root=Some(root.index());
+                pending = Some((number, root.index(), to, solved.loan_at(point)?));
+            }
+            body::Statement::Call(out, callee, operands) => {
+                calls+=1;
+                let body::Callee::Function(target, args) = function.callee(callee) else { return None; };
+                if target!=ItemId::root("variants").child("change") || !function.terms(args).is_empty() {
+                    return None;
+                }
+                let [body::Operand::Move(input)] = function.operands(operands) else { return None; };
+                let (origin, root, assigned, loan) = pending?;
+                if *input!=assigned { return None; }
+                let [which] = solved.origins_of_call(point) else { return None; };
+                let mut during = Vec::new();
+                let mut after = Vec::new();
+                solution.push_atoms(*which, solved.during(point), &mut during);
+                solution.push_atoms(*which, solved.after(point), &mut after);
+                if !during.iter().any(|x| *x == borrowck::Atom::Local(loan))
+                    || solution.is_given_to_caller(loan, solved.after(point))
+                    || solved.is_used_later(*input, solved.after(point)) {
+                    return None;
+                }
+                let id=id.to_bits();
+                let argument=input.index();
+                let destination=out.index();
+                let number_loan=loan.index();
+                let after_atom=after.iter().any(|x| *x == borrowck::Atom::Local(loan));
+                println!("{{\"kind\":\"same-admission\",\"caller\":\"{id}\",\"point\":{number},\"loan_point\":{origin},\"root\":{root},\"argument\":{argument},\"destination\":{destination},\"loan\":{number_loan},\"same_compiler_body\":true,\"official_solution\":true,\"atom_present_after\":{after_atom}}}");
+                trace_loan_moments(function, &solution, borrowck::Solved::new(function, &solution)?, loan, number)?;
+                pending=None;
+            }
+            body::Statement::Assign(_,body::Rvalue::Borrow(..)|body::Rvalue::Address(..)|body::Rvalue::Reborrow(..)) => return None,
+            _ => {}
+        }
+    }
+    if calls!=2 || pending.is_some() { return None; }
+    Some(())
+}
+
+
+// Read facts from the official solver for the admitted source body.
+// The local atom may still be attached to an origin which is no longer live:
+// report membership and liveness separately. Never authorize a target borrow.
+#[unconfined]
+fn trace_loan_moments(
+    function: body::Ranged<'_>, solution: &borrowck::Solution,
+    solved: borrowck::Solved<'_>, loan: borrowck::LocalLifetime,
+    call_point: u32,
+) -> Option<()> {
+    let count=function.on_cancel().end().index();
+    let vars=function.variable_count();
+    if count==0 || count>128 || vars>128 || solution.local_lifetime_count()!=2 { return None; }
+    let cancel_start=function.on_cancel().start().index();
+    let main_end=function.body().end().index();
+    let loan_id=loan.index();
+    println!("{{\"kind\":\"moment-domain\",\"loan\":{loan_id},\"points\":{count},\"variables\":{vars},\"main_end\":{main_end},\"cancel_start\":{cancel_start},\"call_point\":{call_point}}}");
+    let anchor=body::Point::from_index(call_point);
+    let [callee]=solved.origins_of_call(anchor) else { return None; };
+    for n in 0..count {
+        let p=body::Point::from_index(n);
+        let kind=match *function.statement(p) {
+            body::Statement::Call(..)=>"call", body::Statement::Return(..)=>"return",
+            body::Statement::Branch(..)=>"branch", body::Statement::Switch(..)=>"switch",
+            body::Statement::Loop(..)=>"loop", body::Statement::Exit(..)=>"exit",
+            body::Statement::Await(..)=>"await", body::Statement::Unreachable=>"unreachable",
+            body::Statement::Scope(..)=>"scope", body::Statement::Block(..)=>"block",
+            _=>"ordinary",
+        };
+        for phase in 0u32..3 {
+            let moment=if phase==0 {solved.before(p)} else if phase==1 {solved.during(p)} else {solved.after(p)};
+            let mut live=0u32;
+            for i in 0..vars {
+                let variable=body::Variable::from_index(i);
+                for &o in solved.origins_of(variable) {
+                    if solution.is_live(o,moment) {
+                        let mut atoms=Vec::new();
+                        solution.push_atoms(o,moment,&mut atoms);
+                        if atoms.contains(&borrowck::Atom::Local(loan)) { live+=1; }
+                    }
+                }
+            }
+            let mut hidden=Vec::new();
+            solution.push_hidden_atoms(moment,&mut hidden);
+            let hidden=hidden.contains(&borrowck::Atom::Local(loan));
+            let given=solution.is_given_to_caller(loan,moment);
+            let mut catoms=Vec::new();
+            solution.push_atoms(*callee,moment,&mut catoms);
+            let bound=catoms.contains(&borrowck::Atom::Local(loan));
+            let clive=solution.is_live(*callee,moment);
+            println!("{{\"kind\":\"loan-moment\",\"loan\":{loan_id},\"p\":{n},\"statement\":\"{kind}\",\"phase\":{phase},\"live_holders\":{live},\"hidden\":{hidden},\"given\":{given},\"call_origin_has_atom\":{bound},\"call_origin_live\":{clive}}}");
+        }
+    }
+    Some(())
+}
