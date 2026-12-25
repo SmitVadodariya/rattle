@@ -1,0 +1,246 @@
+{
+  "native_members": 326,
+  "fresh_x64_members": 369,
+  "original_members": 175,
+  "prior_cross_members": 237,
+  "source_inputs": 100,
+  "typed_refusals": 71,
+  "arm_sha256": "59f59002a8de2854ceb007fc99107117dc53df9a1c8d7d9ff4dc9829bba2f6e3",
+  "fresh_x64_sha256": "99fc97a416533ff01fa8a8fd405ee1017b2e8647855d5a105da864bfc64c03c6",
+  "actual": {
+    "exact": {
+      "return": 42,
+      "counts": {
+        "helper_entries": 4866,
+        "helper_returns": 4866,
+        "loop_headers": 4865,
+        "structured_exits": 257
+      },
+      "faults": [],
+      "probe_rows": [],
+      "trace_bytes": 787368,
+      "arm_actual_direct_call_sites": 5,
+      "arm_actual_backwards_branch_count": 7
+    },
+    "swapped": {
+      "return": 4,
+      "counts": {
+        "helper_entries": 1,
+        "helper_returns": 1,
+        "loop_headers": 2,
+        "structured_exits": 0
+      },
+      "faults": [],
+      "probe_rows": [],
+      "trace_bytes": 318,
+      "arm_actual_direct_call_sites": 5,
+      "arm_actual_backwards_branch_count": 7
+    },
+    "wrong_high": {
+      "return": 5,
+      "counts": {
+        "helper_entries": 4865,
+        "helper_returns": 4865,
+        "loop_headers": 4865,
+        "structured_exits": 257
+      },
+      "faults": [],
+      "probe_rows": [],
+      "trace_bytes": 787262,
+      "arm_actual_direct_call_sites": 5,
+      "arm_actual_backwards_branch_count": 7
+    },
+    "narrow_neg": {
+      "return": -4,
+      "counts": {
+        "helper_entries": 1,
+        "helper_returns": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          1,
+          -129
+        ]
+      ],
+      "probe_rows": [],
+      "trace_bytes": 215,
+      "arm_actual_direct_call_sites": 1,
+      "arm_actual_backwards_branch_count": 0
+    },
+    "narrow_pos": {
+      "return": -4,
+      "counts": {
+        "helper_entries": 1,
+        "helper_returns": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          1,
+          128
+        ]
+      ],
+      "probe_rows": [],
+      "trace_bytes": 215,
+      "arm_actual_direct_call_sites": 1,
+      "arm_actual_backwards_branch_count": 0
+    },
+    "overflow_neg": {
+      "return": -4,
+      "counts": {
+        "helper_entries": 1,
+        "helper_returns": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          2,
+          -32769
+        ]
+      ],
+      "probe_rows": [],
+      "trace_bytes": 214,
+      "arm_actual_direct_call_sites": 1,
+      "arm_actual_backwards_branch_count": 0
+    },
+    "overflow_pos": {
+      "return": -4,
+      "counts": {
+        "helper_entries": 1,
+        "helper_returns": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [
+        [
+          2,
+          32768
+        ]
+      ],
+      "probe_rows": [],
+      "trace_bytes": 214,
+      "arm_actual_direct_call_sites": 1,
+      "arm_actual_backwards_branch_count": 0
+    },
+    "signed-probe": {
+      "return": 42,
+      "counts": {
+        "helper_entries": 32,
+        "helper_returns": 32,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [],
+      "probe_rows": [
+        [
+          0,
+          -638,
+          -638
+        ],
+        [
+          1,
+          -1024,
+          -1024
+        ],
+        [
+          2,
+          251,
+          251
+        ],
+        [
+          3,
+          1016,
+          1016
+        ],
+        [
+          4,
+          -3005,
+          -3005
+        ],
+        [
+          5,
+          -1997,
+          -1997
+        ],
+        [
+          6,
+          -384,
+          -384
+        ],
+        [
+          7,
+          -254,
+          -254
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          9,
+          -32131,
+          -32131
+        ],
+        [
+          10,
+          -32385,
+          -32385
+        ],
+        [
+          11,
+          -32761,
+          -32761
+        ],
+        [
+          12,
+          -32767,
+          -32767
+        ],
+        [
+          13,
+          -32768,
+          -32768
+        ],
+        [
+          14,
+          -1016,
+          -1016
+        ],
+        [
+          15,
+          -318,
+          -318
+        ]
+      ],
+      "trace_bytes": 4346,
+      "arm_actual_direct_call_sites": 0,
+      "arm_actual_backwards_branch_count": 1
+    },
+    "signed-probe-sign-erased": {
+      "return": 95,
+      "counts": {
+        "helper_entries": 2,
+        "helper_returns": 2,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "faults": [],
+      "probe_rows": [
+        [
+          0,
+          -638,
+          -254
+        ]
+      ],
+      "trace_bytes": 371,
+      "arm_actual_direct_call_sites": 0,
+      "arm_actual_backwards_branch_count": 1
+    }
+  },
+  "scope": "valid roots native x64/interpreter parity; separate guard fault evidence does not claim original x64 parity or general theorem"
+}
