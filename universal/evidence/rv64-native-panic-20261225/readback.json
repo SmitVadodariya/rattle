@@ -1,0 +1,23 @@
+{
+  "native_direct_cases": 8,
+  "genuine_x86_64_oracles": 4,
+  "qemu_normal_exact": 4,
+  "qemu_panic_signal_only": 4,
+  "native_panic_reports_exact": 4,
+  "cross_manifest_members": 145,
+  "zip_members": [
+    22,
+    146,
+    15
+  ],
+  "host": [
+    "Linux riscv64",
+    "5.10.113-scw1",
+    "isa\t\t: rv64imafdcsu",
+    "mmu\t\t: sv39",
+    "Scaleway EM-RV1-C4M16S128-A",
+    "scaleway,em-rv1-c4m16s128-a",
+    "thead,th1520"
+  ],
+  "compiler_proof": false
+}
