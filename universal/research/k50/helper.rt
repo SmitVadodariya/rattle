@@ -1,0 +1,8 @@
+// Genuine bounded non-tail recursion: rank n strictly decreases.
+pub fn sum(n: u8, bias: u16) -> u16 {
+    if n == 0u8 { bias } else {
+        let next = n - 1u8;
+        let partial = sum(next, bias);
+        partial + n as u16
+    }
+}

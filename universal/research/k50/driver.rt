@@ -1,0 +1,15 @@
+fn main() -> u8 {
+    let mut n = 0u16;
+    let mut tri = 0u16;
+    while n < 64u16 {
+        if recfold::sum(n as u8, 0u16) != tri { return 4; }
+        if recfold::sum(n as u8, 7u16) != tri + 7u16 { return 5; }
+        let bias = 65535u16 - tri;
+        if recfold::sum(n as u8, bias) != 65535u16 { return 6; }
+        n += 1u16;
+        tri += n;
+    }
+    if recfold::sum(255u8, 32895u16) != 65535u16 { return 7; }
+    if recfold::sum(13u8, 19u16) != 110u16 { return 8; }
+    61
+}
