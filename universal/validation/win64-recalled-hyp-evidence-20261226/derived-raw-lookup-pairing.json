@@ -1,0 +1,144 @@
+[
+  {
+    "source": "rattle-recalled-hyp-windows-profile-51841176302.zip",
+    "sha256": "7329c5b63cbf7e0fad402a789eee3fffff647f5aa0edf01a8b09b6606097817c",
+    "counts": [
+      {
+        "lookups": 17462,
+        "hits": 0,
+        "total": 523997,
+        "stack_above": 8217,
+        "hyp": {
+          "words": 314322,
+          "fresh": 52387,
+          "attempts": 52387,
+          "completed": 52387,
+          "omitted": 0
+        }
+      },
+      {
+        "lookups": 698811,
+        "hits": 0,
+        "total": 8388029,
+        "stack_above": 1236226,
+        "hyp": {
+          "words": 5270526,
+          "fresh": 878421,
+          "attempts": 1006837,
+          "completed": 1006837,
+          "omitted": 0
+        }
+      },
+      {
+        "lookups": 17462,
+        "hits": 0,
+        "total": 523997,
+        "stack_above": 8217,
+        "hyp": {
+          "words": 314322,
+          "fresh": 52387,
+          "attempts": 52387,
+          "completed": 52387,
+          "omitted": 0
+        }
+      },
+      {
+        "lookups": 698811,
+        "hits": 0,
+        "total": 8388029,
+        "stack_above": 1236226,
+        "hyp": {
+          "words": 5270526,
+          "fresh": 878421,
+          "attempts": 1006837,
+          "completed": 1006837,
+          "omitted": 0
+        }
+      }
+    ]
+  },
+  {
+    "source": "rattle-recalled-hyp-linux-profile-51841176302.zip",
+    "sha256": "4865784876ee4f1f6741f59f5aac1956f4198a57fa04ea9c3590fcf6395ffca4",
+    "counts": [
+      {
+        "lookups": 973225,
+        "hits": 0,
+        "total": 10902592,
+        "stack_above": 2842159,
+        "hyp": {
+          "words": 5928660,
+          "fresh": 988110,
+          "attempts": 1288107,
+          "completed": 1288107,
+          "omitted": 0
+        }
+      },
+      {
+        "lookups": 973225,
+        "hits": 0,
+        "total": 10902640,
+        "stack_above": 2842159,
+        "hyp": {
+          "words": 5928660,
+          "fresh": 988110,
+          "attempts": 1288107,
+          "completed": 1288107,
+          "omitted": 0
+        }
+      },
+      {
+        "lookups": 487785,
+        "hits": 0,
+        "total": 8553594,
+        "stack_above": 1808196,
+        "hyp": {
+          "words": 3526722,
+          "fresh": 587787,
+          "attempts": 687782,
+          "completed": 687782,
+          "omitted": 0
+        }
+      },
+      {
+        "lookups": 487785,
+        "hits": 0,
+        "total": 8553642,
+        "stack_above": 1808196,
+        "hyp": {
+          "words": 3526722,
+          "fresh": 587787,
+          "attempts": 687782,
+          "completed": 687782,
+          "omitted": 0
+        }
+      },
+      {
+        "lookups": 449983,
+        "hits": 0,
+        "total": 11099910,
+        "stack_above": 1808196,
+        "hyp": {
+          "words": 3299910,
+          "fresh": 549985,
+          "attempts": 649980,
+          "completed": 649980,
+          "omitted": 0
+        }
+      },
+      {
+        "lookups": 449983,
+        "hits": 0,
+        "total": 11099958,
+        "stack_above": 1808196,
+        "hyp": {
+          "words": 3299910,
+          "fresh": 549985,
+          "attempts": 649980,
+          "completed": 649980,
+          "omitted": 0
+        }
+      }
+    ]
+  }
+]
