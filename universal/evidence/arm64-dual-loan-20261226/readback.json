@@ -1,0 +1,16 @@
+{
+  "admission_refusals": 4,
+  "archive_bytes": 34017,
+  "archive_sha256": "77b7cd5312a3e616af8fdcdecb971dac34b100f0be249c45bbc19b12231c1bec",
+  "changed_machine_calls_rejected_despite_identical_returns": 257,
+  "crc_members": 31,
+  "exact_dynamic_calls": 514,
+  "manifest_entries": 30,
+  "native_arch": "aarch64",
+  "native_candidate": "742a14766681aaffe4cdb1f9ac6f20d65f00fcac",
+  "native_rows_sha256": "7ee8495f8a19b437c1ae90a87817372c6dca37eac5394f97d0fe0d0859b96462",
+  "negative_elf_sha256": "8fc3723f78cfdac2d20e6d00f6845c94b7e19272b9a8be7bb452605895638308",
+  "observed_domain": 257,
+  "original_elf_sha256": "f5a8c94aa8a5361104bb700a4886bcee47296e444596a9d24954d6744642c77a",
+  "plain_domain": 257
+}
