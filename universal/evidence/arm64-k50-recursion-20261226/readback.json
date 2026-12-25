@@ -1,0 +1,176 @@
+{
+  "arm_members": 282,
+  "host_members": 312,
+  "source_inputs": 74,
+  "wasm_typed_inputs": 18,
+  "typed_refusals": 56,
+  "actual": {
+    "exact": {
+      "rc": 61,
+      "counts": {
+        "entries": 6510,
+        "completed_self_edges": 6316,
+        "completed_root_edges": 194,
+        "completed_edges": 6510,
+        "max_frames": 256,
+        "fault_depth": 0,
+        "loop_headers": 65,
+        "structured_exits": 1
+      },
+      "fault_values": [],
+      "trace_bytes": 693664,
+      "edge_sha256": "59ac3c574e8347da75188c3431c97ccd482780eaa1331e15589b78882da9bb38",
+      "actual_root_calls": 5,
+      "actual_self_calls": 1
+    },
+    "wrong_first": {
+      "rc": 4,
+      "counts": {
+        "entries": 1,
+        "completed_self_edges": 0,
+        "completed_root_edges": 1,
+        "completed_edges": 1,
+        "max_frames": 1,
+        "fault_depth": 0,
+        "loop_headers": 1,
+        "structured_exits": 0
+      },
+      "fault_values": [],
+      "trace_bytes": 265,
+      "edge_sha256": "92c61eb32cd99a6278cc639d5a70dea87536e7fdf2cc89b95ee28b9e214d31a3",
+      "actual_root_calls": 5,
+      "actual_self_calls": 1
+    },
+    "wrong_tail": {
+      "rc": 8,
+      "counts": {
+        "entries": 6510,
+        "completed_self_edges": 6316,
+        "completed_root_edges": 194,
+        "completed_edges": 6510,
+        "max_frames": 256,
+        "fault_depth": 0,
+        "loop_headers": 65,
+        "structured_exits": 1
+      },
+      "fault_values": [],
+      "trace_bytes": 693664,
+      "edge_sha256": "59ac3c574e8347da75188c3431c97ccd482780eaa1331e15589b78882da9bb38",
+      "actual_root_calls": 5,
+      "actual_self_calls": 1
+    },
+    "overflow_max": {
+      "rc": -4,
+      "counts": {
+        "entries": 256,
+        "completed_self_edges": 255,
+        "completed_root_edges": 0,
+        "completed_edges": 255,
+        "max_frames": 256,
+        "fault_depth": 1,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "fault_values": [
+        65536
+      ],
+      "trace_bytes": 27295,
+      "edge_sha256": "34830401cfc96cfb8d2ebb475530ab429438cbd348821500ad7b6700c43a0e82",
+      "actual_root_calls": 1,
+      "actual_self_calls": 1
+    },
+    "overflow_inner": {
+      "rc": -4,
+      "counts": {
+        "entries": 3,
+        "completed_self_edges": 1,
+        "completed_root_edges": 0,
+        "completed_edges": 1,
+        "max_frames": 3,
+        "fault_depth": 2,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "fault_values": [
+        65536
+      ],
+      "trace_bytes": 424,
+      "edge_sha256": "5981693c8df83eea16da42a0f748facb299546688544a0c2887ed5ffbf086e86",
+      "actual_root_calls": 1,
+      "actual_self_calls": 1
+    },
+    "same-rank": {
+      "rc": -5,
+      "counts": {
+        "entries": 1,
+        "completed_self_edges": 0,
+        "completed_root_edges": 0,
+        "completed_edges": 0,
+        "max_frames": 1,
+        "fault_depth": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "fault_values": [],
+      "trace_bytes": 106,
+      "edge_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_root_calls": 1,
+      "actual_self_calls": 1
+    },
+    "double-decrement": {
+      "rc": -5,
+      "counts": {
+        "entries": 1,
+        "completed_self_edges": 0,
+        "completed_root_edges": 0,
+        "completed_edges": 0,
+        "max_frames": 1,
+        "fault_depth": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "fault_values": [],
+      "trace_bytes": 106,
+      "edge_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_root_calls": 1,
+      "actual_self_calls": 1
+    },
+    "changed-bias": {
+      "rc": -5,
+      "counts": {
+        "entries": 1,
+        "completed_self_edges": 0,
+        "completed_root_edges": 0,
+        "completed_edges": 0,
+        "max_frames": 1,
+        "fault_depth": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "fault_values": [],
+      "trace_bytes": 106,
+      "edge_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_root_calls": 1,
+      "actual_self_calls": 1
+    },
+    "short-depth-cap": {
+      "rc": -5,
+      "counts": {
+        "entries": 255,
+        "completed_self_edges": 0,
+        "completed_root_edges": 0,
+        "completed_edges": 0,
+        "max_frames": 255,
+        "fault_depth": 0,
+        "loop_headers": 0,
+        "structured_exits": 0
+      },
+      "fault_values": [],
+      "trace_bytes": 13568,
+      "edge_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_root_calls": 1,
+      "actual_self_calls": 1
+    }
+  },
+  "scope": "exact bounded recursion; separate fault guards outside IsSafe; no full theorem"
+}
