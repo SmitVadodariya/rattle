@@ -1,0 +1,85 @@
+{
+  "trial_order": [
+    1,
+    2,
+    2,
+    1
+  ],
+  "same_runner": true,
+  "rows": [
+    {
+      "assembly_ran": false,
+      "checkpoint_bytes": 37456137,
+      "checkpoint_pack_seconds": 3.218546267,
+      "checkpoint_sha": "654a6b871317ba6d1b81c9a5d7de2a3c53e49ef8eb16fcb4a8e714f3cc933904",
+      "frontend_seconds": 1751.482546079,
+      "full_compiler_proof": false,
+      "input_preparation_seconds": 19.885191502,
+      "ordered_output_exact": false,
+      "phase_seconds": {
+        "names": 388.147905042,
+        "premachine": 1160.612523194,
+        "syntax": 197.048656476
+      },
+      "target_ran": false,
+      "workers": 1,
+      "upload_wall_seconds": 2.004247387
+    },
+    {
+      "assembly_ran": false,
+      "checkpoint_bytes": 37449074,
+      "checkpoint_pack_seconds": 3.23120652,
+      "checkpoint_sha": "e7acea454ab5f0b8ed7e5ce381a74449a57de27fe88d9c1845eb38f4e7f837bb",
+      "frontend_seconds": 1195.385477404,
+      "full_compiler_proof": false,
+      "input_preparation_seconds": 19.93280974,
+      "ordered_output_exact": false,
+      "phase_seconds": {
+        "names": 389.443383186,
+        "premachine": 656.43590809,
+        "syntax": 147.433340751
+      },
+      "target_ran": false,
+      "workers": 2,
+      "upload_wall_seconds": 1.947660494
+    },
+    {
+      "assembly_ran": false,
+      "checkpoint_bytes": 37449734,
+      "checkpoint_pack_seconds": 3.218996508,
+      "checkpoint_sha": "58419357bae8b1ca0e7912d11f48ebfd90b5863f80c49fc2e1f0dee351cd1202",
+      "frontend_seconds": 1185.006508897,
+      "full_compiler_proof": false,
+      "input_preparation_seconds": 20.333271559,
+      "ordered_output_exact": false,
+      "phase_seconds": {
+        "names": 389.149297743,
+        "premachine": 643.444042185,
+        "syntax": 147.59122451
+      },
+      "target_ran": false,
+      "workers": 2,
+      "upload_wall_seconds": 2.124767649
+    },
+    {
+      "assembly_ran": false,
+      "checkpoint_bytes": 37455256,
+      "checkpoint_pack_seconds": 3.223852211,
+      "checkpoint_sha": "0ccdb5ffd121b5e4c20c2c30d254b6096073d1eea32be11864e2d9dd1227397b",
+      "frontend_seconds": 1826.694036352,
+      "full_compiler_proof": false,
+      "input_preparation_seconds": 19.607955052,
+      "ordered_output_exact": false,
+      "phase_seconds": {
+        "names": 397.874462806,
+        "premachine": 1231.335231064,
+        "syntax": 196.014394382
+      },
+      "target_ran": false,
+      "workers": 1,
+      "upload_wall_seconds": 1.966936799
+    }
+  ],
+  "full_listing": false,
+  "full_proof": false
+}

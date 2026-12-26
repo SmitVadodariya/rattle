@@ -1,0 +1,196 @@
+{
+  "checks_by_phase": {
+    "names": {
+      "historical_sha256": "311cbdabff94b9cf7df470e930e4d7a0f9a3d54d0a6de303afe88e27e7ce7988",
+      "lines": 185,
+      "trials": [
+        {
+          "byte_exact": false,
+          "different_line_positions": 111,
+          "first_line_different_1_based": 2,
+          "same_raw_line_multiset": true,
+          "sha256": "e42028c3159b88c8f7ad3c5850867b82b3c546c4b11212981d9f52fe0b4f9f87",
+          "trial": 1
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 8,
+          "first_line_different_1_based": 46,
+          "same_raw_line_multiset": true,
+          "sha256": "e65926d1e2bdd90eeda59ba58377a4b1c6c6a35f5fb5c88ce5437dc91903cc72",
+          "trial": 2
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 4,
+          "first_line_different_1_based": 46,
+          "same_raw_line_multiset": true,
+          "sha256": "622c0cfe3c0234c41175cabf36eba7bfd93e65e58b0fed6c59f3524d7e7bc674",
+          "trial": 3
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 111,
+          "first_line_different_1_based": 2,
+          "same_raw_line_multiset": true,
+          "sha256": "e42028c3159b88c8f7ad3c5850867b82b3c546c4b11212981d9f52fe0b4f9f87",
+          "trial": 4
+        }
+      ]
+    },
+    "premachine": {
+      "historical_sha256": "1112bb0995ffc3ce7345e27e2f5d36e73328119fc1106baf07233df425ad5b54",
+      "lines": 1292,
+      "trials": [
+        {
+          "byte_exact": false,
+          "different_line_positions": 1199,
+          "first_line_different_1_based": 2,
+          "same_raw_line_multiset": true,
+          "sha256": "325d2edcf2cb0a811158cbb2866ab130ff142291f02a82b62f179b161cef5591",
+          "trial": 1
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 63,
+          "first_line_different_1_based": 46,
+          "same_raw_line_multiset": true,
+          "sha256": "a2c3326bfd0425e67ccc8fb6bb4640f0c351a479d5ec0b65871fcfefe4a55bf3",
+          "trial": 2
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 36,
+          "first_line_different_1_based": 46,
+          "same_raw_line_multiset": true,
+          "sha256": "af1beded0b9575b3aa0940f9dab1496784a881983b870be91711adb63a6f9a61",
+          "trial": 3
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 1199,
+          "first_line_different_1_based": 2,
+          "same_raw_line_multiset": true,
+          "sha256": "325d2edcf2cb0a811158cbb2866ab130ff142291f02a82b62f179b161cef5591",
+          "trial": 4
+        }
+      ]
+    },
+    "syntax": {
+      "historical_sha256": "d8a5b04b6676742f434ed6c7ee49c3469db4714f78e917721ee306193a1da497",
+      "lines": 126,
+      "trials": [
+        {
+          "byte_exact": false,
+          "different_line_positions": 111,
+          "first_line_different_1_based": 2,
+          "same_raw_line_multiset": true,
+          "sha256": "206c05c330cfacd84e129f4b624e3b566f85bb806e8e1086664f5b02876df931",
+          "trial": 1
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 8,
+          "first_line_different_1_based": 46,
+          "same_raw_line_multiset": true,
+          "sha256": "a44ed73698ba9571e73ca23c6664051ad3851ff53edd1e102f595477c3da1d1a",
+          "trial": 2
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 4,
+          "first_line_different_1_based": 46,
+          "same_raw_line_multiset": true,
+          "sha256": "8468ea1bef389f516ae20f700d88f6d96f4b16c3b6c6fdee2912340840ddc7d1",
+          "trial": 3
+        },
+        {
+          "byte_exact": false,
+          "different_line_positions": 111,
+          "first_line_different_1_based": 2,
+          "same_raw_line_multiset": true,
+          "sha256": "206c05c330cfacd84e129f4b624e3b566f85bb806e8e1086664f5b02876df931",
+          "trial": 4
+        }
+      ]
+    }
+  },
+  "cold_zip_sha256": "ce41a4378cea43fbd8e83f62c91724edc7628972486f0cf2e767b84616361b9b",
+  "inputs_sha256": "c8bee3932d4d1c927c90e50e224f17a03f06e87c6c91c717e8457e095e93233b",
+  "receipt_file_bytes": 881439,
+  "receipt_members_sha256": {
+    "bootstrap-transfer-end": "9b13e17e942f9b9135bec4bc6c7f2329cd2f47ff201b3e7f550830d91b26929c",
+    "bootstrap-transfer-start": "3bfa82772bc110d6f978a341bc86db5a97707e47b0826b6c3116c43300559526",
+    "r1/checkpoint-transfer-end": "53ba9e74b325378fbbcd570411a88d21fac5ccb74148bdd1487ebd97c99a2c86",
+    "r1/checkpoint-transfer-start": "1a6c6f17a6a8a0e35c5b07348447c76c4a7220ee68e7184fb8b40d4a26f88a86",
+    "r1/comparison.json": "4c61ebbdefe345810ff506817ef2bf599ded70752e2efb9130fbacb26ab2f8d3",
+    "r1/inputs.json": "61b4fe4b96d3f95db1590108755ff5841b6dcafb4abf75ca0d9f23734c6e7ac0",
+    "r1/names-Lib.antt": "e42028c3159b88c8f7ad3c5850867b82b3c546c4b11212981d9f52fe0b4f9f87",
+    "r1/names-clock.json": "8e01ea98033a07c1bdc68e34aabf2f4b80ce9f4839e4a273a0ec5b313f50aafc",
+    "r1/names-paths.json": "b2491a182954cb3f2da19a5644db9d6cdae161669ede7260fe8b9626b05dd77b",
+    "r1/premachine-Lib.antt": "325d2edcf2cb0a811158cbb2866ab130ff142291f02a82b62f179b161cef5591",
+    "r1/premachine-clock.json": "9066ec52bac5235c417a9914cd43201b65e94ae1eb12b293e920419553de9b7e",
+    "r1/premachine-paths.json": "274121b5ba00ccaa65ff5d39a98fee5ed9285684b57111a4e701ab678ed17781",
+    "r1/result.json": "779c61d97813677ed32f2d1fc3cb60ea09aaffe3abc0a1ef0a2186c7a7fbae7b",
+    "r1/samples.tsv": "47c7797006041a8aa99dd5886a29f921f1c35d1e4ea43b3f2139818e42cf1718",
+    "r1/stage0-prefix.log": "e5c866a31f65dbeb1114b10fefb250bcca388d51e636536045706ba31f4fa8d4",
+    "r1/syntax-Lib.antt": "206c05c330cfacd84e129f4b624e3b566f85bb806e8e1086664f5b02876df931",
+    "r1/syntax-clock.json": "8d862decb24c83be9d853db62b5fe3e1d87a4e869109b0cd71c5d419fdc87629",
+    "r1/syntax-paths.json": "20a68963853787d73c73406f0f0a9269a2241c6b9b4bb26cc5663e1b1afa9a9a",
+    "r1/termination.json": "75a677af1e55ec4d64617a2fdd5f940e5a5d4ea59ac1ac716c111f38c3410a0a",
+    "r2/checkpoint-transfer-end": "ecf239c90bdb566a730b831b96793221f8f1dea3bf67052d4ad01e8265867d72",
+    "r2/checkpoint-transfer-start": "2dd80d5c71925e7341d9e31d00255fcba8b9bd4860b9d0fe6604a08f9d9ef3e9",
+    "r2/comparison.json": "a3d41ead5ff9430eabf3a12fdaa4e098b166f07a9c3a6038d8e841a0fdc10f6c",
+    "r2/inputs.json": "b5d845b11af9a8982dbee6b82dc5d96b8ad0488eebbc20d7a59e5677173b614a",
+    "r2/names-Lib.antt": "e65926d1e2bdd90eeda59ba58377a4b1c6c6a35f5fb5c88ce5437dc91903cc72",
+    "r2/names-clock.json": "7eed306e8c60bd15024e33457ece43e92f19a6c25dcabfaab26a22ce6b7af193",
+    "r2/names-paths.json": "359d8b592da7ddf09c0cd050a300a5eadf6379fb6da49907e3f139129b5f57d6",
+    "r2/premachine-Lib.antt": "a2c3326bfd0425e67ccc8fb6bb4640f0c351a479d5ec0b65871fcfefe4a55bf3",
+    "r2/premachine-clock.json": "3883aecca5c234dc329c1d291df52d181dcbfed73f4ced22a161dcee4c829a14",
+    "r2/premachine-paths.json": "f77537a015b140dbac1266f90001d67ae153b04b6f7396e9a668ec1e73f12cca",
+    "r2/result.json": "dc28f0937beb8d9c113658eb28609deed729c3d8fdb069693362a61802c65cf6",
+    "r2/samples.tsv": "75cc1bcfad574e7919796d1c809936c8d0659247e89fd1aff312b3d6f81d062f",
+    "r2/stage0-prefix.log": "e5c866a31f65dbeb1114b10fefb250bcca388d51e636536045706ba31f4fa8d4",
+    "r2/syntax-Lib.antt": "a44ed73698ba9571e73ca23c6664051ad3851ff53edd1e102f595477c3da1d1a",
+    "r2/syntax-clock.json": "9a0b2ce3c612bb1e4b195dc485da90d8c87192e85481ff675e1759f835e1f613",
+    "r2/syntax-paths.json": "849e3d5da4ad8c9f3a9f0c90472534957ee54ec16c7fa567f6fb52b52974823d",
+    "r2/termination.json": "31db3c3b5b38752ae9192f2636c35eab243807a8ec3244fa5cf7782c74dcb5d3",
+    "r3/checkpoint-transfer-end": "7d4f7cf8e4d390c1cfe118e2e2619e6220e2131912ef950b15dbef0cd30b68b3",
+    "r3/checkpoint-transfer-start": "57e4c7ae57c41fe5d3b91980067299cab933b82ae3b246f2872aaa74f4165437",
+    "r3/comparison.json": "f43b3a80fd3eb997e5654455d64a1e070424a711f8c90380521c25a19db6fef5",
+    "r3/inputs.json": "b5d845b11af9a8982dbee6b82dc5d96b8ad0488eebbc20d7a59e5677173b614a",
+    "r3/names-Lib.antt": "622c0cfe3c0234c41175cabf36eba7bfd93e65e58b0fed6c59f3524d7e7bc674",
+    "r3/names-clock.json": "1bc17c1b6b28d7847c6a95c116474f93722d53da1cae392b91b38c38bfed70bd",
+    "r3/names-paths.json": "20222ad72f9fdfb66a84332a09a5f9faba933c25ff6c2eb9c5d5b0ec76202dac",
+    "r3/premachine-Lib.antt": "af1beded0b9575b3aa0940f9dab1496784a881983b870be91711adb63a6f9a61",
+    "r3/premachine-clock.json": "8e56f0384da5912a229c21f8d7deae1268fbcab9a45b3b14e5f52d719fbf055b",
+    "r3/premachine-paths.json": "8345029a72e4673f9f958b0934d0d21567053f6caae9cdce636a5c2fe3012653",
+    "r3/result.json": "494d490dc841c1c145c5b1b5903974557ee3bf35db04242c8bd4fb0376e9d57b",
+    "r3/samples.tsv": "8a943771f01e5cdfed68431f8fb7a9d265de8a20dc568c24c3e0d0e2899b0474",
+    "r3/stage0-prefix.log": "e5c866a31f65dbeb1114b10fefb250bcca388d51e636536045706ba31f4fa8d4",
+    "r3/syntax-Lib.antt": "8468ea1bef389f516ae20f700d88f6d96f4b16c3b6c6fdee2912340840ddc7d1",
+    "r3/syntax-clock.json": "7f67169dc55579efd544a7242b375f889cef8af2fc1ac99114f3912b6bc748fb",
+    "r3/syntax-paths.json": "e33dfac096eca2ba037801b35c447c15582c6c42c34680e6f675f8bedfbfdb73",
+    "r3/termination.json": "c9c5cac2c8a2aa052e04ceb07d8c367e7716029cd8ad4b3582880736dc4ec13e",
+    "r4/checkpoint-transfer-end": "24fbb3352d4b7d8b0177b955164c67f4c7f5b2992a5831433a0ea44cb5ca9836",
+    "r4/checkpoint-transfer-start": "5a2ccb2d68e1e565b4d5632f5fee9d07b71e62af6191655acab655fe4756b61d",
+    "r4/comparison.json": "4c61ebbdefe345810ff506817ef2bf599ded70752e2efb9130fbacb26ab2f8d3",
+    "r4/inputs.json": "61b4fe4b96d3f95db1590108755ff5841b6dcafb4abf75ca0d9f23734c6e7ac0",
+    "r4/names-Lib.antt": "e42028c3159b88c8f7ad3c5850867b82b3c546c4b11212981d9f52fe0b4f9f87",
+    "r4/names-clock.json": "07259fc74813835ba5ef79b124b1059cbb2f75d82fd48549d6fb03ab9eeae58a",
+    "r4/names-paths.json": "b2491a182954cb3f2da19a5644db9d6cdae161669ede7260fe8b9626b05dd77b",
+    "r4/premachine-Lib.antt": "325d2edcf2cb0a811158cbb2866ab130ff142291f02a82b62f179b161cef5591",
+    "r4/premachine-clock.json": "617360c8bd57f9e1aeed18349ac28769ecca61d333124dbb9897aa740cedac2f",
+    "r4/premachine-paths.json": "274121b5ba00ccaa65ff5d39a98fee5ed9285684b57111a4e701ab678ed17781",
+    "r4/result.json": "c56b1b63751ae58b3b1b3f7e66b99c536bf5cf88da9255951a38c3741bcdd437",
+    "r4/samples.tsv": "014b800477c7d416b166fac176c34c4c6b5c7f22e2f3fc1a6a2b6f20772ad6be",
+    "r4/stage0-prefix.log": "e5c866a31f65dbeb1114b10fefb250bcca388d51e636536045706ba31f4fa8d4",
+    "r4/syntax-Lib.antt": "206c05c330cfacd84e129f4b624e3b566f85bb806e8e1086664f5b02876df931",
+    "r4/syntax-clock.json": "c44c46ed08cc54e78f1ba4ca0565715163484910d527d9badfbeb557c243b38b",
+    "r4/syntax-paths.json": "20a68963853787d73c73406f0f0a9269a2241c6b9b4bb26cc5663e1b1afa9a9a",
+    "r4/termination.json": "ab1a4614672f5d5a16f1e8332cbd8278987a520b10a5c5f0a40a8303235896b4",
+    "summary.json": "2c4f59c948dafe1deb2060541dae507def5e89c091d95e7fc9f5d44ce2b9a01b"
+  },
+  "receipt_sha256": "89c725746765fa6f3645afe3506af5df5d60570fcb7b09543dcd72d172ecd301",
+  "source_zip_member": "work.tar.gz!src/Lib.antt"
+}
