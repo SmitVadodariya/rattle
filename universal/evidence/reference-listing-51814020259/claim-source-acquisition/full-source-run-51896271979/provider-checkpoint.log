@@ -1,0 +1,5 @@
+2026-12-26T04:24:00.2799150Z MATCH 1320 direct source files at 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T04:24:00.2800658Z Proof/cache verification NOT RUN.
+2026-12-26T04:24:00.2802404Z exact copied files: 1317 exact linked original paths: 29 archive bytes: 3260879 archive sha256: 55f2d5e967ee5d4d01d2b92694addaab6f093f16ca649d0ff924691be79164f3
+2026-12-26T04:24:01.2843529Z SHA256 digest of uploaded artifact zip is 0647d0a5d15f4d4461aba25e6e2c1e7ee9c6f0be7d72e0ff75b9068e650c3912
+2026-12-26T04:24:01.6041463Z Artifact direct-claim-source-provenance-51896271979-1 has been successfully uploaded! Final size is 3183006 bytes. Artifact ID is 17891961619

@@ -1,0 +1,20 @@
+{
+  "run": "51896271979",
+  "outer_size": 3183006,
+  "outer_sha256": "0647d0a5d15f4d4461aba25e6e2c1e7ee9c6f0be7d72e0ff75b9068e650c3912",
+  "members_outer": 2,
+  "inner_size": 3260879,
+  "inner_sha256": "55f2d5e967ee5d4d01d2b92694addaab6f093f16ca649d0ff924691be79164f3",
+  "receipt_bytes": 341743,
+  "receipt_sha256": "f31c628ea5d5f660bd2063404083afca32e1ddfb79a81bdf12c70dc29a3e8a2e",
+  "original_source_paths_match": 1317,
+  "total_prepared_files_match": 1320,
+  "linked_original_paths_match": 29,
+  "original_source_bytes": 11293567,
+  "prepared_bytes": 11294502,
+  "raw_zip_crc_members": 1320,
+  "aggregate_ordered_path_nul_size_nul_sha256_lf": "bb2cd21cf15305e0c63b8c58bdf004991279c867e63db6de284aad9d72fa76d0",
+  "exact_pinned_expected_checks": true,
+  "compiler_executed": false,
+  "proof_checked": false
+}

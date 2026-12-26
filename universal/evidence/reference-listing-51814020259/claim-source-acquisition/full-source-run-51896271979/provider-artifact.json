@@ -1,0 +1,18 @@
+{
+  "id": 17891961619,
+  "name": "direct-claim-source-provenance-51896271979-1",
+  "size_in_bytes": 3183006,
+  "digest": "sha256:0647d0a5d15f4d4461aba25e6e2c1e7ee9c6f0be7d72e0ff75b9068e650c3912",
+  "expired": false,
+  "created_at": "2026-12-26T04:24:01Z",
+  "expires_at": "2027-01-02T04:24:00Z",
+  "workflow_run": {
+    "id": 51896271979,
+    "repository_id": 1502879230,
+    "head_repository_id": 1502879230,
+    "head_branch": "universal/reference-fixture-checkpoint-20261226",
+    "head_sha": "4822d327a3f41f36a3b22b6bfb936b9e110fef98"
+  },
+  "job_id": 160449061207,
+  "run_conclusion": "success"
+}
