@@ -1,0 +1,145 @@
+name: Bounded one-versus-two-worker frontend benchmark
+on:
+  push:
+    branches: [review/reference-prefix-worker-benchmark-20261226]
+    paths: ['universal/tools/reference_listing_workers_benchmark.py','.github/workflows/reference-prefix-workers.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rattle-reference-prefix-workers-20261226
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 255
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: harness
+          sparse-checkout: |
+            universal/tools/reference_fixture_checkpoint.py
+            universal/tools/reference_listing_prefix_size.py
+            universal/tools/reference_listing_prefix_recover.py
+            universal/tools/reference_listing_prefix_phase_checkpoint.py
+            universal/tools/reference_listing_workers_benchmark.py
+            universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify pinned stage0 transfer and harness syntax
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile harness/universal/tools/reference_listing_workers_benchmark.py
+          mkdir "$RUNNER_TEMP/bench"
+          date +%s%N > "$RUNNER_TEMP/bench/bootstrap-transfer-start"
+          gh api /repos/SmitVadodariya/rattle/actions/artifacts/17872629590/zip > "$RUNNER_TEMP/original.zip"
+          date +%s%N > "$RUNNER_TEMP/bench/bootstrap-transfer-end"
+          printf '%s  %s\n' 7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a "$RUNNER_TEMP/original.zip" | sha256sum -c -
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+      - name: Fresh-cache trial 1 with 1 worker(s)
+        run: |
+          set -euo pipefail
+          python3 harness/universal/tools/reference_listing_workers_benchmark.py trial source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip "$RUNNER_TEMP/bench/r1" "$RUNNER_TEMP/checkpoint-r1" 1
+          date +%s%N > "$RUNNER_TEMP/bench/r1/checkpoint-transfer-start"
+      - name: Preserve complete r1 checkpoint (unpromoted)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reference-prefix-r1-whole-${{ github.run_id }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/checkpoint-r1
+      - name: Record upload end for r1
+        run: date +%s%N > "$RUNNER_TEMP/bench/r1/checkpoint-transfer-end"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+      - name: Fresh-cache trial 2 with 2 worker(s)
+        run: |
+          set -euo pipefail
+          python3 harness/universal/tools/reference_listing_workers_benchmark.py trial source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip "$RUNNER_TEMP/bench/r2" "$RUNNER_TEMP/checkpoint-r2" 2
+          date +%s%N > "$RUNNER_TEMP/bench/r2/checkpoint-transfer-start"
+      - name: Preserve complete r2 checkpoint (unpromoted)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reference-prefix-r2-whole-${{ github.run_id }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/checkpoint-r2
+      - name: Record upload end for r2
+        run: date +%s%N > "$RUNNER_TEMP/bench/r2/checkpoint-transfer-end"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+      - name: Fresh-cache trial 3 with 2 worker(s)
+        run: |
+          set -euo pipefail
+          python3 harness/universal/tools/reference_listing_workers_benchmark.py trial source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip "$RUNNER_TEMP/bench/r3" "$RUNNER_TEMP/checkpoint-r3" 2
+          date +%s%N > "$RUNNER_TEMP/bench/r3/checkpoint-transfer-start"
+      - name: Preserve complete r3 checkpoint (unpromoted)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reference-prefix-r3-whole-${{ github.run_id }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/checkpoint-r3
+      - name: Record upload end for r3
+        run: date +%s%N > "$RUNNER_TEMP/bench/r3/checkpoint-transfer-end"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+      - name: Fresh-cache trial 4 with 1 worker(s)
+        run: |
+          set -euo pipefail
+          python3 harness/universal/tools/reference_listing_workers_benchmark.py trial source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip "$RUNNER_TEMP/bench/r4" "$RUNNER_TEMP/checkpoint-r4" 1
+          date +%s%N > "$RUNNER_TEMP/bench/r4/checkpoint-transfer-start"
+      - name: Preserve complete r4 checkpoint (unpromoted)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reference-prefix-r4-whole-${{ github.run_id }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/checkpoint-r4
+      - name: Record upload end for r4
+        run: date +%s%N > "$RUNNER_TEMP/bench/r4/checkpoint-transfer-end"
+      - name: Enforce historical ordered-byte gates across all four trials
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          d=Path(os.environ['RUNNER_TEMP'])/'bench'
+          rows=[]
+          for n in range(1,5):
+              p=d/('r'+str(n))
+              x=json.loads((p/'result.json').read_text())
+              x['upload_wall_seconds']=(int((p/'checkpoint-transfer-end').read_text())-int((p/'checkpoint-transfer-start').read_text()))/1e9
+              rows.append(x)
+          report={'trial_order':[1,2,2,1],'same_runner':True,'rows':rows,'full_listing':False,'full_proof':False}
+          (d/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps(report,indent=2))
+          if not all(x['ordered_output_exact'] for x in rows): raise SystemExit('historical ordered-byte gate failed; do not promote or infer a full-build speedup')
+          PY
+      - name: Save timings, raw declaration order, manifests and mismatches even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reference-prefix-worker-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/bench
