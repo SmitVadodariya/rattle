@@ -1,0 +1,624 @@
+﻿2026-12-26T11:09:40.2875807Z Current runner version: '2.338.2'
+2026-12-26T11:09:40.2907448Z ##[group]Runner Image Provisioner
+2026-12-26T11:09:40.2908610Z Hosted Compute Agent
+2026-12-26T11:09:40.2909412Z Version: 20261111.635
+2026-12-26T11:09:40.2910204Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-26T11:09:40.2911204Z Build Date: 2026-11-11T01:49:01Z
+2026-12-26T11:09:40.2912060Z Worker ID: {7d8b89aa-82ea-480a-b6c9-2b9d42afb3ad}
+2026-12-26T11:09:40.2913244Z Region: eastus2
+2026-12-26T11:09:40.2913981Z Cloud: Azure
+2026-12-26T11:09:40.2914637Z ##[endgroup]
+2026-12-26T11:09:40.2916455Z ##[group]Operating System
+2026-12-26T11:09:40.2917306Z Ubuntu
+2026-12-26T11:09:40.2918028Z 24.04.5
+2026-12-26T11:09:40.2918695Z LTS
+2026-12-26T11:09:40.2919326Z ##[endgroup]
+2026-12-26T11:09:40.2920116Z ##[group]Runner Image
+2026-12-26T11:09:40.2920864Z Image: ubuntu-24.04
+2026-12-26T11:09:40.2921666Z Version: 20261129.29.1
+2026-12-26T11:09:40.2923526Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-26T11:09:40.2925652Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-26T11:09:40.2926852Z ##[endgroup]
+2026-12-26T11:09:40.2928562Z ##[group]GITHUB_TOKEN Permissions
+2026-12-26T11:09:40.2931163Z Actions: read
+2026-12-26T11:09:40.2931908Z Contents: read
+2026-12-26T11:09:40.2932833Z Metadata: read
+2026-12-26T11:09:40.2933684Z ##[endgroup]
+2026-12-26T11:09:40.2936376Z Secret source: Actions
+2026-12-26T11:09:40.2937519Z Cache mode: write
+2026-12-26T11:09:40.2938381Z Prepare workflow directory
+2026-12-26T11:09:40.3332020Z Prepare all required actions
+2026-12-26T11:09:40.3393684Z Getting action download info
+2026-12-26T11:09:40.6219172Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-26T11:09:40.7292092Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-26T11:09:40.9872046Z Complete job name: validate-graceful-partial-publication
+2026-12-26T11:09:41.0621595Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-26T11:09:41.0622673Z with:
+2026-12-26T11:09:41.0623017Z   path: harness
+2026-12-26T11:09:41.0625727Z   sparse-checkout: universal/tools/reference_fixture_checkpoint.py
+universal/tools/reference_listing_prefix_size.py
+universal/tools/reference_listing_prefix_recover.py
+universal/tools/reference_listing_prefix_phase_checkpoint.py
+universal/tools/ordered_syntax_publication_full_v1.py
+universal/tools/ordered_syntax_partial_resume_v1.py
+universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip
+
+2026-12-26T11:09:41.0628489Z   sparse-checkout-cone-mode: false
+2026-12-26T11:09:41.0628918Z   persist-credentials: false
+2026-12-26T11:09:41.0629324Z   repository: SmitVadodariya/rattle
+2026-12-26T11:09:41.0632852Z   token: ***
+2026-12-26T11:09:41.0633198Z   ssh-strict: true
+2026-12-26T11:09:41.0633585Z   ssh-user: git
+2026-12-26T11:09:41.0633920Z   clean: true
+2026-12-26T11:09:41.0634254Z   fetch-depth: 1
+2026-12-26T11:09:41.0634599Z   fetch-tags: false
+2026-12-26T11:09:41.0634948Z   show-progress: true
+2026-12-26T11:09:41.0635311Z   lfs: false
+2026-12-26T11:09:41.0635633Z   submodules: false
+2026-12-26T11:09:41.0635986Z   set-safe-directory: true
+2026-12-26T11:09:41.0636620Z ##[endgroup]
+2026-12-26T11:09:41.3319221Z Syncing repository: SmitVadodariya/rattle
+2026-12-26T11:09:41.3321190Z ##[group]Getting Git version info
+2026-12-26T11:09:41.3321853Z Working directory is '/home/runner/work/rattle/rattle/harness'
+2026-12-26T11:09:41.3392629Z [command]/usr/bin/git version
+2026-12-26T11:09:41.3513598Z git version 2.56.1
+2026-12-26T11:09:41.3517047Z ##[endgroup]
+2026-12-26T11:09:41.3524187Z Temporarily overriding HOME='/home/runner/work/_temp/d3e4fc82-58c7-4cbc-98a4-0409643df67b' before making global git config changes
+2026-12-26T11:09:41.3526780Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T11:09:41.3528588Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle/harness
+2026-12-26T11:09:41.3926664Z ##[group]Initializing the repository
+2026-12-26T11:09:41.3932952Z [command]/usr/bin/git init /home/runner/work/rattle/rattle/harness
+2026-12-26T11:09:41.4024513Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-26T11:09:41.4025624Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-26T11:09:41.4026467Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-26T11:09:41.4027126Z hint: call:
+2026-12-26T11:09:41.4027676Z hint:
+2026-12-26T11:09:41.4028506Z hint: 	git config --global init.defaultBranch <name>
+2026-12-26T11:09:41.4029229Z hint:
+2026-12-26T11:09:41.4029782Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-26T11:09:41.4030683Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-26T11:09:41.4031341Z hint:
+2026-12-26T11:09:41.4031745Z hint: 	git branch -m <name>
+2026-12-26T11:09:41.4032195Z hint:
+2026-12-26T11:09:41.4033289Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-26T11:09:41.4034817Z Initialized empty Git repository in /home/runner/work/rattle/rattle/harness/.git/
+2026-12-26T11:09:41.4043584Z [command]/usr/bin/git remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-26T11:09:41.4093699Z ##[endgroup]
+2026-12-26T11:09:41.4094914Z ##[group]Disabling automatic garbage collection
+2026-12-26T11:09:41.4096803Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-26T11:09:41.4138835Z ##[endgroup]
+2026-12-26T11:09:41.4140002Z ##[group]Setting up auth
+2026-12-26T11:09:41.4144950Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T11:09:41.4218905Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T11:09:41.4643221Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T11:09:41.4683072Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T11:09:41.4906133Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-26T11:09:41.4956379Z ##[endgroup]
+2026-12-26T11:09:41.4957177Z ##[group]Fetching the repository
+2026-12-26T11:09:41.4967638Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +4b041abad6e9f850a5043591a2e54fd4beee0689:refs/remotes/origin/review/ordered-syntax-v1-partial-publication-20261226
+2026-12-26T11:09:41.9378152Z From https://github.com/SmitVadodariya/rattle
+2026-12-26T11:09:41.9380494Z  * [new ref]         4b041abad6e9f850a5043591a2e54fd4beee0689 -> origin/review/ordered-syntax-v1-partial-publication-20261226
+2026-12-26T11:09:41.9384828Z ##[endgroup]
+2026-12-26T11:09:41.9477237Z ##[group]Determining the checkout info
+2026-12-26T11:09:41.9479837Z ##[endgroup]
+2026-12-26T11:09:41.9481356Z ##[group]Setting up sparse checkout
+2026-12-26T11:09:41.9482825Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-26T11:09:41.9485673Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-26T11:09:41.9487145Z .git/info/sparse-checkout
+2026-12-26T11:09:41.9490462Z ##[endgroup]
+2026-12-26T11:09:41.9492024Z ##[group]Checking out the ref
+2026-12-26T11:09:41.9495349Z [command]/usr/bin/git checkout --progress --force -B review/ordered-syntax-v1-partial-publication-20261226 refs/remotes/origin/review/ordered-syntax-v1-partial-publication-20261226
+2026-12-26T11:09:42.4807451Z Switched to a new branch 'review/ordered-syntax-v1-partial-publication-20261226'
+2026-12-26T11:09:42.4833969Z branch 'review/ordered-syntax-v1-partial-publication-20261226' set up to track 'origin/review/ordered-syntax-v1-partial-publication-20261226'.
+2026-12-26T11:09:42.4845999Z ##[endgroup]
+2026-12-26T11:09:42.4881449Z [command]/usr/bin/git log -1 --format=%H
+2026-12-26T11:09:42.4914651Z 4b041abad6e9f850a5043591a2e54fd4beee0689
+2026-12-26T11:09:42.4923638Z ##[group]Removing auth
+2026-12-26T11:09:42.4926789Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T11:09:42.4964814Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T11:09:42.5272134Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T11:09:42.5311893Z http.https://github.com/.extraheader
+2026-12-26T11:09:42.5320820Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-26T11:09:42.5361501Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T11:09:42.5661997Z ##[endgroup]
+2026-12-26T11:09:42.5896261Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-26T11:09:42.5896587Z with:
+2026-12-26T11:09:42.5896782Z   path: source
+2026-12-26T11:09:42.5896967Z   ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T11:09:42.5897211Z   persist-credentials: false
+2026-12-26T11:09:42.5897424Z   repository: SmitVadodariya/rattle
+2026-12-26T11:09:42.5899587Z   token: ***
+2026-12-26T11:09:42.5899761Z   ssh-strict: true
+2026-12-26T11:09:42.5899926Z   ssh-user: git
+2026-12-26T11:09:42.5900087Z   clean: true
+2026-12-26T11:09:42.5900264Z   sparse-checkout-cone-mode: true
+2026-12-26T11:09:42.5900492Z   fetch-depth: 1
+2026-12-26T11:09:42.5900678Z   fetch-tags: false
+2026-12-26T11:09:42.5900849Z   show-progress: true
+2026-12-26T11:09:42.5901030Z   lfs: false
+2026-12-26T11:09:42.5901191Z   submodules: false
+2026-12-26T11:09:42.5901390Z   set-safe-directory: true
+2026-12-26T11:09:42.5901622Z ##[endgroup]
+2026-12-26T11:09:42.6629468Z Syncing repository: SmitVadodariya/rattle
+2026-12-26T11:09:42.6639871Z ##[group]Getting Git version info
+2026-12-26T11:09:42.6640582Z Working directory is '/home/runner/work/rattle/rattle/source'
+2026-12-26T11:09:42.6673896Z [command]/usr/bin/git version
+2026-12-26T11:09:42.6744108Z git version 2.56.1
+2026-12-26T11:09:42.6760594Z ##[endgroup]
+2026-12-26T11:09:42.6773199Z Temporarily overriding HOME='/home/runner/work/_temp/8e7da790-ea84-4186-be95-7d2dcd38ff46' before making global git config changes
+2026-12-26T11:09:42.6774273Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T11:09:42.6777147Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle/source
+2026-12-26T11:09:42.6814599Z ##[group]Initializing the repository
+2026-12-26T11:09:42.6819648Z [command]/usr/bin/git init /home/runner/work/rattle/rattle/source
+2026-12-26T11:09:42.6862059Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-26T11:09:42.6863400Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-26T11:09:42.6864500Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-26T11:09:42.6865121Z hint: call:
+2026-12-26T11:09:42.6865406Z hint:
+2026-12-26T11:09:42.6865807Z hint: 	git config --global init.defaultBranch <name>
+2026-12-26T11:09:42.6866227Z hint:
+2026-12-26T11:09:42.6866628Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-26T11:09:42.6867263Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-26T11:09:42.6868194Z hint:
+2026-12-26T11:09:42.6868470Z hint: 	git branch -m <name>
+2026-12-26T11:09:42.6868777Z hint:
+2026-12-26T11:09:42.6869207Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-26T11:09:42.6869871Z Initialized empty Git repository in /home/runner/work/rattle/rattle/source/.git/
+2026-12-26T11:09:42.6875286Z [command]/usr/bin/git remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-26T11:09:42.6916721Z ##[endgroup]
+2026-12-26T11:09:42.6917987Z ##[group]Disabling automatic garbage collection
+2026-12-26T11:09:42.6921284Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-26T11:09:42.6957193Z ##[endgroup]
+2026-12-26T11:09:42.6957667Z ##[group]Setting up auth
+2026-12-26T11:09:42.6964363Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T11:09:42.7017126Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T11:09:42.7266026Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T11:09:42.7305133Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T11:09:42.7553865Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-26T11:09:42.7604652Z ##[endgroup]
+2026-12-26T11:09:42.7605254Z ##[group]Fetching the repository
+2026-12-26T11:09:42.7613545Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T11:09:47.9341589Z From https://github.com/SmitVadodariya/rattle
+2026-12-26T11:09:47.9342681Z  * branch                3237c1496bb7566637d2bacf51c67d8c984d4e56 -> FETCH_HEAD
+2026-12-26T11:09:47.9346311Z ##[endgroup]
+2026-12-26T11:09:47.9346745Z ##[group]Determining the checkout info
+2026-12-26T11:09:47.9348941Z ##[endgroup]
+2026-12-26T11:09:47.9355759Z [command]/usr/bin/git sparse-checkout disable
+2026-12-26T11:09:47.9412056Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-26T11:09:47.9451154Z ##[group]Checking out the ref
+2026-12-26T11:09:47.9455803Z [command]/usr/bin/git checkout --progress --force 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T11:09:49.0387008Z Updating files:  24% (14471/59151)
+2026-12-26T11:09:49.1068610Z Updating files:  25% (14788/59151)
+2026-12-26T11:09:49.1568067Z Updating files:  26% (15380/59151)
+2026-12-26T11:09:49.2142635Z Updating files:  27% (15971/59151)
+2026-12-26T11:09:49.2866571Z Updating files:  28% (16563/59151)
+2026-12-26T11:09:49.3563590Z Updating files:  29% (17154/59151)
+2026-12-26T11:09:49.4047229Z Updating files:  30% (17746/59151)
+2026-12-26T11:09:49.4410959Z Updating files:  31% (18337/59151)
+2026-12-26T11:09:49.5010587Z Updating files:  32% (18929/59151)
+2026-12-26T11:09:49.5727787Z Updating files:  33% (19520/59151)
+2026-12-26T11:09:49.6413647Z Updating files:  34% (20112/59151)
+2026-12-26T11:09:49.6940417Z Updating files:  35% (20703/59151)
+2026-12-26T11:09:49.7559490Z Updating files:  36% (21295/59151)
+2026-12-26T11:09:49.7936949Z Updating files:  37% (21886/59151)
+2026-12-26T11:09:49.8220070Z Updating files:  38% (22478/59151)
+2026-12-26T11:09:49.8578706Z Updating files:  39% (23069/59151)
+2026-12-26T11:09:49.8933798Z Updating files:  40% (23661/59151)
+2026-12-26T11:09:49.9232640Z Updating files:  41% (24252/59151)
+2026-12-26T11:09:50.0321636Z Updating files:  42% (24844/59151)
+2026-12-26T11:09:50.0583439Z Updating files:  42% (24899/59151)
+2026-12-26T11:09:50.0912927Z Updating files:  43% (25435/59151)
+2026-12-26T11:09:50.1220514Z Updating files:  44% (26027/59151)
+2026-12-26T11:09:50.1529172Z Updating files:  45% (26618/59151)
+2026-12-26T11:09:50.1877222Z Updating files:  46% (27210/59151)
+2026-12-26T11:09:50.2168208Z Updating files:  47% (27801/59151)
+2026-12-26T11:09:50.2559434Z Updating files:  48% (28393/59151)
+2026-12-26T11:09:50.2859907Z Updating files:  49% (28984/59151)
+2026-12-26T11:09:50.3173877Z Updating files:  50% (29576/59151)
+2026-12-26T11:09:50.3481846Z Updating files:  51% (30168/59151)
+2026-12-26T11:09:50.3765676Z Updating files:  52% (30759/59151)
+2026-12-26T11:09:50.4079969Z Updating files:  53% (31351/59151)
+2026-12-26T11:09:50.4412772Z Updating files:  54% (31942/59151)
+2026-12-26T11:09:50.4839102Z Updating files:  55% (32534/59151)
+2026-12-26T11:09:50.5151325Z Updating files:  56% (33125/59151)
+2026-12-26T11:09:50.5440805Z Updating files:  57% (33717/59151)
+2026-12-26T11:09:50.5672075Z Updating files:  58% (34308/59151)
+2026-12-26T11:09:50.6019300Z Updating files:  59% (34900/59151)
+2026-12-26T11:09:50.6299626Z Updating files:  60% (35491/59151)
+2026-12-26T11:09:50.6660094Z Updating files:  61% (36083/59151)
+2026-12-26T11:09:50.6945172Z Updating files:  62% (36674/59151)
+2026-12-26T11:09:50.7285369Z Updating files:  63% (37266/59151)
+2026-12-26T11:09:50.7628650Z Updating files:  64% (37857/59151)
+2026-12-26T11:09:50.7901441Z Updating files:  65% (38449/59151)
+2026-12-26T11:09:50.8241868Z Updating files:  66% (39040/59151)
+2026-12-26T11:09:50.8514964Z Updating files:  67% (39632/59151)
+2026-12-26T11:09:50.8781477Z Updating files:  68% (40223/59151)
+2026-12-26T11:09:50.9063333Z Updating files:  69% (40815/59151)
+2026-12-26T11:09:50.9308403Z Updating files:  70% (41406/59151)
+2026-12-26T11:09:51.0961867Z Updating files:  71% (41998/59151)
+2026-12-26T11:09:51.0996752Z Updating files:  71% (42525/59151)
+2026-12-26T11:09:51.1283158Z Updating files:  72% (42589/59151)
+2026-12-26T11:09:51.1541761Z Updating files:  73% (43181/59151)
+2026-12-26T11:09:51.1816467Z Updating files:  74% (43772/59151)
+2026-12-26T11:09:51.2101966Z Updating files:  75% (44364/59151)
+2026-12-26T11:09:51.2376459Z Updating files:  76% (44955/59151)
+2026-12-26T11:09:51.2663533Z Updating files:  77% (45547/59151)
+2026-12-26T11:09:51.2974324Z Updating files:  78% (46138/59151)
+2026-12-26T11:09:51.3333499Z Updating files:  79% (46730/59151)
+2026-12-26T11:09:51.3639632Z Updating files:  80% (47321/59151)
+2026-12-26T11:09:51.3886247Z Updating files:  81% (47913/59151)
+2026-12-26T11:09:51.4240450Z Updating files:  82% (48504/59151)
+2026-12-26T11:09:51.4557976Z Updating files:  83% (49096/59151)
+2026-12-26T11:09:51.4870883Z Updating files:  84% (49687/59151)
+2026-12-26T11:09:51.5246969Z Updating files:  85% (50279/59151)
+2026-12-26T11:09:51.5583669Z Updating files:  86% (50870/59151)
+2026-12-26T11:09:51.5859102Z Updating files:  87% (51462/59151)
+2026-12-26T11:09:51.6210047Z Updating files:  88% (52053/59151)
+2026-12-26T11:09:51.6421785Z Updating files:  89% (52645/59151)
+2026-12-26T11:09:51.6643478Z Updating files:  90% (53236/59151)
+2026-12-26T11:09:51.6839119Z Updating files:  91% (53828/59151)
+2026-12-26T11:09:51.7075188Z Updating files:  92% (54419/59151)
+2026-12-26T11:09:51.7255473Z Updating files:  93% (55011/59151)
+2026-12-26T11:09:52.5139185Z Updating files:  94% (55602/59151)
+2026-12-26T11:09:52.5313802Z Updating files:  94% (55808/59151)
+2026-12-26T11:09:52.5583616Z Updating files:  95% (56194/59151)
+2026-12-26T11:09:52.5935745Z Updating files:  96% (56785/59151)
+2026-12-26T11:09:52.6280703Z Updating files:  97% (57377/59151)
+2026-12-26T11:09:52.6614265Z Updating files:  98% (57968/59151)
+2026-12-26T11:09:52.6926563Z Updating files:  99% (58560/59151)
+2026-12-26T11:09:52.7491077Z Updating files: 100% (59151/59151)
+2026-12-26T11:09:52.7491490Z Updating files: 100% (59151/59151), done.
+2026-12-26T11:09:52.7491903Z Note: switching to '3237c1496bb7566637d2bacf51c67d8c984d4e56'.
+2026-12-26T11:09:52.7492232Z 
+2026-12-26T11:09:52.7492688Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-26T11:09:52.7493290Z changes and commit them, and you can discard any commits you make in this
+2026-12-26T11:09:52.7494003Z state without impacting any branches by switching back to a branch.
+2026-12-26T11:09:52.7494375Z 
+2026-12-26T11:09:52.7494893Z If you want to create a new branch to retain commits you create, you may
+2026-12-26T11:09:52.7495448Z do so (now or later) by using -c with the switch command. Example:
+2026-12-26T11:09:52.7495766Z 
+2026-12-26T11:09:52.7495888Z   git switch -c <new-branch-name>
+2026-12-26T11:09:52.7496098Z 
+2026-12-26T11:09:52.7496217Z Or undo this operation with:
+2026-12-26T11:09:52.7496405Z 
+2026-12-26T11:09:52.7496520Z   git switch -
+2026-12-26T11:09:52.7496660Z 
+2026-12-26T11:09:52.7496922Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-26T11:09:52.7497297Z 
+2026-12-26T11:09:52.7497524Z HEAD is now at 3237c1496 Initial release
+2026-12-26T11:09:52.7551437Z ##[endgroup]
+2026-12-26T11:09:52.7597884Z [command]/usr/bin/git log -1 --format=%H
+2026-12-26T11:09:52.7630206Z 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T11:09:52.7640344Z ##[group]Removing auth
+2026-12-26T11:09:52.7650872Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T11:09:52.7691027Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T11:09:52.7999667Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T11:09:52.8033493Z http.https://github.com/.extraheader
+2026-12-26T11:09:52.8041107Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-26T11:09:52.8085262Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T11:09:52.8402311Z ##[endgroup]
+2026-12-26T11:09:52.8551921Z ##[group]Run set -euo pipefail
+2026-12-26T11:09:52.8552279Z [36;1mset -euo pipefail[0m
+2026-12-26T11:09:52.8553046Z [36;1mpython3 -m py_compile harness/universal/tools/ordered_syntax_partial_resume_v1.py harness/universal/tools/ordered_syntax_publication_full_v1.py[0m
+2026-12-26T11:09:52.8553783Z [36;1mgh api /repos/SmitVadodariya/rattle/actions/artifacts/17872629590/zip > "$RUNNER_TEMP/original.zip"[0m
+2026-12-26T11:09:52.8554362Z [36;1mgh api /repos/SmitVadodariya/rattle/actions/artifacts/17907229633/zip > "$RUNNER_TEMP/prior-stopped.zip"[0m
+2026-12-26T11:09:52.8555297Z [36;1mprintf '%s  %s\n' 7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a "$RUNNER_TEMP/original.zip" b9155b9fdcb97b87ebd4d5c41ef956ab73deaf1a10a7bf4202b383c78548dd68 "$RUNNER_TEMP/prior-stopped.zip" | sha256sum -c -[0m
+2026-12-26T11:09:52.8557079Z [36;1mpython3 harness/universal/tools/ordered_syntax_partial_resume_v1.py init "$RUNNER_TEMP/partial-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip harness/universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip "$RUNNER_TEMP/prior-stopped.zip"[0m
+2026-12-26T11:09:52.8600734Z shell: /usr/bin/bash -e {0}
+2026-12-26T11:09:52.8600954Z env:
+2026-12-26T11:09:52.8603375Z   GH_TOKEN: ***
+2026-12-26T11:09:52.8603566Z ##[endgroup]
+2026-12-26T11:09:54.0896001Z /home/runner/work/_temp/original.zip: OK
+2026-12-26T11:09:54.0912171Z /home/runner/work/_temp/prior-stopped.zip: OK
+2026-12-26T11:10:11.0459173Z pinned source and immutable input identity verified
+2026-12-26T11:10:11.0885410Z ##[group]Run python3 harness/universal/tools/ordered_syntax_partial_resume_v1.py stop "$RUNNER_TEMP/partial-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip harness/universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip "$RUNNER_TEMP/prior-stopped.zip"
+2026-12-26T11:10:11.0887623Z [36;1mpython3 harness/universal/tools/ordered_syntax_partial_resume_v1.py stop "$RUNNER_TEMP/partial-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip harness/universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip "$RUNNER_TEMP/prior-stopped.zip"[0m
+2026-12-26T11:10:11.0928887Z shell: /usr/bin/bash -e {0}
+2026-12-26T11:10:11.0929107Z ##[endgroup]
+2026-12-26T11:10:18.7454429Z normalize Syntax129_core 0 
+2026-12-26T11:10:18.7462218Z normalize Syntax128_core 0 
+2026-12-26T11:10:20.7587569Z normalize Syntax130_core 0 
+2026-12-26T11:10:20.7589333Z normalize Syntax131_core 0 
+2026-12-26T11:10:22.7722773Z normalize Syntax132_core 0 
+2026-12-26T11:10:22.7724492Z normalize Syntax133_core 0 
+2026-12-26T11:10:24.7866381Z normalize Syntax135_core 0 
+2026-12-26T11:10:24.7889065Z normalize Syntax134_core 0 
+2026-12-26T11:10:26.7994527Z normalize Syntax136_core 0 
+2026-12-26T11:10:26.8004455Z normalize Syntax137_core 0 
+2026-12-26T11:10:28.8132643Z normalize Syntax139_core 0 
+2026-12-26T11:10:28.8134293Z normalize Syntax138_core 0 
+2026-12-26T11:10:30.8266479Z normalize Syntax141_core 0 
+2026-12-26T11:10:30.8268279Z normalize Syntax140_core 0 
+2026-12-26T11:10:32.8403718Z normalize Syntax143_core 0 
+2026-12-26T11:10:32.8405603Z normalize Syntax142_core 0 
+2026-12-26T11:10:34.8540004Z normalize Syntax145_core 0 
+2026-12-26T11:10:34.8541527Z normalize Syntax144_core 0 
+2026-12-26T11:10:36.8677471Z normalize Syntax147_core 0 
+2026-12-26T11:10:36.8679075Z normalize Syntax146_core 0 
+2026-12-26T11:10:38.8816590Z normalize Syntax148_core 0 
+2026-12-26T11:10:38.8818470Z normalize Syntax149_core 0 
+2026-12-26T11:10:40.8958248Z normalize Syntax150_core 0 
+2026-12-26T11:10:40.8959998Z normalize Syntax151_core 0 
+2026-12-26T11:10:42.9100253Z normalize Syntax153_core 0 
+2026-12-26T11:10:42.9103073Z normalize Syntax152_core 0 
+2026-12-26T11:10:44.9240321Z normalize Syntax154_core 0 
+2026-12-26T11:10:44.9242020Z normalize Syntax155_core 0 
+2026-12-26T11:10:46.9379016Z normalize Syntax156_core 0 
+2026-12-26T11:10:47.9445186Z normalize Syntax157_core 0 
+2026-12-26T11:10:48.9508486Z normalize Syntax158_core 0 
+2026-12-26T11:10:48.9511024Z normalize Syntax159_core 0 
+2026-12-26T11:10:50.0746011Z publish Syntax100_access 0 
+2026-12-26T11:10:51.0805932Z publish Syntax100_core 0 
+2026-12-26T11:10:52.0865369Z publish Syntax100_fixture 0 
+2026-12-26T11:10:53.0923323Z publish Syntax100_os 0 
+2026-12-26T11:10:54.0981519Z publish Syntax101_core 0 
+2026-12-26T11:10:55.1039938Z publish Syntax102_core 0 
+2026-12-26T11:10:56.1101170Z publish Syntax103_core 0 
+2026-12-26T11:10:57.1162604Z publish Syntax104_core 0 
+2026-12-26T11:10:58.1220257Z publish Syntax105_core 0 
+2026-12-26T11:10:59.1278597Z publish Syntax106_core 0 
+2026-12-26T11:11:00.1335740Z publish Syntax107_core 0 
+2026-12-26T11:11:01.1393295Z publish Syntax108_core 0 
+2026-12-26T11:11:02.1451096Z publish Syntax109_core 0 
+2026-12-26T11:11:03.1508866Z publish Syntax110_core 0 
+2026-12-26T11:11:04.1567106Z publish Syntax111_core 0 
+2026-12-26T11:11:05.1625618Z publish Syntax112_core 0 
+2026-12-26T11:11:06.1684621Z publish Syntax113_core 0 
+2026-12-26T11:11:07.1743719Z publish Syntax114_core 0 
+2026-12-26T11:11:08.1802191Z publish Syntax115_core 0 
+2026-12-26T11:11:09.1860474Z publish Syntax116_core 0 
+2026-12-26T11:11:10.1919331Z publish Syntax117_core 0 
+2026-12-26T11:11:11.1979405Z publish Syntax118_core 0 
+2026-12-26T11:11:12.2037510Z publish Syntax119_core 0 
+2026-12-26T11:11:13.2098037Z publish Syntax120_core 0 
+2026-12-26T11:11:14.2156252Z publish Syntax121_core 0 
+2026-12-26T11:11:15.2215294Z publish Syntax122_core 0 
+2026-12-26T11:11:16.2273314Z publish Syntax123_core 0 
+2026-12-26T11:11:17.2330976Z publish Syntax124_core 0 
+2026-12-26T11:11:18.2389586Z publish Syntax125_core 0 
+2026-12-26T11:11:19.2448235Z publish Syntax126_core 0 
+2026-12-26T11:11:20.2506648Z publish Syntax127_core 0 
+2026-12-26T11:11:20.3743873Z checkpoint files=691 bytes=34349517
+2026-12-26T11:11:20.6246232Z Graceful stop: 63 Step definitions, 31 published result modules, 32 unpublished results.
+2026-12-26T11:11:20.6368699Z ##[group]Run python3 harness/universal/tools/ordered_syntax_partial_resume_v1.py resume "$RUNNER_TEMP/partial-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip harness/universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip "$RUNNER_TEMP/prior-stopped.zip"
+2026-12-26T11:11:20.6370957Z [36;1mpython3 harness/universal/tools/ordered_syntax_partial_resume_v1.py resume "$RUNNER_TEMP/partial-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip harness/universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip "$RUNNER_TEMP/prior-stopped.zip"[0m
+2026-12-26T11:11:20.6409079Z shell: /usr/bin/bash -e {0}
+2026-12-26T11:11:20.6409284Z ##[endgroup]
+2026-12-26T11:11:22.1023817Z publish Syntax128_core 0 
+2026-12-26T11:11:23.1060261Z publish Syntax129_core 0 
+2026-12-26T11:11:24.1096984Z publish Syntax130_core 0 
+2026-12-26T11:11:25.1133087Z publish Syntax131_core 0 
+2026-12-26T11:11:26.1168783Z publish Syntax132_core 0 
+2026-12-26T11:11:27.1205192Z publish Syntax133_core 0 
+2026-12-26T11:11:28.1241418Z publish Syntax134_core 0 
+2026-12-26T11:11:29.1278515Z publish Syntax135_core 0 
+2026-12-26T11:11:30.1314468Z publish Syntax136_core 0 
+2026-12-26T11:11:31.1350278Z publish Syntax137_core 0 
+2026-12-26T11:11:32.1386776Z publish Syntax138_core 0 
+2026-12-26T11:11:33.1423203Z publish Syntax139_core 0 
+2026-12-26T11:11:34.1459524Z publish Syntax140_core 0 
+2026-12-26T11:11:35.1496344Z publish Syntax141_core 0 
+2026-12-26T11:11:36.1532762Z publish Syntax142_core 0 
+2026-12-26T11:11:37.1569342Z publish Syntax143_core 0 
+2026-12-26T11:11:38.1606002Z publish Syntax144_core 0 
+2026-12-26T11:11:39.1643168Z publish Syntax145_core 0 
+2026-12-26T11:11:40.1680538Z publish Syntax146_core 0 
+2026-12-26T11:11:41.1716915Z publish Syntax147_core 0 
+2026-12-26T11:11:42.1754388Z publish Syntax148_core 0 
+2026-12-26T11:11:43.1800972Z publish Syntax149_core 0 
+2026-12-26T11:11:44.1842271Z publish Syntax150_core 0 
+2026-12-26T11:11:45.1878842Z publish Syntax151_core 0 
+2026-12-26T11:11:46.1915942Z publish Syntax152_core 0 
+2026-12-26T11:11:47.1953356Z publish Syntax153_core 0 
+2026-12-26T11:11:48.1989982Z publish Syntax154_core 0 
+2026-12-26T11:11:49.2027359Z publish Syntax155_core 0 
+2026-12-26T11:11:50.2063994Z publish Syntax156_core 0 
+2026-12-26T11:11:51.2101084Z publish Syntax157_core 0 
+2026-12-26T11:11:52.2138096Z publish Syntax158_core 0 
+2026-12-26T11:11:53.2175098Z publish Syntax159_core 0 
+2026-12-26T11:11:57.2490720Z check Syntax100_access 0 
+2026-12-26T11:11:58.2548310Z check Syntax100_core 0 
+2026-12-26T11:11:59.2606207Z check Syntax100_fixture 0 
+2026-12-26T11:12:00.2663154Z check Syntax100_os 0 
+2026-12-26T11:12:01.2720269Z check Syntax101_core 0 
+2026-12-26T11:12:02.2776801Z check Syntax102_core 0 
+2026-12-26T11:12:03.2833596Z check Syntax103_core 0 
+2026-12-26T11:12:04.2890700Z check Syntax104_core 0 
+2026-12-26T11:12:05.2947685Z check Syntax105_core 0 
+2026-12-26T11:12:06.3019839Z check Syntax106_core 0 
+2026-12-26T11:12:07.3075743Z check Syntax107_core 0 
+2026-12-26T11:12:08.3132720Z check Syntax108_core 0 
+2026-12-26T11:12:09.3194795Z check Syntax109_core 0 
+2026-12-26T11:12:10.3253863Z check Syntax110_core 0 
+2026-12-26T11:12:11.3318144Z check Syntax111_core 0 
+2026-12-26T11:12:12.3375947Z check Syntax112_core 0 
+2026-12-26T11:12:13.3433148Z check Syntax113_core 0 
+2026-12-26T11:12:14.3490620Z check Syntax114_core 0 
+2026-12-26T11:12:15.3547347Z check Syntax115_core 0 
+2026-12-26T11:12:16.3606418Z check Syntax116_core 0 
+2026-12-26T11:12:17.3666443Z check Syntax117_core 0 
+2026-12-26T11:12:18.3725476Z check Syntax118_core 0 
+2026-12-26T11:12:19.3784011Z check Syntax119_core 0 
+2026-12-26T11:12:20.3840468Z check Syntax120_core 0 
+2026-12-26T11:12:21.3898206Z check Syntax121_core 0 
+2026-12-26T11:12:22.3956686Z check Syntax122_core 0 
+2026-12-26T11:12:23.4012790Z check Syntax123_core 0 
+2026-12-26T11:12:24.4070374Z check Syntax124_core 0 
+2026-12-26T11:12:25.4128505Z check Syntax125_core 0 
+2026-12-26T11:12:26.4187611Z check Syntax126_core 0 
+2026-12-26T11:12:27.4244334Z check Syntax127_core 0 
+2026-12-26T11:12:28.4302912Z check Syntax128_core 0 
+2026-12-26T11:12:29.4370890Z check Syntax129_core 0 
+2026-12-26T11:12:30.4429076Z check Syntax130_core 0 
+2026-12-26T11:12:31.4487161Z check Syntax131_core 0 
+2026-12-26T11:12:32.4545671Z check Syntax132_core 0 
+2026-12-26T11:12:33.4605956Z check Syntax133_core 0 
+2026-12-26T11:12:34.4665677Z check Syntax134_core 0 
+2026-12-26T11:12:35.4724215Z check Syntax135_core 0 
+2026-12-26T11:12:36.4783841Z check Syntax136_core 0 
+2026-12-26T11:12:37.4843835Z check Syntax137_core 0 
+2026-12-26T11:12:38.4903234Z check Syntax138_core 0 
+2026-12-26T11:12:39.4980266Z check Syntax139_core 0 
+2026-12-26T11:12:40.5039746Z check Syntax140_core 0 
+2026-12-26T11:12:41.5098693Z check Syntax141_core 0 
+2026-12-26T11:12:42.5157854Z check Syntax142_core 0 
+2026-12-26T11:12:43.5223307Z check Syntax143_core 0 
+2026-12-26T11:12:44.5281560Z check Syntax144_core 0 
+2026-12-26T11:12:45.5345948Z check Syntax145_core 0 
+2026-12-26T11:12:46.5403473Z check Syntax146_core 0 
+2026-12-26T11:12:47.5462145Z check Syntax147_core 0 
+2026-12-26T11:12:48.5520644Z check Syntax148_core 0 
+2026-12-26T11:12:49.5586807Z check Syntax149_core 0 
+2026-12-26T11:12:50.5645628Z check Syntax150_core 0 
+2026-12-26T11:12:51.5705491Z check Syntax151_core 0 
+2026-12-26T11:12:52.5765891Z check Syntax152_core 0 
+2026-12-26T11:12:53.5824175Z check Syntax153_core 0 
+2026-12-26T11:12:54.5891040Z check Syntax154_core 0 
+2026-12-26T11:12:55.5951082Z check Syntax155_core 0 
+2026-12-26T11:12:56.6010812Z check Syntax156_core 0 
+2026-12-26T11:12:57.6080300Z check Syntax157_core 0 
+2026-12-26T11:12:58.6139209Z check Syntax158_core 0 
+2026-12-26T11:12:59.6198604Z check Syntax159_core 0 
+2026-12-26T11:12:59.7520689Z checkpoint files=723 bytes=38690481
+2026-12-26T11:13:00.0258684Z {
+2026-12-26T11:13:00.0259078Z   "protocol": "ordered-syntax-publication-v1",
+2026-12-26T11:13:00.0259369Z   "ordinary_syntax_tasks": 63,
+2026-12-26T11:13:00.0259590Z   "restored_after_partial_publication": true,
+2026-12-26T11:13:00.0259834Z   "prior_verified_checkpoint_reused": true,
+2026-12-26T11:13:00.0260062Z   "prior_normalizations_reused": 31,
+2026-12-26T11:13:00.0260304Z   "new_normalizations_executed": 32,
+2026-12-26T11:13:00.0260526Z   "published_before_stop": 31,
+2026-12-26T11:13:00.0260728Z   "declarations_before_stop": 94,
+2026-12-26T11:13:00.0260931Z   "published_after_restore": 32,
+2026-12-26T11:13:00.0261303Z   "partial_checkpoint_manifest_sha": "aca1af22b55815d1dc60d194b82f17e5a7cf02af26ee12591958d2d78dbd126c",
+2026-12-26T11:13:00.0261846Z   "partial_checkpoint_archive_sha": "25970fa21378a0b074df65ebeb93e23a3008874598820ca49ecfe2802adff079",
+2026-12-26T11:13:00.0262241Z   "partial_checkpoint_semantic_rows": 628,
+2026-12-26T11:13:00.0263066Z   "full_manifest_sha": "cbe3c87bf942bafe85019634d4bdb6d09de98bcf5d5d0e4b689240959e016ee8",
+2026-12-26T11:13:00.0263594Z   "full_archive_sha": "58bdf000b75e81d473c586051b5fcd1305ffb4aec17cd28a35b2d324d00727ff",
+2026-12-26T11:13:00.0264058Z   "final_new_index_sha": "1a8f614859762d6c712c6e8a308615423d56a60692044f02bea5df09f8d4f5f1",
+2026-12-26T11:13:00.0264432Z   "all_prior_new_protocol_semantic_rows_match": 660,
+2026-12-26T11:13:00.0264690Z   "all_historical_non_index_rows_match": 659,
+2026-12-26T11:13:00.0264919Z   "official_checks_passed": 63,
+2026-12-26T11:13:00.0265115Z   "negative_controls": {
+2026-12-26T11:13:00.0265385Z     "wrong-publication-count": "unexpected publication checkpoint count",
+2026-12-26T11:13:00.0265697Z     "wrong-plan": "wrong publication plan",
+2026-12-26T11:13:00.0265930Z     "wrong-source": "different source identity",
+2026-12-26T11:13:00.0266202Z     "different-baseline": "prior verified baseline differs",
+2026-12-26T11:13:00.0266480Z     "wrong-archive": "partial archive/manifest differs",
+2026-12-26T11:13:00.0267207Z     "wrong-index": "partial index differs",
+2026-12-26T11:13:00.0267476Z     "different-copy-manifest": "partial manifest bytes differ"
+2026-12-26T11:13:00.0267725Z   },
+2026-12-26T11:13:00.0267888Z   "legacy_byte_comparator_passed": false,
+2026-12-26T11:13:00.0268109Z   "legacy_comparator_changed": false,
+2026-12-26T11:13:00.0268324Z   "ordinary_graceful_stop_only": true,
+2026-12-26T11:13:00.0268549Z   "arbitrary_crash_recovery_established": false,
+2026-12-26T11:13:00.0268814Z   "target_assembly_codegen_or_full_proof_invoked": false
+2026-12-26T11:13:00.0269048Z }
+2026-12-26T11:13:00.1684260Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-26T11:13:00.1684601Z with:
+2026-12-26T11:13:00.1684862Z   name: ordered-syntax-v1-partial-publication-receipt-51939154183-1
+2026-12-26T11:13:00.1685172Z   retention-days: 7
+2026-12-26T11:13:00.1685351Z   if-no-files-found: warn
+2026-12-26T11:13:00.1687425Z   path: /home/runner/work/_temp/partial-syntax/identity.json
+/home/runner/work/_temp/partial-syntax/summary.json
+/home/runner/work/_temp/partial-syntax/syntax-driver.sh
+/home/runner/work/_temp/partial-syntax/publication/*.json
+/home/runner/work/_temp/partial-syntax/publication/first-logs
+/home/runner/work/_temp/partial-syntax/publication/resumed-logs
+/home/runner/work/_temp/partial-syntax/publication/prior-checkpoint/manifest.json
+/home/runner/work/_temp/partial-syntax/publication/partial-checkpoint/manifest.json
+/home/runner/work/_temp/partial-syntax/publication/complete/manifest.json
+/home/runner/work/_temp/partial-syntax/publication/before-interruption/src/Lib.antt
+/home/runner/work/_temp/partial-syntax/publication/after-restore/src/Lib.antt
+
+2026-12-26T11:13:00.1689508Z   compression-level: 6
+2026-12-26T11:13:00.1689691Z   overwrite: false
+2026-12-26T11:13:00.1689870Z   include-hidden-files: false
+2026-12-26T11:13:00.1690064Z ##[endgroup]
+2026-12-26T11:13:00.3127154Z (node:25517) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T11:13:00.3127851Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T11:13:00.4381660Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-26T11:13:00.4383163Z The least common ancestor is /home/runner/work/_temp/partial-syntax. This will be the root directory of the artifact
+2026-12-26T11:13:00.4383882Z With the provided path, there will be 359 files uploaded
+2026-12-26T11:13:00.4384481Z Artifact name is valid!
+2026-12-26T11:13:00.4384768Z Root directory input is valid!
+2026-12-26T11:13:00.7334866Z Beginning upload of artifact content to blob storage
+2026-12-26T11:13:00.9216459Z (node:25517) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-26T11:13:00.9579732Z Uploaded bytes 217356
+2026-12-26T11:13:00.9711478Z Finished uploading artifact content to blob storage!
+2026-12-26T11:13:00.9712291Z SHA256 digest of uploaded artifact zip is 6522ed8750ba2d6533e3158494ca6d9df91e456fd4aca0c6c73e81b7166038ad
+2026-12-26T11:13:00.9713833Z Finalizing artifact upload
+2026-12-26T11:13:01.2830567Z Artifact ordered-syntax-v1-partial-publication-receipt-51939154183-1.zip successfully finalized. Artifact ID 17909185187
+2026-12-26T11:13:01.2831661Z Artifact ordered-syntax-v1-partial-publication-receipt-51939154183-1 has been successfully uploaded! Final size is 217356 bytes. Artifact ID is 17909185187
+2026-12-26T11:13:01.2835908Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51939154183/artifacts/17909185187
+2026-12-26T11:13:01.3019746Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-26T11:13:01.3020078Z with:
+2026-12-26T11:13:01.3020348Z   name: ordered-syntax-v1-partial-publication-checkpoint-51939154183-1
+2026-12-26T11:13:01.3020661Z   retention-days: 3
+2026-12-26T11:13:01.3020980Z   compression-level: 0
+2026-12-26T11:13:01.3021340Z   if-no-files-found: warn
+2026-12-26T11:13:01.3021639Z   path: /home/runner/work/_temp/partial-syntax/publication/partial-checkpoint
+2026-12-26T11:13:01.3021965Z   overwrite: false
+2026-12-26T11:13:01.3022147Z   include-hidden-files: false
+2026-12-26T11:13:01.3022583Z ##[endgroup]
+2026-12-26T11:13:01.4456550Z (node:25530) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T11:13:01.4457265Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T11:13:01.4501611Z With the provided path, there will be 2 files uploaded
+2026-12-26T11:13:01.4515445Z Artifact name is valid!
+2026-12-26T11:13:01.4518056Z Root directory input is valid!
+2026-12-26T11:13:01.6432265Z Beginning upload of artifact content to blob storage
+2026-12-26T11:13:01.6716863Z (node:25530) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-26T11:13:01.7748763Z Uploaded bytes 3497817
+2026-12-26T11:13:01.7861003Z Finished uploading artifact content to blob storage!
+2026-12-26T11:13:01.7861792Z SHA256 digest of uploaded artifact zip is 9f314035028df199d8fe3cf00a96741f1c720443a31efd6dbd0b3f5760575acb
+2026-12-26T11:13:01.7863183Z Finalizing artifact upload
+2026-12-26T11:13:02.0758075Z Artifact ordered-syntax-v1-partial-publication-checkpoint-51939154183-1.zip successfully finalized. Artifact ID 17909035685
+2026-12-26T11:13:02.0759430Z Artifact ordered-syntax-v1-partial-publication-checkpoint-51939154183-1 has been successfully uploaded! Final size is 3497817 bytes. Artifact ID is 17909035685
+2026-12-26T11:13:02.0764406Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51939154183/artifacts/17909035685
+2026-12-26T11:13:02.0925919Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-26T11:13:02.0926251Z with:
+2026-12-26T11:13:02.0926541Z   name: ordered-syntax-v1-partial-publication-complete-51939154183-1
+2026-12-26T11:13:02.0926852Z   retention-days: 3
+2026-12-26T11:13:02.0927043Z   compression-level: 0
+2026-12-26T11:13:02.0927234Z   if-no-files-found: warn
+2026-12-26T11:13:02.0927500Z   path: /home/runner/work/_temp/partial-syntax/publication/complete
+2026-12-26T11:13:02.0927784Z   overwrite: false
+2026-12-26T11:13:02.0927969Z   include-hidden-files: false
+2026-12-26T11:13:02.0928178Z ##[endgroup]
+2026-12-26T11:13:02.2299474Z (node:25543) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T11:13:02.2300067Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T11:13:02.2356997Z With the provided path, there will be 2 files uploaded
+2026-12-26T11:13:02.2361508Z Artifact name is valid!
+2026-12-26T11:13:02.2362513Z Root directory input is valid!
+2026-12-26T11:13:02.4469704Z Beginning upload of artifact content to blob storage
+2026-12-26T11:13:02.4783268Z (node:25543) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-26T11:13:02.5495988Z Uploaded bytes 3901710
+2026-12-26T11:13:02.5961796Z Finished uploading artifact content to blob storage!
+2026-12-26T11:13:02.5962605Z SHA256 digest of uploaded artifact zip is 84317447c2ef82905a74aaa26f4b113823dfb417a475ce5aefa499637ecf3a74
+2026-12-26T11:13:02.5963765Z Finalizing artifact upload
+2026-12-26T11:13:02.9043280Z Artifact ordered-syntax-v1-partial-publication-complete-51939154183-1.zip successfully finalized. Artifact ID 17909130417
+2026-12-26T11:13:02.9044679Z Artifact ordered-syntax-v1-partial-publication-complete-51939154183-1 has been successfully uploaded! Final size is 3901710 bytes. Artifact ID is 17909130417
+2026-12-26T11:13:02.9045903Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51939154183/artifacts/17909130417
+2026-12-26T11:13:02.9230282Z Post job cleanup.
+2026-12-26T11:13:02.9929212Z [command]/usr/bin/git version
+2026-12-26T11:13:02.9965996Z git version 2.56.1
+2026-12-26T11:13:02.9996020Z Temporarily overriding HOME='/home/runner/work/_temp/cae3a086-ccc4-45f1-b860-c29a5ae8bfe1' before making global git config changes
+2026-12-26T11:13:02.9997313Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T11:13:03.0000240Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle/source
+2026-12-26T11:13:03.0040090Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T11:13:03.0075916Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T11:13:03.0428895Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T11:13:03.0464335Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T11:13:03.0961425Z Post job cleanup.
+2026-12-26T11:13:03.1725159Z [command]/usr/bin/git version
+2026-12-26T11:13:03.1763562Z git version 2.56.1
+2026-12-26T11:13:03.1795184Z Temporarily overriding HOME='/home/runner/work/_temp/5871a79f-6379-41e5-86ad-3cbcab864e0d' before making global git config changes
+2026-12-26T11:13:03.1796518Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T11:13:03.1799619Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle/harness
+2026-12-26T11:13:03.1837303Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T11:13:03.1870880Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T11:13:03.2218357Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T11:13:03.2263285Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T11:13:03.2762273Z Cleaning up orphan processes
+2026-12-26T11:13:03.3065581Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
