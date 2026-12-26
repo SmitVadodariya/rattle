@@ -1,0 +1,7 @@
+mount	source	mode	source_git_blob	resolved_source	materialized_git_blob	materialized_bytes
+Rattle-limits-specs/src/Agrees.antt	rattle/compiler/limits/specs/Agrees.antt	100644	de704c8c17f3361dccd17dac6c09f49ece017aa7	rattle/compiler/limits/specs/Agrees.antt	de704c8c17f3361dccd17dac6c09f49ece017aa7	445
+Rattle-limits-specs/src/Allows.antt	rattle/compiler/limits/specs/Allows.antt	100644	42546e9864bbb907e601e661d6e74d9a0b44e134	rattle/compiler/limits/specs/Allows.antt	42546e9864bbb907e601e661d6e74d9a0b44e134	489
+Rattle-limits-specs/src/Lib.antt	rattle/compiler/limits/specs/Lib.antt	100644	8255fcfdc01d38d00599eb73b00ed30848fd3d2e	rattle/compiler/limits/specs/Lib.antt	8255fcfdc01d38d00599eb73b00ed30848fd3d2e	137
+Rattle-limits-specs/src/TheConstants.antt	rattle/compiler/limits/specs/TheConstants.antt	100644	f2d30467756d073b524765df0710684a343a28c2	rattle/compiler/limits/specs/TheConstants.antt	f2d30467756d073b524765df0710684a343a28c2	4304
+Rattle-limits-specs/src/Types.antt	rattle/compiler/limits/specs/Types.antt	100644	63bb74d85c58ed0ae12d618c080a3771249a9134	rattle/compiler/limits/specs/Types.antt	63bb74d85c58ed0ae12d618c080a3771249a9134	104
+Rattle-limits-specs/src/Types/ConfigCompilationConfig.antt	rattle/compiler/limits/specs/Types/ConfigCompilationConfig.antt	100644	80f6d0fa2026444e178d33b3a1812ae893234ee8	rattle/compiler/limits/specs/Types/ConfigCompilationConfig.antt	80f6d0fa2026444e178d33b3a1812ae893234ee8	188

@@ -1,0 +1,59 @@
+{
+  "upstream_repository": "anthropics/rattle",
+  "official_release_count": 0,
+  "official_actions_artifact_count": 0,
+  "official_actions_run_count": 0,
+  "fork_release_count": 35,
+  "fork_research_release_count": 35,
+  "fork_artifact_total": 674,
+  "unique_artifact_ids": 674,
+  "fork_artifact_pages": 7,
+  "expired_artifacts": 0,
+  "capability": "visible API metadata, not a content audit of all archives or of unavailable external sources",
+  "relevant_artifacts": [
+    {
+      "id": 17874376753,
+      "name": "restored-reference-inputs-51851501386-1",
+      "bytes": 179961,
+      "sha256": "sha256:121e0dccfbbbc7d66987f3f5efcafbad9da177fb0bca681bf5e7a09236e5d61e",
+      "expiry": "2027-01-01T21:36:30Z",
+      "expired": false,
+      "run": 51851501386,
+      "head_sha": "17dd12589fb82272e52136e1f7a8ed78d7b41d2b"
+    },
+    {
+      "id": 17872629590,
+      "name": "verified-listing-inputs-51814020259-1",
+      "bytes": 26331515,
+      "sha256": "sha256:7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a",
+      "expiry": "2027-01-01T21:21:14Z",
+      "expired": false,
+      "run": 51814020259,
+      "head_sha": "f181387fffb3da44ebd3075df4070424bb8cf783"
+    },
+    {
+      "id": 17362031622,
+      "name": "compiler-source-claim-50613994577-1",
+      "bytes": 5279,
+      "sha256": "sha256:af5c9972a2e9ae766e1907a0dff8d9d6c57ea56c49c06c808ca3754a2c03416f",
+      "expiry": "2026-12-27T10:51:06Z",
+      "expired": false,
+      "run": 50613994577,
+      "head_sha": "dd7a932034de48dc8391aa15d4f9c54b54b09b34"
+    },
+    {
+      "id": 17356074679,
+      "name": "verified-stage5-50602554108-1",
+      "bytes": 72076171,
+      "sha256": "sha256:296aadda92b9371d75bcb51f642f4d8d1b000f59680c35b117fb8852aeb4c497",
+      "expiry": "2026-12-27T08:37:14Z",
+      "expired": false,
+      "run": 50602554108,
+      "head_sha": "27e7a629afb59a87d4d81f37aef1a29c591b58d6"
+    }
+  ],
+  "confirmed_complete_reference_listing": false,
+  "confirmed_full_verified_mir": false,
+  "confirmed_ordered_program_cache_chain": false,
+  "confirmed_final_two_kernel_verdict": false
+}

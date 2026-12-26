@@ -1,0 +1,167 @@
+{
+  "note": "actual provider blob bytes independently hashed; 26 ordinary dereferenced core/std spec sources, plus original verified claim; no target/implementation ran",
+  "entries": [
+    {
+      "path": "rattle/library/third_party/lambda-rust/core/specs/Cells/RefCell.antt",
+      "git_blob": "234f98e39dece989cc6b77d0ce91bfdd06a45fbf",
+      "bytes": 7522,
+      "sha256": "b8ddf918179cafbbad734281d0b83d53df835048f87d4f6b770be0ed414585be"
+    },
+    {
+      "path": "rattle/library/third_party/wide/core/specs/Numbers/Elementary/Estimates.antt",
+      "git_blob": "84c4315ee4d307ce42f73c25d7fb93788352b9a6",
+      "bytes": 10017,
+      "sha256": "7652caeb4db27827b38d6bb56b6b26afb77a8ae92555a7ace223f0899782dd1e"
+    },
+    {
+      "path": "rattle/library/third_party/llvm-libc/core/specs/Numbers/Elementary/Faithful/Model.antt",
+      "git_blob": "d4b53717feb07a539f1c4f19441f6e7ac0678594",
+      "bytes": 19331,
+      "sha256": "0e9d1428dcc4df7c847783c399ded564e3aba5fd7094ead68cbf1eabd43b7874"
+    },
+    {
+      "path": "rattle/library/third_party/core-math/core/specs/Numbers/Elementary/Models/Arc.antt",
+      "git_blob": "8d40ce40f392c259aac7a18c828fb8e5e6cf55d3",
+      "bytes": 10717,
+      "sha256": "bc4eaf8b4b1982a766b2e35f84105c0932eb99521f198fb01cbf89e8de6316bd"
+    },
+    {
+      "path": "rattle/library/third_party/llvm-libc/core/specs/Numbers/Elementary/Models/ArcEstimate.antt",
+      "git_blob": "53084c6eaba07a2b6a35081e739387c249c26505",
+      "bytes": 10874,
+      "sha256": "395fc7cd6a72f8bd5a1332d759caff2a320b5d29ec753e91ef674309b8d9aa66"
+    },
+    {
+      "path": "rattle/library/third_party/llvm-libc/core/specs/Numbers/Elementary/Models/Estimate.antt",
+      "git_blob": "ba0448e607d0804ac32d0e679e798c8f81aff4ab",
+      "bytes": 4557,
+      "sha256": "18f25df92a4cf54271b49257f880c081c22dd1d8a2a37ae373f97bcd502be4f0"
+    },
+    {
+      "path": "rattle/library/third_party/arm-optimized-routines/core/specs/Numbers/Elementary/Models/Exp.antt",
+      "git_blob": "ee476eff3234b71734cdbed5b099b2d6e650c0a5",
+      "bytes": 13098,
+      "sha256": "8d9d8e224678a6e838af0d7ee30e7f4dcfe1383f90fd31c44ed03e38fd5b9897"
+    },
+    {
+      "path": "rattle/library/third_party/arm-optimized-routines/core/specs/Numbers/Elementary/Models/Log.antt",
+      "git_blob": "e82e76e3af8a323992c25c064d0bcb385bac8cf3",
+      "bytes": 12013,
+      "sha256": "dbf3ceefd67736f4bb00b268d8fa90607efbc385d46f9090304ce76ea86d1b03"
+    },
+    {
+      "path": "rattle/library/third_party/core-math/core/specs/Numbers/Elementary/Models/NarrowCube.antt",
+      "git_blob": "c05cc3d96b5dc9722a2ae0367fb810da33fa7959",
+      "bytes": 3365,
+      "sha256": "4d09b4fa3d8615489818f8c95a1b79a760144df7e9238b8748c809a397ed75af"
+    },
+    {
+      "path": "rattle/library/third_party/llvm-libc/core/specs/Numbers/Elementary/Models/NarrowExp.antt",
+      "git_blob": "c9d3189d67ab758f5f186b6bde9d52bcea60402f",
+      "bytes": 1818,
+      "sha256": "385328e5b909529bd3920ba30ddaf6db7800deff36a3662b4b8212430a5dc659"
+    },
+    {
+      "path": "rattle/library/third_party/core-math/core/specs/Numbers/Elementary/Models/NarrowLog.antt",
+      "git_blob": "8c8e67787e913a221fd62282774c961585fa667b",
+      "bytes": 6675,
+      "sha256": "e9cd4b8a6adb8c3b0b612d667960486334e4f93b2fbcdeca2ee2259dad6f6205"
+    },
+    {
+      "path": "rattle/library/third_party/llvm-libc/core/specs/Numbers/Elementary/Models/NarrowTrig.antt",
+      "git_blob": "7c038e5d64cbbb62d2c6b6efe6e7085b3f30e661",
+      "bytes": 8796,
+      "sha256": "3c1b87f25c251bc51e0552479ed5e9ef99be2fd17e49bca59533bbefa9768ac2"
+    },
+    {
+      "path": "rattle/library/third_party/libm/core/specs/Numbers/Elementary/Models/Pairs.antt",
+      "git_blob": "a7f7319d8dce285d2df40d9a6416490346d53024",
+      "bytes": 6922,
+      "sha256": "43317f66c63a385e5177f13a6409dde0859ecab4ab8fa2680e914b284da212f6"
+    },
+    {
+      "path": "rattle/library/third_party/core-math/core/specs/Numbers/Elementary/Models/Power.antt",
+      "git_blob": "c517cb4068da93df56fba45c87d26768844dd3ee",
+      "bytes": 10656,
+      "sha256": "4db008fd6b7570802e21e8033399b498e5f7e94e251704c06fec10e74afc6136"
+    },
+    {
+      "path": "rattle/library/third_party/go/core/specs/Numbers/Elementary/Models/QuarterTurns.antt",
+      "git_blob": "7fe310718d4d8311e9dd8aa9a01c1220af3a6393",
+      "bytes": 5325,
+      "sha256": "765a09aa6c8062ad13b97ae8b3a98cfa4d264e89a09ed2451daf0a42801dd600"
+    },
+    {
+      "path": "rattle/library/third_party/core-math/core/specs/Numbers/Elementary/Models/SineBounds.antt",
+      "git_blob": "6861cb80dda2894fffd2d7e4f1fb30393deb7165",
+      "bytes": 6053,
+      "sha256": "5fd4ca0a77ccd9e2e0750c59ee9007b8a7eee52417cefa1c1a4c1d77bd6d42f1"
+    },
+    {
+      "path": "rattle/library/third_party/llvm-libc/core/specs/Numbers/Elementary/Models/Trig.antt",
+      "git_blob": "18ff9f702c0b7c4a2862c3d0d29c5127a2b20091",
+      "bytes": 9001,
+      "sha256": "ddcb203f04368e2b05d513c28c1198b0c0014f24bacd73b6bd0d00005091527d"
+    },
+    {
+      "path": "rattle/library/third_party/llvm-libc/core/specs/Numbers/Elementary/Models/Wide.antt",
+      "git_blob": "9ddb53acef01a7fd9f33d63eebf95b1715d8abb6",
+      "bytes": 3740,
+      "sha256": "d9789d1fcd7e2dbd02a1c8a1838590ab6b61e43649b8a7ad1323923cf895e2f2"
+    },
+    {
+      "path": "rattle/library/third_party/rust/core/specs/Numbers/F64/Methods.antt",
+      "git_blob": "092602c0934ae07ef80c41959afdac4e1568448d",
+      "bytes": 3043,
+      "sha256": "8968ffaaad16e21d4b9c19c8485815ffdc10eed5cd056752abbc59ca708470db"
+    },
+    {
+      "path": "rattle/library/third_party/lambda-rust/core/specs/Objects/DynGuard.antt",
+      "git_blob": "afde11cacc7bee9381fca37d641e48976a35c8a9",
+      "bytes": 4132,
+      "sha256": "b8de49b874abab4eebdca497c5c511b4680d3fbb1418788cd65281b0654274b3"
+    },
+    {
+      "path": "rattle/library/third_party/wyhash/core/specs/Traits/Hash.antt",
+      "git_blob": "b117ddf487a5d0becfcfabaf97f859438e666173",
+      "bytes": 6501,
+      "sha256": "b4cd78753664ff4f7d6dc80a7b725d92fcdb442c6be22ebc2a24e8fd447e2208"
+    },
+    {
+      "path": "rattle/library/third_party/rust/core/specs/Traits/Iterator.antt",
+      "git_blob": "8abb1d0d8597369bbf3d1941b84589969d4e6fd2",
+      "bytes": 35424,
+      "sha256": "fc5ba4e5b3d7c641d0ffa276adcf85607d3867fee3eb8c8d9b2dcf9a9183ccb4"
+    },
+    {
+      "path": "rattle/library/third_party/lambda-rust/std/specs/Concurrency/Latch.antt",
+      "git_blob": "bb244743e4671547a17c093124991c3dd185de6f",
+      "bytes": 5529,
+      "sha256": "f729dee986bbc74dccd42315a789e14ae00d2e7950638c218cdb0e09389d416d"
+    },
+    {
+      "path": "rattle/library/third_party/lambda-rust/std/specs/Concurrency/Mutex.antt",
+      "git_blob": "0ce23e5eb4c472d2a0282b81a468f5192b6cbd73",
+      "bytes": 6380,
+      "sha256": "df158f51bb8870c7afdc26bc82ca4a6b61f7643f2cd8fd2ed4df9400f1809f4b"
+    },
+    {
+      "path": "rattle/library/third_party/lambda-rust/std/specs/Owners/Rc.antt",
+      "git_blob": "8cc470714229cbec3fa106d902f1692b65ee2f8f",
+      "bytes": 8240,
+      "sha256": "d72c3a9c88918d8c6806f1937577166a056b56c6fe5cfd71fa9e2efe3ac601b0"
+    },
+    {
+      "path": "rattle/library/third_party/rust/std/specs/System/Io/Buffers.antt",
+      "git_blob": "da18bb0780e47737eeb8489a83627466c5427e2d",
+      "bytes": 16883,
+      "sha256": "861211ee1cc9835b17c02e63358089f6c1f3b956db518f4cb197888076e2b570"
+    },
+    {
+      "path": "rattle/bootstrap/recheck/claims/verified.antt",
+      "git_blob": "5ea18cda2f5049e5f4e8ad5dcda96008e9dd79a4",
+      "bytes": 891,
+      "sha256": "4315448d0beee81b43367aa92c30ada734b2c2b038518be6cff2c0c0f99b0983"
+    }
+  ]
+}

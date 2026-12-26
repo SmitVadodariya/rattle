@@ -1,0 +1,31 @@
+{
+  "actual_samples": 27,
+  "same_length_modified_refusals": 27,
+  "truncated_refusals": 27,
+  "manifest_missing_group_rejected": true,
+  "duplicate_mount_rejected": true,
+  "actual_prepared_tree_verified": false,
+  "direct_manifest_paths": 1317,
+  "symlink_git_ids": 29,
+  "source_claim_receipt_zip_crc_entries": 16,
+  "actual_source_claim_receipt_sha256": "af5c9972a2e9ae766e1907a0dff8d9d6c57ea56c49c06c808ca3754a2c03416f",
+  "actual_claim_receipt_status": "source_claim PASS, kernels_requested both, wrong_typed_witness_exit 1, compiler_satisfies_claim NOT_TESTED",
+  "manifest_and_sample_sha256": {
+    "independent-byte-checksums.json": "25996c64383959ed282190ccbcc4546aacd2b7c67ea96edf4bbed14683791db8",
+    "mounts/base.tsv": "4212d80133646dd7ba8fbba4cdc8f64039a8d71bc58d4413bc6f2018c7a515e7",
+    "mounts/codegen.tsv": "68272ce565a83a277c7b0c55e43ace52fcc7d0e7f17c5196b26cd534c09a005b",
+    "mounts/core.tsv": "a905a349399d17475861f7aeddf0c5fe9904377d3fc71a10e45d6c360b0d3d9b",
+    "mounts/encoding.tsv": "17ef8663999e996968b77385a5652b056cd4335ea530b0745f1fa772a87c31c6",
+    "mounts/limits.tsv": "5c0880b0f403994d52223a4b1b830884e706e9b4031bd58a5085c7afcfcba426",
+    "mounts/link.tsv": "82d61d8bae2f146c4dcb90f4e1d1f52a1c939d8b7c332ec41444303409a52c1a",
+    "mounts/linux.tsv": "b9faa94d3d8fc3336fd014ddc0416f1c6788da39af982dd985612737211b8dc1",
+    "mounts/mir.tsv": "d37388336f50fcb3145692f829d5aa380a4505f3dc0423a36e0a5d07eb4c0128",
+    "mounts/object.tsv": "50311d329b6bad6659c3bd38166a7de7e62969bf85011653d00eec9f47879f0b",
+    "mounts/std.tsv": "cd80bd7a0b0f34c1f3893187dee3a44f591dcfc7c37abe76aa0c0ed51e9c6843",
+    "mounts/std_lemmas.tsv": "6788df3e2fe49aca0493191cb386ddbc8e5536ec2f2c38bd349c67b2b9db5567",
+    "mounts/verified.tsv": "8529faf695f8b53c18881097a68bb87cdee5a31da7c487f601319617685c9b65",
+    "mounts/x64_refinement.tsv": "f64f6c07af8036057b831d6f577867aff2198e11e9f7463aa34e3918e973c248",
+    "mounts/x86_processor.tsv": "cdad991a0b86726a2c4984bd3e78e6a0824e0ab2fe7fe0533dc5cdf874442954",
+    "source-group-index.json": "3c291bc1bd8b409dd16b6fe89adfe78780768a016b1733718bae039ce8477f1d"
+  }
+}

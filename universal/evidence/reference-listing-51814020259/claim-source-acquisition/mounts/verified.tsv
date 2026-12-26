@@ -1,0 +1,5 @@
+mount	source	mode	source_git_blob	resolved_source	materialized_git_blob	materialized_bytes
+Rattle-verified-specs/src/Compiling.antt	rattle/compiler/cli/verified/specs/Compiling.antt	100644	9594c1a50c7004ee12faefa12a36d66d54b6c0f7	rattle/compiler/cli/verified/specs/Compiling.antt	9594c1a50c7004ee12faefa12a36d66d54b6c0f7	2333
+Rattle-verified-specs/src/Lib.antt	rattle/compiler/cli/verified/specs/Lib.antt	100644	66528e8fdd409fddff673721980512fcd572fc6f	rattle/compiler/cli/verified/specs/Lib.antt	66528e8fdd409fddff673721980512fcd572fc6f	933
+Rattle-verified-specs/src/Results.antt	rattle/compiler/cli/verified/specs/Results.antt	100644	7a7a489706e286da139ed0d36faf1d96ddeb3853	rattle/compiler/cli/verified/specs/Results.antt	7a7a489706e286da139ed0d36faf1d96ddeb3853	270
+Rattle-verified-specs/src/Streams.antt	rattle/compiler/cli/verified/specs/Streams.antt	100644	ad5db259cbe0da4540e3c9d70b35dc80ed65ae90	rattle/compiler/cli/verified/specs/Streams.antt	ad5db259cbe0da4540e3c9d70b35dc80ed65ae90	1868

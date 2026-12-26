@@ -1,0 +1,10 @@
+mount	source	mode	source_git_blob	resolved_source	materialized_git_blob	materialized_bytes
+Rattle-std_lemmas-specs/src/Lemmas/Maps.antt	rattle/compiler/lemmas/std/lemmas/Maps.antt	100644	bb6744995ac9762f821402ae176ea81bae579e1b	rattle/compiler/lemmas/std/lemmas/Maps.antt	bb6744995ac9762f821402ae176ea81bae579e1b	7264
+Rattle-std_lemmas-specs/src/Lemmas/Text.antt	rattle/compiler/lemmas/std/lemmas/Text.antt	100644	247a9de03978770cdeecc73347ecda0221a983fe	rattle/compiler/lemmas/std/lemmas/Text.antt	247a9de03978770cdeecc73347ecda0221a983fe	1868
+Rattle-std_lemmas-specs/src/Comparisons.antt	rattle/compiler/lemmas/std/specs/Comparisons.antt	100644	176452db6855cc61e7d36d3071e850db08bab41b	rattle/compiler/lemmas/std/specs/Comparisons.antt	176452db6855cc61e7d36d3071e850db08bab41b	841
+Rattle-std_lemmas-specs/src/Lemmas.antt	rattle/compiler/lemmas/std/specs/Lemmas.antt	100644	d96b86aba49810c7a74b4d39ec9f5385e76b25a6	rattle/compiler/lemmas/std/specs/Lemmas.antt	d96b86aba49810c7a74b4d39ec9f5385e76b25a6	118
+Rattle-std_lemmas-specs/src/Lemmas/Comparisons.antt	rattle/compiler/lemmas/std/specs/Lemmas/Comparisons.antt	100644	271c9f545355078381e06403f9228425c0fcc6a9	rattle/compiler/lemmas/std/specs/Lemmas/Comparisons.antt	271c9f545355078381e06403f9228425c0fcc6a9	2839
+Rattle-std_lemmas-specs/src/Lib.antt	rattle/compiler/lemmas/std/specs/Lib.antt	100644	363985747f3fe1dd3f664902b965380e586e020b	rattle/compiler/lemmas/std/specs/Lib.antt	363985747f3fe1dd3f664902b965380e586e020b	211
+Rattle-std_lemmas-specs/src/Maps.antt	rattle/compiler/lemmas/std/specs/Maps.antt	100644	35bb107c1b1d3c12f45c72e00589c43de8b07e53	rattle/compiler/lemmas/std/specs/Maps.antt	35bb107c1b1d3c12f45c72e00589c43de8b07e53	1303
+Rattle-std_lemmas-specs/src/Owners.antt	rattle/compiler/lemmas/std/specs/Owners.antt	100644	3029ddc26290238425479508bf4fbc2cf98d3107	rattle/compiler/lemmas/std/specs/Owners.antt	3029ddc26290238425479508bf4fbc2cf98d3107	478
+Rattle-std_lemmas-specs/src/Tagged.antt	rattle/compiler/lemmas/std/specs/Tagged.antt	100644	e054cd68f7b7789e57684eb0539ad656c6d1b978	rattle/compiler/lemmas/std/specs/Tagged.antt	e054cd68f7b7789e57684eb0539ad656c6d1b978	721

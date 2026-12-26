@@ -1,0 +1,281 @@
+{
+  "upstream_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "official_root_tree": "9493ee9075eac51400db09d3dbdb5c37357a0a0f",
+  "fork_root_tree": "9493ee9075eac51400db09d3dbdb5c37357a0a0f",
+  "groups_in_claim_order": [
+    "verified",
+    "codegen",
+    "x64_refinement",
+    "link",
+    "linux",
+    "x86_processor",
+    "mir",
+    "object",
+    "encoding",
+    "limits",
+    "base",
+    "std_lemmas",
+    "std",
+    "core"
+  ],
+  "groups": {
+    "verified": {
+      "source": "rattle/compiler/cli/verified",
+      "specification_trees": [
+        {
+          "path": "specs",
+          "tree": "a2084dde61ec77345d93f3fe1c83ee55c5be69b8",
+          "entries": 4
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 4
+    },
+    "codegen": {
+      "source": "rattle/compiler/backend/codegen",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "e999c8b8685fa8c93f69cb6da60851c7d0a21498",
+          "entries": 26
+        },
+        {
+          "path": "specs",
+          "tree": "74cffbe2ddb101d5ef0ad1d0063e48ebcaf985cf",
+          "entries": 46
+        }
+      ],
+      "optional_types": [
+        {
+          "source": "rattle/bootstrap/recheck/types/codegen-types.antt",
+          "blob": "1c058e52432ff820329c42121a5141ed37c0f356",
+          "bytes": 271
+        }
+      ],
+      "mounted_files": 73
+    },
+    "x64_refinement": {
+      "source": "rattle/compiler/backend/codegen/baseline/refinement",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "41018b0a85eee82f63093329e18e600872da704a",
+          "entries": 260
+        },
+        {
+          "path": "specs",
+          "tree": "c121aab9a1d72fed15b2a0619380ddc02a9716be",
+          "entries": 56
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 316
+    },
+    "link": {
+      "source": "rattle/compiler/backend/link",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "cd6774294dab0a9f591c672691ff013bde6cd5e2",
+          "entries": 18
+        },
+        {
+          "path": "specs",
+          "tree": "324ff9fdf24f995605a27228435d02262742549a",
+          "entries": 27
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 45
+    },
+    "linux": {
+      "source": "rattle/compiler/backend/refinement/linux",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "b0d739c6e9a013931f0196ba6b90b4e75b3497c3",
+          "entries": 124
+        },
+        {
+          "path": "specs",
+          "tree": "426ab4d4ba2f0f79cb62a3955dd9c51e3119f373",
+          "entries": 24
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 148
+    },
+    "x86_processor": {
+      "source": "rattle/compiler/backend/refinement/x86",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "e117770c0d12544bb7e61386a4ea628fc8e1d4a8",
+          "entries": 25
+        },
+        {
+          "path": "specs",
+          "tree": "c8739adb6e246bb3920e4a2487cec6903a389279",
+          "entries": 10
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 35
+    },
+    "mir": {
+      "source": "rattle/compiler/mir",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "23604e46a386ff13038dcc92fe3ff4f6c2092260",
+          "entries": 10
+        },
+        {
+          "path": "specs",
+          "tree": "0f27a4ae1836234a5fb2b6205161ce962cc3a1d0",
+          "entries": 69
+        }
+      ],
+      "optional_types": [
+        {
+          "source": "rattle/bootstrap/recheck/types/mir-types.antt",
+          "blob": "607bfa9f68cb0bbdcdf7cadc1ad14a33d7f26a41",
+          "bytes": 22777
+        }
+      ],
+      "mounted_files": 80
+    },
+    "object": {
+      "source": "rattle/compiler/backend/object",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "842ddceebd37c02dd28a69af843aa0d536fb1098",
+          "entries": 9
+        },
+        {
+          "path": "specs",
+          "tree": "0b6f49c7a7091a3a1cd28e91fbb1485737b12575",
+          "entries": 43
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 52
+    },
+    "encoding": {
+      "source": "rattle/compiler/encoding",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "f73dcadf26ec1f04ef322d393445790c357781c8",
+          "entries": 13
+        },
+        {
+          "path": "specs",
+          "tree": "f5faceda8226e304d34e5d062a41e28b73d3df85",
+          "entries": 35
+        }
+      ],
+      "optional_types": [
+        {
+          "source": "rattle/bootstrap/recheck/types/encoding-types.antt",
+          "blob": "f0799957334d8b992465dbff47d12fa15bba9bc4",
+          "bytes": 697
+        }
+      ],
+      "mounted_files": 49
+    },
+    "limits": {
+      "source": "rattle/compiler/limits",
+      "specification_trees": [
+        {
+          "path": "specs",
+          "tree": "d4a1ac747589e0d67fcdb21021f47d5eac2c6b9f",
+          "entries": 6
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 6
+    },
+    "base": {
+      "source": "rattle/compiler/base",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "8848eec77f3b00e22483fbcecf2ef295f5280425",
+          "entries": 5
+        },
+        {
+          "path": "specs",
+          "tree": "ea91e41fea534e830a45a11f5816c0977088ce36",
+          "entries": 32
+        }
+      ],
+      "optional_types": [
+        {
+          "source": "rattle/bootstrap/recheck/types/base-crate-declarations.antt",
+          "blob": "774f7c547b39db73748ecb67c8830f0a63af4078",
+          "bytes": 261
+        }
+      ],
+      "mounted_files": 38
+    },
+    "std_lemmas": {
+      "source": "rattle/compiler/lemmas/std",
+      "specification_trees": [
+        {
+          "path": "lemmas",
+          "tree": "db0040711d7da76222ebcc012cf454f5b257b6fe",
+          "entries": 2
+        },
+        {
+          "path": "specs",
+          "tree": "14f54d3c9e29099d1e190f4b4e42b60b9e9949b4",
+          "entries": 7
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 9
+    },
+    "std": {
+      "source": "rattle/library/std",
+      "specification_trees": [
+        {
+          "path": "specs",
+          "tree": "c295d58abb426176c483c70c96833e3943d8ae07",
+          "entries": 132
+        }
+      ],
+      "optional_types": [],
+      "mounted_files": 132
+    },
+    "core": {
+      "source": "rattle/library/core",
+      "specification_trees": [
+        {
+          "path": "specs",
+          "tree": "849b48bf3c6fb82b0e4ab13a03f660a4746c1cd2",
+          "entries": 328
+        }
+      ],
+      "optional_types": [
+        {
+          "source": "rattle/bootstrap/recheck/types/core-crate-declarations.antt",
+          "blob": "1b672ab331ad7aa541e4ece6c8efb1c7373f1423",
+          "bytes": 211
+        },
+        {
+          "source": "rattle/bootstrap/recheck/types/core-types.antt",
+          "blob": "cbe8554d455ca0667760542f33c7a47fee24ea2b",
+          "bytes": 178
+        }
+      ],
+      "mounted_files": 330
+    }
+  },
+  "manifest_file_count": 1317,
+  "materialized_byte_count": 11293567,
+  "links_resolved": 29,
+  "linked_raw_source_blob_ids_independently_checked": 29,
+  "source_blob_samples_checked": 27
+}
