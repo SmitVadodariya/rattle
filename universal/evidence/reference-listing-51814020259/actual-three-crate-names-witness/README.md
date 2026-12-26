@@ -1,0 +1,15 @@
+# Two name-stage raw witnesses: module declaration order differs
+
+**Disposition: keep the exact comparison failed.** On two independent Ubuntu runners using the same three crates plus fixture, the captured `src/Lib.antt` files contain the same 185 distinct, newline-terminated module declaration lines. **Five pairs of adjacent declarations exchange order** between the files. Both are 4,432 bytes, but their bytes and SHA-256 digests differ. See the unmodified [A](Lib-A.antt) and [B](Lib-B.antt) files and the [line positions and digests](comparison.json).
+
+## Scope and provenance
+
+- [Run 51868342883](https://github.com/SmitVadodariya/rattle/actions/runs/51868342883), [A](https://github.com/SmitVadodariya/rattle/actions/runs/51868342883/job/160359225346), [B](https://github.com/SmitVadodariya/rattle/actions/runs/51868342883/job/160359225714); diagnostic commit `8e42815e429abafac9657039a4c76dc857df6c32`. Original artifact IDs: A `17881346037`, B `17881156528`.
+- Both used source `3237c1496bb7566637d2bacf51c67d8c984d4e56`; the input identity, original stage0, flags, 403-source verification record, dependency roots, and observed stage script matched between the two. The fixture and crates manifests were also compared byte-for-byte to the [cold reference](../actual-three-crate-prefix/). Fresh work/cache and `JOBS=2` in both.
+- Four named modules, zero MIR modules, ordinary frontend exit 0 on both runs; neither hit the resource bound. Both stopped on the unchanged byte-level gate, before resume, assembly or any target execution.
+- Recomputed each manifest comparison against the cold and [earlier rejected](../actual-three-crate-premir-rejected/) receipts, as well as A versus B. All 843 path names are present, 840 records identical; 747/748 non-log file records match. The only differing non-log file is `src/Lib.antt`; the other differences are two syntax logs.
+- The previous runs retained **digests**, not the raw library bytes. Neither new digest equals either earlier digest. The exact five transpositions are verified **only between these two new original files**. Differences are consistent with parallel declaration emission, but the scheduling mechanism and the old files' line orders were not observed. These results do not prove the new orders have identical downstream behavior.
+
+## Replay
+
+`python3 compare.py original-A.zip original-B.zip <cold-prefix-receipt.zip> <previous-failed-capture.zip>` reproduces [comparison.json](comparison.json). Use the original ZIPs identified by digest in the report. All four ZIP digests and member CRCs were checked. These two new raw ZIPs are unmodified; the program only characterizes line permutations after byte inequality is established. The compiler, its gate and main were not modified by this evidence. The [later-stage reduced-checkpoint restart](../actual-three-crate-retained-restart/) remains a separate verified result; recovery from an interruption at this **earlier** stage and the full compiler proof remain unverified.

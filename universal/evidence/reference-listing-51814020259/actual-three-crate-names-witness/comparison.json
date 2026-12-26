@@ -1,0 +1,200 @@
+{
+  "adjacent_transpositions": [
+    {
+      "A_first": "pub mod StepSyntax110_core",
+      "B_first": "pub mod Syntax109_core",
+      "positions_1_based": [
+        26,
+        27
+      ]
+    },
+    {
+      "A_first": "pub mod StepSyntax112_core",
+      "B_first": "pub mod Syntax111_core",
+      "positions_1_based": [
+        30,
+        31
+      ]
+    },
+    {
+      "A_first": "pub mod StepSyntax120_core",
+      "B_first": "pub mod Syntax119_core",
+      "positions_1_based": [
+        46,
+        47
+      ]
+    },
+    {
+      "A_first": "pub mod StepSyntax124_core",
+      "B_first": "pub mod Syntax123_core",
+      "positions_1_based": [
+        54,
+        55
+      ]
+    },
+    {
+      "A_first": "pub mod Syntax140_core",
+      "B_first": "pub mod StepSyntax141_core",
+      "positions_1_based": [
+        88,
+        89
+      ]
+    }
+  ],
+  "archive_integrity": {
+    "A": {
+      "bytes": 48467,
+      "members_crc_ok": 14,
+      "sha256": "47faae391e162c469509001cb96c2d901be9139a39bf3a72186c2762678eeb76"
+    },
+    "B": {
+      "bytes": 48780,
+      "members_crc_ok": 14,
+      "sha256": "9ebfbfef1dd93443605eba0422443b931a8e923b1d3af05cb77ca374a80f66dc"
+    },
+    "cold": {
+      "bytes": 428393,
+      "members_crc_ok": 17,
+      "sha256": "ce41a4378cea43fbd8e83f62c91724edc7628972486f0cf2e767b84616361b9b"
+    },
+    "previous": {
+      "bytes": 47003,
+      "members_crc_ok": 10,
+      "sha256": "1ac8a12d2fc8b248f3dfc92732d7c12f7af56b70a0c31067c50ea4f958eb9acf"
+    }
+  },
+  "byte_equal_fixture_crates_AB_vs_cold": true,
+  "frontend_termination": {
+    "A": {
+      "bounded_stop_reason": null,
+      "cache_apparent_bytes": 521858108,
+      "elapsed_s": 381.005183194,
+      "exit": 0,
+      "work_apparent_bytes": 363079759
+    },
+    "B": {
+      "bounded_stop_reason": null,
+      "cache_apparent_bytes": 521858108,
+      "elapsed_s": 546.703145797,
+      "exit": 0,
+      "work_apparent_bytes": 363079760
+    }
+  },
+  "input_identity": {
+    "cold_early_manifest_sha": "925850311f3149e9fb0638096fbff216d9c838d09411c988498cd8949bff7e46",
+    "cold_final_manifest_sha": "53e2d65d3ac0dcddcd5019211b4796efb0746f75b72f7324cf8677c3a03dc57b",
+    "dependencies_sha": "e66407d9bc151a2a50015dd62f313eee8e4cac8c1c12481334329922cbe3cb1c",
+    "fixture_sha": "42d06f9ead8cf13d8dc9c997a030a94d1c328950b8ca545a4df9f490d88ae2ab",
+    "modules_sha": "9573fb5dbd21f33ccec9f8053f7fdf53b80b1f9fb10288afc191cffc373d1ead",
+    "opts": {
+      "ANTT": "/home/runner/work/rattle/rattle/source/rattle/build/cargo/release/antt",
+      "ANTT_CACHE_DIR": "/home/runner/work/rattle/rattle/source/rattle/build/reference-fixture-cache",
+      "JOBS": "2",
+      "JOB_MEMORY": "4",
+      "SKIPPED": "/home/runner/work/rattle/rattle/source/rattle/bootstrap/skipped",
+      "UNCOMPILED": "/home/runner/work/rattle/rattle/source/rattle/bootstrap/uncompiled",
+      "WORK": "/home/runner/work/rattle/rattle/source/rattle/build/reference-fixture-work"
+    },
+    "original_flags": [
+      "--unproved"
+    ],
+    "source": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "stage0_sha": "8dc10e71c3414fc09e990b6f8d30c7ad57c9c18fa9c396a7c2404abe4af4d352"
+  },
+  "line_positions_differ": 10,
+  "new_phase": {
+    "A": {
+      "actual_completed_names": true,
+      "actual_paths": 843,
+      "actual_pre_mir": true,
+      "assembly_invoked": false,
+      "full_compiler_proof": false,
+      "mir_modules": 0,
+      "named_modules": 4,
+      "target_execution": false,
+      "work_raw_bytes": 363079759
+    },
+    "B": {
+      "actual_completed_names": true,
+      "actual_paths": 843,
+      "actual_pre_mir": true,
+      "assembly_invoked": false,
+      "full_compiler_proof": false,
+      "mir_modules": 0,
+      "named_modules": 4,
+      "target_execution": false,
+      "work_raw_bytes": 363079760
+    }
+  },
+  "new_raw_each_bytes": 4432,
+  "new_semantic_equivalence_not_asserted": true,
+  "old_raw_contents_available": false,
+  "original_gate_pass": false,
+  "path_comparisons": {
+    "A vs B": {
+      "all_paths": 843,
+      "delta": [
+        "Syntax100_access.log",
+        "Syntax100_core.log",
+        "src/Lib.antt"
+      ],
+      "exact_entries": 840,
+      "semantic_exact": 747,
+      "semantic_total": 748
+    },
+    "A vs cold": {
+      "all_paths": 843,
+      "delta": [
+        "Syntax100_access.log",
+        "Syntax100_core.log",
+        "src/Lib.antt"
+      ],
+      "exact_entries": 840,
+      "semantic_exact": 747,
+      "semantic_total": 748
+    },
+    "A vs previous": {
+      "all_paths": 843,
+      "delta": [
+        "Syntax100_access.log",
+        "Syntax100_core.log",
+        "src/Lib.antt"
+      ],
+      "exact_entries": 840,
+      "semantic_exact": 747,
+      "semantic_total": 748
+    },
+    "B vs cold": {
+      "all_paths": 843,
+      "delta": [
+        "Syntax100_access.log",
+        "Syntax100_core.log",
+        "src/Lib.antt"
+      ],
+      "exact_entries": 840,
+      "semantic_exact": 747,
+      "semantic_total": 748
+    },
+    "B vs previous": {
+      "all_paths": 843,
+      "delta": [
+        "Syntax100_access.log",
+        "Syntax100_core.log",
+        "src/Lib.antt"
+      ],
+      "exact_entries": 840,
+      "semantic_exact": 747,
+      "semantic_total": 748
+    }
+  },
+  "raw_lines_per_file": 185,
+  "raw_sha256": {
+    "A": "e37516598103595d72dda40e3a916266e45ea43a2120f14eb41ae6f41369bf22",
+    "B": "bc411145b4c6c70b6bc13780acbb38b3796f5ec78d8fb7f79e2cdbe96b8fc5ed",
+    "cold": "311cbdabff94b9cf7df470e930e4d7a0f9a3d54d0a6de303afe88e27e7ce7988",
+    "previous": "f86d0d2465cb9e4717ae4ab1f31b8c3d742dd877f7de7bbdc0a1b9982c9cceb0"
+  },
+  "resume_tested": false,
+  "unique_new_declarations": 185,
+  "verified_source_file_count": 403
+}
