@@ -1,0 +1,118 @@
+name: Ordered syntax publication v1 (63 actual syntax batches)
+on:
+  push:
+    branches: [review/ordered-syntax-publication-v1-full-20261226]
+    paths: ['.github/workflows/ordered-syntax-publication-full-v1.yml','universal/tools/ordered_syntax_publication_full_v1.py']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ordered-syntax-publication-v1-full-20261226
+  cancel-in-progress: false
+jobs:
+  validate-full-syntax-of-fixture:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: harness
+          sparse-checkout: |
+            universal/tools/reference_fixture_checkpoint.py
+            universal/tools/reference_listing_prefix_size.py
+            universal/tools/reference_listing_prefix_recover.py
+            universal/tools/reference_listing_prefix_phase_checkpoint.py
+            universal/tools/ordered_syntax_publication_full_v1.py
+            universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+      - name: Verify exact pinned inputs and ordinary syntax-only driver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile harness/universal/tools/ordered_syntax_publication_full_v1.py
+          gh api /repos/SmitVadodariya/rattle/actions/artifacts/17872629590/zip > "$RUNNER_TEMP/original.zip"
+          printf '%s  %s\n' 7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a "$RUNNER_TEMP/original.zip" | sha256sum -c -
+          python3 harness/universal/tools/ordered_syntax_publication_full_v1.py init "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+      - name: Cold actual 63 syntax batches, one worker
+        run: python3 harness/universal/tools/ordered_syntax_publication_full_v1.py r1 "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+      - name: Cold actual 63 syntax batches, two workers
+        run: python3 harness/universal/tools/ordered_syntax_publication_full_v1.py r2 "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+      - name: Stop after 31 ordinary syntax normalizations; save exact checkpoint
+        run: python3 harness/universal/tools/ordered_syntax_publication_full_v1.py stop "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+      - name: Reopen exact stopped checkpoint in fresh work and cache; finish 63 batches
+        run: python3 harness/universal/tools/ordered_syntax_publication_full_v1.py resume "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+      - name: Compare independent actual output bytes, preserve negative controls
+        run: python3 harness/universal/tools/ordered_syntax_publication_full_v1.py summarize "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+      - name: Preserve raw manifests, source driver, logs and verdict even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-full-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/ordered-syntax/identity.json
+            ${{ runner.temp }}/ordered-syntax/syntax-driver.sh
+            ${{ runner.temp }}/ordered-syntax/summary.json
+            ${{ runner.temp }}/ordered-syntax/r*/*.json
+            ${{ runner.temp }}/ordered-syntax/r*/logs
+            ${{ runner.temp }}/ordered-syntax/r*/resumed-logs
+            ${{ runner.temp }}/ordered-syntax/r*/work/src/Lib.antt
+            ${{ runner.temp }}/ordered-syntax/r*/restored/src/Lib.antt
+            ${{ runner.temp }}/ordered-syntax/r*/complete/manifest.json
+            ${{ runner.temp }}/ordered-syntax/r*/checkpoint/manifest.json
+      - name: Preserve exact r1-cold-one-worker work archive
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-full-r1-cold-one-worker-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/ordered-syntax/r1/complete
+      - name: Preserve exact r2-cold-two-worker work archive
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-full-r2-cold-two-worker-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/ordered-syntax/r2/complete
+      - name: Preserve exact r3-stopped-checkpoint work archive
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-full-r3-stopped-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/ordered-syntax/r3/checkpoint
+      - name: Preserve exact r3-resumed-complete work archive
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-full-r3-resumed-complete-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/ordered-syntax/r3/complete
+      - name: Preserve partial ordinary syntax data only if a gate fails
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-full-rejected-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          compression-level: 3
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/ordered-syntax/r*/work
+            ${{ runner.temp }}/ordered-syntax/r*/restored
