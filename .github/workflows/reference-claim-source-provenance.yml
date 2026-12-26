@@ -1,0 +1,164 @@
+name: Independent pinned claim-source provenance only
+on:
+  push:
+    branches: [universal/reference-fixture-checkpoint-20261226]
+    paths: ['.github/workflows/reference-claim-source-provenance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rattle-pinned-claim-source-provenance
+  cancel-in-progress: false
+jobs:
+  claim-source-provenance:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Retrieve the previously verified provenance manifest
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '1e81dfbae1e0f14e978cc518c4acccebb34368e2'
+          path: evidence
+          persist-credentials: false
+          sparse-checkout: universal/evidence/reference-listing-51814020259/claim-source-acquisition
+      - name: Read only the pinned original source files
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          path: original
+          persist-credentials: false
+      - name: Verify direct source bytes without invoking source code
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C original rev-parse HEAD)" = '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+          test "$(git -C original rev-parse HEAD^{tree})" = '9493ee9075eac51400db09d3dbdb5c37357a0a0f'
+          test "$(git -C evidence rev-parse HEAD)" = '1e81dfbae1e0f14e978cc518c4acccebb34368e2'
+          export PYTHONNOUSERSITE=1
+          python3 -I - <<'PY'
+          import csv, hashlib, json, os, re, stat, subprocess, sys, zipfile
+          from pathlib import Path
+
+          PIN = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+          ROOT_TREE = "9493ee9075eac51400db09d3dbdb5c37357a0a0f"
+          EVIDENCE_PIN = "1e81dfbae1e0f14e978cc518c4acccebb34368e2"
+          source = Path("original").resolve(strict=True)
+          evidence = Path("evidence/universal/evidence/reference-listing-51814020259/claim-source-acquisition").resolve(strict=True)
+          temp = Path(os.environ["RUNNER_TEMP"])
+          output = temp / "rattle-claim-source-provenance"
+          output.mkdir()
+          prepared = output / "source"
+          prepared.mkdir()
+          manifest = json.loads((evidence / "source-group-index.json").read_text())
+          expected = json.loads((evidence / "test-results.json").read_text())["manifest_and_sample_sha256"]
+          def sha256(raw): return hashlib.sha256(raw).hexdigest()
+          def git_blob(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+          def require(ok, reason):
+              if not ok: raise ValueError(reason)
+          require(manifest["upstream_commit"] == PIN and manifest["official_root_tree"] == ROOT_TREE, "wrong manifest pin")
+          for path, digest in expected.items():
+              if sha256((evidence / path).read_bytes()) != digest:
+                  raise ValueError("manifest checksum mismatch: " + path)
+          rows = []
+          for path in sorted((evidence / "mounts").glob("*.tsv")):
+              with path.open(encoding="utf-8", newline="") as f:
+                  rows.extend(csv.DictReader(f, delimiter="\t"))
+          require(len(rows) == len({r["source"] for r in rows}) == len({r["mount"] for r in rows}) == 1317, "source or destination set differs")
+          expected_source_set = {r["source"] for r in rows}
+          discovered = set()
+          for label, group in manifest["groups"].items():
+              base = source / group["source"]
+              for tree in group["specification_trees"]:
+                  directory = base / tree["path"]
+                  require(directory.is_dir() and not directory.is_symlink(), "source directory differs")
+                  count = 0
+                  for current, dirs, files in os.walk(directory, followlinks=False):
+                      require(not any((Path(current)/d).is_symlink() for d in dirs), "unexpected linked directory")
+                      for name in files:
+                          path = Path(current) / name
+                          require(path.is_symlink() or path.is_file(), "non-file input")
+                          discovered.add(path.relative_to(source).as_posix())
+                          count += 1
+                  require(count == tree["entries"], "tree entry count differs")
+              for item in group["optional_types"]:
+                  discovered.add(item["source"])
+          require(discovered == expected_source_set, "actual original source membership differs")
+          # Confirm optional declarations are not silently absent in our manifest.
+          for label in manifest["groups"]:
+              for suffix in ("types", "crate-declarations"):
+                  p = "rattle/bootstrap/recheck/types/" + label + "-" + suffix + ".antt"
+                  require((source / p).exists() == (p in expected_source_set), "optional declaration membership differs")
+
+          def safe_relative(name):
+              require(not name.startswith("/") and all(x not in ("", ".", "..") for x in name.split("/")), "unsafe source/destination path")
+              return Path(name)
+          receipts, links = [], []
+          for row in rows:
+              origin = source / safe_relative(row["source"])
+              resolved = origin.resolve(strict=True)
+              require(resolved.is_relative_to(source), "source resolves outside checkout")
+              require(resolved == source / safe_relative(row["resolved_source"]), "resolved source differs")
+              if row["mode"] == "120000":
+                  require(origin.is_symlink(), "required symbolic link absent")
+                  link_text = os.fsencode(os.readlink(origin))
+                  require(git_blob(link_text) == row["source_git_blob"], "original link bytes differ")
+                  links.append({"source": row["source"], "link_blob": git_blob(link_text), "link_target": os.fsdecode(link_text), "resolved_source": row["resolved_source"], "resolved_blob": row["materialized_git_blob"]})
+              else:
+                  require(not origin.is_symlink() and origin == resolved, "ordinary file redirected")
+                  require(row["mode"] in ("100644", "100755"), "unsupported mode")
+                  mode = "100755" if origin.stat().st_mode & stat.S_IXUSR else "100644"
+                  require(mode == row["mode"], "file mode differs")
+              raw = resolved.read_bytes()
+              require(len(raw) == int(row["materialized_bytes"]) and git_blob(raw) == row["materialized_git_blob"], "source bytes differ")
+              require(row["mode"] == "120000" or git_blob(raw) == row["source_git_blob"], "original blob differs")
+              dst = prepared / safe_relative(row["mount"])
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              dst.write_bytes(raw)
+              receipts.append({"mount": row["mount"], "bytes": len(raw), "git_blob": git_blob(raw), "sha256": sha256(raw)})
+          require(len(links) == 29 and sum(r["bytes"] for r in receipts) == 11293567, "direct source totals differ")
+
+          claim = (source / "rattle/bootstrap/recheck/claims/verified.antt").read_bytes()
+          require(len(claim) == 891 and git_blob(claim) == "5ea18cda2f5049e5f4e8ad5dcda96008e9dd79a4", "original program claim differs")
+          primary = {"Claim/src/Wanted.antt": claim, "Claim/src/Lib.antt": b"pub mod Wanted\npub mod All\n", "Claim/src/All.antt": b"use Claim.Wanted\n"}
+          for path, raw in primary.items():
+              dst = prepared / path
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              dst.write_bytes(raw)
+              receipts.append({"mount": path, "bytes": len(raw), "git_blob": git_blob(raw), "sha256": sha256(raw)})
+
+          # Run only our own previously committed, immutable provenance verifier.
+          checked = subprocess.run([sys.executable, "-I", str(evidence / "verify_claim_mounts.py"), str(prepared)], text=True, capture_output=True, check=True)
+          require("MATCH 1320 direct source files" in checked.stdout, "exact prior verifier did not confirm complete source set")
+          receipts.sort(key=lambda r: r["mount"])
+          links.sort(key=lambda r: r["source"])
+          archive = output / "claim-source-only.zip"
+          with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for record in receipts:
+                  zi = zipfile.ZipInfo("source/" + record["mount"], date_time=(1980, 1, 1, 0, 0, 0))
+                  zi.compress_type = zipfile.ZIP_DEFLATED
+                  zi.external_attr = (stat.S_IFREG | 0o644) << 16
+                  z.writestr(zi, (prepared / record["mount"]).read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+          payload = archive.read_bytes()
+          require(len(payload) < 16 * 1024 * 1024, "source-only ZIP exceeds budget")
+          with zipfile.ZipFile(archive) as z:
+              require(z.testzip() is None and z.namelist() == ["source/" + r["mount"] for r in receipts], "archive membership/CRC differs")
+              for record in receipts:
+                  raw = z.read("source/" + record["mount"])
+                  require(len(raw) == record["bytes"] and sha256(raw) == record["sha256"] and git_blob(raw) == record["git_blob"], "archive member differs")
+
+          data = {"source_commit": PIN, "source_tree": ROOT_TREE, "evidence_commit": EVIDENCE_PIN, "actual_original_direct_copied_files": 1317, "actual_original_direct_copied_bytes": 11293567, "links": links, "verified_direct_paths": len(receipts), "source_only_zip": {"bytes": len(payload), "sha256": sha256(payload)}, "manifest_sha256": expected, "files": receipts, "exact_verifier_output": checked.stdout, "provider_workflow_run_id": os.environ["GITHUB_RUN_ID"], "compiler_executed": False, "proof_checked": False, "claim_mount_project_json_checked": False, "transitive_libraries_checked": False, "scope": "Direct source-file provenance from pinned Git checkout; no upstream claim script or compiler executed."}
+          result = output / "receipt.json"
+          result.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          print(checked.stdout, end="")
+          print("exact copied files:", data["actual_original_direct_copied_files"], "exact linked original paths:", len(links), "archive bytes:", len(payload), "archive sha256:", sha256(payload))
+          PY
+      - name: Preserve verified source inputs and original receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: direct-claim-source-provenance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/rattle-claim-source-provenance/claim-source-only.zip
+            ${{ runner.temp }}/rattle-claim-source-provenance/receipt.json
+          if-no-files-found: error
+          retention-days: 7
