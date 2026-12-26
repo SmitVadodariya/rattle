@@ -1,0 +1,1512 @@
+﻿2026-12-26T10:38:08.3861501Z Current runner version: '2.338.2'
+2026-12-26T10:38:08.3890349Z ##[group]Runner Image Provisioner
+2026-12-26T10:38:08.3891344Z Hosted Compute Agent
+2026-12-26T10:38:08.3892146Z Version: 20261111.635
+2026-12-26T10:38:08.3892927Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-26T10:38:08.3893812Z Build Date: 2026-11-11T01:49:01Z
+2026-12-26T10:38:08.3894901Z Worker ID: {cc65c97b-43fd-4a5d-a78a-b7923f540ce0}
+2026-12-26T10:38:08.3895783Z Region: centralus
+2026-12-26T10:38:08.3896471Z Cloud: Azure
+2026-12-26T10:38:08.3897135Z ##[endgroup]
+2026-12-26T10:38:08.3899175Z ##[group]Operating System
+2026-12-26T10:38:08.3899984Z Ubuntu
+2026-12-26T10:38:08.3900576Z 24.04.5
+2026-12-26T10:38:08.3901208Z LTS
+2026-12-26T10:38:08.3901808Z ##[endgroup]
+2026-12-26T10:38:08.3902433Z ##[group]Runner Image
+2026-12-26T10:38:08.3903256Z Image: ubuntu-24.04
+2026-12-26T10:38:08.3903929Z Version: 20261129.29.1
+2026-12-26T10:38:08.3905805Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-26T10:38:08.3907857Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-26T10:38:08.3909170Z ##[endgroup]
+2026-12-26T10:38:08.3910684Z ##[group]GITHUB_TOKEN Permissions
+2026-12-26T10:38:08.3913230Z Actions: read
+2026-12-26T10:38:08.3913955Z Contents: read
+2026-12-26T10:38:08.3914924Z Metadata: read
+2026-12-26T10:38:08.3915573Z ##[endgroup]
+2026-12-26T10:38:08.3917921Z Secret source: Actions
+2026-12-26T10:38:08.3919002Z Cache mode: write
+2026-12-26T10:38:08.3920514Z Prepare workflow directory
+2026-12-26T10:38:08.4217193Z Prepare all required actions
+2026-12-26T10:38:08.4269191Z Getting action download info
+2026-12-26T10:38:08.7769400Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-26T10:38:08.9587710Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-26T10:38:09.2101222Z Complete job name: validate-full-syntax-of-fixture
+2026-12-26T10:38:09.2840638Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-26T10:38:09.2841509Z with:
+2026-12-26T10:38:09.2842011Z   path: harness
+2026-12-26T10:38:09.2844792Z   sparse-checkout: universal/tools/reference_fixture_checkpoint.py
+universal/tools/reference_listing_prefix_size.py
+universal/tools/reference_listing_prefix_recover.py
+universal/tools/reference_listing_prefix_phase_checkpoint.py
+universal/tools/ordered_syntax_publication_full_v1.py
+universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+
+2026-12-26T10:38:09.2847623Z   sparse-checkout-cone-mode: false
+2026-12-26T10:38:09.2848163Z   persist-credentials: false
+2026-12-26T10:38:09.2848671Z   repository: SmitVadodariya/rattle
+2026-12-26T10:38:09.2852668Z   token: ***
+2026-12-26T10:38:09.2853130Z   ssh-strict: true
+2026-12-26T10:38:09.2853600Z   ssh-user: git
+2026-12-26T10:38:09.2854045Z   clean: true
+2026-12-26T10:38:09.2854558Z   fetch-depth: 1
+2026-12-26T10:38:09.2855125Z   fetch-tags: false
+2026-12-26T10:38:09.2855559Z   show-progress: true
+2026-12-26T10:38:09.2856058Z   lfs: false
+2026-12-26T10:38:09.2856474Z   submodules: false
+2026-12-26T10:38:09.2856926Z   set-safe-directory: true
+2026-12-26T10:38:09.2857908Z ##[endgroup]
+2026-12-26T10:38:09.5496378Z Syncing repository: SmitVadodariya/rattle
+2026-12-26T10:38:09.5498778Z ##[group]Getting Git version info
+2026-12-26T10:38:09.5499524Z Working directory is '/home/runner/work/rattle/rattle/harness'
+2026-12-26T10:38:09.5500630Z [command]/usr/bin/git version
+2026-12-26T10:38:09.5606566Z git version 2.56.1
+2026-12-26T10:38:09.5612888Z ##[endgroup]
+2026-12-26T10:38:09.5625872Z Temporarily overriding HOME='/home/runner/work/_temp/9a8aa6de-f61a-45f7-82a8-e14e1a65838d' before making global git config changes
+2026-12-26T10:38:09.5628000Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T10:38:09.5629967Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle/harness
+2026-12-26T10:38:09.5683771Z ##[group]Initializing the repository
+2026-12-26T10:38:09.5685287Z [command]/usr/bin/git init /home/runner/work/rattle/rattle/harness
+2026-12-26T10:38:09.5818071Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-26T10:38:09.5819659Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-26T10:38:09.5820898Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-26T10:38:09.5821908Z hint: call:
+2026-12-26T10:38:09.5822786Z hint:
+2026-12-26T10:38:09.5823496Z hint: 	git config --global init.defaultBranch <name>
+2026-12-26T10:38:09.5824296Z hint:
+2026-12-26T10:38:09.5825478Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-26T10:38:09.5826811Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-26T10:38:09.5827898Z hint:
+2026-12-26T10:38:09.5828502Z hint: 	git branch -m <name>
+2026-12-26T10:38:09.5829183Z hint:
+2026-12-26T10:38:09.5830005Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-26T10:38:09.5835648Z Initialized empty Git repository in /home/runner/work/rattle/rattle/harness/.git/
+2026-12-26T10:38:09.5844988Z [command]/usr/bin/git remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-26T10:38:09.5895949Z ##[endgroup]
+2026-12-26T10:38:09.5897225Z ##[group]Disabling automatic garbage collection
+2026-12-26T10:38:09.5899658Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-26T10:38:09.5936967Z ##[endgroup]
+2026-12-26T10:38:09.5938055Z ##[group]Setting up auth
+2026-12-26T10:38:09.5944761Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T10:38:09.5990771Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T10:38:09.6346946Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T10:38:09.6400667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T10:38:09.6587903Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-26T10:38:09.6622449Z ##[endgroup]
+2026-12-26T10:38:09.6623390Z ##[group]Fetching the repository
+2026-12-26T10:38:09.6634484Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +f6b25f7d883ca1936e4a95f8eadc90565c36c93c:refs/remotes/origin/review/ordered-syntax-publication-v1-full-20261226
+2026-12-26T10:38:10.2456213Z From https://github.com/SmitVadodariya/rattle
+2026-12-26T10:38:10.2458702Z  * [new ref]         f6b25f7d883ca1936e4a95f8eadc90565c36c93c -> origin/review/ordered-syntax-publication-v1-full-20261226
+2026-12-26T10:38:10.2464280Z ##[endgroup]
+2026-12-26T10:38:10.2466025Z ##[group]Determining the checkout info
+2026-12-26T10:38:10.2467444Z ##[endgroup]
+2026-12-26T10:38:10.2468921Z ##[group]Setting up sparse checkout
+2026-12-26T10:38:10.2470146Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-26T10:38:10.2504657Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-26T10:38:10.2528199Z .git/info/sparse-checkout
+2026-12-26T10:38:10.2536078Z ##[endgroup]
+2026-12-26T10:38:10.2538273Z ##[group]Checking out the ref
+2026-12-26T10:38:10.2541144Z [command]/usr/bin/git checkout --progress --force -B review/ordered-syntax-publication-v1-full-20261226 refs/remotes/origin/review/ordered-syntax-publication-v1-full-20261226
+2026-12-26T10:38:10.7671835Z Switched to a new branch 'review/ordered-syntax-publication-v1-full-20261226'
+2026-12-26T10:38:10.7675134Z branch 'review/ordered-syntax-publication-v1-full-20261226' set up to track 'origin/review/ordered-syntax-publication-v1-full-20261226'.
+2026-12-26T10:38:10.7685088Z ##[endgroup]
+2026-12-26T10:38:10.7727169Z [command]/usr/bin/git log -1 --format=%H
+2026-12-26T10:38:10.7749527Z f6b25f7d883ca1936e4a95f8eadc90565c36c93c
+2026-12-26T10:38:10.7758443Z ##[group]Removing auth
+2026-12-26T10:38:10.7762036Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T10:38:10.7787674Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T10:38:10.8035124Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T10:38:10.8057492Z http.https://github.com/.extraheader
+2026-12-26T10:38:10.8065715Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-26T10:38:10.8142746Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T10:38:10.8390412Z ##[endgroup]
+2026-12-26T10:38:10.8618210Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-26T10:38:10.8618706Z with:
+2026-12-26T10:38:10.8619045Z   path: source
+2026-12-26T10:38:10.8619446Z   ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T10:38:10.8619883Z   persist-credentials: false
+2026-12-26T10:38:10.8620308Z   repository: SmitVadodariya/rattle
+2026-12-26T10:38:10.8623045Z   token: ***
+2026-12-26T10:38:10.8623368Z   ssh-strict: true
+2026-12-26T10:38:10.8623740Z   ssh-user: git
+2026-12-26T10:38:10.8624062Z   clean: true
+2026-12-26T10:38:10.8624615Z   sparse-checkout-cone-mode: true
+2026-12-26T10:38:10.8625011Z   fetch-depth: 1
+2026-12-26T10:38:10.8625329Z   fetch-tags: false
+2026-12-26T10:38:10.8625717Z   show-progress: true
+2026-12-26T10:38:10.8626110Z   lfs: false
+2026-12-26T10:38:10.8626451Z   submodules: false
+2026-12-26T10:38:10.8626790Z   set-safe-directory: true
+2026-12-26T10:38:10.8627130Z ##[endgroup]
+2026-12-26T10:38:10.9377411Z Syncing repository: SmitVadodariya/rattle
+2026-12-26T10:38:10.9381924Z ##[group]Getting Git version info
+2026-12-26T10:38:10.9382571Z Working directory is '/home/runner/work/rattle/rattle/source'
+2026-12-26T10:38:10.9411306Z [command]/usr/bin/git version
+2026-12-26T10:38:10.9446360Z git version 2.56.1
+2026-12-26T10:38:10.9463259Z ##[endgroup]
+2026-12-26T10:38:10.9475289Z Temporarily overriding HOME='/home/runner/work/_temp/a0c0ac36-1c01-4566-a952-a9e2b4367253' before making global git config changes
+2026-12-26T10:38:10.9476726Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T10:38:10.9477905Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle/source
+2026-12-26T10:38:10.9507917Z ##[group]Initializing the repository
+2026-12-26T10:38:10.9513217Z [command]/usr/bin/git init /home/runner/work/rattle/rattle/source
+2026-12-26T10:38:10.9547627Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-26T10:38:10.9549225Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-26T10:38:10.9552798Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-26T10:38:10.9554792Z hint: call:
+2026-12-26T10:38:10.9555518Z hint:
+2026-12-26T10:38:10.9556288Z hint: 	git config --global init.defaultBranch <name>
+2026-12-26T10:38:10.9557110Z hint:
+2026-12-26T10:38:10.9557945Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-26T10:38:10.9559374Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-26T10:38:10.9560361Z hint:
+2026-12-26T10:38:10.9561075Z hint: 	git branch -m <name>
+2026-12-26T10:38:10.9561746Z hint:
+2026-12-26T10:38:10.9562559Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-26T10:38:10.9564091Z Initialized empty Git repository in /home/runner/work/rattle/rattle/source/.git/
+2026-12-26T10:38:10.9568032Z [command]/usr/bin/git remote add origin https://github.com/SmitVadodariya/rattle
+2026-12-26T10:38:10.9582676Z ##[endgroup]
+2026-12-26T10:38:10.9583632Z ##[group]Disabling automatic garbage collection
+2026-12-26T10:38:10.9586476Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-26T10:38:10.9611859Z ##[endgroup]
+2026-12-26T10:38:10.9613555Z ##[group]Setting up auth
+2026-12-26T10:38:10.9616302Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T10:38:10.9641131Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T10:38:10.9856318Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T10:38:10.9877692Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T10:38:11.0079340Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-26T10:38:11.0112471Z ##[endgroup]
+2026-12-26T10:38:11.0113516Z ##[group]Fetching the repository
+2026-12-26T10:38:11.0121181Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T10:38:16.9602392Z From https://github.com/SmitVadodariya/rattle
+2026-12-26T10:38:16.9603685Z  * branch                3237c1496bb7566637d2bacf51c67d8c984d4e56 -> FETCH_HEAD
+2026-12-26T10:38:16.9607503Z ##[endgroup]
+2026-12-26T10:38:16.9608420Z ##[group]Determining the checkout info
+2026-12-26T10:38:16.9609489Z ##[endgroup]
+2026-12-26T10:38:16.9615961Z [command]/usr/bin/git sparse-checkout disable
+2026-12-26T10:38:16.9663885Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-26T10:38:16.9692716Z ##[group]Checking out the ref
+2026-12-26T10:38:16.9697065Z [command]/usr/bin/git checkout --progress --force 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T10:38:18.0676860Z Updating files:  25% (15020/59151)
+2026-12-26T10:38:18.1169653Z Updating files:  26% (15380/59151)
+2026-12-26T10:38:18.1745663Z Updating files:  27% (15971/59151)
+2026-12-26T10:38:18.2469991Z Updating files:  28% (16563/59151)
+2026-12-26T10:38:18.3186659Z Updating files:  29% (17154/59151)
+2026-12-26T10:38:18.3650556Z Updating files:  30% (17746/59151)
+2026-12-26T10:38:18.3972021Z Updating files:  31% (18337/59151)
+2026-12-26T10:38:18.4572150Z Updating files:  32% (18929/59151)
+2026-12-26T10:38:18.5301821Z Updating files:  33% (19520/59151)
+2026-12-26T10:38:18.5994199Z Updating files:  34% (20112/59151)
+2026-12-26T10:38:18.6520228Z Updating files:  35% (20703/59151)
+2026-12-26T10:38:18.7139729Z Updating files:  36% (21295/59151)
+2026-12-26T10:38:18.7469748Z Updating files:  37% (21886/59151)
+2026-12-26T10:38:18.7681982Z Updating files:  38% (22478/59151)
+2026-12-26T10:38:18.7972310Z Updating files:  39% (23069/59151)
+2026-12-26T10:38:18.8291141Z Updating files:  40% (23661/59151)
+2026-12-26T10:38:18.8541131Z Updating files:  41% (24252/59151)
+2026-12-26T10:38:18.9866279Z Updating files:  42% (24844/59151)
+2026-12-26T10:38:19.0156141Z Updating files:  43% (25435/59151)
+2026-12-26T10:38:19.0247163Z Updating files:  44% (26027/59151)
+2026-12-26T10:38:19.0418092Z Updating files:  44% (26253/59151)
+2026-12-26T10:38:19.0672000Z Updating files:  45% (26618/59151)
+2026-12-26T10:38:19.0980975Z Updating files:  46% (27210/59151)
+2026-12-26T10:38:19.1222721Z Updating files:  47% (27801/59151)
+2026-12-26T10:38:19.1577375Z Updating files:  48% (28393/59151)
+2026-12-26T10:38:19.1819242Z Updating files:  49% (28984/59151)
+2026-12-26T10:38:19.2087127Z Updating files:  50% (29576/59151)
+2026-12-26T10:38:19.2330975Z Updating files:  51% (30168/59151)
+2026-12-26T10:38:19.2545988Z Updating files:  52% (30759/59151)
+2026-12-26T10:38:19.2791905Z Updating files:  53% (31351/59151)
+2026-12-26T10:38:19.3071088Z Updating files:  54% (31942/59151)
+2026-12-26T10:38:19.3479318Z Updating files:  55% (32534/59151)
+2026-12-26T10:38:19.3740716Z Updating files:  56% (33125/59151)
+2026-12-26T10:38:19.3980451Z Updating files:  57% (33717/59151)
+2026-12-26T10:38:19.4150153Z Updating files:  58% (34308/59151)
+2026-12-26T10:38:19.4459909Z Updating files:  59% (34900/59151)
+2026-12-26T10:38:19.4688866Z Updating files:  60% (35491/59151)
+2026-12-26T10:38:19.5008322Z Updating files:  61% (36083/59151)
+2026-12-26T10:38:19.5239793Z Updating files:  62% (36674/59151)
+2026-12-26T10:38:19.5545558Z Updating files:  63% (37266/59151)
+2026-12-26T10:38:19.5852087Z Updating files:  64% (37857/59151)
+2026-12-26T10:38:19.6066363Z Updating files:  65% (38449/59151)
+2026-12-26T10:38:19.6368159Z Updating files:  66% (39040/59151)
+2026-12-26T10:38:19.6586985Z Updating files:  67% (39632/59151)
+2026-12-26T10:38:19.6795514Z Updating files:  68% (40223/59151)
+2026-12-26T10:38:19.7024648Z Updating files:  69% (40815/59151)
+2026-12-26T10:38:19.7219397Z Updating files:  70% (41406/59151)
+2026-12-26T10:38:19.8825357Z Updating files:  71% (41998/59151)
+2026-12-26T10:38:19.8987262Z Updating files:  72% (42589/59151)
+2026-12-26T10:38:19.9171818Z Updating files:  73% (43181/59151)
+2026-12-26T10:38:19.9385431Z Updating files:  74% (43772/59151)
+2026-12-26T10:38:19.9626263Z Updating files:  75% (44364/59151)
+2026-12-26T10:38:19.9844658Z Updating files:  76% (44955/59151)
+2026-12-26T10:38:20.0077978Z Updating files:  77% (45547/59151)
+2026-12-26T10:38:20.0246460Z Updating files:  78% (46138/59151)
+2026-12-26T10:38:20.0350344Z Updating files:  78% (46433/59151)
+2026-12-26T10:38:20.0678044Z Updating files:  79% (46730/59151)
+2026-12-26T10:38:20.0944448Z Updating files:  80% (47321/59151)
+2026-12-26T10:38:20.1116462Z Updating files:  81% (47913/59151)
+2026-12-26T10:38:20.1423212Z Updating files:  82% (48504/59151)
+2026-12-26T10:38:20.1700875Z Updating files:  83% (49096/59151)
+2026-12-26T10:38:20.1894866Z Updating files:  84% (49687/59151)
+2026-12-26T10:38:20.2223792Z Updating files:  85% (50279/59151)
+2026-12-26T10:38:20.2539499Z Updating files:  86% (50870/59151)
+2026-12-26T10:38:20.2765821Z Updating files:  87% (51462/59151)
+2026-12-26T10:38:20.3079466Z Updating files:  88% (52053/59151)
+2026-12-26T10:38:20.3216476Z Updating files:  89% (52645/59151)
+2026-12-26T10:38:20.3343645Z Updating files:  90% (53236/59151)
+2026-12-26T10:38:20.3459031Z Updating files:  91% (53828/59151)
+2026-12-26T10:38:20.3595646Z Updating files:  92% (54419/59151)
+2026-12-26T10:38:20.3709498Z Updating files:  93% (55011/59151)
+2026-12-26T10:38:20.8276201Z Updating files:  94% (55602/59151)
+2026-12-26T10:38:20.8445734Z Updating files:  95% (56194/59151)
+2026-12-26T10:38:20.8682444Z Updating files:  96% (56785/59151)
+2026-12-26T10:38:20.8936898Z Updating files:  97% (57377/59151)
+2026-12-26T10:38:20.9242001Z Updating files:  98% (57968/59151)
+2026-12-26T10:38:20.9516960Z Updating files:  99% (58560/59151)
+2026-12-26T10:38:20.9517383Z Updating files: 100% (59151/59151)
+2026-12-26T10:38:20.9517869Z Updating files: 100% (59151/59151), done.
+2026-12-26T10:38:21.0106111Z Note: switching to '3237c1496bb7566637d2bacf51c67d8c984d4e56'.
+2026-12-26T10:38:21.0107283Z 
+2026-12-26T10:38:21.0107681Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-26T10:38:21.0108328Z changes and commit them, and you can discard any commits you make in this
+2026-12-26T10:38:21.0108917Z state without impacting any branches by switching back to a branch.
+2026-12-26T10:38:21.0109248Z 
+2026-12-26T10:38:21.0109524Z If you want to create a new branch to retain commits you create, you may
+2026-12-26T10:38:21.0110103Z do so (now or later) by using -c with the switch command. Example:
+2026-12-26T10:38:21.0110458Z 
+2026-12-26T10:38:21.0110653Z   git switch -c <new-branch-name>
+2026-12-26T10:38:21.0111316Z 
+2026-12-26T10:38:21.0111501Z Or undo this operation with:
+2026-12-26T10:38:21.0111731Z 
+2026-12-26T10:38:21.0111881Z   git switch -
+2026-12-26T10:38:21.0112078Z 
+2026-12-26T10:38:21.0112421Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-26T10:38:21.0112777Z 
+2026-12-26T10:38:21.0112967Z HEAD is now at 3237c1496 Initial release
+2026-12-26T10:38:21.0147265Z ##[endgroup]
+2026-12-26T10:38:21.0179038Z [command]/usr/bin/git log -1 --format=%H
+2026-12-26T10:38:21.0202304Z 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-26T10:38:21.0213599Z ##[group]Removing auth
+2026-12-26T10:38:21.0217065Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T10:38:21.0246586Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T10:38:21.0501318Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T10:38:21.0524020Z http.https://github.com/.extraheader
+2026-12-26T10:38:21.0530108Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-26T10:38:21.0562754Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T10:38:21.0812007Z ##[endgroup]
+2026-12-26T10:38:21.0943001Z ##[group]Run set -euo pipefail
+2026-12-26T10:38:21.0943468Z [36;1mset -euo pipefail[0m
+2026-12-26T10:38:21.0943958Z [36;1mpython3 -m py_compile harness/universal/tools/ordered_syntax_publication_full_v1.py[0m
+2026-12-26T10:38:21.0944982Z [36;1mgh api /repos/SmitVadodariya/rattle/actions/artifacts/17872629590/zip > "$RUNNER_TEMP/original.zip"[0m
+2026-12-26T10:38:21.0945711Z [36;1mprintf '%s  %s\n' 7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a "$RUNNER_TEMP/original.zip" | sha256sum -c -[0m
+2026-12-26T10:38:21.0946874Z [36;1mpython3 harness/universal/tools/ordered_syntax_publication_full_v1.py init "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip[0m
+2026-12-26T10:38:21.0978411Z shell: /usr/bin/bash -e {0}
+2026-12-26T10:38:21.0978863Z env:
+2026-12-26T10:38:21.0981537Z   GH_TOKEN: ***
+2026-12-26T10:38:21.0981845Z ##[endgroup]
+2026-12-26T10:38:22.4702557Z /home/runner/work/_temp/original.zip: OK
+2026-12-26T10:38:36.4256884Z pinned source and immutable input identity verified
+2026-12-26T10:38:36.4373127Z ##[group]Run python3 harness/universal/tools/ordered_syntax_publication_full_v1.py r1 "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+2026-12-26T10:38:36.4374923Z [36;1mpython3 harness/universal/tools/ordered_syntax_publication_full_v1.py r1 "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip[0m
+2026-12-26T10:38:36.4402718Z shell: /usr/bin/bash -e {0}
+2026-12-26T10:38:36.4403106Z ##[endgroup]
+2026-12-26T10:38:37.5519947Z setup  0 
+2026-12-26T10:38:38.5856562Z step Syntax100_access 0 
+2026-12-26T10:38:39.5884269Z step Syntax100_core 0 
+2026-12-26T10:38:40.5911424Z step Syntax100_fixture 0 
+2026-12-26T10:38:41.5940349Z step Syntax100_os 0 
+2026-12-26T10:38:42.5968577Z step Syntax101_core 0 
+2026-12-26T10:38:43.5996832Z step Syntax102_core 0 
+2026-12-26T10:38:44.6024690Z step Syntax103_core 0 
+2026-12-26T10:38:45.6054664Z step Syntax104_core 0 
+2026-12-26T10:38:46.6085162Z step Syntax105_core 0 
+2026-12-26T10:38:47.6113403Z step Syntax106_core 0 
+2026-12-26T10:38:48.6142221Z step Syntax107_core 0 
+2026-12-26T10:38:49.6172627Z step Syntax108_core 0 
+2026-12-26T10:38:50.6201718Z step Syntax109_core 0 
+2026-12-26T10:38:51.6231172Z step Syntax110_core 0 
+2026-12-26T10:38:52.6262457Z step Syntax111_core 0 
+2026-12-26T10:38:53.6291126Z step Syntax112_core 0 
+2026-12-26T10:38:54.6319947Z step Syntax113_core 0 
+2026-12-26T10:38:55.6349641Z step Syntax114_core 0 
+2026-12-26T10:38:56.6377254Z step Syntax115_core 0 
+2026-12-26T10:38:57.6407328Z step Syntax116_core 0 
+2026-12-26T10:38:58.6436413Z step Syntax117_core 0 
+2026-12-26T10:38:59.6465784Z step Syntax118_core 0 
+2026-12-26T10:39:00.6493580Z step Syntax119_core 0 
+2026-12-26T10:39:01.6522628Z step Syntax120_core 0 
+2026-12-26T10:39:02.6552740Z step Syntax121_core 0 
+2026-12-26T10:39:03.6581285Z step Syntax122_core 0 
+2026-12-26T10:39:04.6609329Z step Syntax123_core 0 
+2026-12-26T10:39:05.6638650Z step Syntax124_core 0 
+2026-12-26T10:39:06.6668670Z step Syntax125_core 0 
+2026-12-26T10:39:07.6697705Z step Syntax126_core 0 
+2026-12-26T10:39:08.6724999Z step Syntax127_core 0 
+2026-12-26T10:39:09.6753322Z step Syntax128_core 0 
+2026-12-26T10:39:10.6781069Z step Syntax129_core 0 
+2026-12-26T10:39:11.6810428Z step Syntax130_core 0 
+2026-12-26T10:39:12.6840713Z step Syntax131_core 0 
+2026-12-26T10:39:13.6870303Z step Syntax132_core 0 
+2026-12-26T10:39:14.6900046Z step Syntax133_core 0 
+2026-12-26T10:39:15.6928881Z step Syntax134_core 0 
+2026-12-26T10:39:16.6959613Z step Syntax135_core 0 
+2026-12-26T10:39:17.6988211Z step Syntax136_core 0 
+2026-12-26T10:39:18.7017056Z step Syntax137_core 0 
+2026-12-26T10:39:19.7046453Z step Syntax138_core 0 
+2026-12-26T10:39:20.7075184Z step Syntax139_core 0 
+2026-12-26T10:39:21.7104961Z step Syntax140_core 0 
+2026-12-26T10:39:22.7133883Z step Syntax141_core 0 
+2026-12-26T10:39:23.7162637Z step Syntax142_core 0 
+2026-12-26T10:39:24.7191359Z step Syntax143_core 0 
+2026-12-26T10:39:25.7220638Z step Syntax144_core 0 
+2026-12-26T10:39:26.7249932Z step Syntax145_core 0 
+2026-12-26T10:39:27.7278863Z step Syntax146_core 0 
+2026-12-26T10:39:28.7309358Z step Syntax147_core 0 
+2026-12-26T10:39:29.7338370Z step Syntax148_core 0 
+2026-12-26T10:39:30.7368631Z step Syntax149_core 0 
+2026-12-26T10:39:31.7398071Z step Syntax150_core 0 
+2026-12-26T10:39:32.7428112Z step Syntax151_core 0 
+2026-12-26T10:39:33.7457595Z step Syntax152_core 0 
+2026-12-26T10:39:34.7487366Z step Syntax153_core 0 
+2026-12-26T10:39:35.7516436Z step Syntax154_core 0 
+2026-12-26T10:39:36.7547153Z step Syntax155_core 0 
+2026-12-26T10:39:37.7575536Z step Syntax156_core 0 
+2026-12-26T10:39:38.7605850Z step Syntax157_core 0 
+2026-12-26T10:39:39.7635101Z step Syntax158_core 0 
+2026-12-26T10:39:40.7662949Z step Syntax159_core 0 
+2026-12-26T10:39:44.8322340Z normalize Syntax100_access 0 
+2026-12-26T10:39:46.8408954Z normalize Syntax100_core 0 
+2026-12-26T10:39:47.8455465Z normalize Syntax100_fixture 0 
+2026-12-26T10:39:48.8501604Z normalize Syntax100_os 0 
+2026-12-26T10:39:50.8586756Z normalize Syntax101_core 0 
+2026-12-26T10:39:52.8668884Z normalize Syntax102_core 0 
+2026-12-26T10:39:54.8752682Z normalize Syntax103_core 0 
+2026-12-26T10:39:56.8838266Z normalize Syntax104_core 0 
+2026-12-26T10:39:58.8923565Z normalize Syntax105_core 0 
+2026-12-26T10:40:00.9013845Z normalize Syntax106_core 0 
+2026-12-26T10:40:02.9098748Z normalize Syntax107_core 0 
+2026-12-26T10:40:04.9182878Z normalize Syntax108_core 0 
+2026-12-26T10:40:06.9269808Z normalize Syntax109_core 0 
+2026-12-26T10:40:08.9355864Z normalize Syntax110_core 0 
+2026-12-26T10:40:10.9439455Z normalize Syntax111_core 0 
+2026-12-26T10:40:12.9527418Z normalize Syntax112_core 0 
+2026-12-26T10:40:13.9572038Z normalize Syntax113_core 0 
+2026-12-26T10:40:15.9657039Z normalize Syntax114_core 0 
+2026-12-26T10:40:17.9741168Z normalize Syntax115_core 0 
+2026-12-26T10:40:19.9827432Z normalize Syntax116_core 0 
+2026-12-26T10:40:21.9918584Z normalize Syntax117_core 0 
+2026-12-26T10:40:22.9964075Z normalize Syntax118_core 0 
+2026-12-26T10:40:24.0009446Z normalize Syntax119_core 0 
+2026-12-26T10:40:26.0095435Z normalize Syntax120_core 0 
+2026-12-26T10:40:28.0179058Z normalize Syntax121_core 0 
+2026-12-26T10:40:30.0271494Z normalize Syntax122_core 0 
+2026-12-26T10:40:32.0358957Z normalize Syntax123_core 0 
+2026-12-26T10:40:34.0444959Z normalize Syntax124_core 0 
+2026-12-26T10:40:36.0530913Z normalize Syntax125_core 0 
+2026-12-26T10:40:38.0628668Z normalize Syntax126_core 0 
+2026-12-26T10:40:39.0677221Z normalize Syntax127_core 0 
+2026-12-26T10:40:40.0725218Z normalize Syntax128_core 0 
+2026-12-26T10:40:41.0773215Z normalize Syntax129_core 0 
+2026-12-26T10:40:42.0823526Z normalize Syntax130_core 0 
+2026-12-26T10:40:43.0874149Z normalize Syntax131_core 0 
+2026-12-26T10:40:44.0919137Z normalize Syntax132_core 0 
+2026-12-26T10:40:46.1005813Z normalize Syntax133_core 0 
+2026-12-26T10:40:48.1091737Z normalize Syntax134_core 0 
+2026-12-26T10:40:50.1177689Z normalize Syntax135_core 0 
+2026-12-26T10:40:52.1265034Z normalize Syntax136_core 0 
+2026-12-26T10:40:54.1351879Z normalize Syntax137_core 0 
+2026-12-26T10:40:56.1443292Z normalize Syntax138_core 0 
+2026-12-26T10:40:58.1532165Z normalize Syntax139_core 0 
+2026-12-26T10:40:59.1581590Z normalize Syntax140_core 0 
+2026-12-26T10:41:01.1668763Z normalize Syntax141_core 0 
+2026-12-26T10:41:03.1758139Z normalize Syntax142_core 0 
+2026-12-26T10:41:05.1844481Z normalize Syntax143_core 0 
+2026-12-26T10:41:07.1932907Z normalize Syntax144_core 0 
+2026-12-26T10:41:09.2026139Z normalize Syntax145_core 0 
+2026-12-26T10:41:11.2117783Z normalize Syntax146_core 0 
+2026-12-26T10:41:13.2206896Z normalize Syntax147_core 0 
+2026-12-26T10:41:15.2296812Z normalize Syntax148_core 0 
+2026-12-26T10:41:17.2384120Z normalize Syntax149_core 0 
+2026-12-26T10:41:19.2468857Z normalize Syntax150_core 0 
+2026-12-26T10:41:21.2559571Z normalize Syntax151_core 0 
+2026-12-26T10:41:22.2612436Z normalize Syntax152_core 0 
+2026-12-26T10:41:24.2701429Z normalize Syntax153_core 0 
+2026-12-26T10:41:26.2794501Z normalize Syntax154_core 0 
+2026-12-26T10:41:28.2890477Z normalize Syntax155_core 0 
+2026-12-26T10:41:30.2983060Z normalize Syntax156_core 0 
+2026-12-26T10:41:32.3069009Z normalize Syntax157_core 0 
+2026-12-26T10:41:34.3157793Z normalize Syntax158_core 0 
+2026-12-26T10:41:35.3208147Z normalize Syntax159_core 0 
+2026-12-26T10:41:36.3845029Z publish Syntax100_access 0 
+2026-12-26T10:41:37.3892395Z publish Syntax100_core 0 
+2026-12-26T10:41:38.3943832Z publish Syntax100_fixture 0 
+2026-12-26T10:41:39.3990250Z publish Syntax100_os 0 
+2026-12-26T10:41:40.4038627Z publish Syntax101_core 0 
+2026-12-26T10:41:41.4087774Z publish Syntax102_core 0 
+2026-12-26T10:41:42.4134918Z publish Syntax103_core 0 
+2026-12-26T10:41:43.4188555Z publish Syntax104_core 0 
+2026-12-26T10:41:44.4240182Z publish Syntax105_core 0 
+2026-12-26T10:41:45.4292487Z publish Syntax106_core 0 
+2026-12-26T10:41:46.4339980Z publish Syntax107_core 0 
+2026-12-26T10:41:47.4388467Z publish Syntax108_core 0 
+2026-12-26T10:41:48.4435300Z publish Syntax109_core 0 
+2026-12-26T10:41:49.4483791Z publish Syntax110_core 0 
+2026-12-26T10:41:50.4533308Z publish Syntax111_core 0 
+2026-12-26T10:41:51.4585813Z publish Syntax112_core 0 
+2026-12-26T10:41:52.4634479Z publish Syntax113_core 0 
+2026-12-26T10:41:53.4684490Z publish Syntax114_core 0 
+2026-12-26T10:41:54.4735654Z publish Syntax115_core 0 
+2026-12-26T10:41:55.4783455Z publish Syntax116_core 0 
+2026-12-26T10:41:56.4833794Z publish Syntax117_core 0 
+2026-12-26T10:41:57.4888294Z publish Syntax118_core 0 
+2026-12-26T10:41:58.4941190Z publish Syntax119_core 0 
+2026-12-26T10:41:59.4992193Z publish Syntax120_core 0 
+2026-12-26T10:42:00.5043094Z publish Syntax121_core 0 
+2026-12-26T10:42:01.5094496Z publish Syntax122_core 0 
+2026-12-26T10:42:02.5139934Z publish Syntax123_core 0 
+2026-12-26T10:42:03.5189254Z publish Syntax124_core 0 
+2026-12-26T10:42:04.5237013Z publish Syntax125_core 0 
+2026-12-26T10:42:05.5286420Z publish Syntax126_core 0 
+2026-12-26T10:42:06.5339728Z publish Syntax127_core 0 
+2026-12-26T10:42:07.5388462Z publish Syntax128_core 0 
+2026-12-26T10:42:08.5439492Z publish Syntax129_core 0 
+2026-12-26T10:42:09.5491984Z publish Syntax130_core 0 
+2026-12-26T10:42:10.5541713Z publish Syntax131_core 0 
+2026-12-26T10:42:11.5594133Z publish Syntax132_core 0 
+2026-12-26T10:42:12.5642396Z publish Syntax133_core 0 
+2026-12-26T10:42:13.5696070Z publish Syntax134_core 0 
+2026-12-26T10:42:14.5750128Z publish Syntax135_core 0 
+2026-12-26T10:42:15.5799522Z publish Syntax136_core 0 
+2026-12-26T10:42:16.5853304Z publish Syntax137_core 0 
+2026-12-26T10:42:17.5902365Z publish Syntax138_core 0 
+2026-12-26T10:42:18.5954790Z publish Syntax139_core 0 
+2026-12-26T10:42:19.6006259Z publish Syntax140_core 0 
+2026-12-26T10:42:20.6055408Z publish Syntax141_core 0 
+2026-12-26T10:42:21.6109492Z publish Syntax142_core 0 
+2026-12-26T10:42:22.6162869Z publish Syntax143_core 0 
+2026-12-26T10:42:23.6211868Z publish Syntax144_core 0 
+2026-12-26T10:42:24.6262704Z publish Syntax145_core 0 
+2026-12-26T10:42:25.6311599Z publish Syntax146_core 0 
+2026-12-26T10:42:26.6363247Z publish Syntax147_core 0 
+2026-12-26T10:42:27.6412070Z publish Syntax148_core 0 
+2026-12-26T10:42:28.6461089Z publish Syntax149_core 0 
+2026-12-26T10:42:29.6513541Z publish Syntax150_core 0 
+2026-12-26T10:42:30.6563130Z publish Syntax151_core 0 
+2026-12-26T10:42:31.6615818Z publish Syntax152_core 0 
+2026-12-26T10:42:32.6664912Z publish Syntax153_core 0 
+2026-12-26T10:42:33.6713249Z publish Syntax154_core 0 
+2026-12-26T10:42:34.6764785Z publish Syntax155_core 0 
+2026-12-26T10:42:35.6811627Z publish Syntax156_core 0 
+2026-12-26T10:42:36.6865732Z publish Syntax157_core 0 
+2026-12-26T10:42:37.6916108Z publish Syntax158_core 0 
+2026-12-26T10:42:38.6970847Z publish Syntax159_core 0 
+2026-12-26T10:42:42.7313468Z check Syntax100_access 0 
+2026-12-26T10:42:43.7362599Z check Syntax100_core 0 
+2026-12-26T10:42:44.7410974Z check Syntax100_fixture 0 
+2026-12-26T10:42:45.7460555Z check Syntax100_os 0 
+2026-12-26T10:42:46.7510215Z check Syntax101_core 0 
+2026-12-26T10:42:47.7559862Z check Syntax102_core 0 
+2026-12-26T10:42:48.7607987Z check Syntax103_core 0 
+2026-12-26T10:42:49.7657203Z check Syntax104_core 0 
+2026-12-26T10:42:50.7705876Z check Syntax105_core 0 
+2026-12-26T10:42:51.7755527Z check Syntax106_core 0 
+2026-12-26T10:42:52.7804933Z check Syntax107_core 0 
+2026-12-26T10:42:53.7858009Z check Syntax108_core 0 
+2026-12-26T10:42:54.7907090Z check Syntax109_core 0 
+2026-12-26T10:42:55.7957868Z check Syntax110_core 0 
+2026-12-26T10:42:56.8005811Z check Syntax111_core 0 
+2026-12-26T10:42:57.8054850Z check Syntax112_core 0 
+2026-12-26T10:42:58.8102952Z check Syntax113_core 0 
+2026-12-26T10:42:59.8155199Z check Syntax114_core 0 
+2026-12-26T10:43:00.8202670Z check Syntax115_core 0 
+2026-12-26T10:43:01.8251998Z check Syntax116_core 0 
+2026-12-26T10:43:02.8301250Z check Syntax117_core 0 
+2026-12-26T10:43:03.8352560Z check Syntax118_core 0 
+2026-12-26T10:43:04.8400810Z check Syntax119_core 0 
+2026-12-26T10:43:05.8448508Z check Syntax120_core 0 
+2026-12-26T10:43:06.8497196Z check Syntax121_core 0 
+2026-12-26T10:43:07.8546244Z check Syntax122_core 0 
+2026-12-26T10:43:08.8594947Z check Syntax123_core 0 
+2026-12-26T10:43:09.8646030Z check Syntax124_core 0 
+2026-12-26T10:43:10.8692988Z check Syntax125_core 0 
+2026-12-26T10:43:11.8743225Z check Syntax126_core 0 
+2026-12-26T10:43:12.8792346Z check Syntax127_core 0 
+2026-12-26T10:43:13.8845475Z check Syntax128_core 0 
+2026-12-26T10:43:14.8896514Z check Syntax129_core 0 
+2026-12-26T10:43:15.8946467Z check Syntax130_core 0 
+2026-12-26T10:43:16.8995504Z check Syntax131_core 0 
+2026-12-26T10:43:17.9047809Z check Syntax132_core 0 
+2026-12-26T10:43:18.9095386Z check Syntax133_core 0 
+2026-12-26T10:43:19.9145767Z check Syntax134_core 0 
+2026-12-26T10:43:20.9195521Z check Syntax135_core 0 
+2026-12-26T10:43:21.9245728Z check Syntax136_core 0 
+2026-12-26T10:43:22.9295271Z check Syntax137_core 0 
+2026-12-26T10:43:23.9344506Z check Syntax138_core 0 
+2026-12-26T10:43:24.9392650Z check Syntax139_core 0 
+2026-12-26T10:43:25.9443137Z check Syntax140_core 0 
+2026-12-26T10:43:26.9494497Z check Syntax141_core 0 
+2026-12-26T10:43:27.9545495Z check Syntax142_core 0 
+2026-12-26T10:43:28.9594905Z check Syntax143_core 0 
+2026-12-26T10:43:29.9645290Z check Syntax144_core 0 
+2026-12-26T10:43:30.9693297Z check Syntax145_core 0 
+2026-12-26T10:43:31.9744191Z check Syntax146_core 0 
+2026-12-26T10:43:32.9793664Z check Syntax147_core 0 
+2026-12-26T10:43:33.9842059Z check Syntax148_core 0 
+2026-12-26T10:43:34.9891324Z check Syntax149_core 0 
+2026-12-26T10:43:35.9942454Z check Syntax150_core 0 
+2026-12-26T10:43:36.9991615Z check Syntax151_core 0 
+2026-12-26T10:43:38.0042890Z check Syntax152_core 0 
+2026-12-26T10:43:39.0092737Z check Syntax153_core 0 
+2026-12-26T10:43:40.0142376Z check Syntax154_core 0 
+2026-12-26T10:43:41.0191775Z check Syntax155_core 0 
+2026-12-26T10:43:42.0242303Z check Syntax156_core 0 
+2026-12-26T10:43:43.0291622Z check Syntax157_core 0 
+2026-12-26T10:43:44.0341243Z check Syntax158_core 0 
+2026-12-26T10:43:45.0390089Z check Syntax159_core 0 
+2026-12-26T10:43:45.1762666Z checkpoint files=723 bytes=38690481
+2026-12-26T10:43:45.5007033Z ##[group]Run python3 harness/universal/tools/ordered_syntax_publication_full_v1.py r2 "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+2026-12-26T10:43:45.5008646Z [36;1mpython3 harness/universal/tools/ordered_syntax_publication_full_v1.py r2 "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip[0m
+2026-12-26T10:43:45.5034901Z shell: /usr/bin/bash -e {0}
+2026-12-26T10:43:45.5035286Z ##[endgroup]
+2026-12-26T10:43:46.6097161Z setup  0 
+2026-12-26T10:43:47.6415857Z step Syntax100_access 0 
+2026-12-26T10:43:48.6444278Z step Syntax100_core 0 
+2026-12-26T10:43:49.6473043Z step Syntax100_fixture 0 
+2026-12-26T10:43:50.6501908Z step Syntax100_os 0 
+2026-12-26T10:43:51.6529569Z step Syntax101_core 0 
+2026-12-26T10:43:52.6557933Z step Syntax102_core 0 
+2026-12-26T10:43:53.6586374Z step Syntax103_core 0 
+2026-12-26T10:43:54.6615136Z step Syntax104_core 0 
+2026-12-26T10:43:55.6642809Z step Syntax105_core 0 
+2026-12-26T10:43:56.6671635Z step Syntax106_core 0 
+2026-12-26T10:43:57.6701675Z step Syntax107_core 0 
+2026-12-26T10:43:58.6729467Z step Syntax108_core 0 
+2026-12-26T10:43:59.6757932Z step Syntax109_core 0 
+2026-12-26T10:44:00.6786109Z step Syntax110_core 0 
+2026-12-26T10:44:01.6815905Z step Syntax111_core 0 
+2026-12-26T10:44:02.6844029Z step Syntax112_core 0 
+2026-12-26T10:44:03.6872152Z step Syntax113_core 0 
+2026-12-26T10:44:04.6902768Z step Syntax114_core 0 
+2026-12-26T10:44:05.6929309Z step Syntax115_core 0 
+2026-12-26T10:44:06.6959343Z step Syntax116_core 0 
+2026-12-26T10:44:07.6987444Z step Syntax117_core 0 
+2026-12-26T10:44:08.7017178Z step Syntax118_core 0 
+2026-12-26T10:44:09.7046668Z step Syntax119_core 0 
+2026-12-26T10:44:10.7074664Z step Syntax120_core 0 
+2026-12-26T10:44:11.7105228Z step Syntax121_core 0 
+2026-12-26T10:44:12.7133168Z step Syntax122_core 0 
+2026-12-26T10:44:13.7161759Z step Syntax123_core 0 
+2026-12-26T10:44:14.7191006Z step Syntax124_core 0 
+2026-12-26T10:44:15.7220202Z step Syntax125_core 0 
+2026-12-26T10:44:16.7249888Z step Syntax126_core 0 
+2026-12-26T10:44:17.7279298Z step Syntax127_core 0 
+2026-12-26T10:44:18.7308897Z step Syntax128_core 0 
+2026-12-26T10:44:19.7337538Z step Syntax129_core 0 
+2026-12-26T10:44:20.7368058Z step Syntax130_core 0 
+2026-12-26T10:44:21.7396734Z step Syntax131_core 0 
+2026-12-26T10:44:22.7428262Z step Syntax132_core 0 
+2026-12-26T10:44:23.7457947Z step Syntax133_core 0 
+2026-12-26T10:44:24.7488414Z step Syntax134_core 0 
+2026-12-26T10:44:25.7518888Z step Syntax135_core 0 
+2026-12-26T10:44:26.7548266Z step Syntax136_core 0 
+2026-12-26T10:44:27.7577274Z step Syntax137_core 0 
+2026-12-26T10:44:28.7607679Z step Syntax138_core 0 
+2026-12-26T10:44:29.7637271Z step Syntax139_core 0 
+2026-12-26T10:44:30.7666631Z step Syntax140_core 0 
+2026-12-26T10:44:31.7697944Z step Syntax141_core 0 
+2026-12-26T10:44:32.7725600Z step Syntax142_core 0 
+2026-12-26T10:44:33.7754130Z step Syntax143_core 0 
+2026-12-26T10:44:34.7783657Z step Syntax144_core 0 
+2026-12-26T10:44:35.7812904Z step Syntax145_core 0 
+2026-12-26T10:44:36.7841584Z step Syntax146_core 0 
+2026-12-26T10:44:37.7873316Z step Syntax147_core 0 
+2026-12-26T10:44:38.7900607Z step Syntax148_core 0 
+2026-12-26T10:44:39.7929743Z step Syntax149_core 0 
+2026-12-26T10:44:40.7958782Z step Syntax150_core 0 
+2026-12-26T10:44:41.7989074Z step Syntax151_core 0 
+2026-12-26T10:44:42.8022407Z step Syntax152_core 0 
+2026-12-26T10:44:43.8049373Z step Syntax153_core 0 
+2026-12-26T10:44:44.8078457Z step Syntax154_core 0 
+2026-12-26T10:44:45.8107263Z step Syntax155_core 0 
+2026-12-26T10:44:46.8137980Z step Syntax156_core 0 
+2026-12-26T10:44:47.8168581Z step Syntax157_core 0 
+2026-12-26T10:44:48.8195626Z step Syntax158_core 0 
+2026-12-26T10:44:49.8224141Z step Syntax159_core 0 
+2026-12-26T10:44:55.9303986Z normalize Syntax100_access 0 
+2026-12-26T10:44:56.9358844Z normalize Syntax100_fixture 0 
+2026-12-26T10:44:56.9437520Z normalize Syntax100_core 0 
+2026-12-26T10:44:57.9406441Z normalize Syntax100_os 0 
+2026-12-26T10:44:58.9539275Z normalize Syntax101_core 0 
+2026-12-26T10:44:59.9501735Z normalize Syntax102_core 0 
+2026-12-26T10:45:00.9645629Z normalize Syntax103_core 0 
+2026-12-26T10:45:01.9595733Z normalize Syntax104_core 0 
+2026-12-26T10:45:02.9748006Z normalize Syntax105_core 0 
+2026-12-26T10:45:03.9692327Z normalize Syntax106_core 0 
+2026-12-26T10:45:04.9841569Z normalize Syntax107_core 0 
+2026-12-26T10:45:05.9790830Z normalize Syntax108_core 0 
+2026-12-26T10:45:06.9954876Z normalize Syntax109_core 0 
+2026-12-26T10:45:07.9887020Z normalize Syntax110_core 0 
+2026-12-26T10:45:09.0048220Z normalize Syntax111_core 0 
+2026-12-26T10:45:09.9986522Z normalize Syntax112_core 0 
+2026-12-26T10:45:10.0099292Z normalize Syntax113_core 0 
+2026-12-26T10:45:12.0082308Z normalize Syntax114_core 0 
+2026-12-26T10:45:12.0195702Z normalize Syntax115_core 0 
+2026-12-26T10:45:14.0179867Z normalize Syntax116_core 0 
+2026-12-26T10:45:14.0296749Z normalize Syntax117_core 0 
+2026-12-26T10:45:15.0348007Z normalize Syntax119_core 0 
+2026-12-26T10:45:16.0264014Z normalize Syntax118_core 0 
+2026-12-26T10:45:17.0435627Z normalize Syntax120_core 0 
+2026-12-26T10:45:18.0362225Z normalize Syntax121_core 0 
+2026-12-26T10:45:19.0592241Z normalize Syntax122_core 0 
+2026-12-26T10:45:20.0458888Z normalize Syntax123_core 0 
+2026-12-26T10:45:21.0697683Z normalize Syntax124_core 0 
+2026-12-26T10:45:22.0556423Z normalize Syntax125_core 0 
+2026-12-26T10:45:23.0617237Z normalize Syntax127_core 0 
+2026-12-26T10:45:23.0802862Z normalize Syntax126_core 0 
+2026-12-26T10:45:24.0661842Z normalize Syntax128_core 0 
+2026-12-26T10:45:24.0862870Z normalize Syntax129_core 0 
+2026-12-26T10:45:25.0707595Z normalize Syntax130_core 0 
+2026-12-26T10:45:25.0912971Z normalize Syntax131_core 0 
+2026-12-26T10:45:27.0814678Z normalize Syntax132_core 0 
+2026-12-26T10:45:27.1000595Z normalize Syntax133_core 0 
+2026-12-26T10:45:29.0913113Z normalize Syntax134_core 0 
+2026-12-26T10:45:29.1102518Z normalize Syntax135_core 0 
+2026-12-26T10:45:31.1013151Z normalize Syntax136_core 0 
+2026-12-26T10:45:31.1205653Z normalize Syntax137_core 0 
+2026-12-26T10:45:33.1113066Z normalize Syntax138_core 0 
+2026-12-26T10:45:33.1306449Z normalize Syntax139_core 0 
+2026-12-26T10:45:34.1162375Z normalize Syntax140_core 0 
+2026-12-26T10:45:35.1412987Z normalize Syntax141_core 0 
+2026-12-26T10:45:36.1260050Z normalize Syntax142_core 0 
+2026-12-26T10:45:37.1517126Z normalize Syntax143_core 0 
+2026-12-26T10:45:38.1362297Z normalize Syntax144_core 0 
+2026-12-26T10:45:39.1622800Z normalize Syntax145_core 0 
+2026-12-26T10:45:40.1464032Z normalize Syntax146_core 0 
+2026-12-26T10:45:41.1741816Z normalize Syntax147_core 0 
+2026-12-26T10:45:42.1565196Z normalize Syntax148_core 0 
+2026-12-26T10:45:43.1834827Z normalize Syntax149_core 0 
+2026-12-26T10:45:44.1666854Z normalize Syntax150_core 0 
+2026-12-26T10:45:45.1729034Z normalize Syntax152_core 0 
+2026-12-26T10:45:45.1955724Z normalize Syntax151_core 0 
+2026-12-26T10:45:47.1830407Z normalize Syntax153_core 0 
+2026-12-26T10:45:47.2037690Z normalize Syntax154_core 0 
+2026-12-26T10:45:49.1932943Z normalize Syntax155_core 0 
+2026-12-26T10:45:49.2155640Z normalize Syntax156_core 0 
+2026-12-26T10:45:51.2238292Z normalize Syntax158_core 0 
+2026-12-26T10:45:52.2078544Z normalize Syntax157_core 0 
+2026-12-26T10:45:52.2296953Z normalize Syntax159_core 0 
+2026-12-26T10:45:53.2929192Z publish Syntax100_access 0 
+2026-12-26T10:45:54.2981216Z publish Syntax100_core 0 
+2026-12-26T10:45:55.3030367Z publish Syntax100_fixture 0 
+2026-12-26T10:45:56.3078991Z publish Syntax100_os 0 
+2026-12-26T10:45:57.3132058Z publish Syntax101_core 0 
+2026-12-26T10:45:58.3182996Z publish Syntax102_core 0 
+2026-12-26T10:45:59.3230887Z publish Syntax103_core 0 
+2026-12-26T10:46:00.3283924Z publish Syntax104_core 0 
+2026-12-26T10:46:01.3332726Z publish Syntax105_core 0 
+2026-12-26T10:46:02.3386216Z publish Syntax106_core 0 
+2026-12-26T10:46:03.3435364Z publish Syntax107_core 0 
+2026-12-26T10:46:04.3485486Z publish Syntax108_core 0 
+2026-12-26T10:46:05.3535780Z publish Syntax109_core 0 
+2026-12-26T10:46:06.3585977Z publish Syntax110_core 0 
+2026-12-26T10:46:07.3634156Z publish Syntax111_core 0 
+2026-12-26T10:46:08.3687750Z publish Syntax112_core 0 
+2026-12-26T10:46:09.3739243Z publish Syntax113_core 0 
+2026-12-26T10:46:10.3792071Z publish Syntax114_core 0 
+2026-12-26T10:46:11.3842635Z publish Syntax115_core 0 
+2026-12-26T10:46:12.3888543Z publish Syntax116_core 0 
+2026-12-26T10:46:13.3937561Z publish Syntax117_core 0 
+2026-12-26T10:46:14.3989569Z publish Syntax118_core 0 
+2026-12-26T10:46:15.4038814Z publish Syntax119_core 0 
+2026-12-26T10:46:16.4087608Z publish Syntax120_core 0 
+2026-12-26T10:46:17.4135793Z publish Syntax121_core 0 
+2026-12-26T10:46:18.4189832Z publish Syntax122_core 0 
+2026-12-26T10:46:19.4238998Z publish Syntax123_core 0 
+2026-12-26T10:46:20.4291054Z publish Syntax124_core 0 
+2026-12-26T10:46:21.4345488Z publish Syntax125_core 0 
+2026-12-26T10:46:22.4398128Z publish Syntax126_core 0 
+2026-12-26T10:46:23.4451975Z publish Syntax127_core 0 
+2026-12-26T10:46:24.4500438Z publish Syntax128_core 0 
+2026-12-26T10:46:25.4550681Z publish Syntax129_core 0 
+2026-12-26T10:46:26.4600091Z publish Syntax130_core 0 
+2026-12-26T10:46:27.4653045Z publish Syntax131_core 0 
+2026-12-26T10:46:28.4705739Z publish Syntax132_core 0 
+2026-12-26T10:46:29.4759196Z publish Syntax133_core 0 
+2026-12-26T10:46:30.4807677Z publish Syntax134_core 0 
+2026-12-26T10:46:31.4861143Z publish Syntax135_core 0 
+2026-12-26T10:46:32.4913502Z publish Syntax136_core 0 
+2026-12-26T10:46:33.4961785Z publish Syntax137_core 0 
+2026-12-26T10:46:34.5009933Z publish Syntax138_core 0 
+2026-12-26T10:46:35.5063982Z publish Syntax139_core 0 
+2026-12-26T10:46:36.5117891Z publish Syntax140_core 0 
+2026-12-26T10:46:37.5171894Z publish Syntax141_core 0 
+2026-12-26T10:46:38.5221066Z publish Syntax142_core 0 
+2026-12-26T10:46:39.5272585Z publish Syntax143_core 0 
+2026-12-26T10:46:40.5321882Z publish Syntax144_core 0 
+2026-12-26T10:46:41.5372898Z publish Syntax145_core 0 
+2026-12-26T10:46:42.5421778Z publish Syntax146_core 0 
+2026-12-26T10:46:43.5473983Z publish Syntax147_core 0 
+2026-12-26T10:46:44.5523657Z publish Syntax148_core 0 
+2026-12-26T10:46:45.5572373Z publish Syntax149_core 0 
+2026-12-26T10:46:46.5622279Z publish Syntax150_core 0 
+2026-12-26T10:46:47.5674631Z publish Syntax151_core 0 
+2026-12-26T10:46:48.5725948Z publish Syntax152_core 0 
+2026-12-26T10:46:49.5777353Z publish Syntax153_core 0 
+2026-12-26T10:46:50.5828350Z publish Syntax154_core 0 
+2026-12-26T10:46:51.5880023Z publish Syntax155_core 0 
+2026-12-26T10:46:52.5928876Z publish Syntax156_core 0 
+2026-12-26T10:46:53.5978921Z publish Syntax157_core 0 
+2026-12-26T10:46:54.6032633Z publish Syntax158_core 0 
+2026-12-26T10:46:55.6085649Z publish Syntax159_core 0 
+2026-12-26T10:46:59.6390964Z check Syntax100_access 0 
+2026-12-26T10:47:00.6443109Z check Syntax100_core 0 
+2026-12-26T10:47:01.6490495Z check Syntax100_fixture 0 
+2026-12-26T10:47:02.6540365Z check Syntax100_os 0 
+2026-12-26T10:47:03.6589653Z check Syntax101_core 0 
+2026-12-26T10:47:04.6639229Z check Syntax102_core 0 
+2026-12-26T10:47:05.6688932Z check Syntax103_core 0 
+2026-12-26T10:47:06.6738921Z check Syntax104_core 0 
+2026-12-26T10:47:07.6788340Z check Syntax105_core 0 
+2026-12-26T10:47:08.6837903Z check Syntax106_core 0 
+2026-12-26T10:47:09.6885515Z check Syntax107_core 0 
+2026-12-26T10:47:10.6936028Z check Syntax108_core 0 
+2026-12-26T10:47:11.6985599Z check Syntax109_core 0 
+2026-12-26T10:47:12.7031570Z check Syntax110_core 0 
+2026-12-26T10:47:13.7079793Z check Syntax111_core 0 
+2026-12-26T10:47:14.7129634Z check Syntax112_core 0 
+2026-12-26T10:47:15.7178390Z check Syntax113_core 0 
+2026-12-26T10:47:16.7229423Z check Syntax114_core 0 
+2026-12-26T10:47:17.7280353Z check Syntax115_core 0 
+2026-12-26T10:47:18.7328858Z check Syntax116_core 0 
+2026-12-26T10:47:19.7377786Z check Syntax117_core 0 
+2026-12-26T10:47:20.7427052Z check Syntax118_core 0 
+2026-12-26T10:47:21.7477519Z check Syntax119_core 0 
+2026-12-26T10:47:22.7526303Z check Syntax120_core 0 
+2026-12-26T10:47:23.7573983Z check Syntax121_core 0 
+2026-12-26T10:47:24.7624792Z check Syntax122_core 0 
+2026-12-26T10:47:25.7681805Z check Syntax123_core 0 
+2026-12-26T10:47:26.7732494Z check Syntax124_core 0 
+2026-12-26T10:47:27.7781722Z check Syntax125_core 0 
+2026-12-26T10:47:28.7831529Z check Syntax126_core 0 
+2026-12-26T10:47:29.7881703Z check Syntax127_core 0 
+2026-12-26T10:47:30.7931426Z check Syntax128_core 0 
+2026-12-26T10:47:31.7981067Z check Syntax129_core 0 
+2026-12-26T10:47:32.8030765Z check Syntax130_core 0 
+2026-12-26T10:47:33.8079353Z check Syntax131_core 0 
+2026-12-26T10:47:34.8131511Z check Syntax132_core 0 
+2026-12-26T10:47:35.8179710Z check Syntax133_core 0 
+2026-12-26T10:47:36.8230273Z check Syntax134_core 0 
+2026-12-26T10:47:37.8281138Z check Syntax135_core 0 
+2026-12-26T10:47:38.8330700Z check Syntax136_core 0 
+2026-12-26T10:47:39.8380251Z check Syntax137_core 0 
+2026-12-26T10:47:40.8430940Z check Syntax138_core 0 
+2026-12-26T10:47:41.8480095Z check Syntax139_core 0 
+2026-12-26T10:47:42.8530394Z check Syntax140_core 0 
+2026-12-26T10:47:43.8580871Z check Syntax141_core 0 
+2026-12-26T10:47:44.8631079Z check Syntax142_core 0 
+2026-12-26T10:47:45.8682079Z check Syntax143_core 0 
+2026-12-26T10:47:46.8731482Z check Syntax144_core 0 
+2026-12-26T10:47:47.8782695Z check Syntax145_core 0 
+2026-12-26T10:47:48.8832220Z check Syntax146_core 0 
+2026-12-26T10:47:49.8882648Z check Syntax147_core 0 
+2026-12-26T10:47:50.8935012Z check Syntax148_core 0 
+2026-12-26T10:47:51.8985717Z check Syntax149_core 0 
+2026-12-26T10:47:52.9037160Z check Syntax150_core 0 
+2026-12-26T10:47:53.9087290Z check Syntax151_core 0 
+2026-12-26T10:47:54.9139939Z check Syntax152_core 0 
+2026-12-26T10:47:55.9189250Z check Syntax153_core 0 
+2026-12-26T10:47:56.9239071Z check Syntax154_core 0 
+2026-12-26T10:47:57.9288758Z check Syntax155_core 0 
+2026-12-26T10:47:58.9338690Z check Syntax156_core 0 
+2026-12-26T10:47:59.9391772Z check Syntax157_core 0 
+2026-12-26T10:48:00.9442754Z check Syntax158_core 0 
+2026-12-26T10:48:01.9498144Z check Syntax159_core 0 
+2026-12-26T10:48:02.0897062Z checkpoint files=723 bytes=38690481
+2026-12-26T10:48:02.4189628Z ##[group]Run python3 harness/universal/tools/ordered_syntax_publication_full_v1.py stop "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+2026-12-26T10:48:02.4191211Z [36;1mpython3 harness/universal/tools/ordered_syntax_publication_full_v1.py stop "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip[0m
+2026-12-26T10:48:02.4216184Z shell: /usr/bin/bash -e {0}
+2026-12-26T10:48:02.4216510Z ##[endgroup]
+2026-12-26T10:48:03.5315770Z setup  0 
+2026-12-26T10:48:04.5635693Z step Syntax100_access 0 
+2026-12-26T10:48:05.5662379Z step Syntax100_core 0 
+2026-12-26T10:48:06.5691824Z step Syntax100_fixture 0 
+2026-12-26T10:48:07.5722292Z step Syntax100_os 0 
+2026-12-26T10:48:08.5751550Z step Syntax101_core 0 
+2026-12-26T10:48:09.5779933Z step Syntax102_core 0 
+2026-12-26T10:48:10.5808680Z step Syntax103_core 0 
+2026-12-26T10:48:11.5837726Z step Syntax104_core 0 
+2026-12-26T10:48:12.5866323Z step Syntax105_core 0 
+2026-12-26T10:48:13.5894744Z step Syntax106_core 0 
+2026-12-26T10:48:14.5923134Z step Syntax107_core 0 
+2026-12-26T10:48:15.5952186Z step Syntax108_core 0 
+2026-12-26T10:48:16.5981198Z step Syntax109_core 0 
+2026-12-26T10:48:17.6011523Z step Syntax110_core 0 
+2026-12-26T10:48:18.6038908Z step Syntax111_core 0 
+2026-12-26T10:48:19.6067472Z step Syntax112_core 0 
+2026-12-26T10:48:20.6096028Z step Syntax113_core 0 
+2026-12-26T10:48:21.6124638Z step Syntax114_core 0 
+2026-12-26T10:48:22.6153779Z step Syntax115_core 0 
+2026-12-26T10:48:23.6184723Z step Syntax116_core 0 
+2026-12-26T10:48:24.6215555Z step Syntax117_core 0 
+2026-12-26T10:48:25.6243999Z step Syntax118_core 0 
+2026-12-26T10:48:26.6272002Z step Syntax119_core 0 
+2026-12-26T10:48:27.6302121Z step Syntax120_core 0 
+2026-12-26T10:48:28.6328522Z step Syntax121_core 0 
+2026-12-26T10:48:29.6358492Z step Syntax122_core 0 
+2026-12-26T10:48:30.6388126Z step Syntax123_core 0 
+2026-12-26T10:48:31.6421910Z step Syntax124_core 0 
+2026-12-26T10:48:32.6453215Z step Syntax125_core 0 
+2026-12-26T10:48:33.6482856Z step Syntax126_core 0 
+2026-12-26T10:48:34.6509984Z step Syntax127_core 0 
+2026-12-26T10:48:35.6539821Z step Syntax128_core 0 
+2026-12-26T10:48:36.6569291Z step Syntax129_core 0 
+2026-12-26T10:48:37.6597839Z step Syntax130_core 0 
+2026-12-26T10:48:38.6627321Z step Syntax131_core 0 
+2026-12-26T10:48:39.6657962Z step Syntax132_core 0 
+2026-12-26T10:48:40.6686545Z step Syntax133_core 0 
+2026-12-26T10:48:41.6717234Z step Syntax134_core 0 
+2026-12-26T10:48:42.6747503Z step Syntax135_core 0 
+2026-12-26T10:48:43.6776079Z step Syntax136_core 0 
+2026-12-26T10:48:44.6804897Z step Syntax137_core 0 
+2026-12-26T10:48:45.6833381Z step Syntax138_core 0 
+2026-12-26T10:48:46.6863282Z step Syntax139_core 0 
+2026-12-26T10:48:47.6893911Z step Syntax140_core 0 
+2026-12-26T10:48:48.6925166Z step Syntax141_core 0 
+2026-12-26T10:48:49.6954166Z step Syntax142_core 0 
+2026-12-26T10:48:50.6983810Z step Syntax143_core 0 
+2026-12-26T10:48:51.7015051Z step Syntax144_core 0 
+2026-12-26T10:48:52.7043563Z step Syntax145_core 0 
+2026-12-26T10:48:53.7072855Z step Syntax146_core 0 
+2026-12-26T10:48:54.7103379Z step Syntax147_core 0 
+2026-12-26T10:48:55.7131567Z step Syntax148_core 0 
+2026-12-26T10:48:56.7160578Z step Syntax149_core 0 
+2026-12-26T10:48:57.7191648Z step Syntax150_core 0 
+2026-12-26T10:48:58.7221565Z step Syntax151_core 0 
+2026-12-26T10:48:59.7253907Z step Syntax152_core 0 
+2026-12-26T10:49:00.7284089Z step Syntax153_core 0 
+2026-12-26T10:49:01.7313368Z step Syntax154_core 0 
+2026-12-26T10:49:02.7342688Z step Syntax155_core 0 
+2026-12-26T10:49:03.7373854Z step Syntax156_core 0 
+2026-12-26T10:49:04.7401886Z step Syntax157_core 0 
+2026-12-26T10:49:05.7433072Z step Syntax158_core 0 
+2026-12-26T10:49:06.7465146Z step Syntax159_core 0 
+2026-12-26T10:49:12.8591266Z normalize Syntax100_access 0 
+2026-12-26T10:49:13.8644522Z normalize Syntax100_fixture 0 
+2026-12-26T10:49:14.8616106Z normalize Syntax100_core 0 
+2026-12-26T10:49:14.8723559Z normalize Syntax100_os 0 
+2026-12-26T10:49:16.8710837Z normalize Syntax101_core 0 
+2026-12-26T10:49:16.8826198Z normalize Syntax102_core 0 
+2026-12-26T10:49:18.8807207Z normalize Syntax103_core 0 
+2026-12-26T10:49:18.8905317Z normalize Syntax104_core 0 
+2026-12-26T10:49:20.8903285Z normalize Syntax105_core 0 
+2026-12-26T10:49:20.9004921Z normalize Syntax106_core 0 
+2026-12-26T10:49:22.9001471Z normalize Syntax107_core 0 
+2026-12-26T10:49:22.9107917Z normalize Syntax108_core 0 
+2026-12-26T10:49:24.9106467Z normalize Syntax109_core 0 
+2026-12-26T10:49:24.9202385Z normalize Syntax110_core 0 
+2026-12-26T10:49:26.9206111Z normalize Syntax111_core 0 
+2026-12-26T10:49:26.9299632Z normalize Syntax112_core 0 
+2026-12-26T10:49:28.9315651Z normalize Syntax113_core 0 
+2026-12-26T10:49:28.9396090Z normalize Syntax114_core 0 
+2026-12-26T10:49:30.9418290Z normalize Syntax115_core 0 
+2026-12-26T10:49:30.9483103Z normalize Syntax116_core 0 
+2026-12-26T10:49:32.9516589Z normalize Syntax117_core 0 
+2026-12-26T10:49:32.9595402Z normalize Syntax118_core 0 
+2026-12-26T10:49:33.9564959Z normalize Syntax119_core 0 
+2026-12-26T10:49:34.9708517Z normalize Syntax120_core 0 
+2026-12-26T10:49:35.9660194Z normalize Syntax121_core 0 
+2026-12-26T10:49:36.9815806Z normalize Syntax122_core 0 
+2026-12-26T10:49:37.9764258Z normalize Syntax123_core 0 
+2026-12-26T10:49:38.9916603Z normalize Syntax124_core 0 
+2026-12-26T10:49:39.9864553Z normalize Syntax125_core 0 
+2026-12-26T10:49:40.9920634Z normalize Syntax127_core 0 
+2026-12-26T10:49:41.0059030Z normalize Syntax126_core 0 
+2026-12-26T10:49:41.1017672Z checkpoint files=596 bytes=20496366
+2026-12-26T10:49:41.2891523Z stop after 31 genuine normalizations; no result declarations
+2026-12-26T10:49:41.3005430Z ##[group]Run python3 harness/universal/tools/ordered_syntax_publication_full_v1.py resume "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+2026-12-26T10:49:41.3006907Z [36;1mpython3 harness/universal/tools/ordered_syntax_publication_full_v1.py resume "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip[0m
+2026-12-26T10:49:41.3031393Z shell: /usr/bin/bash -e {0}
+2026-12-26T10:49:41.3031625Z ##[endgroup]
+2026-12-26T10:49:48.6914181Z normalize Syntax128_core 0 
+2026-12-26T10:49:48.6944222Z normalize Syntax129_core 0 
+2026-12-26T10:49:49.6965676Z normalize Syntax130_core 0 
+2026-12-26T10:49:49.6999563Z normalize Syntax131_core 0 
+2026-12-26T10:49:51.7064692Z normalize Syntax132_core 0 
+2026-12-26T10:49:51.7085656Z normalize Syntax133_core 0 
+2026-12-26T10:49:53.7177685Z normalize Syntax134_core 0 
+2026-12-26T10:49:53.7185994Z normalize Syntax135_core 0 
+2026-12-26T10:49:55.7295400Z normalize Syntax136_core 0 
+2026-12-26T10:49:55.7299201Z normalize Syntax137_core 0 
+2026-12-26T10:49:57.7406833Z normalize Syntax138_core 0 
+2026-12-26T10:49:57.7409960Z normalize Syntax139_core 0 
+2026-12-26T10:49:58.7471708Z normalize Syntax140_core 0 
+2026-12-26T10:49:59.7525563Z normalize Syntax141_core 0 
+2026-12-26T10:50:00.7583453Z normalize Syntax142_core 0 
+2026-12-26T10:50:01.7640067Z normalize Syntax143_core 0 
+2026-12-26T10:50:02.7689830Z normalize Syntax144_core 0 
+2026-12-26T10:50:03.7759912Z normalize Syntax145_core 0 
+2026-12-26T10:50:04.7798539Z normalize Syntax146_core 0 
+2026-12-26T10:50:05.7858955Z normalize Syntax147_core 0 
+2026-12-26T10:50:06.7911496Z normalize Syntax148_core 0 
+2026-12-26T10:50:07.7970278Z normalize Syntax149_core 0 
+2026-12-26T10:50:08.8016897Z normalize Syntax150_core 0 
+2026-12-26T10:50:09.8077754Z normalize Syntax152_core 0 
+2026-12-26T10:50:09.8079928Z normalize Syntax151_core 0 
+2026-12-26T10:50:11.8195681Z normalize Syntax153_core 0 
+2026-12-26T10:50:11.8197782Z normalize Syntax154_core 0 
+2026-12-26T10:50:13.8314552Z normalize Syntax155_core 0 
+2026-12-26T10:50:13.8316687Z normalize Syntax156_core 0 
+2026-12-26T10:50:15.8429836Z normalize Syntax158_core 0 
+2026-12-26T10:50:16.8477931Z normalize Syntax157_core 0 
+2026-12-26T10:50:16.8483366Z normalize Syntax159_core 0 
+2026-12-26T10:50:17.9109359Z publish Syntax100_access 0 
+2026-12-26T10:50:18.9159297Z publish Syntax100_core 0 
+2026-12-26T10:50:19.9209205Z publish Syntax100_fixture 0 
+2026-12-26T10:50:20.9257181Z publish Syntax100_os 0 
+2026-12-26T10:50:21.9306191Z publish Syntax101_core 0 
+2026-12-26T10:50:22.9353540Z publish Syntax102_core 0 
+2026-12-26T10:50:23.9400207Z publish Syntax103_core 0 
+2026-12-26T10:50:24.9448719Z publish Syntax104_core 0 
+2026-12-26T10:50:25.9496061Z publish Syntax105_core 0 
+2026-12-26T10:50:26.9543237Z publish Syntax106_core 0 
+2026-12-26T10:50:27.9590952Z publish Syntax107_core 0 
+2026-12-26T10:50:28.9639469Z publish Syntax108_core 0 
+2026-12-26T10:50:29.9687442Z publish Syntax109_core 0 
+2026-12-26T10:50:30.9737338Z publish Syntax110_core 0 
+2026-12-26T10:50:31.9786270Z publish Syntax111_core 0 
+2026-12-26T10:50:32.9840294Z publish Syntax112_core 0 
+2026-12-26T10:50:33.9889873Z publish Syntax113_core 0 
+2026-12-26T10:50:34.9945651Z publish Syntax114_core 0 
+2026-12-26T10:50:35.9993424Z publish Syntax115_core 0 
+2026-12-26T10:50:37.0041184Z publish Syntax116_core 0 
+2026-12-26T10:50:38.0092472Z publish Syntax117_core 0 
+2026-12-26T10:50:39.0147038Z publish Syntax118_core 0 
+2026-12-26T10:50:40.0196259Z publish Syntax119_core 0 
+2026-12-26T10:50:41.0243602Z publish Syntax120_core 0 
+2026-12-26T10:50:42.0291947Z publish Syntax121_core 0 
+2026-12-26T10:50:43.0340586Z publish Syntax122_core 0 
+2026-12-26T10:50:44.0389109Z publish Syntax123_core 0 
+2026-12-26T10:50:45.0437232Z publish Syntax124_core 0 
+2026-12-26T10:50:46.0487301Z publish Syntax125_core 0 
+2026-12-26T10:50:47.0535350Z publish Syntax126_core 0 
+2026-12-26T10:50:48.0582654Z publish Syntax127_core 0 
+2026-12-26T10:50:49.0632061Z publish Syntax128_core 0 
+2026-12-26T10:50:50.0681861Z publish Syntax129_core 0 
+2026-12-26T10:50:51.0730330Z publish Syntax130_core 0 
+2026-12-26T10:50:52.0779432Z publish Syntax131_core 0 
+2026-12-26T10:50:53.0829254Z publish Syntax132_core 0 
+2026-12-26T10:50:54.0883549Z publish Syntax133_core 0 
+2026-12-26T10:50:55.0936554Z publish Syntax134_core 0 
+2026-12-26T10:50:56.0989263Z publish Syntax135_core 0 
+2026-12-26T10:50:57.1043120Z publish Syntax136_core 0 
+2026-12-26T10:50:58.1094184Z publish Syntax137_core 0 
+2026-12-26T10:50:59.1143089Z publish Syntax138_core 0 
+2026-12-26T10:51:00.1192186Z publish Syntax139_core 0 
+2026-12-26T10:51:01.1239080Z publish Syntax140_core 0 
+2026-12-26T10:51:02.1287315Z publish Syntax141_core 0 
+2026-12-26T10:51:03.1343038Z publish Syntax142_core 0 
+2026-12-26T10:51:04.1391312Z publish Syntax143_core 0 
+2026-12-26T10:51:05.1445081Z publish Syntax144_core 0 
+2026-12-26T10:51:06.1492580Z publish Syntax145_core 0 
+2026-12-26T10:51:07.1546869Z publish Syntax146_core 0 
+2026-12-26T10:51:08.1601202Z publish Syntax147_core 0 
+2026-12-26T10:51:09.1651431Z publish Syntax148_core 0 
+2026-12-26T10:51:10.1707217Z publish Syntax149_core 0 
+2026-12-26T10:51:11.1761682Z publish Syntax150_core 0 
+2026-12-26T10:51:12.1811463Z publish Syntax151_core 0 
+2026-12-26T10:51:13.1860145Z publish Syntax152_core 0 
+2026-12-26T10:51:14.1910528Z publish Syntax153_core 0 
+2026-12-26T10:51:15.1958501Z publish Syntax154_core 0 
+2026-12-26T10:51:16.2012251Z publish Syntax155_core 0 
+2026-12-26T10:51:17.2062929Z publish Syntax156_core 0 
+2026-12-26T10:51:18.2115017Z publish Syntax157_core 0 
+2026-12-26T10:51:19.2162538Z publish Syntax158_core 0 
+2026-12-26T10:51:20.2217144Z publish Syntax159_core 0 
+2026-12-26T10:51:24.2437618Z check Syntax100_access 0 
+2026-12-26T10:51:25.2485966Z check Syntax100_core 0 
+2026-12-26T10:51:26.2534579Z check Syntax100_fixture 0 
+2026-12-26T10:51:27.2583285Z check Syntax100_os 0 
+2026-12-26T10:51:28.2635938Z check Syntax101_core 0 
+2026-12-26T10:51:29.2681656Z check Syntax102_core 0 
+2026-12-26T10:51:30.2731573Z check Syntax103_core 0 
+2026-12-26T10:51:31.2779795Z check Syntax104_core 0 
+2026-12-26T10:51:32.2828295Z check Syntax105_core 0 
+2026-12-26T10:51:33.2876611Z check Syntax106_core 0 
+2026-12-26T10:51:34.2927715Z check Syntax107_core 0 
+2026-12-26T10:51:35.2978336Z check Syntax108_core 0 
+2026-12-26T10:51:36.3030507Z check Syntax109_core 0 
+2026-12-26T10:51:37.3080727Z check Syntax110_core 0 
+2026-12-26T10:51:38.3128333Z check Syntax111_core 0 
+2026-12-26T10:51:39.3178889Z check Syntax112_core 0 
+2026-12-26T10:51:40.3226947Z check Syntax113_core 0 
+2026-12-26T10:51:41.3274466Z check Syntax114_core 0 
+2026-12-26T10:51:42.3323279Z check Syntax115_core 0 
+2026-12-26T10:51:43.3371566Z check Syntax116_core 0 
+2026-12-26T10:51:44.3422708Z check Syntax117_core 0 
+2026-12-26T10:51:45.3473860Z check Syntax118_core 0 
+2026-12-26T10:51:46.3522434Z check Syntax119_core 0 
+2026-12-26T10:51:47.3571577Z check Syntax120_core 0 
+2026-12-26T10:51:48.3620412Z check Syntax121_core 0 
+2026-12-26T10:51:49.3669237Z check Syntax122_core 0 
+2026-12-26T10:51:50.3717530Z check Syntax123_core 0 
+2026-12-26T10:51:51.3766742Z check Syntax124_core 0 
+2026-12-26T10:51:52.3816814Z check Syntax125_core 0 
+2026-12-26T10:51:53.3865718Z check Syntax126_core 0 
+2026-12-26T10:51:54.3915211Z check Syntax127_core 0 
+2026-12-26T10:51:55.3964966Z check Syntax128_core 0 
+2026-12-26T10:51:56.4013557Z check Syntax129_core 0 
+2026-12-26T10:51:57.4062830Z check Syntax130_core 0 
+2026-12-26T10:51:58.4111909Z check Syntax131_core 0 
+2026-12-26T10:51:59.4160858Z check Syntax132_core 0 
+2026-12-26T10:52:00.4210262Z check Syntax133_core 0 
+2026-12-26T10:52:01.4258727Z check Syntax134_core 0 
+2026-12-26T10:52:02.4309250Z check Syntax135_core 0 
+2026-12-26T10:52:03.4357893Z check Syntax136_core 0 
+2026-12-26T10:52:04.4408692Z check Syntax137_core 0 
+2026-12-26T10:52:05.4459712Z check Syntax138_core 0 
+2026-12-26T10:52:06.4508811Z check Syntax139_core 0 
+2026-12-26T10:52:07.4558212Z check Syntax140_core 0 
+2026-12-26T10:52:08.4607298Z check Syntax141_core 0 
+2026-12-26T10:52:09.4657190Z check Syntax142_core 0 
+2026-12-26T10:52:10.4706670Z check Syntax143_core 0 
+2026-12-26T10:52:11.4757293Z check Syntax144_core 0 
+2026-12-26T10:52:12.4808704Z check Syntax145_core 0 
+2026-12-26T10:52:13.4858581Z check Syntax146_core 0 
+2026-12-26T10:52:14.4907327Z check Syntax147_core 0 
+2026-12-26T10:52:15.4956164Z check Syntax148_core 0 
+2026-12-26T10:52:16.5007675Z check Syntax149_core 0 
+2026-12-26T10:52:17.5057331Z check Syntax150_core 0 
+2026-12-26T10:52:18.5107880Z check Syntax151_core 0 
+2026-12-26T10:52:19.5156959Z check Syntax152_core 0 
+2026-12-26T10:52:20.5206281Z check Syntax153_core 0 
+2026-12-26T10:52:21.5256212Z check Syntax154_core 0 
+2026-12-26T10:52:22.5307097Z check Syntax155_core 0 
+2026-12-26T10:52:23.5358719Z check Syntax156_core 0 
+2026-12-26T10:52:24.5407313Z check Syntax157_core 0 
+2026-12-26T10:52:25.5455913Z check Syntax158_core 0 
+2026-12-26T10:52:26.5505689Z check Syntax159_core 0 
+2026-12-26T10:52:26.6881864Z checkpoint files=723 bytes=38690481
+2026-12-26T10:52:27.0188212Z ##[group]Run python3 harness/universal/tools/ordered_syntax_publication_full_v1.py summarize "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+2026-12-26T10:52:27.0189741Z [36;1mpython3 harness/universal/tools/ordered_syntax_publication_full_v1.py summarize "$RUNNER_TEMP/ordered-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip[0m
+2026-12-26T10:52:27.0214732Z shell: /usr/bin/bash -e {0}
+2026-12-26T10:52:27.0214984Z ##[endgroup]
+2026-12-26T10:52:27.1088417Z {
+2026-12-26T10:52:27.1088865Z   "protocol": "ordered-syntax-publication-v1",
+2026-12-26T10:52:27.1089323Z   "real_independently_generated_results": true,
+2026-12-26T10:52:27.1089687Z   "new_protocol_semantic_paths": 660,
+2026-12-26T10:52:27.1090351Z   "scope": "63 ordinary syntax tasks, 126 declarations of the three-crate fixture; not full compiler",
+2026-12-26T10:52:27.1090902Z   "trials": [
+2026-12-26T10:52:27.1091167Z     {
+2026-12-26T10:52:27.1091378Z       "completion_order": [
+2026-12-26T10:52:27.1091632Z         "Syntax100_access",
+2026-12-26T10:52:27.1091903Z         "Syntax100_core",
+2026-12-26T10:52:27.1092186Z         "Syntax100_fixture",
+2026-12-26T10:52:27.1092454Z         "Syntax100_os",
+2026-12-26T10:52:27.1092687Z         "Syntax101_core",
+2026-12-26T10:52:27.1092917Z         "Syntax102_core",
+2026-12-26T10:52:27.1093138Z         "Syntax103_core",
+2026-12-26T10:52:27.1093347Z         "Syntax104_core",
+2026-12-26T10:52:27.1093561Z         "Syntax105_core",
+2026-12-26T10:52:27.1093811Z         "Syntax106_core",
+2026-12-26T10:52:27.1094026Z         "Syntax107_core",
+2026-12-26T10:52:27.1094230Z         "Syntax108_core",
+2026-12-26T10:52:27.1094653Z         "Syntax109_core",
+2026-12-26T10:52:27.1094867Z         "Syntax110_core",
+2026-12-26T10:52:27.1095101Z         "Syntax111_core",
+2026-12-26T10:52:27.1095323Z         "Syntax112_core",
+2026-12-26T10:52:27.1095534Z         "Syntax113_core",
+2026-12-26T10:52:27.1096062Z         "Syntax114_core",
+2026-12-26T10:52:27.1096288Z         "Syntax115_core",
+2026-12-26T10:52:27.1096528Z         "Syntax116_core",
+2026-12-26T10:52:27.1096765Z         "Syntax117_core",
+2026-12-26T10:52:27.1097015Z         "Syntax118_core",
+2026-12-26T10:52:27.1097248Z         "Syntax119_core",
+2026-12-26T10:52:27.1097482Z         "Syntax120_core",
+2026-12-26T10:52:27.1097720Z         "Syntax121_core",
+2026-12-26T10:52:27.1097965Z         "Syntax122_core",
+2026-12-26T10:52:27.1098202Z         "Syntax123_core",
+2026-12-26T10:52:27.1098438Z         "Syntax124_core",
+2026-12-26T10:52:27.1098659Z         "Syntax125_core",
+2026-12-26T10:52:27.1098889Z         "Syntax126_core",
+2026-12-26T10:52:27.1099112Z         "Syntax127_core",
+2026-12-26T10:52:27.1099385Z         "Syntax128_core",
+2026-12-26T10:52:27.1099633Z         "Syntax129_core",
+2026-12-26T10:52:27.1099877Z         "Syntax130_core",
+2026-12-26T10:52:27.1100102Z         "Syntax131_core",
+2026-12-26T10:52:27.1100348Z         "Syntax132_core",
+2026-12-26T10:52:27.1100595Z         "Syntax133_core",
+2026-12-26T10:52:27.1100823Z         "Syntax134_core",
+2026-12-26T10:52:27.1101248Z         "Syntax135_core",
+2026-12-26T10:52:27.1101509Z         "Syntax136_core",
+2026-12-26T10:52:27.1101813Z         "Syntax137_core",
+2026-12-26T10:52:27.1102406Z         "Syntax138_core",
+2026-12-26T10:52:27.1102656Z         "Syntax139_core",
+2026-12-26T10:52:27.1102914Z         "Syntax140_core",
+2026-12-26T10:52:27.1103168Z         "Syntax141_core",
+2026-12-26T10:52:27.1103402Z         "Syntax142_core",
+2026-12-26T10:52:27.1103696Z         "Syntax143_core",
+2026-12-26T10:52:27.1103946Z         "Syntax144_core",
+2026-12-26T10:52:27.1104227Z         "Syntax145_core",
+2026-12-26T10:52:27.1104640Z         "Syntax146_core",
+2026-12-26T10:52:27.1104903Z         "Syntax147_core",
+2026-12-26T10:52:27.1105166Z         "Syntax148_core",
+2026-12-26T10:52:27.1105697Z         "Syntax149_core",
+2026-12-26T10:52:27.1106123Z         "Syntax150_core",
+2026-12-26T10:52:27.1106344Z         "Syntax151_core",
+2026-12-26T10:52:27.1106521Z         "Syntax152_core",
+2026-12-26T10:52:27.1106703Z         "Syntax153_core",
+2026-12-26T10:52:27.1106881Z         "Syntax154_core",
+2026-12-26T10:52:27.1107056Z         "Syntax155_core",
+2026-12-26T10:52:27.1107230Z         "Syntax156_core",
+2026-12-26T10:52:27.1107404Z         "Syntax157_core",
+2026-12-26T10:52:27.1107581Z         "Syntax158_core",
+2026-12-26T10:52:27.1107758Z         "Syntax159_core"
+2026-12-26T10:52:27.1107933Z       ],
+2026-12-26T10:52:27.1108102Z       "full_compiler_proof": false,
+2026-12-26T10:52:27.1108326Z       "full_syntax_phase_of_fixture": true,
+2026-12-26T10:52:27.1108699Z       "historical_index_sha": "d8a5b04b6676742f434ed6c7ee49c3469db4714f78e917721ee306193a1da497",
+2026-12-26T10:52:27.1109100Z       "historical_non_index_semantic_rows_match": 659,
+2026-12-26T10:52:27.1109561Z       "legacy_byte_comparator_passed": false,
+2026-12-26T10:52:27.1109888Z       "legacy_reference_unchanged": true,
+2026-12-26T10:52:27.1110372Z       "new_index_sha": "1a8f614859762d6c712c6e8a308615423d56a60692044f02bea5df09f8d4f5f1",
+2026-12-26T10:52:27.1110891Z       "official_checks_passed": 63,
+2026-12-26T10:52:27.1111216Z       "original_product_bytes_match": true,
+2026-12-26T10:52:27.1111704Z       "plan_sha": "44f38bc46e264fb53be29540d38c2a9b94b94e311af8a95f39b7aaccd44939c1",
+2026-12-26T10:52:27.1112244Z       "protocol": "ordered-syntax-publication-v1",
+2026-12-26T10:52:27.1112500Z       "resumed": false,
+2026-12-26T10:52:27.1112692Z       "scope": 63,
+2026-12-26T10:52:27.1112941Z       "verified_actual_source_step_normalized_result_rows": 189,
+2026-12-26T10:52:27.1113216Z       "workers": 1
+2026-12-26T10:52:27.1113385Z     },
+2026-12-26T10:52:27.1113543Z     {
+2026-12-26T10:52:27.1113714Z       "completion_order": [
+2026-12-26T10:52:27.1113920Z         "Syntax100_access",
+2026-12-26T10:52:27.1114129Z         "Syntax100_fixture",
+2026-12-26T10:52:27.1114513Z         "Syntax100_core",
+2026-12-26T10:52:27.1114943Z         "Syntax100_os",
+2026-12-26T10:52:27.1115131Z         "Syntax101_core",
+2026-12-26T10:52:27.1115321Z         "Syntax102_core",
+2026-12-26T10:52:27.1115522Z         "Syntax103_core",
+2026-12-26T10:52:27.1115718Z         "Syntax104_core",
+2026-12-26T10:52:27.1115914Z         "Syntax105_core",
+2026-12-26T10:52:27.1116107Z         "Syntax106_core",
+2026-12-26T10:52:27.1116300Z         "Syntax107_core",
+2026-12-26T10:52:27.1116503Z         "Syntax108_core",
+2026-12-26T10:52:27.1116689Z         "Syntax109_core",
+2026-12-26T10:52:27.1116867Z         "Syntax110_core",
+2026-12-26T10:52:27.1117046Z         "Syntax111_core",
+2026-12-26T10:52:27.1117226Z         "Syntax112_core",
+2026-12-26T10:52:27.1117403Z         "Syntax113_core",
+2026-12-26T10:52:27.1117591Z         "Syntax114_core",
+2026-12-26T10:52:27.1117771Z         "Syntax115_core",
+2026-12-26T10:52:27.1117947Z         "Syntax116_core",
+2026-12-26T10:52:27.1118127Z         "Syntax117_core",
+2026-12-26T10:52:27.1118304Z         "Syntax119_core",
+2026-12-26T10:52:27.1118488Z         "Syntax118_core",
+2026-12-26T10:52:27.1118666Z         "Syntax120_core",
+2026-12-26T10:52:27.1118842Z         "Syntax121_core",
+2026-12-26T10:52:27.1119023Z         "Syntax122_core",
+2026-12-26T10:52:27.1119199Z         "Syntax123_core",
+2026-12-26T10:52:27.1119375Z         "Syntax124_core",
+2026-12-26T10:52:27.1119553Z         "Syntax125_core",
+2026-12-26T10:52:27.1119735Z         "Syntax127_core",
+2026-12-26T10:52:27.1119913Z         "Syntax126_core",
+2026-12-26T10:52:27.1120090Z         "Syntax128_core",
+2026-12-26T10:52:27.1120265Z         "Syntax129_core",
+2026-12-26T10:52:27.1120441Z         "Syntax130_core",
+2026-12-26T10:52:27.1120618Z         "Syntax131_core",
+2026-12-26T10:52:27.1120796Z         "Syntax132_core",
+2026-12-26T10:52:27.1120973Z         "Syntax133_core",
+2026-12-26T10:52:27.1121150Z         "Syntax134_core",
+2026-12-26T10:52:27.1121413Z         "Syntax135_core",
+2026-12-26T10:52:27.1121593Z         "Syntax136_core",
+2026-12-26T10:52:27.1121778Z         "Syntax137_core",
+2026-12-26T10:52:27.1121962Z         "Syntax138_core",
+2026-12-26T10:52:27.1122140Z         "Syntax139_core",
+2026-12-26T10:52:27.1122320Z         "Syntax140_core",
+2026-12-26T10:52:27.1122497Z         "Syntax141_core",
+2026-12-26T10:52:27.1122675Z         "Syntax142_core",
+2026-12-26T10:52:27.1122857Z         "Syntax143_core",
+2026-12-26T10:52:27.1123036Z         "Syntax144_core",
+2026-12-26T10:52:27.1123213Z         "Syntax145_core",
+2026-12-26T10:52:27.1123392Z         "Syntax146_core",
+2026-12-26T10:52:27.1123570Z         "Syntax147_core",
+2026-12-26T10:52:27.1123746Z         "Syntax148_core",
+2026-12-26T10:52:27.1123929Z         "Syntax149_core",
+2026-12-26T10:52:27.1124104Z         "Syntax150_core",
+2026-12-26T10:52:27.1124280Z         "Syntax152_core",
+2026-12-26T10:52:27.1124614Z         "Syntax151_core",
+2026-12-26T10:52:27.1124797Z         "Syntax153_core",
+2026-12-26T10:52:27.1124982Z         "Syntax154_core",
+2026-12-26T10:52:27.1125158Z         "Syntax155_core",
+2026-12-26T10:52:27.1125339Z         "Syntax156_core",
+2026-12-26T10:52:27.1125519Z         "Syntax158_core",
+2026-12-26T10:52:27.1125699Z         "Syntax157_core",
+2026-12-26T10:52:27.1125883Z         "Syntax159_core"
+2026-12-26T10:52:27.1126067Z       ],
+2026-12-26T10:52:27.1126237Z       "full_compiler_proof": false,
+2026-12-26T10:52:27.1126460Z       "full_syntax_phase_of_fixture": true,
+2026-12-26T10:52:27.1126824Z       "historical_index_sha": "d8a5b04b6676742f434ed6c7ee49c3469db4714f78e917721ee306193a1da497",
+2026-12-26T10:52:27.1127225Z       "historical_non_index_semantic_rows_match": 659,
+2026-12-26T10:52:27.1127489Z       "legacy_byte_comparator_passed": false,
+2026-12-26T10:52:27.1127733Z       "legacy_reference_unchanged": true,
+2026-12-26T10:52:27.1128063Z       "new_index_sha": "1a8f614859762d6c712c6e8a308615423d56a60692044f02bea5df09f8d4f5f1",
+2026-12-26T10:52:27.1128408Z       "official_checks_passed": 63,
+2026-12-26T10:52:27.1128634Z       "original_product_bytes_match": true,
+2026-12-26T10:52:27.1128972Z       "plan_sha": "44f38bc46e264fb53be29540d38c2a9b94b94e311af8a95f39b7aaccd44939c1",
+2026-12-26T10:52:27.1129424Z       "protocol": "ordered-syntax-publication-v1",
+2026-12-26T10:52:27.1129664Z       "resumed": false,
+2026-12-26T10:52:27.1129846Z       "scope": 63,
+2026-12-26T10:52:27.1130078Z       "verified_actual_source_step_normalized_result_rows": 189,
+2026-12-26T10:52:27.1130343Z       "workers": 2
+2026-12-26T10:52:27.1130506Z     },
+2026-12-26T10:52:27.1130655Z     {
+2026-12-26T10:52:27.1130819Z       "completion_order": [
+2026-12-26T10:52:27.1131012Z         "Syntax100_access",
+2026-12-26T10:52:27.1131210Z         "Syntax100_fixture",
+2026-12-26T10:52:27.1131401Z         "Syntax100_core",
+2026-12-26T10:52:27.1131582Z         "Syntax100_os",
+2026-12-26T10:52:27.1131761Z         "Syntax101_core",
+2026-12-26T10:52:27.1131939Z         "Syntax102_core",
+2026-12-26T10:52:27.1132118Z         "Syntax103_core",
+2026-12-26T10:52:27.1132299Z         "Syntax104_core",
+2026-12-26T10:52:27.1132496Z         "Syntax105_core",
+2026-12-26T10:52:27.1132678Z         "Syntax106_core",
+2026-12-26T10:52:27.1132857Z         "Syntax107_core",
+2026-12-26T10:52:27.1133033Z         "Syntax108_core",
+2026-12-26T10:52:27.1133209Z         "Syntax109_core",
+2026-12-26T10:52:27.1133396Z         "Syntax110_core",
+2026-12-26T10:52:27.1133572Z         "Syntax111_core",
+2026-12-26T10:52:27.1133745Z         "Syntax112_core",
+2026-12-26T10:52:27.1133920Z         "Syntax113_core",
+2026-12-26T10:52:27.1134142Z         "Syntax114_core",
+2026-12-26T10:52:27.1134444Z         "Syntax115_core",
+2026-12-26T10:52:27.1134655Z         "Syntax116_core",
+2026-12-26T10:52:27.1134838Z         "Syntax117_core",
+2026-12-26T10:52:27.1135019Z         "Syntax118_core",
+2026-12-26T10:52:27.1135200Z         "Syntax119_core",
+2026-12-26T10:52:27.1135382Z         "Syntax120_core",
+2026-12-26T10:52:27.1135558Z         "Syntax121_core",
+2026-12-26T10:52:27.1135809Z         "Syntax122_core",
+2026-12-26T10:52:27.1135990Z         "Syntax123_core",
+2026-12-26T10:52:27.1136168Z         "Syntax124_core",
+2026-12-26T10:52:27.1136342Z         "Syntax125_core",
+2026-12-26T10:52:27.1136526Z         "Syntax127_core",
+2026-12-26T10:52:27.1136706Z         "Syntax126_core",
+2026-12-26T10:52:27.1136883Z         "Syntax128_core",
+2026-12-26T10:52:27.1137061Z         "Syntax129_core",
+2026-12-26T10:52:27.1137239Z         "Syntax130_core",
+2026-12-26T10:52:27.1137419Z         "Syntax131_core",
+2026-12-26T10:52:27.1137598Z         "Syntax132_core",
+2026-12-26T10:52:27.1137775Z         "Syntax133_core",
+2026-12-26T10:52:27.1137951Z         "Syntax134_core",
+2026-12-26T10:52:27.1138129Z         "Syntax135_core",
+2026-12-26T10:52:27.1138307Z         "Syntax136_core",
+2026-12-26T10:52:27.1138485Z         "Syntax137_core",
+2026-12-26T10:52:27.1138671Z         "Syntax138_core",
+2026-12-26T10:52:27.1138847Z         "Syntax139_core",
+2026-12-26T10:52:27.1139021Z         "Syntax140_core",
+2026-12-26T10:52:27.1139201Z         "Syntax141_core",
+2026-12-26T10:52:27.1139378Z         "Syntax142_core",
+2026-12-26T10:52:27.1139559Z         "Syntax143_core",
+2026-12-26T10:52:27.1139739Z         "Syntax144_core",
+2026-12-26T10:52:27.1139919Z         "Syntax145_core",
+2026-12-26T10:52:27.1140096Z         "Syntax146_core",
+2026-12-26T10:52:27.1140273Z         "Syntax147_core",
+2026-12-26T10:52:27.1140450Z         "Syntax148_core",
+2026-12-26T10:52:27.1140633Z         "Syntax149_core",
+2026-12-26T10:52:27.1140814Z         "Syntax150_core",
+2026-12-26T10:52:27.1140995Z         "Syntax152_core",
+2026-12-26T10:52:27.1141174Z         "Syntax151_core",
+2026-12-26T10:52:27.1141351Z         "Syntax153_core",
+2026-12-26T10:52:27.1141529Z         "Syntax154_core",
+2026-12-26T10:52:27.1141709Z         "Syntax155_core",
+2026-12-26T10:52:27.1141887Z         "Syntax156_core",
+2026-12-26T10:52:27.1142066Z         "Syntax158_core",
+2026-12-26T10:52:27.1142249Z         "Syntax157_core",
+2026-12-26T10:52:27.1142429Z         "Syntax159_core"
+2026-12-26T10:52:27.1142609Z       ],
+2026-12-26T10:52:27.1142781Z       "full_compiler_proof": false,
+2026-12-26T10:52:27.1143145Z       "full_syntax_phase_of_fixture": true,
+2026-12-26T10:52:27.1143513Z       "historical_index_sha": "d8a5b04b6676742f434ed6c7ee49c3469db4714f78e917721ee306193a1da497",
+2026-12-26T10:52:27.1143910Z       "historical_non_index_semantic_rows_match": 659,
+2026-12-26T10:52:27.1144174Z       "legacy_byte_comparator_passed": false,
+2026-12-26T10:52:27.1144670Z       "legacy_reference_unchanged": true,
+2026-12-26T10:52:27.1145000Z       "new_index_sha": "1a8f614859762d6c712c6e8a308615423d56a60692044f02bea5df09f8d4f5f1",
+2026-12-26T10:52:27.1145339Z       "official_checks_passed": 63,
+2026-12-26T10:52:27.1145563Z       "original_product_bytes_match": true,
+2026-12-26T10:52:27.1145915Z       "plan_sha": "44f38bc46e264fb53be29540d38c2a9b94b94e311af8a95f39b7aaccd44939c1",
+2026-12-26T10:52:27.1146279Z       "protocol": "ordered-syntax-publication-v1",
+2026-12-26T10:52:27.1146526Z       "resumed": true,
+2026-12-26T10:52:27.1146705Z       "scope": 63,
+2026-12-26T10:52:27.1146933Z       "verified_actual_source_step_normalized_result_rows": 189,
+2026-12-26T10:52:27.1147213Z       "workers": 2
+2026-12-26T10:52:27.1147374Z     }
+2026-12-26T10:52:27.1147524Z   ],
+2026-12-26T10:52:27.1147687Z   "same_source_plan": true,
+2026-12-26T10:52:27.1147896Z   "same_actual_product_manifests": true,
+2026-12-26T10:52:27.1148126Z   "same_raw_actual_product_bytes": true,
+2026-12-26T10:52:27.1148362Z   "legacy_comparator_changed": false,
+2026-12-26T10:52:27.1148580Z   "negative_controls": {
+2026-12-26T10:52:27.1148798Z     "changed-file": "checkpoint manifest differs",
+2026-12-26T10:52:27.1149076Z     "duplicated-task": "invalid completed identities",
+2026-12-26T10:52:27.1149330Z     "stale-plan": "stale plan",
+2026-12-26T10:52:27.1149564Z     "wrong-archive": "checkpoint hash differs",
+2026-12-26T10:52:27.1149822Z     "wrong-index": "checkpoint index differs",
+2026-12-26T10:52:27.1150163Z     "wrong-input-identity": "different source identity"
+2026-12-26T10:52:27.1150409Z   },
+2026-12-26T10:52:27.1150601Z   "assembly_target_codegen_or_theorem_invoked": false,
+2026-12-26T10:52:27.1150865Z   "full_compiler_proof": false
+2026-12-26T10:52:27.1151062Z }
+2026-12-26T10:52:27.1233140Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-26T10:52:27.1233464Z with:
+2026-12-26T10:52:27.1233684Z   name: ordered-syntax-v1-full-receipt-51935778010-1
+2026-12-26T10:52:27.1233950Z   retention-days: 7
+2026-12-26T10:52:27.1234141Z   if-no-files-found: warn
+2026-12-26T10:52:27.1235837Z   path: /home/runner/work/_temp/ordered-syntax/identity.json
+/home/runner/work/_temp/ordered-syntax/syntax-driver.sh
+/home/runner/work/_temp/ordered-syntax/summary.json
+/home/runner/work/_temp/ordered-syntax/r*/*.json
+/home/runner/work/_temp/ordered-syntax/r*/logs
+/home/runner/work/_temp/ordered-syntax/r*/resumed-logs
+/home/runner/work/_temp/ordered-syntax/r*/work/src/Lib.antt
+/home/runner/work/_temp/ordered-syntax/r*/restored/src/Lib.antt
+/home/runner/work/_temp/ordered-syntax/r*/complete/manifest.json
+/home/runner/work/_temp/ordered-syntax/r*/checkpoint/manifest.json
+
+2026-12-26T10:52:27.1237373Z   compression-level: 6
+2026-12-26T10:52:27.1237604Z   overwrite: false
+2026-12-26T10:52:27.1237799Z   include-hidden-files: false
+2026-12-26T10:52:27.1237992Z ##[endgroup]
+2026-12-26T10:52:27.2707594Z (node:44112) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T10:52:27.2708166Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T10:52:27.5448930Z With the provided path, there will be 1729 files uploaded
+2026-12-26T10:52:27.5449531Z Artifact name is valid!
+2026-12-26T10:52:27.5449809Z Root directory input is valid!
+2026-12-26T10:52:27.8435765Z Beginning upload of artifact content to blob storage
+2026-12-26T10:52:28.4275970Z (node:44112) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-26T10:52:28.7305789Z Uploaded bytes 625089
+2026-12-26T10:52:28.7737442Z Finished uploading artifact content to blob storage!
+2026-12-26T10:52:28.7738211Z SHA256 digest of uploaded artifact zip is 36ce05a4d78c6033a3862c4d3b8f2026afbbd9c4589c53b67e1ceaa295d458e4
+2026-12-26T10:52:28.7738932Z Finalizing artifact upload
+2026-12-26T10:52:29.1133700Z Artifact ordered-syntax-v1-full-receipt-51935778010-1.zip successfully finalized. Artifact ID 17907319475
+2026-12-26T10:52:29.1135088Z Artifact ordered-syntax-v1-full-receipt-51935778010-1 has been successfully uploaded! Final size is 625089 bytes. Artifact ID is 17907319475
+2026-12-26T10:52:29.1141198Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51935778010/artifacts/17907319475
+2026-12-26T10:52:29.1336810Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-26T10:52:29.1337156Z with:
+2026-12-26T10:52:29.1337425Z   name: ordered-syntax-v1-full-r1-cold-one-worker-51935778010-1
+2026-12-26T10:52:29.1337768Z   retention-days: 3
+2026-12-26T10:52:29.1337966Z   compression-level: 0
+2026-12-26T10:52:29.1338172Z   if-no-files-found: warn
+2026-12-26T10:52:29.1338428Z   path: /home/runner/work/_temp/ordered-syntax/r1/complete
+2026-12-26T10:52:29.1338705Z   overwrite: false
+2026-12-26T10:52:29.1338920Z   include-hidden-files: false
+2026-12-26T10:52:29.1339136Z ##[endgroup]
+2026-12-26T10:52:29.2805666Z (node:44124) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T10:52:29.2806309Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T10:52:29.2867632Z With the provided path, there will be 2 files uploaded
+2026-12-26T10:52:29.2871846Z Artifact name is valid!
+2026-12-26T10:52:29.2872851Z Root directory input is valid!
+2026-12-26T10:52:29.5830844Z Beginning upload of artifact content to blob storage
+2026-12-26T10:52:29.6166036Z (node:44124) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-26T10:52:29.9979539Z Uploaded bytes 3902300
+2026-12-26T10:52:30.0370731Z Finished uploading artifact content to blob storage!
+2026-12-26T10:52:30.0371443Z SHA256 digest of uploaded artifact zip is 83c01ff213889bf58ca9494c32271558ad1c20ba15f4f385cb7c7d22e7f14e08
+2026-12-26T10:52:30.0372829Z Finalizing artifact upload
+2026-12-26T10:52:30.3539386Z Artifact ordered-syntax-v1-full-r1-cold-one-worker-51935778010-1.zip successfully finalized. Artifact ID 17907229630
+2026-12-26T10:52:30.3540657Z Artifact ordered-syntax-v1-full-r1-cold-one-worker-51935778010-1 has been successfully uploaded! Final size is 3902300 bytes. Artifact ID is 17907229630
+2026-12-26T10:52:30.3545234Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51935778010/artifacts/17907229630
+2026-12-26T10:52:30.3671637Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-26T10:52:30.3672003Z with:
+2026-12-26T10:52:30.3672290Z   name: ordered-syntax-v1-full-r2-cold-two-worker-51935778010-1
+2026-12-26T10:52:30.3672613Z   retention-days: 3
+2026-12-26T10:52:30.3672827Z   compression-level: 0
+2026-12-26T10:52:30.3673035Z   if-no-files-found: warn
+2026-12-26T10:52:30.3673295Z   path: /home/runner/work/_temp/ordered-syntax/r2/complete
+2026-12-26T10:52:30.3673583Z   overwrite: false
+2026-12-26T10:52:30.3673786Z   include-hidden-files: false
+2026-12-26T10:52:30.3674006Z ##[endgroup]
+2026-12-26T10:52:30.5102288Z (node:44136) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T10:52:30.5102883Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T10:52:30.5165192Z With the provided path, there will be 2 files uploaded
+2026-12-26T10:52:30.5166282Z Artifact name is valid!
+2026-12-26T10:52:30.5166850Z Root directory input is valid!
+2026-12-26T10:52:30.7703965Z Beginning upload of artifact content to blob storage
+2026-12-26T10:52:30.8032588Z (node:44136) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-26T10:52:31.1831943Z Uploaded bytes 3902626
+2026-12-26T10:52:31.2222914Z Finished uploading artifact content to blob storage!
+2026-12-26T10:52:31.2223743Z SHA256 digest of uploaded artifact zip is 0f1784c3fd303f7a26b087511f5e2ce62248ac2946aec35f9a2c0de1113475aa
+2026-12-26T10:52:31.2225472Z Finalizing artifact upload
+2026-12-26T10:52:31.7389343Z Artifact ordered-syntax-v1-full-r2-cold-two-worker-51935778010-1.zip successfully finalized. Artifact ID 17907952032
+2026-12-26T10:52:31.7390512Z Artifact ordered-syntax-v1-full-r2-cold-two-worker-51935778010-1 has been successfully uploaded! Final size is 3902626 bytes. Artifact ID is 17907952032
+2026-12-26T10:52:31.7396185Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51935778010/artifacts/17907952032
+2026-12-26T10:52:31.7524959Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-26T10:52:31.7525334Z with:
+2026-12-26T10:52:31.7525629Z   name: ordered-syntax-v1-full-r3-stopped-checkpoint-51935778010-1
+2026-12-26T10:52:31.7525963Z   retention-days: 3
+2026-12-26T10:52:31.7526173Z   compression-level: 0
+2026-12-26T10:52:31.7526381Z   if-no-files-found: warn
+2026-12-26T10:52:31.7526657Z   path: /home/runner/work/_temp/ordered-syntax/r3/checkpoint
+2026-12-26T10:52:31.7526946Z   overwrite: false
+2026-12-26T10:52:31.7527156Z   include-hidden-files: false
+2026-12-26T10:52:31.7527380Z ##[endgroup]
+2026-12-26T10:52:31.9071793Z (node:44148) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T10:52:31.9072419Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T10:52:31.9145671Z With the provided path, there will be 2 files uploaded
+2026-12-26T10:52:31.9146462Z Artifact name is valid!
+2026-12-26T10:52:31.9146788Z Root directory input is valid!
+2026-12-26T10:52:32.1708838Z Beginning upload of artifact content to blob storage
+2026-12-26T10:52:32.2033372Z (node:44148) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-26T10:52:32.5139547Z Uploaded bytes 2473705
+2026-12-26T10:52:32.5523809Z Finished uploading artifact content to blob storage!
+2026-12-26T10:52:32.5524689Z SHA256 digest of uploaded artifact zip is b9155b9fdcb97b87ebd4d5c41ef956ab73deaf1a10a7bf4202b383c78548dd68
+2026-12-26T10:52:32.5525823Z Finalizing artifact upload
+2026-12-26T10:52:32.8728983Z Artifact ordered-syntax-v1-full-r3-stopped-checkpoint-51935778010-1.zip successfully finalized. Artifact ID 17907229633
+2026-12-26T10:52:32.8729935Z Artifact ordered-syntax-v1-full-r3-stopped-checkpoint-51935778010-1 has been successfully uploaded! Final size is 2473705 bytes. Artifact ID is 17907229633
+2026-12-26T10:52:32.8733332Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51935778010/artifacts/17907229633
+2026-12-26T10:52:32.8867675Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-26T10:52:32.8868278Z with:
+2026-12-26T10:52:32.8868719Z   name: ordered-syntax-v1-full-r3-resumed-complete-51935778010-1
+2026-12-26T10:52:32.8869278Z   retention-days: 3
+2026-12-26T10:52:32.8869608Z   compression-level: 0
+2026-12-26T10:52:32.8869952Z   if-no-files-found: warn
+2026-12-26T10:52:32.8870345Z   path: /home/runner/work/_temp/ordered-syntax/r3/complete
+2026-12-26T10:52:32.8870766Z   overwrite: false
+2026-12-26T10:52:32.8871061Z   include-hidden-files: false
+2026-12-26T10:52:32.8871376Z ##[endgroup]
+2026-12-26T10:52:33.0342787Z (node:44160) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T10:52:33.0343733Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T10:52:33.0403706Z With the provided path, there will be 2 files uploaded
+2026-12-26T10:52:33.0409574Z Artifact name is valid!
+2026-12-26T10:52:33.0410387Z Root directory input is valid!
+2026-12-26T10:52:33.3037610Z Beginning upload of artifact content to blob storage
+2026-12-26T10:52:33.3380670Z (node:44160) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-26T10:52:33.7453473Z Uploaded bytes 3899845
+2026-12-26T10:52:33.7852250Z Finished uploading artifact content to blob storage!
+2026-12-26T10:52:33.7853110Z SHA256 digest of uploaded artifact zip is 361250c45bc46c3a188b985ee28099f43846ee3bb018cddd5e8373a1ee37dad0
+2026-12-26T10:52:33.7854437Z Finalizing artifact upload
+2026-12-26T10:52:34.1397468Z Artifact ordered-syntax-v1-full-r3-resumed-complete-51935778010-1.zip successfully finalized. Artifact ID 17907594366
+2026-12-26T10:52:34.1398905Z Artifact ordered-syntax-v1-full-r3-resumed-complete-51935778010-1 has been successfully uploaded! Final size is 3899845 bytes. Artifact ID is 17907594366
+2026-12-26T10:52:34.1402947Z Artifact download URL: https://github.com/SmitVadodariya/rattle/actions/runs/51935778010/artifacts/17907594366
+2026-12-26T10:52:34.1584507Z Post job cleanup.
+2026-12-26T10:52:34.2343386Z [command]/usr/bin/git version
+2026-12-26T10:52:34.2385687Z git version 2.56.1
+2026-12-26T10:52:34.2421783Z Temporarily overriding HOME='/home/runner/work/_temp/82f7d6bc-8c87-40a4-abb1-180d757fb639' before making global git config changes
+2026-12-26T10:52:34.2422786Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T10:52:34.2428591Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle/source
+2026-12-26T10:52:34.2464750Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T10:52:34.2493529Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T10:52:34.2794120Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T10:52:34.2822263Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T10:52:34.3280645Z Post job cleanup.
+2026-12-26T10:52:34.4017319Z [command]/usr/bin/git version
+2026-12-26T10:52:34.4051535Z git version 2.56.1
+2026-12-26T10:52:34.4082206Z Temporarily overriding HOME='/home/runner/work/_temp/13cccd83-2c16-405c-a06d-6d3bc5e16041' before making global git config changes
+2026-12-26T10:52:34.4083318Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T10:52:34.4087596Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rattle/rattle/harness
+2026-12-26T10:52:34.4120555Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T10:52:34.4150792Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T10:52:34.4452277Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T10:52:34.4472555Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T10:52:34.4938930Z Cleaning up orphan processes
+2026-12-26T10:52:34.5236165Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
