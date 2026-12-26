@@ -1,0 +1,14 @@
+{
+  "actual_completed_names": true,
+  "actual_paths": 843,
+  "actual_pre_mir": true,
+  "archive_bytes": 30715325,
+  "archive_sha": "6499e95b6bf6a5192e0c6519ad8074c1dbb5c282568f700250bd274d756a52e9",
+  "assembly_invoked": false,
+  "full_compiler_proof": false,
+  "manifest_sha": "fd42e550b47417c080e39ea9a9040aac0fd7808770bd1885884c119de20438d4",
+  "mir_modules": 0,
+  "named_modules": 4,
+  "target_execution": false,
+  "work_raw_bytes": 363079761
+}

@@ -1,0 +1,28 @@
+{
+  "all_semantic_bytes_exact": false,
+  "semantic_added": [],
+  "semantic_after": 748,
+  "semantic_before": 748,
+  "semantic_mismatch": {
+    "src/Lib.antt": {
+      "actual": {
+        "mode": 420,
+        "sha": "f86d0d2465cb9e4717ae4ab1f31b8c3d742dd877f7de7bbdc0a1b9982c9cceb0",
+        "size": 4432,
+        "type": "file"
+      },
+      "cold": {
+        "mode": 420,
+        "sha": "311cbdabff94b9cf7df470e930e4d7a0f9a3d54d0a6de303afe88e27e7ce7988",
+        "size": 4432,
+        "type": "file"
+      }
+    }
+  },
+  "semantic_missing": [],
+  "whole_path_delta_names": [
+    "Syntax100_access.log",
+    "Syntax100_core.log",
+    "src/Lib.antt"
+  ]
+}

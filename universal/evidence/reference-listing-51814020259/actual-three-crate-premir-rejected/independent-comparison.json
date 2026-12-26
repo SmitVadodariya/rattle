@@ -1,0 +1,43 @@
+{
+  "actual_manifest_sha256": "fd42e550b47417c080e39ea9a9040aac0fd7808770bd1885884c119de20438d4",
+  "actual_raw_bytes": 363079761,
+  "capture_members": 10,
+  "capture_sha256": "1ac8a12d2fc8b248f3dfc92732d7c12f7af56b70a0c31067c50ea4f958eb9acf",
+  "cold_manifest_sha256": "925850311f3149e9fb0638096fbff216d9c838d09411c988498cd8949bff7e46",
+  "cold_members": 17,
+  "cold_raw_bytes": 363079757,
+  "cold_sha256": "ce41a4378cea43fbd8e83f62c91724edc7628972486f0cf2e767b84616361b9b",
+  "exact_semantic_mismatches": {
+    "src/Lib.antt": {
+      "actual": {
+        "mode": 420,
+        "sha": "f86d0d2465cb9e4717ae4ab1f31b8c3d742dd877f7de7bbdc0a1b9982c9cceb0",
+        "size": 4432,
+        "type": "file"
+      },
+      "cold": {
+        "mode": 420,
+        "sha": "311cbdabff94b9cf7df470e930e4d7a0f9a3d54d0a6de303afe88e27e7ce7988",
+        "size": 4432,
+        "type": "file"
+      }
+    }
+  },
+  "exit": {
+    "bounded_stop_reason": null,
+    "cache_apparent_bytes": 521858108,
+    "elapsed_s": 546.747430012,
+    "exit": 0,
+    "work_apparent_bytes": 363079761
+  },
+  "no_checkpoint_transferred": true,
+  "paths_each": 843,
+  "same_path_entries": 840,
+  "semantic_entries_equal": 747,
+  "semantic_paths": 748,
+  "whole_diffs": [
+    "Syntax100_access.log",
+    "Syntax100_core.log",
+    "src/Lib.antt"
+  ]
+}
