@@ -1,0 +1,98 @@
+name: Ordered syntax publication v1 (graceful partial publication recovery)
+on:
+  push:
+    branches: [review/ordered-syntax-v1-partial-publication-20261226]
+    paths: ['.github/workflows/ordered-syntax-partial-resume-v1.yml','universal/tools/ordered_syntax_partial_resume_v1.py']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ordered-syntax-partial-resume-v1-20261226
+  cancel-in-progress: false
+jobs:
+  validate-graceful-partial-publication:
+    if: github.repository == 'SmitVadodariya/rattle' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: harness
+          sparse-checkout: |
+            universal/tools/reference_fixture_checkpoint.py
+            universal/tools/reference_listing_prefix_size.py
+            universal/tools/reference_listing_prefix_recover.py
+            universal/tools/reference_listing_prefix_phase_checkpoint.py
+            universal/tools/ordered_syntax_publication_full_v1.py
+            universal/tools/ordered_syntax_partial_resume_v1.py
+            universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip
+            universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+      - name: Verify prior original inputs, exact stopped work, and verified publication v1 identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile harness/universal/tools/ordered_syntax_partial_resume_v1.py harness/universal/tools/ordered_syntax_publication_full_v1.py
+          gh api /repos/SmitVadodariya/rattle/actions/artifacts/17872629590/zip > "$RUNNER_TEMP/original.zip"
+          gh api /repos/SmitVadodariya/rattle/actions/artifacts/17907229633/zip > "$RUNNER_TEMP/prior-stopped.zip"
+          printf '%s  %s\n' 7e4f461968110c4f51e18db7f11852c17668647e93156459d82ae1c2efd8912a "$RUNNER_TEMP/original.zip" b9155b9fdcb97b87ebd4d5c41ef956ab73deaf1a10a7bf4202b383c78548dd68 "$RUNNER_TEMP/prior-stopped.zip" | sha256sum -c -
+          python3 harness/universal/tools/ordered_syntax_partial_resume_v1.py init "$RUNNER_TEMP/partial-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip harness/universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip "$RUNNER_TEMP/prior-stopped.zip"
+      - name: Restore prior 31 normals, finish 32, publish first 31 results and gracefully save
+        run: python3 harness/universal/tools/ordered_syntax_partial_resume_v1.py stop "$RUNNER_TEMP/partial-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip harness/universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip "$RUNNER_TEMP/prior-stopped.zip"
+      - name: Reopen exact 94-declaration checkpoint in fresh work and cache; publish remaining 32 and check 63 actual syntax results
+        run: python3 harness/universal/tools/ordered_syntax_partial_resume_v1.py resume "$RUNNER_TEMP/partial-syntax" source "$RUNNER_TEMP/original.zip" harness/universal/evidence/reference-listing-51814020259/actual-three-crate-prefix/original-prefix-size-receipt.zip harness/universal/evidence/ordered-syntax-publication-v1/actual-full-syntax-51935778010/receipt.zip "$RUNNER_TEMP/prior-stopped.zip"
+      - name: Preserve exact small receipts and logs even if a gate fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-partial-publication-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/partial-syntax/identity.json
+            ${{ runner.temp }}/partial-syntax/summary.json
+            ${{ runner.temp }}/partial-syntax/syntax-driver.sh
+            ${{ runner.temp }}/partial-syntax/publication/*.json
+            ${{ runner.temp }}/partial-syntax/publication/first-logs
+            ${{ runner.temp }}/partial-syntax/publication/resumed-logs
+            ${{ runner.temp }}/partial-syntax/publication/prior-checkpoint/manifest.json
+            ${{ runner.temp }}/partial-syntax/publication/partial-checkpoint/manifest.json
+            ${{ runner.temp }}/partial-syntax/publication/complete/manifest.json
+            ${{ runner.temp }}/partial-syntax/publication/before-interruption/src/Lib.antt
+            ${{ runner.temp }}/partial-syntax/publication/after-restore/src/Lib.antt
+      - name: Preserve actual partial-publication checkpoint
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-partial-publication-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/partial-syntax/publication/partial-checkpoint
+      - name: Preserve exact restored complete ordinary syntax work
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-partial-publication-complete-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/partial-syntax/publication/complete
+      - name: Preserve any rejected partial ordinary syntax work
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ordered-syntax-v1-partial-publication-rejected-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          compression-level: 3
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/partial-syntax/publication/before-interruption
+            ${{ runner.temp }}/partial-syntax/publication/after-restore
